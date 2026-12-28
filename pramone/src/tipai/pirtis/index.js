@@ -1,9 +1,10 @@
 // Pirtys, SPA ir baseinai: nuo kaimo pirtelės iki didelių termų. Gryna logika – be DOM ir three.
 import { apv, plotas, ribos } from '../../vidus/geom.js';
 import { planuok, H, H_RUSIO, PIRTYS } from './planas.js';
-import { atkarpos, durys, langai, vidiniaiStiklai, sienuElementai, centrasT, isorine } from './sienos.js';
+import { atkarpos, durys, langai, vidiniaiStiklai, APD, sienuElementai, centrasT, isorine } from './sienos.js';
 import { irenkPirti } from './iranga.js';
-import { konstrukcija, KONSTR } from './konstrukcija.js';
+import { baseinoSkyle, konstrukcija, KONSTR } from './konstrukcija.js';
+import { kolonuVietos } from './kolonos.js';
 import { MIKRO, N } from './normos.js';
 import { tikrink } from './tikrinimas.js';
 import { sablonai } from './sablonai.js';
@@ -22,7 +23,7 @@ export const parametrai = [
   jun('poilsis', 'Poilsio kambarys', L, true), jun('baras', 'Baras prie salės', L, true, { rodyti: didele }), jun('kavine', 'Kavinė prie vestibiulio', L, false, { rodyti: didele }), jun('terasa', 'Terasa', L, true),
   sk('sausos', 'Sausos saunos', P, 0, 4, 1), sk('garines', 'Garinės', P, 0, 3, 1), sk('rusiskos', 'Rusiškos pirtys', P, 0, 3, 0), sk('hamamai', 'Hamamai', P, 0, 2, 0), sk('infra', 'Infraraudonųjų kabinos', P, 0, 3, 0),
   pas('plaukimo', 'Plaukimo baseinas', B, 'nera', [['nera', 'Nėra'], ['12', '12,5 m'], ['25', '25 m']], { rodyti: salej }), sk('takeliai', 'Plaukimo takeliai', B, 2, 8, 3, '', { rodyti: (p) => salej(p) && p.plaukimo !== 'nera' }),
-  jun('siltas', 'Šiltas baseinas', B, true, { rodyti: (p) => p.kompozicija !== 'paviljonai' }), jun('saltas', 'Šaltas baseinas', B, true), jun('vaiku', 'Vaikų baseinas', B, false, { rodyti: salej }), jun('laukoBaseinas', 'Lauko šiltas baseinas', B, false, { rodyti: (p) => p.terasa || p.kompozicija === 'kiemas' }), sk('kubilai', 'Kubilai terasoje', B, 0, 6, 0, '', { rodyti: (p) => p.terasa }),
+  jun('siltas', 'Šiltas baseinas', B, true, { rodyti: (p) => p.kompozicija !== 'paviljonai' }), jun('saltas', 'Šaltas baseinas', B, true), jun('vaiku', 'Vaikų baseinas', B, false, { rodyti: salej }), jun('laukoBaseinas', 'Lauko šiltas baseinas', B, false, { rodyti: (p) => p.terasa || p.kompozicija === 'kiemas' }), sk('kubilai', 'Kubilai terasoje', B, 0, 6, 0, '', { rodyti: (p) => p.terasa }), jun('tvenkinys', 'Tvenkinys su lieptu', B, false, { rodyti: (p) => p.terasa }),
   pas('konstrukcija', 'Konstrukcija', K, 'gelzbetonis', Object.entries(KONSTR).map(([v, q]) => [v, q.pav])),
   pas('fasadas', 'Fasado apdaila', K, 'medis', [['rastai', 'Rąstai'], ['medis', 'Vertikalios termo lentos'], ['degintas', 'Deginta mediena'], ['plyta', 'Raudona plyta'], ['akmuo', 'Klintis'], ['skalda', 'Tamsus akmuo'], ['tinkas', 'Baltas tinkas'], ['varis', 'Vario lakštai']]),
   pas('stogas', 'Salės stogas', K, 'plokscias', [['plokscias', 'Plokščias'], ['dvislaitis', 'Dvišlaitis'], ['arkinis', 'Arkinis'], ['sedlinis', 'Šėdinis su šviesa iš šiaurės']], { rodyti: salej }), jun('zalias', 'Želdintas stogas', K, false, { rodyti: didele }),
@@ -45,7 +46,7 @@ export function normalizuok(param = {}) {
   if (!salej(p)) { keisk('plaukimo', 'nera', 'plaukimo baseinui reikia stačiakampės salės'); keisk('vaiku', false, 'vaikų baseinas dedamas tik stačiakampėje salėje'); keisk('stogas', 'plokscias', 'šios formos stogas savas'); }
   if (k === 'paviljonai') keisk('siltas', false, 'nameliams tinka kubilai ir lauko baseinas');
   if (p.persirengimas === 'bendras') { keisk('seimos', false, 'kai persirengimo kambarys bendras, šeimos kambario nereikia'); if (p.lankytojai > 30) keisk('persirengimas', 'atskiri', 'daugiau nei 30 lankytojų reikia atskirų persirengimo kambarių'); }
-  if (!p.terasa) { keisk('kubilai', 0, 'kubilai stovi terasoje'); if (k !== 'kiemas' && k !== 'elka') keisk('laukoBaseinas', false, 'lauko baseinui reikia terasos ar kiemo'); }
+  if (!p.terasa) { keisk('kubilai', 0, 'kubilai stovi terasoje'); keisk('tvenkinys', false, 'lieptas į tvenkinį eina iš terasos'); if (k !== 'kiemas' && k !== 'elka') keisk('laukoBaseinas', false, 'lauko baseinui reikia terasos ar kiemo'); }
   if (p.terasa && k === 'juosta' && p.kubilai > 3) keisk('kubilai', 3, 'mažos pirties terasoje telpa iki 3 kubilų');
   const viso = Object.values(PIRTYS).reduce((s, [q]) => s + p[q], 0);
   if (!viso) keisk('sausos', 1, 'pirtyje turi būti bent viena pirtis');
@@ -56,14 +57,17 @@ export function normalizuok(param = {}) {
   return { p, pataisyta };
 }
 
-const FAS = { rastai: 'p-rastai', medis: 'p-termo-lentos', degintas: 'p-degintas', plyta: 'p-plyta', akmuo: 'p-klintis', skalda: 'p-akmuo-tamsus', tinkas: 'p-tinkas', varis: 'p-varis' };
+const FAS = { rastai: 'p-rastai', medis: 'p-lentos-rudos', degintas: 'p-degintas', plyta: 'p-plyta', akmuo: 'p-klintis', skalda: 'p-akmuo-tamsus', tinkas: 'p-tinkas', varis: 'p-varis' };
+// Medžiagos pavadinime – ir fasadas, ir laikanti konstrukcija: taip sąmata sieną skaičiuoja teisingai
+const LAIKO = { rastai: 'mediena', klt: 'klt', plienas: 'klt', muras: 'muras', gelzbetonis: 'gelzbetonis' };
+const SISTEMA = { rastai: 'pirtis-medis', medis: 'pirtis-medis', degintas: 'pirtis-medis-degintas', plyta: 'pirtis-klinkeris', akmuo: 'pirtis-akmens', skalda: 'pirtis-akmens-skalda', tinkas: 'pirtis-tinkas', varis: 'pirtis-skarda-varis' };
 const AID = (nr) => (nr < 0 ? 'r1' : `a${nr + 1}`);
 
 function statyk(p, kf) {
   const pl = planuok(p, kf), K0 = KONSTR[p.konstrukcija], f1 = FAS[p.fasadas];
   // Antras fasado akcentas: salė – kita medžiaga, kad tūriai skirtųsi
-  const f2 = { rastai: 'p-termo-lentos', medis: 'p-tinkas', degintas: 'p-termo-lentos', plyta: 'p-klintis', akmuo: 'p-klintis', skalda: 'p-termo-lentos', tinkas: 'p-termo-lentos', varis: 'p-akmuo-tamsus' }[p.fasadas];
-  const K = { ...K0, pertvara: 'p-dazai', fasadas: (s) => (['sale', 'galerija'].includes(s.a.r) && p.kompozicija !== 'kupolai' && p.kompozicija !== 'juosta' && !(s.a.r === 'galerija' && p.kompozicija !== 'kiemas') ? f2 : f1), durys: (g) => ({ sauna: 'v-stiklas-pilkas', iejimas: 'v-stiklas', terasa: 'v-stiklas', stikl: 'v-stiklas', tarnyb: 'v-antracitas', avarinis: 'v-antracitas', gaisr: 'v-balta' })[g.tipas] || 'v-azuolas' };
+  const f2 = { rastai: 'p-lentos-rudos', medis: 'p-tinkas', degintas: 'p-lentos-rudos', plyta: 'p-klintis', akmuo: 'p-klintis', skalda: 'p-lentos-rudos', tinkas: 'p-lentos-rudos', varis: 'p-akmuo-tamsus' }[p.fasadas];
+  const K = { ...K0, pertvara: 'p-dazai', pirtis: { drebule: 'p-drebule', termo: 'p-termo', kedras: 'p-kedras' }[p.suolai], fasadas: (s) => (['sale', 'galerija'].includes(s.a.r) && p.kompozicija !== 'kupolai' && p.kompozicija !== 'juosta' && !(s.a.r === 'galerija' && p.kompozicija !== 'kiemas') ? f2 : f1) + `-${LAIKO[p.konstrukcija]}`, tuscias: LAIKO[p.konstrukcija] === 'klt' ? apv(1 - 0.14 / K0.ts, 2) : 0, durys: (g) => ({ sauna: 'v-stiklas-pilkas', iejimas: 'v-stiklas', terasa: 'v-stiklas', stikl: 'v-stiklas', tarnyb: 'v-antracitas', avarinis: 'v-antracitas', gaisr: 'v-balta' })[g.tipas] || 'v-azuolas' };
   const turH = Object.fromEntries(pl.turiai.map((t) => [t.id, t.h])), hS = (r) => (r.aukstas < 0 ? H_RUSIO : turH[r.turis] || H);
   const viso = [], truksta = [];
   for (const nr of [-1, 0, 1]) {
@@ -72,6 +76,7 @@ function statyk(p, kf) {
   }
   // Laiptinių geometrija: aikštelė prie koridoriaus (mažesnis y), laiptai ir liftas gilyn
   for (const r of pl.patalpos) if (r.r === 'laiptine') { const [x0, , x1, y1] = r.st, kr = Math.abs(x0) > Math.abs(x1) ? 1 : -1, xl = kr > 0 ? x0 + 1.4 : x1 - 1.4; r.lx = { x: apv(xl), y: apv(y1 - 2.25), sg: kr, lx: apv(kr > 0 ? x0 + 3.55 : x1 - 3.55), ly: apv(y1 - 3.4) }; r.skyle = [xl - 1.25, y1 - 4.35, xl + 1.25, y1 - 0.15].map((v) => apv(v)); }
+  K.aukstu = (r) => pl.turiai.find((t) => t.id === r.turis)?.aukstu || 1;                     // po antro aukšto išorine siena – laikanti siena
   const el = sienuElementai(viso, K, { hS, z0: (r) => (r.aukstas < 0 ? -H_RUSIO : r.aukstas * H), ts: K.ts, tp: K.tp });
   const zonos = pl.patalpos.map((r) => {
     const m = MIKRO[r.r], z = { id: r.id, aukstas: AID(r.aukstas), nr0: r.aukstas, z: r.aukstas < 0 ? -H_RUSIO : r.aukstas * H, paskirtis: r.r, pav: r.pav, kontura: r.poly, h: r.lauke ? 0 : hS(r) };
@@ -85,8 +90,14 @@ function statyk(p, kf) {
     return z;
   });
   for (const b of pl.baseinai) { b.plotas = apv(b.forma === 'apvalus' ? (Math.PI * b.w * b.w) / 4 : b.w * b.d, 1); b.turis = apv((b.plotas * (b.gyliai[0] + b.gyliai[1])) / 2, 1); }
+  for (const b of pl.baseinai) { const z = zonos.find((q) => q.id === b.r); (z.skyles ||= []).push(baseinoSkyle(b).map((q) => q.map((v) => apv(v)))); }
   pl.pr.turis = pl.baseinai.reduce((s, b) => s + b.turis, 0);
-  el.push(...irenkPirti(zonos, pl.baseinai, p, pl.pr)); const { el: ke, kn } = konstrukcija(pl, viso, K, p, zonos); el.push(...ke);
+  // Vidinis stačiakampis įrangai: kontūras be tikro sienų storio ir apdailos
+  for (const z of zonos) { const r = pl.patalpos.find((q) => q.id === z.id); if (!r.st || r.lauke || z.kontura.length !== 4) continue; const g = ribos(z.kontura), d = [0, 0, 0, 0], K4 = [g.x0, g.y0, g.x1, g.y1];
+    for (const s of viso) { if (s.a !== r && s.b !== r) continue; const X = Math.abs(s.u[0]) > 0.5, v = X ? s.p0[1] : s.p0[0], i = X ? (Math.abs(v - g.y0) < Math.abs(v - g.y1) ? 1 : 3) : Math.abs(v - g.x0) < Math.abs(v - g.x1) ? 0 : 2; d[i] = Math.max(d[i], (s.isor ? 0 : s.t / 2) + APD); }
+    const [a, b, c, e] = K4.map((v, i) => apv(v + (i < 2 ? 1 : -1) * d[i], 3)); z.vidus = [[a, b], [c, b], [c, e], [a, e]]; }
+  const kol = kolonuVietos(pl, viso, p.antras ? 2.9 : 3.5);
+  el.push(...irenkPirti(zonos, pl.baseinai, p, pl.pr, kol)); const { el: ke, kn } = konstrukcija(pl, viso, K, p, zonos, kol); el.push(...ke);
   return { pl, zonos, el, kn, viso, truksta, K };
 }
 
@@ -100,25 +111,28 @@ const isorineAtk = (s) => isorine(s);
 
 export function sukurk(param = {}) {
   const { p, pataisyta } = normalizuok(param), kf = {}; let S;
-  for (let i = 0; i < 7; i++) {                                        // jei netelpa reikiami dušai, WC ar spintelės – patalpa didinama
+  for (let i = 0; i < 12; i++) {                                        // jei netelpa reikiami dušai, WC ar spintelės – patalpa didinama
     S = statyk(p, kf); const maz = S.zonos.filter((z) => z.iranga?.reikia && z.iranga.reikia > (z.iranga.dusai ?? z.iranga.wc ?? z.iranga.spinteles)); if (!maz.length) break;
-    for (const z of maz) kf[z.id] = (kf[z.id] || 1) * 1.22;
+    for (const z of maz) kf[z.id] = (kf[z.id] || 1) * Math.min(1.45, Math.max(1.12, (z.iranga.reikia / Math.max(1, z.iranga.dusai ?? z.iranga.wc ?? z.iranga.spinteles)) * 1.06));
   }
   const { pl, zonos, el, kn, viso, truksta, K } = S, aukstai = [];
   for (const nr of [-1, 0, 1]) {
     const pat = pl.patalpos.filter((r) => r.aukstas === nr && (!r.lauke || r.id === 'takas')); if (!pat.length) continue; const k = kilpos(atkarpos(pat.map((r) => ({ ...r, lauke: false }))));
     aukstai.push({ id: AID(nr), nr: nr < 0 ? -1 : nr + 1, z: nr < 0 ? -H_RUSIO : nr * H, h: nr < 0 ? H_RUSIO : H, paskirtis: nr < 0 ? 'technine' : 'pirtis', pav: nr < 0 ? 'Rūsys' : `${nr + 1} aukštas`, kontura: k[0], skyles: k.slice(1), pasukta: 0 });
   }
-  for (const z of zonos) delete z.nr0; for (const e of el) if (typeof e.aukstas === 'number') e.aukstas = AID(e.aukstas);
+  for (const z of zonos) { delete z.nr0; delete z.vidus; if (z.durys.some((d) => d.tipas === 'anga')) z.atvira = true; } for (const e of el) if (typeof e.aukstas === 'number') e.aukstas = AID(e.aukstas);
   const R = ribos(pl.patalpos.flatMap((r) => r.poly)), sal = Math.max(...pl.turiai.map((t) => t.h * (t.aukstu || 1)));
   const lb = pl.patalpos.filter((r) => r.r === 'laiptine' && r.aukstas === 0), iej = zonos.find((z) => z.id === 'vestibiulis').durys.find((d) => d.tipas === 'iejimas');
+  const SG = p.tvenkinys ? Math.max(24, (R.x1 - R.x0) * 0.7) : 10;
+  const vt = talpa(zonos, pl), oras = zonos.reduce((s, z) => s + (z.lauke ? 0 : z.mikro?.oras || 0), 0), van = pl.baseinai.reduce((s, b) => s + b.plotas, 0), sk = (v) => Math.round(v).toLocaleString('lt-LT');
+  const rodikliai = [['Lankytojų vienu metu', sk(p.lankytojai)], ['Vietų pirtyse', sk(vt.pirtyse)], van && ['Baseinų vandens plotas', `${sk(van)} m²`], van && ['Baseinų vandens tūris', `${sk(pl.pr.turis)} m³`], ['Dušų', sk(vt.dusai)], ['WC kabinų', sk(vt.wc)], ['Krosnių ir garo galia', `${sk(vt.kW)} kW`], ['Ištraukiamas oras (prielaida – tikslinama)', `${sk(Math.max(1, Math.round(oras / 50)) * 50)} m³/h`]].filter(Boolean);
   return {
-    v: 1, tipas: 'pirtis', param: p, pav: 'Pirtis', pataisyta,
-    sklypas: { kontura: [[R.x0 - 10, R.y0 - 10], [R.x1 + 10, R.y0 - 10], [R.x1 + 10, R.y1 + 20], [R.x0 - 10, R.y1 + 20]].map((q) => q.map((v) => apv(v))), ivaziavimai: [[apv((iej?.pos[0] || 0) + 6), apv(R.y1 + 20)]], duobes: pl.baseinai.map((b) => [[b.x - b.w / 2, b.y - b.d / 2], [b.x + b.w / 2, b.y - b.d / 2], [b.x + b.w / 2, b.y + b.d / 2], [b.x - b.w / 2, b.y + b.d / 2]].map((q) => q.map((v) => apv(v)))) },
+    v: 1, tipas: 'pirtis', rodikliai, param: p, pav: 'Pirtis', pataisyta,
+    sklypas: { kontura: [[R.x0 - 10, R.y0 - SG], [R.x1 + 10, R.y0 - SG], [R.x1 + 10, R.y1 + 20], [R.x0 - 10, R.y1 + 20]].map((q) => q.map((v) => apv(v))), ivaziavimai: [[apv((iej?.pos[0] || 0) + 6), apv(R.y1 + 20)]], uzimta: zonos.filter((z) => z.id === 'terasa' || z.lauke).map((z) => z.kontura), duobes: pl.baseinai.map((b) => [[b.x - b.w / 2, b.y - b.d / 2], [b.x + b.w / 2, b.y - b.d / 2], [b.x + b.w / 2, b.y + b.d / 2], [b.x - b.w / 2, b.y + b.d / 2]].map((q) => q.map((v) => apv(v)))) },
     asys: { x: [...new Set(pl.patalpos.filter((r) => r.st && r.aukstas === 0 && !r.lauke).flatMap((r) => [r.st[0], r.st[2]]))].sort((a, b) => a - b), y: [...new Set(pl.patalpos.filter((r) => r.st && r.aukstas === 0 && !r.lauke).flatMap((r) => [r.st[1], r.st[3]]))].sort((a, b) => a - b) },
     aukstai, branduoliai: lb.map((r) => ({ id: r.id, kontura: r.poly, nuo: p.rusys && r.id === 'laiptine1' ? -1 : 1, iki: p.antras ? 2 : 1, liftai: r.id === 'laiptine1' ? 1 : 0, laiptines: 1 })),
-    zonos, elementai: el, fasadai: [], stogas: { rusis: 'savas', nuolydis: 0, medz: 'p-stogo-danga', param: { salesStogas: p.stogas } },
-    pirtis: { baseinai: pl.baseinai, turiai: pl.turiai.map((t) => ({ id: t.id, st: t.st, h: t.h, aukstu: t.aukstu || 1 })), konstrukcija: { ...kn, sistema: K.pav }, aukstis: apv(sal), truksta, vietos: talpa(zonos, pl), grupes: pl.pr.grupes.map(([id, pav, n]) => ({ id, pav, n })) },
+    zonos, elementai: el, fasadai: [{ id: 'apdaila', sistema: SISTEMA[p.fasadas], nuo: 1, iki: p.antras ? 2 : 1, krastas: 'visi', medz: FAS[p.fasadas], param: { stiklas: p.stiklas } }], stogas: { rusis: 'savas', nuolydis: 0, medz: 'p-stogo-danga', param: { salesStogas: p.stogas } },
+    pirtis: { baseinai: pl.baseinai, turiai: pl.turiai.map((t) => ({ id: t.id, st: t.st, h: t.h, aukstu: t.aukstu || 1 })), konstrukcija: { ...kn, sistema: K.pav }, aukstis: apv(sal), truksta, vietos: vt, grupes: pl.pr.grupes.map(([id, pav, n]) => ({ id, pav, n })) },
     vartotojo: param.vartotojo || {},
   };
 }

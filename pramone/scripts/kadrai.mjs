@@ -11,10 +11,10 @@ export async function narsykle() {
   if (!pw) pw = createRequire(join(execSync('npm root -g').toString().trim(), 'x.js'))('playwright');
   return pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 }
-export async function puslapis(b, { plotis = 1440, aukstis = 900, dpr = 1, failas = join(S, 'dist', 'pramone.html'), lietimas = plotis < 700 } = {}) {
+export async function puslapis(b, { plotis = 1440, aukstis = 900, dpr = 1, failas = join(S, 'dist', 'pramone.html'), lietimas = plotis < 700, be = '' } = {}) {
   const c = await b.newContext({ viewport: { width: plotis, height: aukstis }, deviceScaleFactor: dpr, hasTouch: lietimas, isMobile: lietimas, locale: 'lt-LT' }), p = await c.newPage();
   p.klaidos = []; p.on('console', (m) => { if (m.type() === 'error' || (m.type() === 'warning' && !/GPU stall|GL Driver|swiftshader/i.test(m.text()))) p.klaidos.push(`${m.type()}: ${m.text()}`); }); p.on('pageerror', (e) => p.klaidos.push(`pageerror: ${e.message}`));
-  await p.goto(`${pathToFileURL(failas)}?kadrai=1`); await p.waitForFunction(() => window.PRAMONE, null, { timeout: 30000 }); return p;
+  await p.goto(`${pathToFileURL(failas)}?kadrai=1${be}`); await p.waitForFunction(() => window.PRAMONE, null, { timeout: 30000 }); return p;
 }
 const kad = (p, f, tik3d) => (tik3d ? p.locator('.st canvas').screenshot({ path: f }) : p.screenshot({ path: f }));
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -30,7 +30,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       if (m.klaida) { console.log(`${t.id}/${s}: KLAIDA ${m.klaida}`); process.exitCode = 1; continue; }
       console.log(`${t.id}/${s}: modelis ${m.ms.toFixed(0)} ms, 3D ${m.ms3d.toFixed(0)} ms, kvietimų ${m.kvietimai}, trikampių ${m.trikampiai}, elementų ${m.elementu}`);
       const R = !v[2] ? ['is-lauko'] : v[2] === 'visi' ? ['is-lauko', 'is-virsaus', 'pjuvis', 'aukstas', 'vidus', 'konstrukcija', 'planas'] : v[2].split(',');
-      for (const r of R) { await p.evaluate(([r, a, z]) => PRAMONE.rodyk({ vaizdas: r, aukstas: a, zona: z }), [r, o.aukstas ?? null, o.zona || null]); await p.waitForTimeout(80); const g = `${t.id}-${s}-${r}${o.vakaras ? '-vakaras' : ''}${o.aukstas ? `-${o.aukstas}` : ''}${w !== 1440 ? `-${w}` : ''}.png`; await kad(p, join(isv, g), !o.puslapis && r !== 'planas'); console.log(`  kadrai/laikini/${g}`); }
+      for (const r of R) { await p.evaluate(([r, a, z]) => PRAMONE.rodyk({ vaizdas: r, aukstas: a, zona: z }), [r, o.aukstas ?? null, o.zona || null]); await p.waitForTimeout(60); if (r !== 'planas' && !o['be-ao']) await p.evaluate(() => { const v = PRAMONE.V; if (!v.mob) { v.anim = null; v.piesk(true); clearTimeout(v.ramybe); v.grazusKadras(); } }); const g = `${t.id}-${s}-${r}${o.vakaras ? '-vakaras' : ''}${o.aukstas ? `-${o.aukstas}` : ''}${w !== 1440 ? `-${w}` : ''}.png`; await kad(p, join(isv, g), !o.puslapis && r !== 'planas'); console.log(`  kadrai/laikini/${g}`); }
     }
     if (p.klaidos.length) { console.log('KONSOLĖ:', [...new Set(p.klaidos)].slice(0, 12).join('\n')); process.exitCode = 1; }
   } finally { await b.close(); if (failas === f) (await import('node:fs')).unlinkSync(f); }

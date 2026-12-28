@@ -132,13 +132,15 @@ export function trikampiai(k) { // „ausų“ metodas, paprastam daugiakampiui
   if (ids.length === 3) out.push(ids.map((i) => k[i]));
   return out;
 }
-export function sankirtosPlotas(a, b) {
+export function sankirtosPlotas(a, b, bTrik) { // bTrik – jau suskaidytas b (kai tas pats b lyginamas daug kartų)
   const da = dezute(a), db = dezute(b);
   if (da.x1 <= db.x0 || db.x1 <= da.x0 || da.y1 <= db.y0 || db.y1 <= da.y0) return 0;
   if (isgaubtas(b)) { const r = apkarpyk(a, b); return r.length > 2 ? plotas(r) : 0; }
   if (isgaubtas(a)) { const r = apkarpyk(b, a); return r.length > 2 ? plotas(r) : 0; }
   let s = 0;
-  for (const t of trikampiai(b)) { const r = apkarpyk(a, t); if (r.length > 2) s += plotas(r); }
+  for (const t of bTrik || trikampiai(b)) {
+    if (Math.max(t[0][0], t[1][0], t[2][0]) <= da.x0 || Math.min(t[0][0], t[1][0], t[2][0]) >= da.x1 || Math.max(t[0][1], t[1][1], t[2][1]) <= da.y0 || Math.min(t[0][1], t[1][1], t[2][1]) >= da.y1) continue;
+    const r = apkarpyk(a, t); if (r.length > 2) s += plotas(r); }
   return s;
 }
 export function atitraukta(k, d) { // d > 0 – į vidų
