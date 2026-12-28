@@ -3606,10 +3606,10 @@ vec3 NamasAgX( vec3 color ) {
           gmin = Math.min(gmin, gy);
         }
         const piles = !hasBase && p.exterior.foundation === 'PAM-03';
-        const yBot = hasBase ? TERRAIN_Y - 0.05 : piles ? -0.3 : Math.min(TERRAIN_Y, gmin) - 0.05;
+        const yBot = hasBase ? TERRAIN_Y - 0.055 : piles ? -0.3 : Math.min(TERRAIN_Y, gmin) - 0.055; // 5 mm žemiau grindų plokštės apačios – plokštumos nesutampa (BAIGTA 10)
         const tp = hasBase ? t / 2 + 0.8 : t / 2; // Kokybė 10: su rūsiu cokolis 8 mm storesnis už rūsio sieną ir fasadą (kitaip plokštumos sutampa)
         // KRITIKAS K3: vidinė cokolio plokštuma – sienos viduje (t/2 − 1), ne 8 mm prieš rūsio sienos apdailą (buvo plika betono juosta po rūsio lubomis)
-        const tIn = hasBase ? t / 2 - 1 : t / 2, tLo = outSg > 0 ? -tIn : -tp, tHi = outSg > 0 ? tp : tIn;
+        const tIn = hasBase ? t / 2 - 1 : t / 2 - 0.3, tLo = outSg > 0 ? -tIn : -tp, tHi = outSg > 0 ? tp : tIn;
         // KRITIKAS K4: vidinė cokolio pusė nuleistame garaže (grindys < 0) – kambario sienos apdaila, ne pliki blokeliai
         let inLow = null; // vidinė pusė: patalpa išilgai sienos (ne tik viduryje – garažo ir namo siena gali būti viena)
         if (N.Arch && N.Arch.floorOff) for (let k = 1; k < 8 && !inLow; k++) { const q = [w.a[0] + u[0] * Lw * k / 8 - n[0] * outSg * off, w.a[1] + u[1] * Lw * k / 8 - n[1] * outSg * off], rr = roomAt(rooms, q); if (rr && N.Arch.floorOff(p, rr) < 0) inLow = rr; }
@@ -3649,7 +3649,7 @@ vec3 NamasAgX( vec3 color ) {
         });
         else {
           let sA = pS0, first = true;
-          gcut.forEach((c) => { if (c.s0 < sA) return; pbox(sA, c.s0, -0.0, first ? (e0 > 0 ? null : pl) : pl, pl); if (c.none) { /* konsolė – be cokolio */ } else if (c.bot != null) pbox(c.s0, c.s1, -0.0, pl, pl, c.bot); else pbox(c.s0, c.s1, M(c.d), null, null); sA = c.s1; first = false; });
+          gcut.forEach((c) => { if (c.s0 < sA) return; pbox(sA, c.s0, -0.0, first ? (e0 > 0 ? null : pl) : pl, pl); if (c.none) { /* konsolė – be cokolio */ } else if (c.bot != null) pbox(c.s0, c.s1, -0.0, pl, pl, c.bot); else pbox(c.s0, c.s1, M(c.d) - 0.004, null, null); sA = c.s1; first = false; });
           pbox(sA, pS1, -0.0, pl, e1 > 0 ? null : pl);
         }
         if (piles && !pileCtx) pileCtx = { pm }; // poliai – po ciklo, pagal N.Core.piles (S5)
@@ -4423,7 +4423,7 @@ vec3 NamasAgX( vec3 color ) {
       const ex = 0.008 + rank * 0.004, y1 = M(top(b.level)) + 0.004 + rank * 0.004;
       // APDAILA (kritika S36): plieninė sija po lubomis – aptaisyta GK (2 × 12,5 mm) ir nudažyta (balta), ne plika plieninė; klijuota mediena lieka matoma
       const clad = R.mat !== 'glulam', cx = clad ? 0.05 : 0;
-      add(new T.BoxGeometry(M(L), h + ex + cx, w + cx), R.mat === 'glulam' ? wood : gkClad, M((b.a[0] + b.b[0]) / 2), y1 - (h + ex + cx) / 2 + (clad ? 0.004 : 0), M((b.a[1] + b.b[1]) / 2), Math.atan2(-u[1], u[0]),
+      add(new T.BoxGeometry(M(L) - 0.006, h + ex + cx, w + cx), R.mat === 'glulam' ? wood : gkClad, M((b.a[0] + b.b[0]) / 2), y1 - (h + ex + cx) / 2 + (clad ? 0.004 : 0), M((b.a[1] + b.b[1]) / 2), Math.atan2(-u[1], u[0]),
         { stage: 'shell', level: b.level, part: 'beam', clad, pick: { kind: 'support', id: b.id } });
       nb++;
     });
@@ -4885,17 +4885,19 @@ vec3 NamasAgX( vec3 color ) {
             if (ot <= fo + 1 || ob >= -1) return null; // anga visa virš juostos arba visa po ja
             return { s0: s - o.w / 2 - 2, s1: s + o.w / 2 + 2, ob: Math.max(fo, ob), ot: Math.min(0, ot) };
           }).filter(Boolean)).sort((x, y) => x.s0 - y.s0);
-          let s0 = -10;
-          const piece = (e0, e1, y0, y1) => { if (e1 - e0 > 2 && y1 - y0 > 2) box([a[0] + ux[0] * (e0 + e1) / 2, a[1] + ux[1] * (e0 + e1) / 2], ux, e1 - e0, y1 - y0, 20, y0, wm, pick).userData.part = 'splitband'; };
-          cols.forEach((c) => { const c0 = Math.max(c.s0, s0), c1 = Math.min(c.s1, L + 10); piece(s0, Math.min(c0, L + 10), fo, 0); if (c1 > c0) { piece(c0, c1, fo, c.ob); piece(c0, c1, c.ot, 0); } s0 = Math.max(s0, c1); });
-          piece(s0, L + 10, fo, 0);
+          // e1228 (BAIGTA 10): juostos viršus ir apačia 6–10 mm žemiau grindų ir pakopų (grindų storyje), galai 3 mm trumpesni už gretimos juostos šoną – niekas nemirga toje pačioje plokštumoje
+          const dT = 0.6 + (i % 3) * 0.2, eL = L + 9.7;
+          let s0 = -9.7;
+          const piece = (e0, e1, y0, y1) => { if (e1 - e0 > 2 && y1 - y0 > 2) box([a[0] + ux[0] * (e0 + e1) / 2, a[1] + ux[1] * (e0 + e1) / 2], ux, e1 - e0, y1 - y0 - (y1 === 0 ? dT : 0) + (y0 === fo ? dT : 0), 20, y0 - (y0 === fo ? dT : 0), wm, pick).userData.part = 'splitband'; };
+          cols.forEach((c) => { const c0 = Math.max(c.s0, s0), c1 = Math.min(c.s1, eL); piece(s0, Math.min(c0, eL), fo, 0); if (c1 > c0) { piece(c0, c1, fo, c.ob); piece(c0, c1, c.ot, 0); } s0 = Math.max(s0, c1); });
+          piece(s0, eL, fo, 0);
         });
       }
     });
     A.flights(p, li).forEach((f) => {
       const hr = f.hiRoom || f.loRoom, mat = matOf(hr ? floorMatId(hr) : 'fl-oak-natural'), pick = f.loRoom ? { kind: 'room', id: f.loRoom.id } : null;
       const at = (ac) => [f.c[0] + f.n[0] * ac, f.c[1] + f.n[1] * ac];
-      box(at(0), f.u, f.w, f.hi - f.lo, f.t, f.lo, mat, pick); // slenkstis sienos storyje
+      box(at(0), f.u, f.w, f.hi - f.lo - 0.3, f.t, f.lo, mat, pick); // slenkstis sienos storyje (3 mm žemiau aukštesnio lygio grindų – nemirga)
       for (let k = 0; k < f.steps; k++) {
         const top = f.hi - k * f.rise;
         box(at(f.t / 2 + (k + 0.5) * f.tread), f.u, f.w, top - f.lo, f.tread, f.lo, mat, pick);
@@ -5354,7 +5356,7 @@ function isoMetal(color, o) {
     // vidus: priekinės sienos vidinė pusė ir šviesos šachta iki kambario lubų
     const wi = plain('#f3f2ee', { roughness: 0.9 });
     const im = { stage: 'interior', level: top, part: 'finish', shadow: false };
-    const d = 0.14;
+    const d = 0.143; // e1228: 3 mm prieš mūro sienos vidinę plokštumą – nemirga
     const iface = (e0, e1, y0, y1) => { if (e1 - e0 > 0.005 && y1 - y0 > 0.005) b.poly(im, wi, [wpt(e1, d, y0), wpt(e0, d, y0), wpt(e0, d, y1), wpt(e1, d, y1)], inn); };
     const yIn = yf0 - job.thick;
     iface(-W / 2, W / 2, yIn, wy0);
@@ -8743,7 +8745,8 @@ function isoMetal(color, o) {
       const y = (i + 1) * r;
       const tg = new T.Group();
       const len = turn ? fw : go + 0.03;
-      bx(tg, tm, -fw / 2, -0.045, -len / 2, fw / 2, 0, len / 2);
+      const tw = def.stairs === 'straight' || def.stairs === 'U' ? fw / 2 - 0.006 : fw / 2; // e1228: tiesių laiptų pakopos galas 3 mm už šoninės sijos, sija 3 mm už angos krašto – plokštumos nesutampa
+      bx(tg, tm, -tw, -0.045, -len / 2, tw, 0, len / 2);
       if (!turn) bx(tg, sm, -fw / 2 + 0.01, -r, len / 2 - 0.03, fw / 2 - 0.01, -0.045, len / 2 - 0.01);
       tg.position.set(turn ? (A0.p[0] + A1.p[0]) / 2 + (A0.dir[0] - A1.dir[0]) * 0 : mid.p[0], y, turn ? (A0.p[1] + A1.p[1]) / 2 : mid.p[1]);
       if (turn) { const c = segs.find((sg, k) => k > 0 && Math.abs(G.dist(sg.a, mid.p)) < fw); tg.position.set(c ? c.a[0] : mid.p[0], y, c ? c.a[1] : mid.p[1]); }
@@ -8766,7 +8769,7 @@ function isoMetal(color, o) {
       const Lr = Math.hypot(d, rise);
       for (const sx of [-1, 1]) {
         const o = bx(g, sm, -0.025, -0.15, -Lr / 2, 0.025, 0.05, Lr / 2);
-        o.position.set(sx * (w / 2 - 0.025), rise / 2, 0);
+        o.position.set(sx * (w / 2 - 0.028), rise / 2, 0);
         o.rotation.x = Math.atan2(rise, d);
       }
       for (const [id, sx] of [['left', -1], ['right', 1]]) {
@@ -25189,7 +25192,7 @@ void main() {
     const g = new T.Group(), n = S.n, ang = -Math.atan2(n[1], n[0]);
     const box = (d0, d1, topZ, mm) => { // d0..d1 – atstumas nuo sienos išorės į lauką (cm); topZ cm
       const cx = S.x + n[0] * (S.t + (d0 + d1) / 2), cy = S.y + n[1] * (S.t + (d0 + d1) / 2), gz = Math.min(ground(p, cx, cy), topZ - 5);
-      const me = new T.Mesh(new T.BoxGeometry(M(d1 - d0), M(topZ - gz) + 0.05, M(S.w)), mm);
+      const me = new T.Mesh(new T.BoxGeometry(M(d1 - d0), M(topZ - gz) + 0.05, M(S.w) - 0.008), mm); // e1228: 4 mm siauresni – šonas nesutampa su terasos ar fasado plokštuma
       me.position.set(M(cx), M((topZ + gz) / 2) - 0.025, M(cy)); me.rotation.y = ang;
       me.castShadow = true; me.receiveShadow = true; me.userData.disposable = true;
       g.add(me);
@@ -28674,7 +28677,7 @@ void main() {
     const R = env.route;
     if (R && R.length >= 2) {
       const a = new Acc();
-      kerbAlong(k, a, p, R, [-62, 62], 6, 0.06, blocked, false);
+      kerbAlong(k, a, p, R, [-62, 62], 6, 0.063, blocked, false);
       view.detail.kerbs += a.idx.length / 6;
       add(a, kerbMat, 'med', 'det-kerb', false);
     }
@@ -28682,7 +28685,7 @@ void main() {
     const drv = (p.rooms || []).find((r) => r.type === 'driveway' && (r.level || 0) === 0 && r.pts && r.pts.length >= 3);
     if (drv) {
       const a = new Acc();
-      kerbAlong(k, a, p, drv.pts, [0], 8, 0.05, null, true, (m) => nearPoly(poly, m, 45) || houses.some((hp) => nearPoly(hp, m, 50)));
+      kerbAlong(k, a, p, drv.pts, [0], 8, 0.053, null, true, (m) => nearPoly(poly, m, 45) || houses.some((hp) => nearPoly(hp, m, 50)));
       view.detail.kerbs += a.idx.length / 6;
       add(a, M_('kerb2', () => k.tm({ tex: 'concrete', color: '#8f8b84', id: 'det-kerb2' }, false, '#8f8b84')), 'med', 'det-kerb', false);
     }

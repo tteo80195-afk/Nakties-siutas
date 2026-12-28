@@ -581,7 +581,7 @@
     const g = new T.Group(), n = S.n, ang = -Math.atan2(n[1], n[0]);
     const box = (d0, d1, topZ, mm) => { // d0..d1 – atstumas nuo sienos išorės į lauką (cm); topZ cm
       const cx = S.x + n[0] * (S.t + (d0 + d1) / 2), cy = S.y + n[1] * (S.t + (d0 + d1) / 2), gz = Math.min(ground(p, cx, cy), topZ - 5);
-      const me = new T.Mesh(new T.BoxGeometry(M(d1 - d0), M(topZ - gz) + 0.05, M(S.w)), mm);
+      const me = new T.Mesh(new T.BoxGeometry(M(d1 - d0), M(topZ - gz) + 0.05, M(S.w) - 0.008), mm); // e1228: 4 mm siauresni – šonas nesutampa su terasos ar fasado plokštuma
       me.position.set(M(cx), M((topZ + gz) / 2) - 0.025, M(cy)); me.rotation.y = ang;
       me.castShadow = true; me.receiveShadow = true; me.userData.disposable = true;
       g.add(me);

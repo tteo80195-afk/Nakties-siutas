@@ -80,7 +80,7 @@
     const R = env.route;
     if (R && R.length >= 2) {
       const a = new Acc();
-      kerbAlong(k, a, p, R, [-62, 62], 6, 0.06, blocked, false);
+      kerbAlong(k, a, p, R, [-62, 62], 6, 0.063, blocked, false);
       view.detail.kerbs += a.idx.length / 6;
       add(a, kerbMat, 'med', 'det-kerb', false);
     }
@@ -88,7 +88,7 @@
     const drv = (p.rooms || []).find((r) => r.type === 'driveway' && (r.level || 0) === 0 && r.pts && r.pts.length >= 3);
     if (drv) {
       const a = new Acc();
-      kerbAlong(k, a, p, drv.pts, [0], 8, 0.05, null, true, (m) => nearPoly(poly, m, 45) || houses.some((hp) => nearPoly(hp, m, 50)));
+      kerbAlong(k, a, p, drv.pts, [0], 8, 0.053, null, true, (m) => nearPoly(poly, m, 45) || houses.some((hp) => nearPoly(hp, m, 50)));
       view.detail.kerbs += a.idx.length / 6;
       add(a, M_('kerb2', () => k.tm({ tex: 'concrete', color: '#8f8b84', id: 'det-kerb2' }, false, '#8f8b84')), 'med', 'det-kerb', false);
     }
