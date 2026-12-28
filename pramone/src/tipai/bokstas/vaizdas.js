@@ -11,6 +11,14 @@ export function dirbtuve(T, M) {
 }
 export default (B) => {
   const T = B.THREE, mod = (id, f) => B.registruokModeli(id, (el, M) => { const w = dirbtuve(T, M), [x, z, y] = el.dydis; f({ ...w, x, y, z, m: el.medz, v: el.meta?.vaizdui || {}, el }); return w.g; });
+  // --- laikančios sienos ir perdangos su vidaus apdaila (kaina – pagal patalpas, kiekiai – pagal patį elementą) ---
+  // laikančios sienos: medžiaga betonas ar silikatas (skaičiavimams), išvaizda – glaistyta ir dažyta
+  for (const id of ['gelzbetonis-C30-dazytas', 'gelzbetonis-C40-dazytas', 'gelzbetonis-C50-dazytas', 'silikatas-dazytas']) B.registruokMedziaga(id, { spalva: '#eeece6', siurkstumas: 0.92 });
+  B.registruokModeli('perdanga-dazyta', (el, M) => {
+    const g = new T.Group(), f = (k) => k.map((p) => new T.Vector2(p[0], p[1])), sh = new T.Shape(f(el.kontura)); for (const h of el.skyles || []) sh.holes.push(new T.Path(f(h)));
+    const pl = (y, t, medz) => g.add(new T.Mesh(new T.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false, curveSegments: 1 }).rotateX(Math.PI / 2).translate(0, y + t, 0), M(medz)));
+    pl(0.01, el.storis - 0.01, el.medz); pl(0, 0.01, 'gipsas'); return g;
+  });
   // --- laiptinė: įėjimas ir aukšto aikštelė ties −z, tarpinės aikštelės ties +z ---
   mod('laiptine', ({ d, s, x, y, z, m, v }) => {
     const n = v.marsai || 2, k = v.marse || 9, w = v.plotis || 1.2, a = v.aikstele || w, r = y / (n * k), z0 = -z / 2 + a, z1 = z / 2 - a, gy = (z1 - z0) / Math.max(1, k - 1), cx = (x - w) / 2, gal = v.galas || 0;
