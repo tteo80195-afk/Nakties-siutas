@@ -1,4 +1,4 @@
-# BRANDUOLYS – galutinė būsena 2026-12-28 16:33 UTC
+# BRANDUOLYS – galutinė būsena 2026-12-28 16:37 UTC
 - **Privatus artefaktas „Pramoniniai pastatai“:** https://claude.ai/artifact/5umDW7TYkfpuMRuS1vjqmJ – sukurtas 16:11, matomas tik savininkui, matomumas nekeistas. Kodas `7cadae76`; failo sha256 `76c6392b…` artefakte ir `dist/` sutampa.
 - **Patikra po įkėlimo** (tas pats failas claude.ai žiūryklės emuliatoriuje; prisijungęs prie paties puslapio nebuvau):
   - konsolės klaidų 0, 3D rodomas;
@@ -18,3 +18,4 @@
 - **Liko:** dalis šablonų atsidaro su įspėjimais (`zinios-11.md` 3: bokštai, futuristiniai – po pataisų neperskaičiuota); „Butų bokšto“ 1 aukšto grindys vakare tamsokos; didžioji kainos dalis – prielaidos (pirtyje 74 %, `zinios-11.md` 5).
 - → ZINIOS: galutinė patikra 15:55 daryta ant `a6b5b64` (13:55), nes nebuvo paimtas naujas `kurimas`. Jos 1, 2 ir 4 punktai `7cadae76` versijoje jau taisyti – atsakymą „ar rodyčiau klientui“ reikia pakartoti.
 - **Nesulieta (įkelta po 16:08, artefakte nėra), pirmas darbas tęsiant:** PIRTYS `64035c66` (statramstis duryse), STATYB `6a2ad700`, `b8d6a704`, `d1ae2ae2` (viešbučio numerių šildymas, sumų patikra); ATEITIES, BOKŠTŲ ir HANGARŲ kryžminių patikrų radiniai. Iki 16:30 viso testų paketo joms leisti nebespėta.
+- **Žinoma klaida ARTEFAKTE (`7cadae76`), `kurimas` šakoje jau ištaisyta** (rado HANGARAI): 7 iš 8 hangarų plane „iš viso“ įskaičiuoja kiemo rampas (sandėlis 123,44 m, tikra – 109,14 m); „Kvartalo su kiemu“ 1 aukšto plane kieme rašoma „Rūsys – 2,80 m žemiau“; pločio matmuo gula ant terasų vardų. Testas – `src/vaizdas/planas-matmenys.test.js`. Leisti tik paliesti testai (žali), ne visas paketas. Artefaktas neatnaujintas – laukiama savininko atsakymo.
