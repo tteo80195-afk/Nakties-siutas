@@ -101,8 +101,9 @@ export const elementoCentras = (el) => {
 // Kurios elemento kopijos stovi šiame aukšte (tipiniai aukštai dažnai kartojami per dz) → [[nr, [dx,dy,dz,kampas]]…]
 export function kopijosAukste(m, el, f) {
   const k = el.kartoti;
-  if (!k || !k.some((q) => q[2])) return aukstoRaktas(m, el.aukstas) === f ? (k || [[0, 0, 0, 0]]).map((q, i) => [i, q]) : [];
+  if (el.aukstas != null && (!k || !k.some((q) => q[2]))) return aukstoRaktas(m, el.aukstas) === f ? (k || [[0, 0, 0, 0]]).map((q, i) => [i, q]) : [];
   const z = el.kelias ? Math.min(...el.kelias.map((p) => p[2])) : el.pos?.[2] ?? 0, out = [];
-  for (let i = 0; i < k.length; i++) { const zz = z + (k[i][2] || 0); if (zz >= f.z - 0.4 && zz < f.z + f.h - 0.4) out.push([i, k[i]]); }
+  const kk = k || [[0, 0, 0, 0]]; // be `aukstas` – pagal aukštį z
+  for (let i = 0; i < kk.length; i++) { const zz = z + (kk[i][2] || 0); if (zz >= f.z - 0.4 && zz < f.z + f.h - 0.4) out.push([i, kk[i]]); }
   return out;
 }

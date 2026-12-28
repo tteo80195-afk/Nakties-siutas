@@ -10,8 +10,8 @@ import { statyk, modelioDezute } from './statinys.js';
 import { ismesk, elementasPagalPataikyma } from './surinktuvas.js';
 import { aplinkaPagal } from './registrai.js';
 import { sukurkSklypa } from './sklypas.js';
-import { aukstoRaktas } from '../branduolys/modelis.js';
-import { centras, plotas, sukimas } from '../branduolys/geom.js';
+import { aukstoRaktas, kopijosAukste } from '../branduolys/modelis.js';
+import { atstumasIkiKrasto, viduje, centras, plotas, sukimas } from '../branduolys/geom.js';
 
 export const REZIMAI = [
   { id: 'is-lauko', pav: 'Iš lauko' }, { id: 'is-virsaus', pav: 'Iš viršaus' }, { id: 'pjuvis', pav: 'Pjūvis' },
@@ -19,7 +19,7 @@ export const REZIMAI = [
 ];
 const DANGUS = {
   diena: { virsus: '#6fa3d2', vid: '#bcd5e6', horiz: '#f1f3ef', zeme: '#c9c6b8', saule: '#fff0d8', sStipris: 3.4, sKrypt: [-0.62, 0.68, 0.5], eksp: 1.0, aplink: 0.95, migla: '#e4ebeb' },
-  vakaras: { virsus: '#22365a', vid: '#6a7ca3', horiz: '#e3b79c', zeme: '#4a4d57', saule: '#ffc49a', sStipris: 0.7, sKrypt: [-0.85, 0.26, 0.45], eksp: 1.25, aplink: 0.8, migla: '#a3979f' },
+  vakaras: { virsus: '#22365a', vid: '#6a7ca3', horiz: '#e3b79c', zeme: '#4a4d57', saule: '#ffc49a', sStipris: 0.7, sKrypt: [-0.85, 0.26, 0.45], eksp: 1.25, aplink: 0.8, migla: '#8a6a62' },
 };
 
 const TOLI = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e5);
@@ -206,8 +206,15 @@ export class Vaizdas {
     if (z) f = aukstoRaktas(m, z.aukstas) || f;
     const c = p.taskas || (z ? centras(z.kontura) : centras(f.kontura)), k = z?.kontura || f.kontura; let g = null, gi = 0;
     for (const w of k) { const L = Math.hypot(w[0] - c[0], w[1] - c[1]); if (L > gi) { gi = L; g = w; } }
+    // mažoje patalpoje stovima prie durų (ten laisva), didelėje – toliausiame kampe
+    const du = !p.taskas && z && plotas(k) < 150 ? this.durysPrie(m, f, k) : null; if (du) { const L = Math.hypot(c[0] - du[0], c[1] - du[1]) || 1, q = Math.min(0.75, L * 0.6), t = [du[0] + ((c[0] - du[0]) / L) * q, du[1] + ((c[1] - du[1]) / L) * q]; if (viduje(t, k)) g = [c[0] + (t[0] - c[0]) / 0.72, c[1] + (t[1] - c[1]) / 0.72]; }
     const pr = p.taskas ? c : [c[0] + (g[0] - c[0]) * 0.72, c[1] + (g[1] - c[1]) * 0.72], v3 = new THREE.Vector3(pr[0], f.z + 1.62, pr[1]).applyMatrix4(a.g.matrixWorld), cv = new THREE.Vector3(c[0], f.z + 1.62, c[1]).applyMatrix4(a.g.matrixWorld);
     this.vZ = v3.y; return { taskas: v3, kryptis: p.kryptis ?? Math.atan2(cv.x - v3.x, -(cv.z - v3.z)) };
+  }
+  durysPrie(m, f, k) { // toliausios nuo centro durys ant patalpos krašto
+    const c = centras(k); let ger = null, L = 0;
+    for (const e of m.elementai) if (e.rusis === 'durys' && e.pos) for (const [, [dx = 0, dy = 0]] of kopijosAukste(m, e, f)) { const q = [e.pos[0] + dx, e.pos[1] + dy], a = Math.hypot(q[0] - c[0], q[1] - c[1]); if (a > L && atstumasIkiKrasto(q, k) < 0.35) { L = a; ger = q; } }
+    return ger;
   }
   ziurek() { const { h, v } = this.ziur; this.kam.lookAt(this.kam.position.x + Math.sin(h) * Math.cos(v), this.kam.position.y + Math.sin(v), this.kam.position.z - Math.cos(h) * Math.cos(v)); }
   zingsnis(t) {
