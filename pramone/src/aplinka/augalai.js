@@ -2,14 +2,17 @@
 export const rnd = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
 export class Rinkinys {
-  constructor() { this.p = []; this.n = []; this.uv = []; this.c = []; }
-  tri(a, b, c, na, nb, nc, sp) {
+  constructor() { this.p = []; this.n = []; this.uv = []; }
+  tri(a, b, c, na, nb, nc, sp, uv) {
+    const uw = uv || [0, 0, 1, 0, 0.5, 1]; let sukta = false;
     // apsukimas pagal normalę – kad vienpusė medžiaga niekada nerodytų „vidaus“
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], m = [na[0] + nb[0] + nc[0], na[1] + nb[1] + nc[1], na[2] + nb[2] + nc[2]];
-    if ((u[1] * v[2] - u[2] * v[1]) * m[0] + (u[2] * v[0] - u[0] * v[2]) * m[1] + (u[0] * v[1] - u[1] * v[0]) * m[2] < 0) { [b, c] = [c, b]; [nb, nc] = [nc, nb]; } this.p.push(...a, ...b, ...c); this.n.push(...na, ...nb, ...nc); this.uv.push(0, 0, 1, 0, 0.5, 1); if (sp) this.c.push(...sp, ...sp, ...sp); }
+    if ((u[1] * v[2] - u[2] * v[1]) * m[0] + (u[2] * v[0] - u[0] * v[2]) * m[1] + (u[0] * v[1] - u[1] * v[0]) * m[2] < 0) { [b, c] = [c, b]; [nb, nc] = [nc, nb]; sukta = true; } this.p.push(...a, ...b, ...c); this.n.push(...na, ...nb, ...nc); 
+    // spalva koduojama uv (branduolys sujungdamas palieka tik position, normal, uv): x = raudona 0…255 + žalia 0…1, y = mėlyna
+    if (sp) { const g = sp.map((x) => Math.pow(Math.min(1, Math.max(0, x)), 1 / 2.2)), x = Math.round(g[0] * 255) + 0.01 + 0.98 * g[1]; this.uv.push(x, g[2], x, g[2], x, g[2]); }
+    else this.uv.push(uw[0], uw[1], ...(sukta ? [uw[4], uw[5], uw[2], uw[3]] : [uw[2], uw[3], uw[4], uw[5]])); }
   geometrija(THREE) {
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
-    if (this.c.length) g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); return g;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); return g;
   }
 }
 export const vien = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
@@ -19,8 +22,8 @@ export const krz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[
 function lapas(R, c, o, r, f) {
   const k = vien([f() - 0.5, f() - 0.5, f() - 0.5]), u = vien(krz(k, vien(o))), v = vien(krz(vien(o), u)), p = f() * 0.7 - 0.35;
   const w = vien([v[0] + o[0] * p, v[1] + o[1] * p, v[2] + o[2] * p]), n = vien([o[0] + k[0] * 0.5, o[1] + 0.25 + k[1] * 0.5, o[2] + k[2] * 0.5]);
-  const a = c.map((x, i) => x + w[i] * r), b = c.map((x, i) => x - w[i] * r), e = c.map((x, i) => x + u[i] * r * 0.55), g = c.map((x, i) => x - u[i] * r * 0.55);
-  R.tri(a, g, e, n, n, n); R.tri(b, e, g, n, n, n);
+  const a = c.map((x, i) => x + w[i] * r), b = c.map((x, i) => x - w[i] * r), e = c.map((x, i) => x + u[i] * r * 0.72), g = c.map((x, i) => x - u[i] * r * 0.72);
+  R.tri(a, g, e, n, n, n, null, [2, 0, 2, 1, 3, 0]); R.tri(b, e, g, n, n, n, null, [3, 1, 3, 0, 2, 1]);
 }
 
 /** Žalios sienos kupstas vienetinėje dėžėje: x ±0,5, y 0…1, z ±0,5 (z+ – į lauką). */
@@ -41,7 +44,7 @@ export function kugis(R, a, b, ra, rb, n = 7, sp = undefined) {
  * Grąžina { kamienas, laja } – dvi geometrijos dviem medžiagoms.
  */
 export function medzioGeometrija(THREE, rusis = 'liepa', seed = 1, toli = false) {
-  const lk = toli ? 0.3 : 1.9, ld = toli ? 1.75 : 0.68; // tolimiems – mažiau, bet didesnių lapų
+  const lk = toli ? 0.13 : 0.62, ld = toli ? 2.7 : 1.32; // kiekvienas rombas – šakelė su ~9 lapeliais (iškerpa šešėliuoklė); tolimiems – mažiau, bet didesnių
   const f = rnd(seed * 977 + rusis.length), K = new Rinkinys(), L = new Rinkinys();
   const P = { liepa: { y0: 0.26, y1: 0.98, r: 0.31, n: 24, lapu: 62, d: 0.028, kup: 0.13 }, berzas: { y0: 0.24, y1: 1, r: 0.2, n: 22, lapu: 48, d: 0.022, kup: 0.1 }, pusis: { y0: 0.5, y1: 1, r: 0.27, n: 18, lapu: 64, d: 0.024, kup: 0.115 }, kolona: { y0: 0.12, y1: 1, r: 0.12, n: 22, lapu: 48, d: 0.022, kup: 0.09 }, krumas: { y0: 0.15, y1: 0.85, r: 0.5, n: 14, lapu: 46, d: 0.075, kup: 0.28 } }[rusis] || {};
   const virs = P.y0 + (P.y1 - P.y0) * 0.62, lenk = [(f() - 0.5) * 0.05, (f() - 0.5) * 0.05];

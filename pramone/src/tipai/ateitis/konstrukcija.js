@@ -3,13 +3,32 @@ export const ZYMA = 'Neperžiūrėta konstruktoriaus – tik pagalbinė priemon�
 const ap = (v, z) => Math.ceil(v / z - 1e-9) * z;
 export const PRIELAIDOS = { naudojimo: 3.0, nuolatine: 1.5, vejas: 0.8, saltinis: 'EN 1991-1-1 (biurai, B kategorija) ir supaprastintas vėjo slėgis – prielaida, tikslinama pagal vietą' }; // kN/m²
 
-export function perdangosStoris(l) { return Math.min(0.45, Math.max(0.22, ap(l / 32, 0.02))); }
-export function kolona(plotas, aukstai, st, betonas = aukstai > 25 ? 'C60' : aukstai > 10 ? 'C50' : 'C40') {
-  const g = 25 * st + PRIELAIDOS.nuolatine, q = PRIELAIDOS.naudojimo, N = plotas * aukstai * (1.35 * g + 1.5 * 0.7 * q) * 1.08; // kN, su kolonos svoriu
-  const f = { C40: 22.7, C50: 28.3, C60: 34 }[betonas] + 8.7, A = N / (f * 1000 * 0.75), D = Math.max(0.4, ap(Math.sqrt(4 * A / Math.PI), 0.05)); // 2 % armatūros, 25 % atsarga ekscentricitetui
-  return { N: Math.round(N), D: +D.toFixed(2), betonas, isnaudojimas: +(N / (f * 1000 * Math.PI * D * D / 4)).toFixed(2) };
+/** Didžiausias atstumas nuo plokštės taško iki artimiausios atramos: kolonos taško arba branduolio kontūro. */
+export function didziausiasNuotolis(kont, skyles, kolonos, branduoliai) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of kont) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const st = Math.max(0.5, Math.sqrt((x1 - x0) * (y1 - y0) / 900)), vid = (x, y, k) => { let r = false; for (let i = 0, j = k.length - 1; i < k.length; j = i++) if (k[i][1] > y !== k[j][1] > y && x < (k[j][0] - k[i][0]) * (y - k[i][1]) / (k[j][1] - k[i][1]) + k[i][0]) r = !r; return r; };
+  let m = 0; for (let x = x0 + st / 2; x < x1; x += st) for (let y = y0 + st / 2; y < y1; y += st) { if (!vid(x, y, kont) || skyles.some((k) => vid(x, y, k)) || branduoliai.some((k) => vid(x, y, k))) continue; let d = 1e9; for (const q of kolonos) d = Math.min(d, Math.hypot(q[0] - x, q[1] - y));
+    for (const k of branduoliai) for (let i = 0; i < k.length; i++) { const a = k[i], b = k[(i + 1) % k.length], ex = b[0] - a[0], ey = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey || 1))); d = Math.min(d, Math.hypot(x - a[0] - t * ex, y - a[1] - t * ey)); } if (d < 1e8 && d > m) m = d; }
+  return m + st * 0.35;
 }
-export function branduolioSiena(aukstai) { return Math.max(0.25, ap(0.2 + aukstai * 0.0085, 0.05)); }
+/** Įtemptosios monolitinės perdangos storis: L/d ≤ 40, L = √2 · didžiausias atstumas iki atramos (kaip konstrukcijų patikroje). */
+export function perdangosStoris(nuotolis) { return +Math.min(0.5, Math.max(0.22, ap(nuotolis * Math.SQRT2 / 40 + 0.035, 0.02))).toFixed(2); }
+export function kolona(plotas, aukstai, st, betonas = aukstai > 25 ? 'C60' : aukstai > 10 ? 'C50' : 'C40') {
+  const g = 25 * st + PRIELAIDOS.nuolatine + 0.8, q = PRIELAIDOS.naudojimo, fcd = { C40: 26.7, C50: 33.3, C60: 40 }[betonas], N = plotas * (aukstai + 0.6) * (1.35 * g + 1.3 * 0.72 * q) * 1.08; // kN, su kolonos svoriu; 0,6 – stogo danga ir sniegas
+  let D = 0.4, R = 0; for (; D < 2.2; D += 0.05) { const e = Math.max(D / 30, 0.02), Fi = Math.max(0.05, Math.min(1.14 * (1 - 2 * e / D) - 0.08 / D, 1 - 2 * e / D)); R = Fi * Math.PI * D * D / 4 * (fcd + 0.02 * 435) * 1000; if (R >= N * 1.03) break; }
+  return { N: Math.round(N), D: +D.toFixed(2), betonas, isnaudojimas: +(N / R).toFixed(2) };
+}
+/**
+ * Branduolio sienos storis: didžiausias iš minimalaus, vėjo įlinkio H/500 ir bendro stabilumo FEd/FB ≤ 0,33 (EN 1992-1-1 5.8.3.3).
+ * ca, cb – pusmatmenys, brS – branduolių skaičius, plotas – visų aukštų plotas, B – [plotis x kryptimi, y kryptimi], kuriuos spaudžia vėjas.
+ */
+export function branduolioSiena(n, o) {
+  const min = +Math.max(0.25, ap(0.22 + n * 0.0095, 0.05)).toFixed(2); if (!o || (n < 25 && o.H / Math.max(1, Math.min(...o.B)) <= 4)) return min;
+  const { ca, cb, gilus, H, plotas, B, brS = 1 } = o, E = 37e6, N = plotas * 17.5 * 1.33, q = 1.15 * 1.65;
+  for (let t = min; t < 1.1; t = +(t + 0.05).toFixed(2)) { const tv = Math.min(t, 0.45), h = (a, b) => (a * b ** 3 - (a - 2 * t) * (b - 2 * t) ** 3) / 12, Ix = h(2 * ca, 2 * cb) - t * 2.7 ** 3 / 12 + (gilus ? 2 * (2 * ca) * tv * (3.75 - tv / 2) ** 2 : 0), Iy = h(2 * cb, 2 * ca) - 2.7 * t * ca * ca + (gilus ? 2 * tv * (2 * ca) ** 3 / 12 : 0);
+    const tinka = [[Iy, B[1]], [Ix, B[0]]].every(([I, b]) => { const EI = E * I * brS, u1 = q * b * H ** 4 * 0.85 / (8 * EI * 0.49) / (H / 500), u2 = N / (10 * 0.31 * n / (n + 1.6) * (EI / 1.2) / (H * H)) / 0.33; return u1 < 0.95 && u2 < 0.95; }); if (tinka) return t; }
+  return 1.1;
+}
 /** Vėjo įlinkis viršuje: gembė su branduolio ir (jei yra) santvarinės odos standumu. */
 export function vejas({ H, plotis, branduolys: [bx, by], t, santvara, R }) {
   const E = 33e6, I = (a, b) => (a * b ** 3 - (a - 2 * t) * (b - 2 * t) ** 3) / 12, Ib = Math.min(I(bx, by), I(by, bx)) * 0.7;
