@@ -31,6 +31,7 @@ export function sutvarkyk(param) {
   } else {
     if (p.medziaga === 'klijuota') p.medziaga = 'plienas';
     const riba = Math.max(1, Math.floor(180 / p.tarpatramis)); if (p.navos > riba) keisk('navos', riba, 'Bendras plotis ribojamas iki 180 m');
+    if (p.paskirtis === 'sportas' && p.ilgis > 100) { const k = Math.max(1, Math.floor(100 / p.tarpatramis)); if (p.navos > k) keisk('navos', k, 'Žiūrovų salės viduryje kelias iki išėjimo viršytų 55 m'); }
     if (p.stogas === 'vienslaitis' && (p.karkasas !== 'reminis' || p.navos > 1 || p.tarpatramis > 36)) { if (p.karkasas === 'reminis') keisk('stogas', 'dvislaitis', 'Vienšlaitis stogas – tik vienam rėmui iki 36 m'); else p.stogas = 'dvislaitis'; }
     if (p.stogas === 'vienslaitis' && p.nuolydis > 10) keisk('nuolydis', 10, 'Vienšlaičio stogo nuolydis iki 10 %');
     if (p.karkasas === 'santvarinis' && p.nuolydis > 12) keisk('nuolydis', 12, 'Santvaros viršutinės juostos nuolydis iki 12 %');
@@ -46,7 +47,8 @@ export function sutvarkyk(param) {
     const L = p.priestatoVieta === 'galas' ? B : p.ilgis, telpa = Math.floor(L);
     if (p.priestatoVieta === 'galas' && p.vartuPuse === 'abu') keisk('vartuPuse', 'galas', 'Kitame gale stovi biurų priestatas');
     if (arka && telpa * 0.7 < 15) keisk('priestatas', 0, 'Arkos gale priestatas netelpa');
-    else { const mx = arka ? Math.floor(telpa * 0.7) : telpa; if (p.priestatoIlgis > mx) { if (mx < 15) keisk('priestatas', 0, 'Priestatas netelpa prie sienos'); else keisk('priestatoIlgis', mx, 'Priestatas negali būti ilgesnis už sieną'); } }
+    else { const mx = arka ? Math.floor(telpa * 0.7) : telpa; if (p.priestatoIlgis > mx) { if (mx < 15) keisk('priestatas', 0, 'Priestatas netelpa prie sienos'); else keisk('priestatoIlgis', mx, 'Priestatas negali būti ilgesnis už sieną'); }
+      if (p.priestatas > 1 && p.priestatoIlgis < 18) { if (mx >= 18) keisk('priestatoIlgis', 18, 'Kelių aukštų priestatui reikia dviejų laiptinių'); else keisk('priestatas', 1, 'Dvi laiptinės prie šios sienos netelpa, todėl priestatas vieno aukšto'); } }
     const kar = arka ? aukstisTies(rema({ karkasas: 'arkinis', medziaga: p.medziaga, tarpatramis: p.tarpatramis, navos: 1, aukstis: p.aukstis, zingsnis: st, sniegas: p.sniegas, vejas: p.vejas }).asis, p.priestatoIlgis / 2 + 0.5) : p.aukstis + 0.6;
     const ra = Math.max(arka ? 0 : 1, Math.floor((kar - 0.3) / AUKSTAS_BIURO));
     if (p.priestatas > ra) keisk('priestatas', ra, 'Priestatas neturi būti aukštesnis už salės karnizą');

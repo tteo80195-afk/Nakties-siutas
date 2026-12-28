@@ -55,3 +55,10 @@ test('pamatų padai: skaičiuotinė apkrova telpa į grunto atsparumą', () => {
     const m = T.sukurk(p); for (const e of m.elementai) if (e.meta?.dalis === 'padas') { const sl = e.meta.N / (e.dydis[0] * e.dydis[1]) + 15; assert.ok(sl <= m.param.gruntas + 0.5, `${m.param.paskirtis} ${m.param.tarpatramis} m: ${sl.toFixed(0)} kPa > ${m.param.gruntas}`); }
   }
 });
+
+test('kelių aukštų priestatas – visada dvi laiptinės; plati sporto salė susiaurinama', () => {
+  for (const p of [{ priestatas: 3, priestatoIlgis: 15, aukstis: 14, tarpatramis: 24, navos: 1, ilgis: 60 }, { priestatas: 2, priestatoIlgis: 15, aukstis: 11, tarpatramis: 22, navos: 1, ilgis: 71, karkasas: 'arkinis', priestatoVieta: 'galas' }, ...Array.from({ length: 120 }, (_, i) => atsitiktinis(i))]) {
+    const m = T.sukurk(p); if (m.param.priestatas > 1) assert.ok(m.branduoliai.filter((b) => b.laiptines).length >= 2, JSON.stringify(m.param));
+  }
+  const m = T.sukurk({ paskirtis: 'sportas', karkasas: 'santvarinis', tarpatramis: 56, navos: 3, ilgis: 210, aukstis: 13.5 }); assert.equal(m.param.navos, 1); assert.ok(m.pataisyta.some((q) => q.param === 'navos'));
+});
