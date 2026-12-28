@@ -45,7 +45,7 @@ export function tikrink(m) {
   /* 3. evakuacija */
   const ev = evakuacija(m), E = m.zonos.filter((z) => !z.lauke).flatMap((z) => z.durys.filter((q) => q.i === 'lauke' || Z.get(q.i)?.lauke).map((q) => ({ z, q }))), pl = E.reduce((s, e) => s + e.q.plotis, 0), reik = (n / 100) * N('pagrindinisIsejimas');
   if (E.length < 2) d('klaida', 'isejimai', `Tik ${E.length} išėjimas į lauką`); if (pl < reik) d('klaida', 'isejimu-plotis', `Išėjimų plotis ${pl.toFixed(1)} m, reikia ${reik.toFixed(1)} m (${pastaba('pagrindinisIsejimas')})`);
-  if (ev[0].m > N('kelias')) d('ispejimas', 'kelias', `Ilgiausias evakuacijos kelias ${ev[0].m.toFixed(0)} m (${ev[0].pav}) – daugiau nei ${N('kelias')} m (${pastaba('kelias')})`, ev[0].id); else d('info', 'kelias', `Ilgiausias evakuacijos kelias ${ev[0].m.toFixed(0)} m (${ev[0].pav})`, ev[0].id);
+  if (Math.round(ev[0].m * 10) / 10 > N('kelias')) d('ispejimas', 'kelias', `Ilgiausias evakuacijos kelias ${ev[0].m.toFixed(1).replace('.', ',')} m (${ev[0].pav}) – daugiau nei ${N('kelias')} m (${pastaba('kelias')})`, ev[0].id); else d('info', 'kelias', `Ilgiausias evakuacijos kelias ${ev[0].m.toFixed(0)} m (${ev[0].pav})`, ev[0].id);
   const S = Z.get('sale'); if (S && n >= N('duIsejimai') && new Set(S.durys.map((q) => q.pos.join())).size < 2) d('klaida', 'sales-isejimai', 'Salei su tiek lankytojų reikia bent dviejų išėjimų', 'sale');
   if (p.antras && m.zonos.filter((z) => z.paskirtis === 'laiptine' && z.z > 0).length < 2) d('klaida', 'laiptines', 'Antram aukštui reikia dviejų laiptinių');
 

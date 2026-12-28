@@ -113,3 +113,11 @@ test('sieniniai šviestuvai prie terasos durų: lauke, ne ant langų ir durų', 
       for (const o of ang) { const k = ((o.kampas || 0) * Math.PI) / 180, x = P[0] - o.pos[0], y = P[1] - o.pos[1]; assert.ok(Math.abs(x * Math.cos(k) + y * Math.sin(k)) > o.dydis[0] / 2 + 0.04 || Math.abs(y * Math.cos(k) - x * Math.sin(k)) > 0.6, `${s.id}: ${e.id} ant ${o.id}`); } }
   }
 });
+
+test('šablonų įspėjimai: visi lankytojai telpa, evakuacijos kelio skaičius tikrai didesnis už ribą', () => {
+  for (const s of pirtis.sablonai) for (const q of pirtis.tikrink(pirtis.sukurk(s.param))) {
+    assert.ok(q.lygis === 'info' || q.kodas !== 'talpa', `${s.id}: ${q.tekstas}`);
+    const m = q.lygis !== 'info' && q.tekstas.match(/kelias ([\d,]+) m .*daugiau nei (\d+) m/);
+    if (m) assert.ok(Number(m[1].replace(',', '.')) > Number(m[2]), `${s.id}: ${q.tekstas}`);
+  }
+});
