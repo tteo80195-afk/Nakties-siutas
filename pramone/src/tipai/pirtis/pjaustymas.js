@@ -7,7 +7,10 @@ export const stulpelis = (...y) => ({ y: y.flat().filter(Boolean) });
 const minW = (m) => m._w ?? (m._w = m.r ? m.fw || m.mw : m.x ? m.x.reduce((s, q) => s + minW(q), 0) : Math.max(...m.y.map(minW)));   // _w, _d – atmintis: mazgai po sukūrimo nekeičiami
 const minD = (m) => m._d ?? (m._d = m.r ? m.fd || m.md : m.y ? m.y.reduce((s, q) => s + minD(q), 0) : Math.max(...m.x.map(minD)));
 export { minW, minD };
-export function gylis(m, W) {
+// Atmintis pagal mazgą: dvejetainė paieška tų pačių pločių klausia daug kartų
+const atm = (vardas, fn) => (m, v) => { if (m.r) return fn(m, v); const k = Math.round(v * 1e5), M = m[vardas] || (m[vardas] = new Map()); let r = M.get(k); if (r === undefined) M.set(k, (r = fn(m, v))); return r; };
+export const gylis = atm('_g', skGylis), plotis = atm('_p', skPlotis);
+function skGylis(m, W) {
   if (W < minW(m) - 1e-6) return MAX;
   if (m.r) return m.fd || Math.max(m.md, m.p / W);
   if (m.y) return m.y.reduce((s, q) => s + gylis(q, W), 0);
@@ -15,7 +18,7 @@ export function gylis(m, W) {
   for (let i = 0; i < 16 && b - a > 0.02; i++) { const c = (a + b) / 2; if (plotis(m, c) > W + 1e-6) a = c; else b = c; }
   return b;
 }
-export function plotis(m, D) {
+function skPlotis(m, D) {
   if (D < minD(m) - 1e-6) return MAX;
   if (m.r) return m.fw || Math.max(m.mw, m.p / D);
   if (m.x) return m.x.reduce((s, q) => s + plotis(q, D), 0);

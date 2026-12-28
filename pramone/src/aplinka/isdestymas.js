@@ -23,6 +23,8 @@ export function isdestyk(rusis, sklypas, kontura, seed = 1, kliutys = []) {
   let S = sklypas?.kontura?.length > 2 ? rezis(sklypas.kontura) : null; if (!S) { const r = past.length ? rezis(past.flat()) : [0, 0, 40, 30]; S = [r[0] - 18, r[1] - 18, r[2] + 18, r[3] + 18]; }
   if (past.length) { const r = rezis(past.flat()); S = [Math.min(S[0], r[0] - 3), Math.min(S[1], r[1] - 3), Math.max(S[2], r[2] + 3), Math.max(S[3], r[3] + 3)]; }
   const sal = 4.5, G = T.gatve, Q = [S[0] - sal, S[1] - sal, S[2] + sal, S[3] + sal];     // sklypo kvartalas su šaligatviu
+  // namo spalva pagal tą pačią sėklą, iš kurios šešėliuoklė renka fasado tipą: tinkas, betonas, stiklas, akmuo, plyta
+  const spalva = (x, y, at, sv) => { const q = x * 0.731 - 0.137 + y * 0.513, st = q - Math.floor(q), P = st < 0.3 ? [[1.08, 1.06, 1.0], [1.1, 0.98, 0.76], [1.0, 0.86, 0.72], [0.9, 0.95, 0.98]] : st < 0.5 ? [[1.05, 1.05, 1.04], [0.72, 0.74, 0.77]] : st < 0.68 ? [[0.62, 0.68, 0.74], [0.9, 0.92, 0.94]] : st < 0.84 ? [[1.02, 0.94, 0.8], [0.82, 0.78, 0.72]] : [[0.78, 0.42, 0.31], [0.66, 0.38, 0.3], [0.86, 0.56, 0.4]]; const p = P[Math.floor(at * 97) % P.length], k = 0.88 + 0.22 * (sv - 0.72) / 0.36; return p.map((v) => v * k); };
   // kvartalų tinklelis
   const juosta = (a, b, n) => { const o = [[a, b, 0]]; let k = a, d = b; for (let i = 1; i <= n; i++) { const p1 = 62 + f() * 34, p2 = 62 + f() * 34; o.push([k - G - p1, k - G, -i], [d + G, d + G + p2, i]); k -= G + p1; d += G + p2; } return o; };
   const X = juosta(Q[0], Q[2], 5), Y = juosta(Q[1], Q[3], 5), kvartalai = [], kaimynai = [], medziai = [], krumai = [], zmones = [], auto = [], zibintai = [], suolai = [], vaga = [], takai = [], tvenkiniai = [];
@@ -36,10 +38,15 @@ export function isdestyk(rusis, sklypas, kontura, seed = 1, kliutys = []) {
       if (arti) takai.push([[x0, (y0 + y1) / 2 - 1.5], [x1, (y0 + y1) / 2 - 1.5], [x1, (y0 + y1) / 2 + 1.5], [x0, (y0 + y1) / 2 + 1.5]]); continue; }
     const nx = T.dideli ? 1 : Math.max(1, Math.round((x1 - x0) / 34)), ny = T.dideli ? 1 : Math.max(1, Math.round((y1 - y0) / 36)), wx = (x1 - x0 - 8) / nx, wy = (y1 - y0 - 8) / ny;
     for (let a = 0; a < nx; a++) for (let b = 0; b < ny; b++) {
-      if (f() < 0.08) continue; const kaz = arti ? T.aukstis : T.toli, h = kaz[0] + (kaz[1] - kaz[0]) * Math.pow(f(), arti ? 1 : 2.2), tx = 2 + f() * 5, ty = 2 + f() * 5, w = wx - tx, g = wy - ty, sv = 0.72 + f() * 0.36, at = f();
-      const o = { x: x0 + 4 + (a + 0.5) * wx, y: y0 + 4 + (b + 0.5) * wy, w, g, h, spalva: [sv, sv * (0.94 + 0.06 * at), sv * (0.86 + 0.14 * at)], ziedas }; kaimynai.push(o);
+      if (f() < 0.08) continue; const kaz = arti ? T.aukstis : ziedas === 2 ? [T.toli[0], Math.min(28, T.toli[1])] : T.toli, h = kaz[0] + (kaz[1] - kaz[0]) * Math.pow(f(), arti ? 1 : 2.2), tx = 2 + f() * 5, ty = 2 + f() * 5, w = wx - tx, g = wy - ty, sv = 0.72 + f() * 0.36, at = f();
+      const X0 = x0 + 4 + (a + 0.5) * wx, Y0 = y0 + 4 + (b + 0.5) * wy, dek = (x, y, w, g, h, kt) => { const o = { x, y, w, g, h, spalva: spalva(x, y, at, sv), ziedas, ...kt }; kaimynai.push(o); return o; };
+      if (!T.dideli && w > 24 && g > 24 && at < 0.36) { // perimetrinis kvartalas su kiemu: keturi šiek tiek skirtingi namai
+        const d = 9.5; for (const [x, y, ww, gg] of [[X0, Y0 - g / 2 + d / 2, w, d], [X0, Y0 + g / 2 - d / 2, w, d], [X0 - w / 2 + d / 2, Y0, d, g - 2 * d], [X0 + w / 2 - d / 2, Y0, d, g - 2 * d]]) dek(x, y, ww, gg, Math.min(24, h) * (0.8 + 0.35 * f()), { slaitinis: f() < 0.55 });
+        if (arti) for (let k = 0; k < 3; k++) medis(X0 + (f() - 0.5) * (w - 2 * d - 5), Y0 + (f() - 0.5) * (g - 2 * d - 5), 6 + f() * 3, 'liepa', true); continue; }
+      if (rusis === 'miestas' && ziedas > 2 && at > 0.9) { dek(X0, Y0, w, g, 9 + f() * 5); const s = 19 + f() * 9; dek(X0 + (f() - 0.5) * (w - s) * 0.5, Y0 + (f() - 0.5) * (g - s) * 0.5, Math.min(s, w), Math.min(s * (0.8 + f() * 0.4), g), 62 + f() * 50); continue; } // bokštas ant podiumo
+      const o = dek(X0, Y0, w, g, h, { slaitinis: !T.dideli && h < 14 && Math.min(w, g) < 17 && f() < 0.8 }); if (o.slaitinis) continue;
       if (!T.dideli && h > 20 && f() < 0.6) kaimynai.push({ ...o, w: w * 0.62, g: g * 0.66, h: h * (1.15 + f() * 0.3) }); // pakopa
-      for (let k = 0; k < 2; k++) vaga.push({ x: o.x + (f() - 0.5) * w * 0.6, y: o.y + (f() - 0.5) * g * 0.6, z: h, w: 2 + f() * 4, g: 2 + f() * 3, h: 1.2 + f() * 1.6 });
+      for (let k = 0; k < 2; k++) if (h > 12) vaga.push({ x: o.x + (f() - 0.5) * w * 0.6, y: o.y + (f() - 0.5) * g * 0.6, z: h, w: 2 + f() * 4, g: 2 + f() * 3, h: 1.2 + f() * 1.6 });
     }
   }
   // gatvės medžiai, žibintai ir žmonės palei sklypo kvartalą ir priešingą pusę
@@ -51,7 +58,7 @@ export function isdestyk(rusis, sklypas, kontura, seed = 1, kliutys = []) {
     const m = Math.max(1, Math.round(T.auto / 4)); // eismas dešine puse
     for (let i = 0; i < m; i++) { const t = -40 + f() * (L + 80), pr = f() < 0.5; const uz = t < -G || t > L + G; if (!uz && (t < -1 || t > L + 1)) continue; auto.push({ x: a[0] + u[0] * t - n[0] * G * (pr ? 0.27 : 0.73), y: a[1] + u[1] * t - n[1] * G * (pr ? 0.27 : 0.73), kampas: Math.atan2(u[1], u[0]) * 180 / Math.PI + ((u[0] * -n[1] - u[1] * -n[0] > 0) === pr ? 180 : 0), r: Math.floor(f() * 4), sp: Math.floor(f() * 7) }); } });
   // aikštė priešais: vaikštantys ir suolai sklypo laisvame plote
-  const vieta = (tar) => { for (let k = 0; k < 14; k++) { const p = [S[0] + 1.5 + f() * (S[2] - S[0] - 3), S[1] + 1.5 + f() * (S[3] - S[1] - 3)]; if (!past.some((q) => viduj(p, q) || atstumas(p, q) < tar) && !uzimta(p[0], p[1], Math.min(tar, 1.5))) return p; } return null; };
+  const vieta = (tar) => { for (let k = 0; k < 14; k++) { const p = [S[0] + 1.5 + f() * (S[2] - S[0] - 3), S[1] + 1.5 + f() * (S[3] - S[1] - 3)]; if (!past.some((q) => viduj(p, q) || atstumas(p, q) < tar) && !uzimta(p[0], p[1], Math.min(tar, 1.5)) && !ivaz.some((v) => Array.isArray(v) && Math.hypot(v[0] - p[0], v[1] - p[1]) < 6)) return p; } return null; };
   for (let i = 0; i < T.zmones * 0.45; i++) { const p = vieta(1.2); if (!p) break; const kam = f() * 360; zmones.push({ x: p[0], y: p[1], kampas: kam, r: Math.floor(f() * 8) }); if (f() < 0.35 && !uzimta(p[0] + 0.8, p[1] + 0.35, 0.4)) zmones.push({ x: p[0] + 0.8, y: p[1] + 0.35, kampas: kam + 160, r: 8 + Math.floor(f() * 4) }); }
   const lm = (S[2] - S[0]) * (S[3] - S[1]) / (rusis === 'pramone' ? 1200 : rusis === 'parkas' ? 130 : 320);
   for (let i = 0; i < Math.min(90, lm); i++) { const p = vieta(4.5); if (!p || arIvaz(...p) || medziai.some((q) => Math.hypot(q.x - p[0], q.y - p[1]) < 4.5)) continue; medis(p[0], p[1], 6 + f() * 5, ['berzas', 'liepa', 'berzas', 'pusis'][Math.floor(f() * 4)]); }

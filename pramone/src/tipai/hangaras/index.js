@@ -164,7 +164,7 @@ export function sukurk(param, gylis) {
   return {
     v: 1, tipas: 'hangaras', param: p, pav: ({ sandelis: 'Sandėlis', gamykla: 'Gamykla', angaras: 'Lėktuvų angaras', servisas: 'Sunkvežimių servisas', sportas: 'Sporto salė', ukis: 'Technikos pastogė' })[p.paskirtis], pataisyta,
     sklypas, asys: { x: F.xs.map((x) => apv(x)), y: ys.map((y) => apv(y)) }, aukstai: C.aukstai, branduoliai: C.branduoliai || [], zonos: C.zonos, elementai: S.elementai, fasadai: [],
-    stogas: { rusis: arka ? 'arkinis' : p.karkasas === 'santvarinis' && p.santvara === 'lenkta' ? 'lenktas' : p.stogas, nuolydis: arka ? 0 : p.nuolydis, medz: sildomas ? 'daugiasluoksne-plokste' : 'skarda-profiliuota', param: { stoglangiai: p.stoglangiai, plotas: C.stogoPlotas } }, vartotojo: {},
+    stogas: { rusis: arka ? 'arkinis' : p.karkasas === 'santvarinis' && p.santvara === 'lenkta' ? 'lenktas' : p.stogas, nuolydis: arka ? 0 : p.nuolydis, medz: sildomas ? 'daugiasluoksne-plokste' : 'skarda-profiliuota', param: { stoglangiai: p.stoglangiai, plotas: C.stogoPlotas } }, vartotojo: {}, rodikliai: rodikliai(C),
     isvestis: isvestis(C, il),
   };
 }
@@ -517,6 +517,13 @@ function lauke(C) {
 export const lektuvuLapai = (w) => Math.max(4, 2 * Math.ceil(w / 2 / 6.5));
 
 /* ───────────── Išvestinės reikšmės ───────────── */
+/** Tipo eilutės Santraukoje: kiek vartų, dokų, vietų kroviniui. */
+function rodikliai(C) {
+  const { p } = C, sk = (v) => String(v).replace('.', ','), r = [['Krovimo dokai', C.dokai.length ? String(C.dokai.length) : 'nėra']], v = C.vartai || [];
+  r.push(['Vartai', v.length ? `${v.length} (${sk(apv(p.vartuPlotis, 1))} × ${sk(apv(p.vartuAukstis, 1))} m)` : 'nėra'], ['Laisvas aukštis', `${sk(apv(C.laisvas, 1))} m`], ['Tarpatramis', `${p.navos > 1 && p.karkasas !== 'arkinis' ? p.navos + ' × ' : ''}${sk(p.tarpatramis)} m`]);
+  if (C.paletes) r.push(['Paletės stelažuose', C.paletes.toLocaleString('lt-LT')]); if (C.lektuvai?.length) r.push(['Orlaiviai', String(C.lektuvai.length)]); if (C.kranai?.length) r.push(['Tiltiniai kranai', String(C.kranai.length)]);
+  return r;
+}
 function isvestis(C, il) {
   const { S, p, F, n, st, g } = C; let kg = 0;
   for (const e of S.elementai) if (e.profilis && e.kelias) { let L = 0; for (let i = 1; i < e.kelias.length; i++) L += Math.hypot(...e.kelias[i].map((v, k) => v - e.kelias[i - 1][k])); e.meta.ilgis = apv(L * (e.kartoti?.length || 1), 2); e.meta.mase = apv(e.meta.ilgis * profilis(e.profilis).mase, 0); if (!/mediena/.test(e.medz)) kg += e.meta.mase; }

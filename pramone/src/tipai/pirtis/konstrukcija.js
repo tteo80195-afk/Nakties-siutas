@@ -50,7 +50,7 @@ export function konstrukcija(pl, at, K, p, zonos, kol = []) {
   for (const z of zonos) {
     if (z.lauke) continue; const L = z.z < 0 ? (/laipt/.test(z.id) ? null : [2.62, 'p-dazai']) : LUBOS[z.paskirtis], tr = T.find((t) => t.id === pl.patalpos.find((r) => r.id === z.id).turis) || {}, kup = tr.kupolai || tr.kupolas, h = L ? L[0] : z.z < 0 ? -0.2 - z.z : z.h;
     if (L && !(kup && z.paskirtis === 'garine')) el.push(Plo(`lubos-${z.id}`, itrauk(z.kontura, 0.03), z.z + h, 0.05, L[1], { aukstas: z.nr0, sluoksnis: 'vidus', prie: `danga-${z.id}`, meta: { lubos: true } }));
-    if ((tr.sale || kup || tr.id === 'namas' || tr.paviljonas) && !L) continue; const r = ribos(z.kontura), zv = z.paskirtis === 'garine', zg = z.z < 0 ? 4 : zv ? 1.5 : L ? 3.4 : 2.6, nx = Math.max(1, Math.round(r.w / zg)), ny = Math.max(1, Math.round(r.d / zg)), P = [];
+    if ((tr.sale || kup || tr.id === 'namas' || tr.paviljonas) && !L) continue; const r = ribos(z.kontura), zv = ['garine', 'hamamas'].includes(z.paskirtis), zg = z.z < 0 ? 4 : zv ? 1.5 : L ? 3.4 : 2.6, nx = Math.max(1, Math.round(r.w / zg)), ny = Math.max(1, Math.round(r.d / zg)), P = [];
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const q = [r.x0 + (r.w * (i + 0.5)) / nx, r.y0 + (r.d * (j + 0.5)) / ny]; if (viduje(q, itrauk(z.kontura, 0.3)) && !(svietl.some((v) => v[2] === z.nr0 && Math.abs(v[0] - q[0]) < 0.9 && Math.abs(v[1] - q[1]) < 0.9))) P.push(q); }
     if (P.length) el.push(E(`sviesa-${z.id}`, 'sviestuvas', [...P[0], z.z + h - 0.03], zv ? [1.4, 1.4, 0.02] : [0.22, 0.22, 0.03], 'v-lempa', { aukstas: z.nr0, sluoksnis: 'iranga', modelis: zv ? 'p-zvaigzdes' : 'p-sviestuvas', prie: `danga-${z.id}`, kartoti: P.map((q) => [apv(q[0] - P[0][0]), apv(q[1] - P[0][1]), 0, 0]) }));
   }
