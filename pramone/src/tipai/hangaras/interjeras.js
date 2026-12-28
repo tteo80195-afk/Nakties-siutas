@@ -165,7 +165,7 @@ function sportas(C, klz, zona, kx) {
 }
 function ukis(C, klz, zona, kx) {
   const { p, g, V, kart, F } = C; zona('technika', 'Technikos ir derliaus zona', 'ukis', staciakampis(-kx, V.y0, kx, V.y1));
-  const t = [], r = []; for (let nv = 0; nv < p.navos; nv++) { const x = F.xs[nv] + p.tarpatramis / 2, q = p.tarpatramis / 2 - 3; for (let y = V.y0 + 6, i = 0; y < V.y1 - 6; y += 7, i++) { if (i % 2 === 0) { t.push([x + q, y, g, 90]); klz(x + q - 1.3, y - 2.6, x + q + 1.3, y + 2.6); } else for (let a = 0; a < 3; a++) { const yy = y - 1.6 + a * 1.6; r.push([x + q, yy, g], ...(p.aukstis > 4.4 && a < 2 ? [[x + q, yy + 0.8, g + 1.36]] : [])); klz(x + q - 0.75, yy - 0.75, x + q + 0.75, yy + 0.75); } } }
+  const t = [], r = []; for (let nv = 0; nv < p.navos; nv++) { const x = F.xs[nv] + p.tarpatramis / 2, pus = p.tarpatramis >= 26 ? [1, -1] : [1]; for (const zz of pus) { const q = zz * (p.tarpatramis / 2 - 3); for (let y = V.y0 + 6, i = zz < 0 ? 1 : 0; y < V.y1 - 6; y += 7, i++) { if (i % 2 === 0) { t.push([x + q, y, g, 90]); klz(x + q - 1.3, y - 2.6, x + q + 1.3, y + 2.6); } else for (let a = 0; a < 3; a++) { const yy = y - 1.6 + a * 1.6; r.push([x + q, yy, g], ...(p.aukstis > 4.4 && a < 2 ? [[x + q, yy + 0.8, g + 1.36]] : [])); klz(x + q - 0.75, yy - 0.75, x + q + 0.75, yy + 0.75); } } } }
   kart('automobilis', 'traktorius', t, MASINOS.traktorius.d, { medz: 'dazai-zali' }); kart('iranga', 'siaudu-ritinys', r, [1.5, 1.5, 1.5], { medz: 'siaudai' });
 }
 function zmones(C) {
