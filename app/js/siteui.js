@@ -62,6 +62,17 @@
   const site = (p) => (p.site = p.site || {});
   const topLevel = (p) => { const g = N.groundLevels(p); return g.length ? g[g.length - 1] : 0; };
   const onRoof = (p, x, y) => N.levelPolys(p, topLevel(p)).some((q) => G.inPoly([x, y], q));
+  /** Paspaudimas ant karnizo ar sienos linijos (iki nuosvyros pločio + 30 cm už aukšto kontūro) – irgi ant stogo: grąžina tašką, perkeltą 5 cm į kontūro vidų; kitaip null. */
+  const roofPoint = (p, w) => {
+    if (onRoof(p, w[0], w[1])) return w;
+    const polys = N.levelPolys(p, topLevel(p)), max = (+(p.roof || {}).overhang || 0) + 30;
+    let best = null;
+    polys.forEach((q) => q.forEach((a, i) => { const b = q[(i + 1) % q.length], pr = G.proj(a, b, w); if (pr.d <= max && (!best || pr.d < best.d)) best = { d: pr.d, p: pr.q, a, b }; }));
+    if (!best) return null;
+    const dx = best.b[0] - best.a[0], dy = best.b[1] - best.a[1], L = Math.hypot(dx, dy) || 1;
+    for (const k of [1, -1]) { const c = [best.p[0] - (dy / L) * 5 * k, best.p[1] + (dx / L) * 5 * k]; if (polys.some((q) => G.inPoly(c, q))) return c; }
+    return null;
+  };
   const hasBasement = (p) => p.levels.some((l) => l.idx < 0 && N.levelPolys(p, l.idx).length);
   const isFlatRoof = (p) => !!(N.ROOF_TYPES[(p.roof || {}).type] || {}).flat;
   const rwDefault = (p) => (isFlatRoof(p) ? 'dome-100' : 'sky-78x118');
@@ -144,8 +155,9 @@
     if (t === 'roofwin') {
       const key = this.curRwPreset(), d = N.ROOF_WIN[key];
       if (!N.roofWinAllowed(p, d.kind)) { this.toast(d.kind === 'flat-dome' ? 'Kupolą galima dėti tik ant plokščio stogo.' : 'Stoglangiai ir frontonėliai dedami ant šlaitinio stogo.'); return; }
-      if (!onRoof(p, w[0], w[1])) { this.toast('Spustelėkite ant namo stogo – viršutinio aukšto ribose.'); return; }
-      const o = { id: N.uid('w'), x: Math.round(w[0]), y: Math.round(w[1]), preset: key, kind: d.kind, w: d.w };
+      const at = roofPoint(p, w);
+      if (!at) { this.toast('Spustelėkite ant namo stogo – viršutinio aukšto ribose.'); return; }
+      const o = { id: N.uid('w'), x: Math.round(at[0]), y: Math.round(at[1]), preset: key, kind: d.kind, w: d.w };
       if (d.h) o.h = d.h;
       const R = p.roof;
       (R.windows = Array.isArray(R.windows) ? R.windows : []).push(o);
@@ -917,7 +929,7 @@
     if (ext && pl.tool === 'roofwin' && pl.cursor && !pl.drag) {
       const key = app.curRwPreset(), d = N.ROOF_WIN[key];
       const g = { id: '_ghost', x: pl.cursor[0], y: pl.cursor[1], preset: key, w: d.w, h: d.h };
-      const ok = N.roofWinAllowed(p, d.kind) && onRoof(p, g.x, g.y);
+      const ok = N.roofWinAllowed(p, d.kind) && !!roofPoint(p, [g.x, g.y]);
       over += rwSvg(p, g, 'ghost' + (ok ? '' : ' bad'), s, '');
     }
     if (ext && pl.li === 0) { try { over += distLines(p, s); } catch (e) { /* atstumai – tik pagalbiniai */ } }
