@@ -97,6 +97,8 @@ const N1 = () => {
     await pg.evaluate((t) => { N.App.p.roof.type = t; N.App.commit(); }, t);
     await pg.waitForFunction(() => N.App.v3 && N.App.v3.ctx && !N.App.v3._busy, null, { timeout: 30000 }).catch(() => {});
     await pg.waitForTimeout(400);
+    // apkrautoje mašinoje stogo tinkleliai atsiranda vėliau nei po 400 ms – laukiama iki 6 s; neatsiradus patikra krenta kaip anksčiau
+    await pg.waitForFunction(() => N.App.v3.root.children.some((o) => o.userData.stage === 'roof' && o.visible !== false && o.getObjectByProperty('isMesh', true)), null, { timeout: 6000, polling: 50 }).catch(() => {});
     const r = await pg.evaluate(() => {
       const v = N.App.v3, T = THREE, p = N.App.p, rm = p.rooms[0]; if (!rm) return { err: 'nėra kambario' };
       const roofM = []; v.root.children.forEach((o) => { if (o.userData.stage === 'roof' && o.visible !== false) o.traverse((m) => { if (m.isMesh) roofM.push(m); }); });
