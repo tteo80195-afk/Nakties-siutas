@@ -1,0 +1,49 @@
+diff --git a/pramone/src/vaizdas/planas-matmenys.test.js b/pramone/src/vaizdas/planas-matmenys.test.js
+new file mode 100644
+index 00000000..6528373d
+--- /dev/null
++++ b/pramone/src/vaizdas/planas-matmenys.test.js
+@@ -0,0 +1,11 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { planas } from './planas.js';
++import hangaras from '../tipai/hangaras/index.js';
++import parkingas from '../tipai/parkingas/index.js';
++
++const isViso = (T, id) => { const m = T.sukurk(T.sablonai.find((s) => s.id === id).param), r = planas(m, 'a1'); return (typeof r === 'string' ? r : r.svg).includes('iš viso'); };
++test('plano „iš viso“: kiemo rampos prie vartų neįskaičiuojamos, sraigtas ir kita pusaukščio pusė – taip', () => {
++  assert.deepEqual(hangaras.sablonai.filter((s) => isViso(hangaras, s.id)).map((s) => s.id), []);
++  assert.ok(isViso(parkingas, 'miesto') && isViso(parkingas, 'pusaukstis'));
++});
+diff --git a/pramone/src/vaizdas/planas.js b/pramone/src/vaizdas/planas.js
+index 1859750d..3b6d47ee 100644
+--- a/pramone/src/vaizdas/planas.js
++++ b/pramone/src/vaizdas/planas.js
+@@ -28,13 +28,14 @@ export function planas(m, aukstas, { matmenys = true, asys = true, etiketes = tr
+   const a = aukstoRaktas(m, aukstas) || m.aukstai[0], d = dezute(a.kontura), zz = m.zonos.filter((z) => aukstoRaktas(m, z.aukstas) === a), pz = new Set(pazymeti);
+   const lauke = zz.filter((z) => z.lauke).map((z) => dezute(z.kontura));
+   // sraigtinė rampa šalia pastato – irgi plano dalis: kitaip ji nukertama, o ašys ir matmenys gula ant jos
+-  const ramp = m.elementai.filter((e) => e.rusis === 'rampa' && e.kelias && !e.kartoti && aukstoRaktas(m, e.aukstas) === a).map((e) => { const q = dezute(e.kelias), r = (e.dydis?.[0] || 3) / 2; return { x0: q.x0 - r, y0: q.y0 - r, x1: q.x1 + r, y1: q.y1 + r }; }).filter((q) => q.x1 - q.x0 < d.w * 1.2 && q.y1 - q.y0 < d.h * 1.2 && (q.x0 < d.x0 - 2 || q.x1 > d.x1 + 2 || q.y0 < d.y0 - 2 || q.y1 > d.y1 + 2)); lauke.push(...ramp);
++  const ramp = m.elementai.filter((e) => e.rusis === 'rampa' && e.kelias && !e.kartoti && aukstoRaktas(m, e.aukstas) === a).map((e) => { const q = dezute(e.kelias), r = (e.dydis?.[0] || 3) / 2; return { x0: q.x0 - r, y0: q.y0 - r, x1: q.x1 + r, y1: q.y1 + r, kieme: e.sluoksnis === 'aplinka' }; }).filter((q) => q.x1 - q.x0 < d.w * 1.2 && q.y1 - q.y0 < d.h * 1.2 && (q.x0 < d.x0 - 2 || q.x1 > d.x1 + 2 || q.y0 < d.y0 - 2 || q.y1 > d.y1 + 2)); lauke.push(...ramp);
+   // pusaukščiai: gretimo lygio (kita vieta, tarpinis aukštis) daiktai šiame plane nerodomi
+   const gret = m.aukstai.filter((b) => b !== a && b.z > a.z - 0.4 && b.z < a.z + a.h - 0.4 && !viduje(dezuteC(b.kontura), a.kontura)).map((b) => b.kontura);
+   const savas = (e, [, [kx = 0, ky = 0]]) => { if (!gret.length || (e.rusis === 'rampa' && e.aukstas != null)) return true; const b = e.kelias ? e.kelias[0] : e.kontura ? dezuteC(e.kontura) : e.pos, p = [b[0] + kx, b[1] + ky]; return viduje(p, a.kontura) || atst(p, a.kontura) <= Math.min(...gret.map((k) => (viduje(p, k) ? 0 : atst(p, k)))); };
+   // kita pastato pusė pusaukščiu aukščiau ar žemiau – rodomas jos kontūras, kad būtų aišku, jog čia tik pusė pastato
+   const pus = m.aukstai.filter((b) => b !== a && !b.stogas && !a.stogas && Math.abs(b.z - a.z) > 0.3 && Math.abs(b.z - a.z) < a.h - 0.4 && !viduje(dezuteC(b.kontura), a.kontura) && Math.min(...b.kontura.map((p) => atst(p, a.kontura))) < 3).sort((p, q) => Math.abs(p.z - a.z) - Math.abs(q.z - a.z) || q.z - p.z)[0], salia = [...ramp, ...(pus ? [dezute(pus.kontura)] : [])]; if (pus) lauke.push(dezute(pus.kontura));
+-  const vis = { x0: Math.min(d.x0, ...salia.map((q) => q.x0)), y0: Math.min(d.y0, ...salia.map((q) => q.y0)), x1: Math.max(d.x1, ...salia.map((q) => q.x1)), y1: Math.max(d.y1, ...salia.map((q) => q.y1)) }, dvi = [vis.x1 - vis.x0 > d.w + 0.5, vis.y1 - vis.y0 > d.h + 0.5]; // bendri matmenys su rampa ar kita puse
++  const remas = (l) => ({ x0: Math.min(d.x0, ...l.map((q) => q.x0)), y0: Math.min(d.y0, ...l.map((q) => q.y0)), x1: Math.max(d.x1, ...l.map((q) => q.x1)), y1: Math.max(d.y1, ...l.map((q) => q.y1)) });
++  const vis = remas(salia), visas = remas(salia.filter((q) => !q.kieme)), dvi = [visas.x1 - visas.x0 > d.w + 0.5, visas.y1 - visas.y0 > d.h + 0.5]; // „iš viso“ – su pastato rampa ar kita puse, bet be kiemo rampų prie vartų (jos tik nustumia matmenį)
+   const dx0 = Math.min(d.x0, ...lauke.map((q) => q.x0)), dy0 = Math.min(d.y0, ...lauke.map((q) => q.y0)), dx1 = Math.max(d.x1, ...lauke.map((q) => q.x1)), dy1 = Math.max(d.y1, ...lauke.map((q) => q.y1));
+   const dyd = Math.max(dx1 - dx0, dy1 - dy0), u = ekranas ? Math.max(0.12, (11.6 * (dx1 - dx0)) / Math.max(80, ekranas[0] - 121), (11.6 * (dy1 - dy0)) / Math.max(80, ekranas[1] - 121)) : Math.max(0.16, dyd / 62), pk = (matmenys || asys ? 5.2 : 1) * u; // u – teksto vienetas metrais
+   const vb = [dx0 - pk, dy0 - pk, dx1 - dx0 + 2 * pk, dy1 - dy0 + 2 * pk]; if (matmenys && dvi[0]) vb[3] += u * 2; if (matmenys && dvi[1]) vb[2] += u * 2; const kelE = etiketes && matmenys ? legendosEil(m, a.id, dx1 - dx0 + 2 * pk, u) : 0; if (kelE > 1) vb[3] += (kelE - 1) * u * 1.25;
+@@ -121,8 +122,8 @@ export function planas(m, aukstas, { matmenys = true, asys = true, etiketes = tr
+     o.push(`<path d="M${f2(d.x0)} ${f2(y)}H${f2(d.x1)}M${f2(d.x0 - t)} ${f2(y + t)}L${f2(d.x0 + t)} ${f2(y - t)}M${f2(d.x1 - t)} ${f2(y + t)}L${f2(d.x1 + t)} ${f2(y - t)}M${f2(d.x0)} ${f2(d.y1 + u * 0.6)}V${f2(y + t)}M${f2(d.x1)} ${f2(d.y1 + u * 0.6)}V${f2(y + t)}" ${s}/><text x="${f2(d.cx)}" y="${f2(y - u * 0.4)}" text-anchor="middle" font-size="${f2(u * 1.1)}" fill="#23282c">${sk(d.w, 2)} m</text>`);
+     o.push(`<path d="M${f2(x)} ${f2(d.y0)}V${f2(d.y1)}M${f2(x - t)} ${f2(d.y0 + t)}L${f2(x + t)} ${f2(d.y0 - t)}M${f2(x - t)} ${f2(d.y1 + t)}L${f2(x + t)} ${f2(d.y1 - t)}M${f2(d.x1 + u * 0.6)} ${f2(d.y0)}H${f2(x + t)}M${f2(d.x1 + u * 0.6)} ${f2(d.y1)}H${f2(x + t)}" ${s}/><text transform="translate(${f2(x - u * 0.4)} ${f2(d.cy)}) rotate(-90)" text-anchor="middle" font-size="${f2(u * 1.1)}" fill="#23282c">${sk(d.h, 2)} m</text>`);
+     const yy = y + u * 2, xx = x + u * 2; // visas pastatas – išorinė matmenų eilė
+-    if (dvi[0]) o.push(`<path d="M${f2(vis.x0)} ${f2(yy)}H${f2(vis.x1)}M${f2(vis.x0 - t)} ${f2(yy + t)}L${f2(vis.x0 + t)} ${f2(yy - t)}M${f2(vis.x1 - t)} ${f2(yy + t)}L${f2(vis.x1 + t)} ${f2(yy - t)}" ${s}/><text x="${f2((vis.x0 + vis.x1) / 2)}" y="${f2(yy - u * 0.4)}" text-anchor="middle" font-size="${f2(u * 1.1)}" fill="#23282c">iš viso ${sk(vis.x1 - vis.x0, 2)} m</text>`);
+-    if (dvi[1]) o.push(`<path d="M${f2(xx)} ${f2(vis.y0)}V${f2(vis.y1)}M${f2(xx - t)} ${f2(vis.y0 + t)}L${f2(xx + t)} ${f2(vis.y0 - t)}M${f2(xx - t)} ${f2(vis.y1 + t)}L${f2(xx + t)} ${f2(vis.y1 - t)}" ${s}/><text transform="translate(${f2(xx - u * 0.4)} ${f2((vis.y0 + vis.y1) / 2)}) rotate(-90)" text-anchor="middle" font-size="${f2(u * 1.1)}" fill="#23282c">iš viso ${sk(vis.y1 - vis.y0, 2)} m</text>`);
++    if (dvi[0]) o.push(`<path d="M${f2(visas.x0)} ${f2(yy)}H${f2(visas.x1)}M${f2(visas.x0 - t)} ${f2(yy + t)}L${f2(visas.x0 + t)} ${f2(yy - t)}M${f2(visas.x1 - t)} ${f2(yy + t)}L${f2(visas.x1 + t)} ${f2(yy - t)}" ${s}/><text x="${f2((visas.x0 + visas.x1) / 2)}" y="${f2(yy - u * 0.4)}" text-anchor="middle" font-size="${f2(u * 1.1)}" fill="#23282c">iš viso ${sk(visas.x1 - visas.x0, 2)} m</text>`);
++    if (dvi[1]) o.push(`<path d="M${f2(xx)} ${f2(visas.y0)}V${f2(visas.y1)}M${f2(xx - t)} ${f2(visas.y0 + t)}L${f2(xx + t)} ${f2(visas.y0 - t)}M${f2(xx - t)} ${f2(visas.y1 + t)}L${f2(xx + t)} ${f2(visas.y1 - t)}" ${s}/><text transform="translate(${f2(xx - u * 0.4)} ${f2((visas.y0 + visas.y1) / 2)}) rotate(-90)" text-anchor="middle" font-size="${f2(u * 1.1)}" fill="#23282c">iš viso ${sk(visas.y1 - visas.y0, 2)} m</text>`);
+   }
+   o.push('</g>');
+   if (redaguoti) for (const [i, p] of a.kontura.entries()) {
