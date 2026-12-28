@@ -25,7 +25,7 @@ Trukdo: **sustabdo** / **erzina** / **smulkmena**. Sesijos pagal `docs/KOMANDA.m
 | R1 | **Vaizde „Iš viršaus“ be stogo nėra baldų, virtuvės ir grindų apdailos.** Kambariai tušti ir pilki, nors 2D plane ir vaizde iš vidaus baldai yra. | Pradžia → Šablonai → Šeimos namas → palaukti 35 s → Vidus → Iš viršaus. Palaukti 40 s ir priartinti – baldų neatsiranda. Taip pat skirtuke Planas. Atkartota švarioje sesijoje. | sustabdo | P (`e-view`), tikrinti su I (`d-furn`) | [08](kadrai/e1228-naujokas/08-be-stogo-tuscia.jpg) |
 | R2 | **Rūsys šlaite iš viršaus nesuprantamas:** langų rėmai stovi atskirai nuo sienų, matosi ore kyšančios durys. | Šablonai → Rūsiai 1 → „Stačiakampis vienaaukštis su rūsiu, 2 miegamieji“ → Rūsys → Aplinka → Reljefas → Šlaitas → 4 → mygtukas „be stogo“. Lygiame sklype irgi neaišku: durys aukščiau sienų, laiptų nesimato. | sustabdo | P (3D), L (reljefas) | [19](kadrai/e1228-naujokas/19-rusys-pakibe-langai.jpg), [20](kadrai/e1228-naujokas/20-rusys-is-virsaus.jpg) |
 | R3 | **Dvi skirtingos kainos tame pačiame ekrane.** Viršuje 233 441 € ir 14,0 mėn., „Sąmatoje“ 233 101 € ir 13,9 mėn. | Šeimos namas (233 431 €) → Išorė → Stogas → Keturšlaitis (233 101 €) → Atšaukti (233 441 €, o ne 233 431 €) → Grąžinti (stogas vėl keturšlaitis, viršuje lieka 233 441 €) → Sąmata. | erzina (skaičius neteisingas – taisyti pirmiausia) | K (`live-price`, `price-summary`), P (atšaukimas) | [10](kadrai/e1228-naujokas/10-dvi-kainos.jpg) |
-| R4 | **Pakeitus stogą pasikeičia ir fasadas:** vietoj kreminio tinko visos sienos tampa medinėmis lentomis. Fasado skydelis toliau rodo „kreminis · 81 €/m²“. | Šeimos namas → Išorė → Stogas → Keturšlaitis. Atkartota du kartus. | erzina | X | [09](kadrai/e1228-naujokas/09-keturslaitis-fasadas.jpg) |
+| R4 | **Pakeitus stogą pasikeičia ir fasadas:** ilgoji priekinė siena ir kairysis galas vietoj kreminio tinko tampa medinėmis lentomis (dešinysis galas lieka kreminis). Fasado skydelis toliau rodo „kreminis · 81 €/m²“. | Šeimos namas → Išorė → Stogas → Keturšlaitis. Atkartota du kartus. | erzina | X | [09](kadrai/e1228-naujokas/09-keturslaitis-fasadas.jpg) |
 | R5 | Šlaito beveik nesimato: kamera prisikiša prie sienos, net esant 4 m skirtumui žemė atrodo lygi. Palei pamatą atsiranda įstrižos šviesios juostos, nesupratau, kas tai. | Rūsio šablonas → Aplinka → Reljefas → Šlaitas → 4. | erzina | L, P (kamera) | [17](kadrai/e1228-naujokas/17-slaitas.jpg) |
 | R6 | Rūsyje per sienas eina juodos įstrižos juostos, apačioje prasišviečia žalia žemė. | Kaip R5, tada Vidus → Rūsys. Atkartota du kartus, be šlaito juostų nėra. | erzina | L, P | [18](kadrai/e1228-naujokas/18-rusys-juostos.jpg) |
 | R7 | Virtuvės planuotojas paslėptas: paspaudus kambarį „Virtuvė su svetaine“ reikia slinkti 3–4 ekranus pro grindis, katalogą, matmenis, epoksidą, plyteles. | Šeimos namas → Vidus → Virtuvė su svetaine. | erzina | I, P | [04](kadrai/e1228-naujokas/04-virtuves-mygtukas.jpg) |
@@ -58,6 +58,43 @@ Trukdo: **sustabdo** / **erzina** / **smulkmena**. Sesijos pagal `docs/KOMANDA.m
 | R34 | 2D plane baseinas ir nauja terasa – stačiakampiai be pavadinimų; „0 %“ užlipa ant „Įvažiavimas“. | Po d užduoties – 2D planas. | smulkmena | L (`site2d`) | [26](kadrai/e1228-naujokas/26-planas-be-pavadinimu.jpg) |
 | R35 | Ta pati terasa: kataloge +1 625 €, objekto skydelyje „sąmatoje 1 540 €“. | Pažymėti terasą 2D plane. | smulkmena | K | [38](kadrai/e1228-naujokas/38-terasa-perkelta.jpg) |
 | R36 | Baseino aprašyme „aikštelė su gultais“, gultų nepamačiau. | Kiemas → baseinas → Žiūrėti 3D. | smulkmena | L, EKRANAS | – |
+
+## Pakartota po 07:33 UTC pataisymų (`naktis-cedreo` 3ffdd13e)
+
+Tikrinti tik R1–R4 ir R6; kiti radiniai naujoje versijoje nebandyti.
+
+| Nr. | Rezultatas |
+|---|---|
+| R1 baldai iš viršaus | **liko** |
+| R2 rūsys šlaite iš viršaus | **liko** |
+| R3 dvi kainos | **liko** (tie patys 233 441 € ir 233 101 €) |
+| R4 fasadas keičiasi su stogu | **liko** |
+| R6 rūsio sienos | **pataisyta iš dalies:** žalia žemė nebeprasišviečia, juodos juostos liko ([39](kadrai/e1228-naujokas/39-pakartota-rusys.jpg)) |
+
+## Papildomai: pirmo paleidimo gidas (kodas 3ffdd13e, apie 08:20–08:30 UTC)
+
+Pradžios ekrane paspaudžiau „Pradėti“, pasirinkau „Šeimos namas“ ir perėjau visus 10 žingsnių. Kur gidas laukė veiksmo (4–6 žingsniai), spaudžiau „Parodyk už mane“, kaip daryčiau nežinodamas, ką daryti.
+
+| Nr. | Kas ir kur | Kaip atkartoti | Kiek trukdo | Sesija | Kadras |
+|---|---|---|---|---|---|
+| R37 | 4 žingsnis „Sienos“: „Parodyk už mane“ prie paruošto namo prilipdo 3×2,5 m „Patalpą“ be durų. Kaina 233 431 → 244 239 €, plotas 130,8 → 136,9 m², „Sąmatoje“ atsiranda „1 klaida: Į patalpą nėra durų“. Gidas apie tai nepasako ir baigiasi „Jūsų pirmasis namas paruoštas!“ | Pradėti → Šeimos namas → 4 žingsnis → Parodyk už mane | erzina (rimta: be klausimo pakeičia namą ir kainą; taisyčiau pirmiausia) | P (`mission.js`) | [41](kadrai/e1228-naujokas/41-gidas-pries-parodyk.jpg), [42](kadrai/e1228-naujokas/42-gidas-prikibo-patalpa.jpg), [44](kadrai/e1228-naujokas/44-gidas-klaida.jpg), [45](kadrai/e1228-naujokas/45-gidas-pabaiga.jpg) |
+| R38 | 6 žingsnis: „Parodyk už mane“ įdėto lango skydelyje „Nuo viršutinio kampo“ rodo −16 cm (neigiamas atstumas). Ar anga tikrai kerta sieną, iš kadro nematau | tas pats, 6 žingsnis | smulkmena | P | [43](kadrai/e1228-naujokas/43-gidas-langas-minus16.jpg) |
+| R39 | 7 žingsnio tekstas siūlo „Vaikščioti“, o 3D lange tokio mygtuko nėra (yra „Trečiu asmeniu“ ir „Pirmu asmeniu“) | 7 žingsnis | smulkmena | P | – |
+| R40 | 10 žingsnis ir pradžios ekranas mini meniu „Projektas“, o ekrane tėra ženklas ☰ be užrašo (pavadinimas tik užvedus pelę) | 10 žingsnis | smulkmena | P, EKRANAS | [45](kadrai/e1228-naujokas/45-gidas-pabaiga.jpg) |
+| R41 | 1 žingsnis: pradžios ekrano 3D vaizdas nutrūksta virš gido kortelės, apačioje lieka tuščia pilka juosta; atrodo nebaigta | Pradėti | smulkmena | EKRANAS | [40](kadrai/e1228-naujokas/40-gidas-sveiki.jpg) |
+
+Kas gide gerai: visi 10 žingsnių pereiti be užstrigimo, skiltys atsidaro pačios, paryškinamas reikiamas mygtukas, „Parodyk už mane“ ir „Praleisti“ neleidžia įklimpti, o „Pataisyti visus (1)“ sąmatoje pats pridėjo duris (244 524 → 244 530 €) ir klaida dingo. Pati prilipdyta patalpa liko.
+
+## Papildomai: „Statyba“, ėjimas (kodas 3ffdd13e, apie 08:30–08:55 UTC)
+
+| Nr. | Kas ir kur | Kaip atkartoti | Kiek trukdo | Sesija | Kadras |
+|---|---|---|---|---|---|
+| R42 | „Statyba“: dar neprasidėjus darbams (8 diena, išleista 0 €) tuščiame sklype jau stovi visi langai ir durys (ir antro aukšto, ore), laiptukai ir vazonai. 40 dieną, dar be pamatų, tebestovi. Atrodo sugedę. Pakartota su dviem namais (Šeimos namas ir „Greitas namas“) | Statyba → ▶ Statyti | erzina (rimta: pirmas, ką matai) | P | [46](kadrai/e1228-naujokas/46-statyba-langai-ore.jpg), [47](kadrai/e1228-naujokas/47-statyba-40-diena.jpg) |
+| R43 | Statybos pabaigoje „išleista 246 335 €“, o viršuje kaina 244 558 € (kitame name 246 177 ir 244 530). Priežastis tikriausiai žurnale apačioje (meistro klaida +204 €, ❄), bet prie sumos nepaaiškinta | Statyti → ×20 → pabaiga | smulkmena | P, K | [48](kadrai/e1228-naujokas/48-statyba-pabaiga.jpg) |
+| R44 | Du taškai: „darbai prasidės 2027 m. sausio 11 d..“ | Statyti, pirmas pranešimas | smulkmena | P | [46](kadrai/e1228-naujokas/46-statyba-langai-ore.jpg) |
+| R45 | „Greitas namas“ L formos pavadinamas „Mano namas – l formos“: mažoji „l“ skaitosi kaip „I“ | Greitas namas → L formos → Sukurti | smulkmena | P | – |
+
+Kas gerai: „Greitas namas“ visiškai suprantamas, namas atsiranda su kambariais (prašiau 120 m², gavau 115,2 m²); statybos žurnalas su vėlavimais įdomus ir aiškus; „Pirmu asmeniu“ įsijungia vienu paspaudimu. Judėjimo klavišais nebandžiau (koordinatorius nukreipė į 2 dalį).
 
 ## Užduotys žingsnis po žingsnio
 
@@ -120,4 +157,4 @@ Pradžios ekranas, šablonų filtrai, stogo piktogramos, kambario piešimas velk
 
 ## Nebandyta
 
-„Greitas namas“, „Perpiešti plano nuotrauką“, pamoka „Pradėti“, „Namas pagal norus“ variantų kūrimas, ėjimas „Trečiu / Pirmu asmeniu“, skirtukas „Statyba“, Excel / CSV / HTML / GLB / OBJ atsisiuntimai, PDF variantai „Pristatymas klientui“ ir „Statybos leidimo paketas“, „Statybininkams“ versija, telefono ekranas, tikra vaizdo plokštė.
+„Greitas namas“, „Perpiešti plano nuotrauką“, „Namas pagal norus“ variantų kūrimas, ėjimas „Trečiu asmeniu“ ir judėjimas klavišais, „Statybų video“, Excel / CSV / HTML / GLB / OBJ atsisiuntimai, PDF variantai „Pristatymas klientui“ ir „Statybos leidimo paketas“, „Statybininkams“ versija, telefono ekranas, tikra vaizdo plokštė.

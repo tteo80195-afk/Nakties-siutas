@@ -1,7 +1,7 @@
 {
- "head": "24e88357",
- "base": "a0da0f0",
- "at": "2026-12-24T17:20:57.100Z",
+ "head": "b5cba5ba",
+ "base": "17907a2",
+ "at": "2026-12-28T08:59:51.075Z",
  "rows": {
   "1": {
    "s": "žalia",
@@ -30,9 +30,9 @@
   },
   "6": {
    "s": "raudona",
-   "why": "programos įkėlimas – be konsolės įspėjimų · (d) baldai neišlenda per sienas: pažeista 2 iš 16",
+   "why": "(b) normų klaidos / įspėjimai: 3 iš 16 šablonų · (d) baldai neišlenda per sienas: pažeista 2 iš 16",
    "keys": [
-    "programos įkėlimas – be konsolės įspėjimų",
+    "(b) normų klaidos / įspėjimai: # iš # šablonų",
     "(d) baldai neišlenda per sienas: pažeista # iš #"
    ]
   },
@@ -50,16 +50,15 @@
   },
   "9": {
    "s": "raudona",
-   "why": "(4) stairs-spiral (inf-ma-0r-1m-02, 0→1): užlipama aukštyn · (4) stairs-spiral (inf-ma-0r-1m-02, 1→0): nulipama žemyn · (4) stairs-straight: lipant trečiu asmeniu veikėjas matomas (5/6 taškų)",
+   "why": "(4) stairs-spiral (inf-ma-0r-1m-02, 0→1): užlipama aukštyn · (4) stairs-spiral (inf-ma-0r-1m-02, 1→0): nulipama žemyn",
    "keys": [
     "(#) stairs-spiral (inf-ma-#r-#m-# #→#): užlipama aukštyn",
-    "(#) stairs-spiral (inf-ma-#r-#m-# #→#): nulipama žemyn",
-    "(#) stairs-straight: lipant trečiu asmeniu veikėjas matomas (#/# taškų)"
+    "(#) stairs-spiral (inf-ma-#r-#m-# #→#): nulipama žemyn"
    ]
   },
   "10": {
    "s": "raudona",
-   "why": "(g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (79355 trikampių)",
+   "why": "(g) z-fighting: sutampančios plokštumos 3 iš 4 šablonų (79207 trikampių)",
    "keys": [
     "(g) z-fighting: sutampančios plokštumos # iš # šablonų (# trikampių)"
    ]
@@ -88,7 +87,7 @@
   },
   "19": {
    "s": "raudona",
-   "why": "(D1) E atidaro tas duris, į kurias žiūrima: 11/25",
+   "why": "(D1) E atidaro tas duris, į kurias žiūrima: 9/25",
    "keys": [
     "(D#) E atidaro tas duris# į kurias žiūrima: #/#"
    ]
@@ -249,8 +248,9 @@
    "keys": []
   },
   "KA": {
-   "s": "nėra",
-   "why": "testas dar nesulietas į šaką"
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "KP": {
    "s": "žalia",
@@ -258,8 +258,9 @@
    "keys": []
   },
   "KD": {
-   "s": "nėra",
-   "why": "testas dar nesulietas į šaką"
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "KVP": {
    "s": "raudona",
@@ -270,9 +271,8 @@
   },
   "KAP": {
    "s": "raudona",
-   "why": "02-L-istriza: visi 10 kambariai naudojami · 04-antra-sviesa: visi 15 kambariai naudojami · 07-sublokuotas: visi 11 kambariai naudojami · 11-T-erkeris-balkonas: visi 12 kambariai naudojami · 13-bokstelis-apvali: visi 11 kambariai naudojami · 15-barnhouse-antresole: visi 6 kambariai naudojami · 16-mie",
+   "why": "04-antra-sviesa: visi 15 kambariai naudojami · 07-sublokuotas: visi 11 kambariai naudojami · 11-T-erkeris-balkonas: visi 12 kambariai naudojami · 13-bokstelis-apvali: visi 11 kambariai naudojami · 15-barnhouse-antresole: visi 6 kambariai naudojami · 16-miesto-3a: visi 12 kambariai naudojami · 18-A-f",
    "keys": [
-    "#-L-istriza: visi # kambariai naudojami",
     "#-antra-sviesa: visi # kambariai naudojami",
     "#-sublokuotas: visi # kambariai naudojami",
     "#-T-erkeris-balkonas: visi # kambariai naudojami",
@@ -283,7 +283,6 @@
     "#-trobele-priestatai: visi # kambariai naudojami",
     "#-kiemas-mansardos: visi # kambariai naudojami",
     "#-laiptu-rusys: visi # kambariai naudojami",
-    "#-zemos-pastoges: visi # kambariai naudojami",
     "#-garazas-antresole: visi # kambariai naudojami",
     "#-tvartas-rekonstruotas: visi # kambariai naudojami",
     "#-du-turiai-#: visi # kambariai naudojami",
@@ -292,8 +291,6 @@
     "#-didziosios-erdves: visi # kambariai naudojami",
     "#-sala-pravaziavimas-pirtis: visi # kambariai naudojami",
     "#-ribos-ilgi-siauri-smailus: visi # kambariai naudojami",
-    "#-kabantis-kubas: visi # kambariai naudojami",
-    "#-perstumti-kubai: visi # kambariai naudojami",
     "#-vila-bokstelis: visi # kambariai naudojami"
    ]
   },
@@ -304,10 +301,8 @@
   },
   "S1-7": {
    "s": "raudona",
-   "why": "S1 konstrukcijų sluoksniai ir U vertės, 3D pjūvis: iš dalies · S6 STR normos su formulėmis: iš dalies · S7 dokumentai su konstrukcijų ir inžinerijos lapais: iš dalies",
+   "why": "S7 dokumentai su konstrukcijų ir inžinerijos lapais: iš dalies",
    "keys": [
-    "S# konstrukcijų sluoksniai ir U vertės# #D pjūvis: iš dalies",
-    "S# STR normos su formulėmis: iš dalies",
     "S# dokumentai su konstrukcijų ir inžinerijos lapais: iš dalies"
    ]
   },
@@ -318,10 +313,8 @@
   },
   "g": {
    "s": "raudona",
-   "why": "dviaukstis-180-virsus: skiriasi 7.14 % taškų (≤ 4 %), vidutiniškai 6.54 (≤ 6) · dviaukstis-180-pietryciai: skiriasi 5.52 % taškų (≤ 4 %), vidutiniškai 7.07 (≤ 6) · dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje)",
+   "why": "dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje); po pataisos: --write ir išimti iš KNOWN_BAD · klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining6“ pėdsake (V4); po pataisos: --writ",
    "keys": [
-    "dviaukstis-#-virsus: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
-    "dviaukstis-#-pietryciai: skiriasi # # taškų (≤ # #)# vidutiniškai # (≤ #)",
     "dviaukstis-#-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kė",
     "klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsake",
     "klasika-mansarda-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining#“ pėdsak"

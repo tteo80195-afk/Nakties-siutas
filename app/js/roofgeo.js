@@ -613,8 +613,10 @@
       // keturšlaitis su pasuktu kraigu (kritikas 31): kraigą formuojančios plokštumos turi būti žemesnės už galinius šlaitus – galiniai šlaitai statesni (be to kraigas visada būtų išilgai ilgesnės pusės)
       if (o.type === 'hip' && (o.ridge === 'along' || o.ridge === 'across')) {
         const rw = (x1 - x0) / 2, rd = (y1 - y0) / 2, runR = axis === 'y' ? rw : rd, runE = axis === 'y' ? rd : rw;
-        if (runR > runE * 1.02) {
-          const tanE = Math.min(Math.tan(74 * DEG), Math.tan(o.pitch * DEG) * (runR / runE) * 1.6), pe = Math.atan(tanE) / DEG;
+        // Aruodo 19: kai tam reikėtų galinių šlaitų > 60° (siaura ilga dalis), jie nestatinami – išeitų 74° „adatos“ iki 8 m
+        const tanE = runR > runE * 1.02 ? Math.tan(o.pitch * DEG) * (runR / runE) * 1.6 : 0;
+        if (tanE && tanE <= Math.tan(60 * DEG)) {
+          const pe = Math.atan(tanE) / DEG;
           (axis === 'y' ? [1, 3] : [0, 2]).forEach((k) => { if (mode[k] === 'slope' && (kind[k] === 'ext' || kind[k] === 'extNoOv')) pk[k] = pe; });
         }
       }
@@ -916,7 +918,8 @@
         const mainTopZ = li === top && mainPitched && main && main.faces && main.faces.length ? Math.max(...main.faces.flatMap((f) => f.pts.map((q) => q[2]))) : null, drop = Math.max(0, +R2.ridgeDrop || 0);
         for (let it = 0; it < (t2 === 'mansard' ? 0 : 3); it++) {
           const z0 = zTop(res); let want = z0 - (it === 0 ? drop : 0);
-          if (mainTopZ != null) want = Math.min(want, mainTopZ - 25);
+          // Aruodo 19: piramidė (bokštelis, aštuonkampis) gali iškilti virš pagrindinio stogo – vartotojo nuolydis nelėkštinamas
+          if (mainTopZ != null && R2.type !== 'pyramid') want = Math.min(want, mainTopZ - 25);
           if (!(want < z0 - 1.5 && want > rec.yb + 20)) break;
           pc = Math.max(5, Math.atan(Math.tan(pc * DEG) * (want - rec.yb) / (z0 - rec.yb)) / DEG);
           res = build(pc);

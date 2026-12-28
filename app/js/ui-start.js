@@ -96,7 +96,7 @@
         <div class="us-links"><button type="button" class="us-link" data-act="newtrace">${t('Perpiešti savo plano nuotrauką')}</button><span class="grid us-ms" aria-hidden="true"></span></div>
         <div class="us-version" role="group" aria-labelledby="us-vh"><h2 id="us-vh">${t('Versija')}</h2>
           <div class="us-vopts">${vopt('simple', 'Planas, apdaila, išorė ir aplinka, aiški kaina ir laikas.')}${vopt('builder', 'Papildomai: savikaina, antkainis, savi įkainiai ir užsakovo duomenys.')}</div>
-          <p class="us-note">${t('Versiją galėsite pakeisti bet kada – viršuje, šalia meniu „Projektas“.')}</p></div>
+          <p class="us-note">${t('Versiją galėsite pakeisti bet kada – viršuje dešinėje, šalia meniu ☰.')}</p></div>
         ${recent.length ? `<div class="us-recent"><div class="us-rh"><h2>${t('Mano projektai')}</h2><button type="button" class="us-link" data-usv="projects">${t('Visi projektai ({n})', { n: projects.length })}</button></div>
           <ul>${recent.map((pr) => `<li><button type="button" class="us-proj" data-open="${esc(pr.id)}"><b>${esc(pr.name || t('Be pavadinimo'))}</b><span>${t('Keista {d}', { d: new Date(pr.updated).toLocaleDateString(N.LOCALE) })}</span></button></li>`).join('')}</ul></div>` : ''}
       </div></div></section>${N.TplPlus ? U.wizardHTML() : ''}`;

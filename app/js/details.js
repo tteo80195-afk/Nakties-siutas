@@ -166,13 +166,16 @@
     lines.forEach((t, i) => out.tx(sh[0] + side * out.u(1), end[1] - out.u(h * 0.35) - i * step + (lines.length > 1 ? out.u(h * 0.35) : 0) - (i ? 0 : 0), t, { h, a: side > 0 ? 'start' : 'end', L: 'TEKSTAS', b: o.b && i === 0, col: o.col && i === 0 ? o.col : undefined }));
   }
   /** Šilumos tiltelio žymė. */
-  function bridgeMark(out, c, r, txt, side = 1, down = false) {
-    out.pl(circ(c, r, 28), 'hid', { L: 'TEKSTAS', col: '#d4351c' });
+  /* R24: raudona – tik kai nuostolis dar spręstinas; calm – kai jis jau įskaičiuotas į reikalavimą atitinkančią energinę klasę. */
+  const CALM = '#1f4e9c';
+  function bridgeMark(out, c, r, txt, side = 1, down = false, calm = false) {
+    const col = calm ? CALM : '#d4351c';
+    out.pl(circ(c, r, 28), 'hid', { L: 'TEKSTAS', col });
     const vy = down ? -1 : 1;
     const e = [c[0] + side * (r + out.u(6)), c[1] + vy * (r + out.u(down ? 10 : 4))];
-    out.ln([c[0] + side * r * 0.7, c[1] + vy * r * 0.7], e, 'thin', { L: 'TEKSTAS', col: '#d4351c' });
-    out.ln(e, [e[0] + side * out.u(3), e[1]], 'thin', { L: 'TEKSTAS', col: '#d4351c' });
-    txt.forEach((t, i) => out.tx(e[0] + side * out.u(4), e[1] - out.u(0.7) - i * out.u(3.1), t, { h: i ? 1.8 : TXT.s, a: side > 0 ? 'start' : 'end', b: !i, L: 'TEKSTAS', col: '#d4351c' }));
+    out.ln([c[0] + side * r * 0.7, c[1] + vy * r * 0.7], e, 'thin', { L: 'TEKSTAS', col });
+    out.ln(e, [e[0] + side * out.u(3), e[1]], 'thin', { L: 'TEKSTAS', col });
+    txt.forEach((t, i) => out.tx(e[0] + side * out.u(4), e[1] - out.u(0.7) - i * out.u(3.1), t, { h: i ? 1.8 : TXT.s, a: side > 0 ? 'start' : 'end', b: !i, L: 'TEKSTAS', col }));
   }
   function infoBox(out, x, z, lines) {
     const w = Math.max(...lines.map((t) => t.length)) * out.u(1.15) + out.u(4), h = lines.length * out.u(3.6) + out.u(2.4);
@@ -218,6 +221,9 @@
   const energyOf = (p) => { try { return (N.Norms && N.Norms.energy(p)) || null; } catch (e) { return null; } };
   const fU = (u) => (u == null ? '–' : u.toFixed(3).replace('.', ','));
   const PSI = { 'PAM-01': 0.1, 'PAM-02': 0.02, 'PAM-03': 0.05 };
+  /** R24: ar namas atitinka privalomą A++ kartu su šio mazgo nuostoliu (perimetras × Ψ yra energiniame skaičiavime – el.edge). */
+  const inClass = (e) => !!(e && e.passA && e.el && e.el.edge && e.el.edge.ua > 0);
+  const inTxt = (e) => (e.found && e.found.id === 'basement' ? 'Namo su rūsiu pamatų nuostolis (palei rūsį Ψ ≈ 0,08 W/(m·K))' : 'Šis šilumos nuostolis') + ' jau įskaičiuotas į namo energinę klasę – namas atitinka ' + e.cls + ', papildomai daryti nieko nebūtina.';
 
   /* ===== Pamatas, cokolis ir grindys ant grunto (bendra M-1 ir M-5 dalis) ===== */
   function foundation(out, p, c, o) {
@@ -304,19 +310,21 @@
     brk(out, [xE, 6], [xE, F.zW0 - 30]);
     // nuorodos
     wallCallout(out, c, zTop - 12, xL - 4);
-    stackCallout(out, F.FL, F.fo, c.T + 62, 0, [c.T + 62 + 6, zTop + 4], 1);
+    stackCallout(out, F.FL, F.fo, c.T + 62, 0, [c.T + 62 + 6, Math.max(zTop + 4, F.FL.length * out.u(3.1) + out.u(6))], 1); // sąrašas virš grindų lygio žymos ir matmenų
     const zH = Math.min(F.zW0 + 2, zTop - 12 - c.W.length * out.u(3.1) - out.u(4));
     if (F.fnd !== 'PAM-02') callout(out, [[c.xS0, F.zW0]], [xL - 4, zH], ['Horizontali ir vertikali', 'hidroizoliacija'], -1);
     const zC = Math.min((F.zXb + TER) / 2 + 8, zH - out.u(F.fnd !== 'PAM-02' ? 12 : 0));
     callout(out, [[c.xI0 + (c.xS0 - c.xI0) / 2, Math.min(TER - 10, zC)]], [xL - 4, zC], ['Cokolio šiltinimas XPS ' + fmtMM(c.xS0 - c.xI0) + ' mm', 'iki ' + (F.fnd === 'PAM-02' ? 'plokštės apačios' : 'pamato pado')], -1);
     // šilumos tiltelis
-    const psi = PSI[F.fnd];
+    const psi = PSI[F.fnd], e = energyOf(p), calm = inClass(e), note = [];
     if (F.fnd === 'PAM-01') {
-      bridgeMark(out, [c.xS1, F.zW0 + 4], 17, ['! ŠILUMOS TILTELIS', 'Grindų šiltinimas nutrūksta ties pamato siena,', 'Ψ ≈ ' + psi.toFixed(2).replace('.', ',') + ' W/(m·K)'], 1, true);
-      warn.push('Šilumos tiltelis ties pamatu: grindų šiltinimas nutrūksta prie pamato sienos (Ψ ≈ 0,10 W/(m·K)). Rekomenduojama pirmą blokelių eilę mūryti iš šilto blokelio (λ ≤ 0,12) arba rinktis šiltintą pamatų plokštę.');
+      bridgeMark(out, [c.xS1, F.zW0 + 4], 17, [calm ? 'Šilumos tiltelis – įskaičiuotas' : '! ŠILUMOS TILTELIS', 'Grindų šiltinimas nutrūksta ties pamato siena,', 'Ψ ≈ ' + psi.toFixed(2).replace('.', ',') + ' W/(m·K)'], 1, true, calm);
+      if (calm) note.push('Prie pamato sienos grindų šiltinimas nutrūksta – taip yra kiekviename juostiniame pamate. ' + inTxt(e), 'Norint nuostolį sumažinti: pirma blokelių eilė iš šilto blokelio (šilumos laidumas iki 0,12 W/(m·K)) arba šiltinta pamatų plokštė.');
+      else warn.push('Šilumos tiltelis ties pamatu: grindų šiltinimas nutrūksta prie pamato sienos (Ψ ≈ 0,10 W/(m·K)). Rekomenduojama pirmą blokelių eilę mūryti iš šilto blokelio (λ ≤ 0,12) arba rinktis šiltintą pamatų plokštę.');
     } else if (F.fnd === 'PAM-03') {
-      bridgeMark(out, [c.xS1, F.zW0 + 4], 15, ['! ŠILUMOS TILTELIS', 'Rostverkas po siena,', 'Ψ ≈ 0,05 W/(m·K)'], 1, true);
-      warn.push('Šilumos tiltelis ties rostverku (Ψ ≈ 0,05 W/(m·K)): rostverką šiltinti iš lauko iki apačios.');
+      bridgeMark(out, [c.xS1, F.zW0 + 4], 15, [calm ? 'Šilumos tiltelis – įskaičiuotas' : '! ŠILUMOS TILTELIS', 'Rostverkas po siena,', 'Ψ ≈ 0,05 W/(m·K)'], 1, true, calm);
+      if (calm) note.push('Ties rostverku grindų šiltinimas nutrūksta. ' + inTxt(e), 'Rostverką šiltinti iš lauko iki apačios.');
+      else warn.push('Šilumos tiltelis ties rostverku (Ψ ≈ 0,05 W/(m·K)): rostverką šiltinti iš lauko iki apačios.');
     }
     // matmenys ir žymos
     wallDims(out, c, zTop + 8, zTop);
@@ -325,9 +333,8 @@
     levelMark(out, c.T + 30, 0, '±0,000', true, 'švarios grindys');
     levelMark(out, xL + 8, TER, lvTxt(TER), true);
     F.marks.forEach((m) => levelMark(out, c.xS0 + F.fw + 26, m.z, lvTxt(m.z), true, m.t));
-    const e = energyOf(p);
     infoBox(out, xL + 3, -84, ['Šilumos perdavimas', 'Siena U = ' + fU(e && e.uWall) + ' W/(m²·K)', 'Grindys U = ' + fU(e && e.uFloor) + ' W/(m²·K)', 'Pamato mazgas Ψ ≈ ' + (psi != null ? psi.toFixed(2).replace('.', ',') : '–') + ' W/(m·K)']);
-    return { out, info: { warn, e, layers: { wall: c.W, floor: F.FL } } };
+    return { out, info: { warn, note, e, layers: { wall: c.W, floor: F.FL } } };
   }
 
   /* ================= M-2: siena–perdanga ================= */
@@ -361,8 +368,8 @@
     levelMark(out, c.T + 30, -LS, lvTxt(z1 - LS), true, 'lubos');
     const e = energyOf(p);
     infoBox(out, c.T + 8, -LS - 14, ['Šilumos perdavimas', 'Siena U = ' + fU(e && e.uWall) + ' W/(m²·K)', 'Šiltinimas ištisinis – tiltelio nėra']);
-    if (lvs.length < 2) warn.push('Projekte vienas aukštas – mazgas taikomas antresolei ar pastogės perdangai.');
-    return { out, info: { warn, e, layers: { wall: c.W, slab: SL } } };
+    const note = lvs.length < 2 ? ['Projekte vienas aukštas – šis mazgas reikalingas tik antresolei ar pastogės perdangai.'] : [];
+    return { out, info: { warn, note, e, layers: { wall: c.W, slab: SL } } };
   }
 
   /* ================= M-3: siena–stogas (karnizas / parapetas) ================= */
@@ -380,7 +387,7 @@
       const zR = ro[iS]; // šiltinimo storis virš perdangos
       const zS0 = -(ro[iS + 1] - ro[iS]); // perdangos apačia (perdangos viršus 0)
       const zP = zR + 30, xE = c.T + 100, zBot = zS0 - 70;
-      const capT = 5;
+      const capT = 5, calm = !!(e && e.passA && e.Hbridge > 0), note = []; // tiltelių priedas – N.Norms.U.bridge
       drawWall(out, c, zBot, zP, (i, l) => (i > c.iStrEnd ? [zBot, zS0 - RL[RL.length - 1].t] : null));
       band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i < c.iStr ? [0, zP - zBot] : i <= c.iStrEnd ? [0, zS0 - zBot] : null), 'wall');
       band(out, c.W, [0, zBot], [0, 1], [1, 0], (i) => (i >= c.iStr && i <= c.iStrEnd ? [0 - zBot, zP - zBot] : null), 'wall');
@@ -401,14 +408,15 @@
       wallCallout(out, c, zBot + 18, -40);
       stackCallout(out, RL, ro, c.T + 60, zR, [c.T + 66, zP + 22], 1);
       callout(out, [[c.xS1 + 5, zP - 8]], [c.T + 30, zP + 40], ['Parapeto šiltinimas iš vidaus ir viršaus EPS 100 / 50 mm', 'Hidroizoliacija nepertraukiamai užleista iki skardos', 'Garo izoliacija užleista ant mūro', 'Parapeto skarda su lašeliais, nuolydis į stogą'], 1);
-      bridgeMark(out, [c.xS1 - 4, zR / 2], 16, ['! ŠILUMOS TILTELIS', 'Parapeto mūras kerta šiltinimo plokštumą,', 'Ψ ≈ 0,05–0,10 W/(m·K)'], -1);
-      warn.push('Parapetas kerta stogo šiltinimo plokštumą: parapetą šiltinti iš vidaus ir viršaus (ne mažiau kaip 100 / 50 mm) arba mūryti iš šilto blokelio.');
+      bridgeMark(out, [c.xS1 - 4, zR / 2], 16, [calm ? 'Šilumos tiltelis – įskaičiuotas' : '! ŠILUMOS TILTELIS', 'Parapeto mūras kerta šiltinimo plokštumą,', 'Ψ ≈ 0,05–0,10 W/(m·K)'], -1, false, calm);
+      if (calm) note.push('Parapeto mūras kerta šiltinimą, todėl jį apšiltinti iš vidaus ir viršaus (100 / 50 mm), kaip parodyta brėžinyje. Šiluminių tiltelių nuostolis įskaičiuotas bendru priedu – namas atitinka ' + e.cls + '.');
+      else warn.push('Parapetas kerta stogo šiltinimo plokštumą: parapetą šiltinti iš vidaus ir viršaus (ne mažiau kaip 100 / 50 mm) arba mūryti iš šilto blokelio.');
       wallDims(out, c, zP + 14, zP + capT + 4);
       vDims(out, RL, ro, zR, xE + 10, xE);
       levelMark(out, c.T + 30, 0, lvTxt(zTopAbs + (zS0 < 0 ? -zS0 : 0)), true, 'perdangos viršus');
       levelMark(out, -30, zP + capT + 3, lvTxt(zTopAbs - zS0 + zP + capT + 3), false, 'parapeto viršus');
       infoBox(out, c.T + 8, zS0 - 16, ['Šilumos perdavimas', 'Stogas U = ' + fU(e && e.uRoof) + ' W/(m²·K)', 'Siena U = ' + fU(e && e.uWall) + ' W/(m²·K)']);
-      return { out, info: { warn, e, layers: { wall: c.W, roof: RL } } };
+      return { out, info: { warn, note, e, layers: { wall: c.W, roof: RL } } };
     }
     // šlaitinis stogas
     const pitch = R.type === 'mansard' ? 72 : Math.max(5, Math.min(60, R.pitch || 35));
@@ -595,24 +603,25 @@
     brk(out, [fx0 - 8, 40], [c.T + 4, 40]);
     brk(out, [xE, 6], [xE, F.zW0 - 30]);
     // nuorodos
-    stackCallout(out, F.FL, F.fo, c.T + 62, 0, [c.T + 68, 44], 1);
+    stackCallout(out, F.FL, F.fo, c.T + 62, 0, [c.T + 68, Math.max(44, F.FL.length * out.u(3.1) + out.u(6))], 1);
     callout(out, [[fx0 + 2, 1.5]], [xL, 30], ['Šiltas aliuminio slenkstis, aukštis ≤ 20 mm', '(be laiptelio – pritaikyta neįgaliesiems)'], -1);
     callout(out, [[fx0 + fd / 2, 20]], [xL, 48], ['Lauko durys, staktos gylis ' + fmtMM(fd) + ' mm,', 'montuojamos šiltinimo sluoksnyje'], -1);
     callout(out, [[fx0 + fd / 2, F.zW0 / 2]], [xL, 14], ['Slenksčio atrama – PUR / XPS blokas', '(šiltinimas ištisinis po slenksčiu)'], -1);
     callout(out, [[(xL + fx0) / 2, -6]], [xL, -16 + 30 - 30], ['Įėjimo aikštelė – trinkelės ant skaldos,', 'nuolydis nuo durų ≥ 1 %'], -1);
     callout(out, [[c.xI0 + 4, -60]], [xL, -64], ['Perimetrinis šiltinimas XPS ' + fmtMM(c.xS0 - c.xI0) + ' mm'], -1);
+    const e = energyOf(p), calm = inClass(e), note = [];
     if (F.fnd === 'PAM-01' || F.fnd === 'PAM-03') {
-      bridgeMark(out, [c.xS0 + F.fw, F.zW0 - 3], 14, ['! ŠILUMOS TILTELIS', 'Pamato siena po grindų pagrindu,', 'Ψ ≈ ' + PSI[F.fnd].toFixed(2).replace('.', ',') + ' W/(m·K)'], 1, true);
-      warn.push('Ties durimis pamato siena liečiasi su grindų betono pagrindu: šiltinimą po slenksčiu tęsti iki pamato pado (perimetrinis XPS) arba rinktis šiltintą pamatų plokštę.');
+      bridgeMark(out, [c.xS0 + F.fw, F.zW0 - 3], 14, [calm ? 'Šilumos tiltelis – įskaičiuotas' : '! ŠILUMOS TILTELIS', 'Pamato siena po grindų pagrindu, Ψ ≈ ' + PSI[F.fnd].toFixed(2).replace('.', ',') + ' W/(m·K)'], 1, true, calm);
+      if (calm) note.push('Ties durimis pamato siena liečiasi su grindų betono pagrindu. ' + inTxt(e), 'Šiltinimą po slenksčiu tęsti iki pamato pado (perimetrinis XPS), kaip parodyta brėžinyje.');
+      else warn.push('Ties durimis pamato siena liečiasi su grindų betono pagrindu: šiltinimą po slenksčiu tęsti iki pamato pado (perimetrinis XPS) arba rinktis šiltintą pamatų plokštę.');
     }
     vDims(out, F.FL, F.fo, 0, xE + 10, xE);
     chain(out, [fx0 - 4, fx0, fx1, c.xS0 + F.fw], { dir: 'h', at: 52, from: 40, side: 1, h: 1.8 });
     levelMark(out, c.T + 30, 0, '±0,000', true, 'švarios grindys');
     levelMark(out, xL + 30, -2, lvTxt(-2), false, 'aikštelė');
     F.marks.forEach((m) => levelMark(out, c.xS0 + F.fw + 26, m.z, lvTxt(m.z), true, m.t));
-    const e = energyOf(p);
     infoBox(out, c.T + 8, -95, ['Šilumos perdavimas', 'Grindys U = ' + fU(e && e.uFloor) + ' W/(m²·K)', 'Durys Ud ≈ 1,0 W/(m²·K)']);
-    return { out, info: { warn, e, layers: { floor: F.FL } } };
+    return { out, info: { warn, note, e, layers: { floor: F.FL } } };
   }
 
   /* ================= M-6: stogas–lubos (tikroji perdanga ir lubų tipas) ================= */
@@ -708,6 +717,7 @@
       if (k !== 'door') L.push('Siena: ' + ((N.STRUCTURES || {})[(p.exterior || {}).structure] || 'Keraminiai blokeliai').toLowerCase() + ', iš viso ' + fmtMM(tW) + ' mm' + (Math.abs(tW - p.settings.extWall) > 2 ? ' (plane braižoma ' + fmtMM(p.settings.extWall) + ' mm – tikslinti)' : '') + '. Sluoksniai ir storiai – pagal projekto konstrukcijas ir šiltinimą.');
       const wrap = (t, n = 125) => { const r = []; let cur = ''; t.split(' ').forEach((w) => { if ((cur + ' ' + w).trim().length > n) { r.push(cur); cur = '   ' + w; } else cur = (cur + ' ' + w).trim() === '' ? w : cur ? cur + ' ' + w : w; }); if (cur) r.push(cur); return r; };
       (info && info.warn || []).forEach((w) => L.push(...wrap('⚠ ' + w)));
+      (info && info.note || []).forEach((w) => L.push(...wrap(w)));
       L.push('U vertės – iš energinio skaičiavimo (Normos → Energija). Mazgas tipinis: tikslinti konstruktoriui.');
       return L;
     },

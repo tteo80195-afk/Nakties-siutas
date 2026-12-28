@@ -47,6 +47,8 @@ async function open(opts = {}) {
 
 /** Atidaro šabloną ir laukia, kol 3D scena pastatyta (vaikščiojimo duomenys, be kompiliavimo). */
 async function openTpl(pg, id, timeout = 60000) {
+  // be šios patikros dingęs šablonas tyliai palikdavo ankstesnį namą ir testas matuodavo ne tai
+  if (!(await pg.evaluate((id) => N.TEMPLATES.concat(N.TplPlus.all()).some((t) => t.id === id), id))) throw new Error('openTpl: šablono kataloge nėra: ' + id);
   await pg.evaluate((id) => { N.App.newFromTemplate(id); }, id);
   await pg.waitForFunction((id) => N.App.p && N.App.p.template === id && N.App.v3 && N.App.v3.ctx && N.App.v3.wd && N.App.v3.wd.get(0) && !N.App.v3._busy && !N.App.v3._compiling, id, { timeout, polling: 50 }).catch(() => {});
   await pg.waitForTimeout(60);

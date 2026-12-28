@@ -239,6 +239,7 @@
     const c = this._ejCand;
     if (!c) return null;
     if (c.kind === 'lamp' && c.sw && c.d < 70 && this._ejAim([c.sw.x, c.sw.y]) >= this._ejDoorAim()) return c; // žiūrima į jungiklį labiau nei į duris šalia jo – jungiklis (BAIGTA 19: stovint tiesiai prieš duris E – durys)
+    if (c.kind !== 'lamp') { const da = this._ejDoorAim(); if (da > 0.97 && this._ejAim(c.it ? [c.it.x, c.it.y] : [c.x, c.y]) < da - 0.03) return null; } // žiūrima tiesiai į duris, o lova / kėdė / spintelė – šone: E – durys
     if (c.kind !== 'lamp' && this._ejDoorDist() < c.d) return null; // durys arčiau – E jas atidaro (P)
     if (c.kind === 'lamp' && this._ejDoorDist() < 230) return null; // P doorToggle siekia 220 cm – durims pirmenybė
     return c;

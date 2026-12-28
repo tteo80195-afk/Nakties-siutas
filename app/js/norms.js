@@ -355,8 +355,9 @@
     if (sunR.length) T('sun', 'Gyvenamieji kambariai ir miegamieji', `langų į PR–PV = ${sunWins.filter((az) => sunny(az)).length} iš ${sunWins.length}`, '≥ 1', sunWins.some((az) => sunny(az)));
     if (sunR.length && !sunWins.some((az) => sunny(az))) {
       const ew = sunWins.some((az) => az >= 67.5 && az <= 292.5); // rytų ar vakarų saulė yra
+      const nn = sunWins.some((az) => az < 67.5 || az > 292.5); // naujokas R33: dalis langų – į šiaurę
       add(ew ? 'patarimas' : 'įspėjimas', 'sun', ew ? 'Tik rytų ar vakarų saulė' : 'Nėra tiesioginės saulės',
-        (ew ? 'Gyvenamųjų kambarių ir miegamųjų langai žiūri tik į rytus ar vakarus – saulė bus tik rytais ar vakarais.' : 'Nė vienas gyvenamasis kambarys ar miegamasis neturi lango į pietų pusę.') + ' Bent vienoje gyvenamojoje patalpoje rekomenduojama tiesioginė saulė iš pietryčių–pietvakarių (insoliacija).',
+        (ew ? (nn ? 'Gyvenamųjų kambarių ir miegamųjų langai žiūri į rytus, vakarus ar šiaurę, nė vienas – į pietus: saulė bus tik rytais ar vakarais.' : 'Gyvenamųjų kambarių ir miegamųjų langai žiūri tik į rytus ar vakarus – saulė bus tik rytais ar vakarais.') : 'Nė vienas gyvenamasis kambarys ar miegamasis neturi lango į pietų pusę.') + ' Bent vienoje gyvenamojoje patalpoje rekomenduojama tiesioginė saulė iš pietryčių–pietvakarių (insoliacija).',
         `Pridėkite langą pietų pusėje svetainėje ar miegamajame${(p.site && +p.site.north) ? '' : ' arba nurodykite tikrąją šiaurės kryptį (dabar laikoma, kad šiaurė – plano viršus)'}.`, sunR[0].level, sunR[0].id);
     }
 
@@ -1353,6 +1354,25 @@
       found: { id: hasBase ? 'basement' : fnd, H: Hfound, kwh: kwhOf(Hfound), psi: el.edge.len ? el.edge.ua / el.edge.len : 0 },
       ins, passA: cls[0] === 'A++', blocks, C2, n50, etaRec, failA, uA, uOk, Kers, renP, nrenP, Henv, HenvA, qv, fanW, QhwS, costYear: netElec * N.FUELS.el.price + pvFee + fuel * F.price,
     };
+  }
+
+  /* ---------- Paruošto namo šiltinimas iki privalomos A++ (e1228) ---------- */
+  /** Šablonui ir vedlio namui: jei vienintelė kliūtis A++ – atitvarų nuostoliai Henv > Henv(A++) (langų Uw ~1,0 vietoj normos 0,8), parenkamas mažiausias
+      standartinis storesnis grindų, sienų ar abiejų šiltinimas, o kai storiai jau didžiausi – PIR (N.INSUL_TYPES). Ribos ir skaičiavimas nekeičiami;
+      kviečiama tik kuriant namą (naudotojas dar nieko nepasirinko), storiai tik didinami. Grąžina true, jei šiltinimas pakeistas. */
+  function fitHenv(p) {
+    const ex = p.exterior || (p.exterior = {});
+    const e = energy(p);
+    if (!e || e.failA.length !== 1 || e.failA[0] !== 'henv') return false;
+    const I = e.ins, F = N.INSUL_FLOOR.filter((t) => t > I.floor), W = N.INSUL_WALL.filter((t) => t > I.wall), T = [];
+    F.forEach((t) => T.push({ insFloor: t })); W.forEach((t) => T.push({ insWall: t }));
+    W.forEach((w) => F.forEach((t) => T.push({ insWall: w, insFloor: t })));
+    if (I.type !== 'pir' && I.types.includes('pir')) [I.wall].concat(W).forEach((w) => [I.floor].concat(F).forEach((t) => T.push({ insType: 'pir', insWall: w, insFloor: t })));
+    for (const o of T) {
+      const q = Object.assign({}, p, { exterior: Object.assign({}, ex, o), _rev: (p._rev || 0) + 1 }), E = energy(q); // tik šiltinimas – kita dalis bendra, energy() projekto nekeičia
+      if (E && !E.failA.length) { Object.assign(ex, o); p._rev = (p._rev || 0) + 1; return true; }
+    }
+    return false;
   }
 
   /* ---------- Patobulinimai su kainos pokyčiu ---------- */
@@ -2811,11 +2831,27 @@
     doc.text(lt(`${stateSumTxt(stateCounts(cl))}.`), 14, 22);
     doc.text(lt('„Nepatikrinta“ – trūksta duomenų, taisyklė nelaikoma atitinkančia. Supaprastinta patikra pagal STR, ne oficiali ekspertizė.'), 14, 26);
     let y = 33;
-    doc.setFontSize(8); doc.setTextColor(93, 101, 115);
-    doc.text('Nr.', 14, y); doc.text(lt('Taisyklė'), 22, y); doc.text(lt('Būsena'), 104, y); doc.text(lt('Pastabos'), 128, y);
-    y += 2; doc.setDrawColor(223, 226, 230); doc.line(14, y, 283, y); y += 4.5;
+    const cols = () => {
+      doc.setFontSize(8); doc.setTextColor(93, 101, 115);
+      doc.text('Nr.', 14, y); doc.text(lt('Taisyklė'), 22, y); doc.text(lt('Būsena'), 104, y); doc.text(lt('Pastabos'), 128, y);
+      y += 2; doc.setDrawColor(223, 226, 230); doc.line(14, y, 283, y); y += 4.5;
+    };
+    cols();
+    // R23: eilutės aukštis suskaičiuojamas prieš piešiant – netelpanti eilutė visa keliama į kitą lapą (poraštės linija – 201 mm)
+    const nl = (txt, w, sz) => { doc.setFontSize(sz); return doc.splitTextToSize(lt(txt), w).length; };
+    const rowH = (c) => {
+      const l = nl(c.name, 78, 8.5) * 3.7 + nl(c.ref, 78, 7.2) * 3.2;
+      doc.setFont('helvetica', 'bold'); const m = nl(c.label, 23, 8.5) * 3.6; doc.setFont('helvetica', 'normal');
+      let r = c.reason ? nl(c.reason, 155, 7.8) * 3.4 : 0;
+      c.items.slice(0, 3).forEach((f) => { r += nl(f.title + ' – ' + f.fix, 155, 7.8) * 3.4; });
+      if (c.items.length > 3) r += 3.4;
+      return Math.max(l, r, m);
+    };
     cl.forEach((c, i) => {
-      if (y > 196) { doc.addPage(); y = 18; }
+      if (y + rowH(c) > 201.5) {
+        doc.addPage(); doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(17, 19, 23); doc.text(lt('Normų ataskaita (tęsinys)'), 14, 16); doc.setFont('helvetica', 'normal');
+        y = 25; cols();
+      }
       const y0 = y;
       doc.setFontSize(8.5); doc.setTextColor(17, 19, 23);
       doc.text(String(i + 1), 14, y);
@@ -2839,7 +2875,7 @@
     roomArea: CA.roomArea,
     /** Aukšto plotai iš N.Norms.areas: {naud, bend, gyv, pag, neg, gross}. */
     summaryCounts, furnItems, // furnItems – baldų patikros radiniai normų skydeliui (N.Core.derive → D.norms.furn)
-    levelArea: CA.levelArea, check, checklist, stateCounts, STATES: STATE, siteKnown, reportCSV, reportHTML, roomHeights, energy, classify: (m) => { const r = classify(m); return { cls: r.cls[0], failA: r.failA }; }, insulAuto, STR_ENERGY: STR_A, improve, improveCands, applyImprove, foundations, buildingHeight, pdfPage, ui, cached: C, classOf, RULES: R };
+    levelArea: CA.levelArea, check, checklist, stateCounts, STATES: STATE, siteKnown, reportCSV, reportHTML, roomHeights, energy, classify: (m) => { const r = classify(m); return { cls: r.cls[0], failA: r.failA }; }, insulAuto, STR_ENERGY: STR_A, fitHenv, improve, improveCands, applyImprove, foundations, buildingHeight, pdfPage, ui, cached: C, classOf, RULES: R };
   // U lentelės šilumos nuostoliams pagal patalpas (engineering.js, EN 12831) – tos pačios reikšmės kaip energiniame naudingume
   N.Norms.U = { win: U_WIN, winOf: U_WIN_OF, door: U_DOOR, floorF: FLOOR_F, psiFound: PSI_FOUND, bridge: DT_BRIDGE, vo: STR_A.vo, fanW: STR_A.fanModel, eta: 0.8, nInf: (recup) => (recup ? STR_A.n50Model.recup : STR_A.n50Model.natural) / 20, str: STR_A, hdd: HDD, seasonH: SEASON_H, qInt: 2.5, aT: 4 };
   /** Sparta: šildymo ir pamatų palyginimai skaičiuojami fone (extBlock „Skaičiuojama…“); testams ir eksportui – suskaičiuoti iškart. */

@@ -22,7 +22,7 @@ async function run() {
   chk(await pg.evaluate(() => { const b = document.getElementById('v3statyb'); return !!b && b.classList.contains('builder-only'); }), 'statybininko versijoje mygtukas „Konstrukcija“ yra 3D juostoje (builder-only)');
 
   // „Tik konstrukcija“
-  const vis = () => pg.evaluate(() => { const r = {}; N.App.v3.root.children.forEach((o) => { if (!o.visible) return; const k = String(o.userData.stage || '-').split(':')[0]; r[k] = (r[k] || 0) + 1; }); return r; });
+  const vis = () => pg.evaluate(() => { const r = {}; N.App.v3.root.children.forEach((o) => { if (!o.visible || o.userData.glL) return; /* glL – pagalbinis šešėlių sluoksnis (gl-iao), ne namo dalis: jį parodo bet kuris _updateVisibility */ const k = String(o.userData.stage || '-').split(':')[0]; r[k] = (r[k] || 0) + 1; }); return r; });
   // e1228: baldai ir vidus įkeliami palaipsniui – laukiama, kol namo dalių skaičius nusistovi (3 vienodi matavimai iš eilės, iki 20 s)
   const steady = async () => { let a = '', n = 0; for (let i = 0; i < 40 && n < 3; i++) { const v = await vis(), k = [v.interior, v.roof, v.shell].join(); n = k === a ? n + 1 : 0; a = k; await pg.waitForTimeout(500); } return vis(); };
   const v0 = await steady();

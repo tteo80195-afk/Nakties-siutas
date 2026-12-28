@@ -354,11 +354,52 @@
     return out;
   }
   function applyFix(p, f) {
-    if (!f) return p;
+    if (!f) return doorsUnderRoof(p);
     if (f.open) capOpenings(p, f.open);
     const r = applyFix2(p, f);
     if (f.open) capOpenings(p, f.open); // vidinės sienos, tapusios laikančiomis (bear), ir padidinti langai (ops)
-    return r;
+    return doorsUnderRoof(r);
+  }
+  /** KS (niekas nekyšo virš stogo): pastogės vidinės durys prie šlaito – atidaryta varčia (80°) išlįsdavo pro stogą.
+      Parenkami vyriai / varstymo pusė, kur po stogu telpa varčia; jei netelpa ir uždaryta – durys pastumiamos išilgai sienos. */
+  function doorsUnderRoof(p) {
+    const A = N.Attic, I = A && p && A.info(p);
+    if (!I) return p;
+    // langas, kurio viršus gerokai aukščiau stogo (g-15-1-5-4: 230 cm, po stogu 107), – stoglangis, kaip „Keisti stoglangiu“
+    p.openings.filter((o) => { const c = o.kind === 'window' && A.windowClash(p, o); return c && c.top - c.ceil > 60; })
+      .map((o) => o.id).forEach((id) => { if (A.convertWindows(p, id)) p._rev = (p._rev || 0) + 1; });
+    let geom; try { geom = N.levelGeom(p, I.li); } catch (e) { return p; }
+    const ops = geom.openings.filter((at) => at.o.kind === 'door' && !at.wall.ext);
+    let changed = 0;
+    for (const at of ops) {
+      const o = at.o, w = at.wall, L = N.G.dist(w.a, w.b);
+      if (!L) continue;
+      const u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], n = [-u[1], u[0]], half = (o.w || 80) / 2;
+      const need = (o.h || 210) - 5; // stogo išorė ~11 cm virš apačios (under)
+      const ok = (along, hinge, flip) => {
+        const sw = flip ? -1 : 1, left = (hinge || 'l') === 'l' ? sw > 0 : sw < 0;
+        const at2 = (s, d) => A.under(p, w.a[0] + u[0] * s + n[0] * d, w.a[1] + u[1] * s + n[1] * d);
+        const hs = along + (left ? -half : half), to = left ? 1 : -1; // vyriai; varčia atsidaro į +n·sw
+        const open = [0.5, 1].every((k) => at2(hs + to * 2 * half * k * 0.17, sw * 2 * half * k * 0.98) >= need);
+        return open && at2(along - half, 0) >= need && at2(along + half, 0) >= need;
+      };
+      if (ok(at.along, o.hinge, o.flip)) continue;
+      const others = geom.openings.filter((q) => q.wall === w && q.o !== o);
+      const free = (al) => al - half >= 8 && al + half <= L - 8 && others.every((q) => Math.abs(q.along - al) >= half + (q.o.w || 80) / 2 + 5);
+      const opt = [[o.hinge || 'l', !!o.flip], [(o.hinge || 'l') === 'l' ? 'r' : 'l', !!o.flip], [o.hinge || 'l', !o.flip], [(o.hinge || 'l') === 'l' ? 'r' : 'l', !o.flip]];
+      let best = null;
+      for (let d = 0; d <= 200 && !best; d += 5) for (const al of d ? [at.along + d, at.along - d] : [at.along]) {
+        if (best || (d && !free(al))) continue;
+        const c = opt.find((q) => ok(al, q[0], q[1]));
+        if (c) best = { al, hinge: c[0], flip: c[1] };
+      }
+      if (!best) continue;
+      o.hinge = best.hinge; o.flip = best.flip;
+      if (best.al !== at.along) { o.x = Math.round(w.a[0] + u[0] * best.al); o.y = Math.round(w.a[1] + u[1] * best.al); }
+      changed++;
+    }
+    if (changed) p._rev = (p._rev || 0) + 1;
+    return p;
   }
   function applyFix2(p, f) {
     if (f.ex) p.exterior = Object.assign({}, p.exterior, f.ex);
@@ -451,6 +492,8 @@
     return p;
   }
 
+  /** e1228: privaloma A++ – trūkstamą šiltinimą parenka N.Norms.fitHenv (langų nuostoliams atsverti). */
+  const fitA = (p) => { try { if (N.Norms && N.Norms.fitHenv) N.Norms.fitHenv(p); } catch (e) { console.warn('A++ šiltinimas', e); } };
   function build(d) {
     const p = N._house(specOf(d));
     if (d.mirror) mirror(p);
@@ -463,6 +506,7 @@
     p.name = d.name;
     const q = applyFix(N.normalize(p), d.fix);
     q.items.forEach((it) => { if ((N.ITEMS[it.cat] || {}).stairs === 'spiral' && N.spiralRot) { const r = N.spiralRot(q, it); if (r !== (it.rot || 0)) { it.rot = r; q._rev = (q._rev || 0) + 1; } } }); // e1228 (BAIGTA 9): apačia ir viršus – į laisvas grindis
+    fitA(q);
     return q;
   }
 
@@ -505,7 +549,7 @@
     const m = d.meta || {};
     const rn = d.roof && d.roof.ends === 'half' ? 'pusvalminis' : ROOF_NAME[(d.roof || {}).type];
     const X = d.ext && N.TplExt && N.TplExt.EXT[d.ext];
-    const parts = [FL_NAME[d.fl === '1.5' ? 1.5 : +d.fl] + (d.bas ? (d.bas > 1 ? ', 2 rūsiai' : ', su rūsiu') : ''), (FORM_NAME[d.form] || '').toLowerCase() + ' planas', rn ? rn + ' stogas' : '', X ? 'fasadas – ' + X.name : ''];
+    const parts = [FL_NAME[d.fl === '1.5' ? 1.5 : +d.fl] + (d.bas ? (d.bas > 1 ? ', 2 rūsiai' : ', su rūsiu') : ''), (FORM_NAME[d.form] || '').replace(/^[A-ZĄ-Ž](?=[a-zą-ž])/, (c) => c.toLowerCase()) + ' planas', rn ? rn + ' stogas' : '', X ? 'fasadas – ' + X.name : ''];
     if (d.compact) parts.push('kompaktiškas išdėstymas');
     else {
       if (d.garage) parts.push(d.garage === 2 ? 'dvivietis garažas' : 'garažas');
@@ -711,7 +755,7 @@
       note = (note ? note + ' ' : '') + tt('Mažiausias {fl} namas su {n} miegam. – apie {a} m² (prašėte {b} m²), todėl sukūrėme jį.', { fl: flN, n: bed, a: A, b: asked });
     } else if (Ar < T * 0.9) note = (note ? note + ' ' : '') + tt('Didžiausias toks namas – apie {a} m² (prašėte {b} m²).', { a: A, b: asked });
     if (d.tiny) note = (note ? note + ' ' : '') + tt('Mažam namui – kompaktiškas išdėstymas su sraigtiniais laiptais (laiptus galėsite pakeisti).');
-    p.name = 'Mano namas – ' + (FORM_NAME[form] || '').toLowerCase() + ', ' + flN;
+    p.name = 'Mano namas – ' + (FORM_NAME[form] || '').replace(/^[A-ZĄ-Ž](?=[a-zą-ž])/, (c) => c.toLowerCase()) + ', ' + flN;
     p.template = null;
     p.wizard = { form, form0, fl, bas, bed, area: asked, compact: !!d.compact, tiny: !!d.tiny };
     const warn = roomWarns(p);
@@ -811,6 +855,7 @@
     if (r._pol) return r;
     r._pol = true;
     try { polishLive(r.p); if (N.furnCheckFix) N.furnCheckFix(r.p, { any: true }); } catch (e) { console.warn('vedlio pataisos', e); }
+    fitA(r.p);
     r.p._rev = (r.p._rev || 0) + 1;
     r.errors = errsOf(r.p); r.warn = roomWarns(r.p); r.meta = metaOfProject(r.p);
     return r;

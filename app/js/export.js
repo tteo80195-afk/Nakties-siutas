@@ -116,10 +116,17 @@
   /** Parinkčių langas prieš eksportą. Grąžina parinktis arba null (atšaukta). */
   N.pdfDialog = (app) => new Promise((resolve) => {
     const o = N.pdfOptions();
+    // R21: paprastoje versijoje numatytas trumpas kliento PDF, pilnas paketas – statybininko versijoje; pasirinktas dokumentas įsimenamas kiekvienai versijai atskirai
+    const simple = !!(N.UIStart && N.UIStart.version && N.UIStart.version(app && app.p) === 'simple');
+    if (simple) o.kind = o.kindSimple || 'client';
+    const kindBtn = {
+      full: `<button type="button" data-k="full" class="${o.kind !== 'client' && o.kind !== 'pp' ? 'on' : ''}">Pilnas paketas (statybai)</button>`,
+      client: `<button type="button" data-k="client" class="${o.kind === 'client' ? 'on' : ''}">Pristatymas klientui (iki 12 psl.)</button>`,
+    };
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const html = `<h2>PDF pristatymas</h2><p class="mu">Klientui skirtas dokumentas su viršeliu, santrauka ir pasirinktomis dalimis.</p>
       <div class="f"><label>Lapo formatas</label><div class="seg" id="pdf-fmt"><button type="button" data-f="a4" class="${o.format === 'a4' ? 'on' : ''}">A4 gulsčias</button><button type="button" data-f="a3" class="${o.format === 'a3' ? 'on' : ''}">A3 gulsčias (didesni brėžiniai)</button></div></div>
-      <div class="f"><label>Dokumentas</label><div class="seg" id="pdf-kind"><button type="button" data-k="full" class="${o.kind !== 'client' && o.kind !== 'pp' ? 'on' : ''}">Pilnas paketas (statybai)</button><button type="button" data-k="client" class="${o.kind === 'client' ? 'on' : ''}">Pristatymas klientui (iki 12 psl.)</button><button type="button" data-k="pp" class="${o.kind === 'pp' ? 'on' : ''}" title="Projektiniai pasiūlymai statybos leidimui pagal STR 1.04.04 8 priedą su kontroliniu sąrašu – juodraštis, kurį peržiūri ir pasirašo architektas">Statybos leidimo paketas (PP)</button></div></div>
+      <div class="f"><label>Dokumentas</label><div class="seg" id="pdf-kind">${simple ? kindBtn.client + kindBtn.full : kindBtn.full + kindBtn.client}<button type="button" data-k="pp" class="${o.kind === 'pp' ? 'on' : ''}" title="Projektiniai pasiūlymai statybos leidimui pagal STR 1.04.04 8 priedą su kontroliniu sąrašu – juodraštis, kurį peržiūri ir pasirašo architektas">Statybos leidimo paketas (PP)</button></div></div>
       <div class="f" id="pdf-secs-f"${o.kind === 'client' || o.kind === 'pp' ? ' style="display:none"' : ''}><label>Ką įtraukti</label><div class="pdf-secs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px">${SECTIONS.map(([k, t]) => `<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="${k}"${o[k] ? ' checked' : ''}> ${esc(t)}</label>`).join('')}</div></div>
       ${N.Pro && N.Pro.on ? `<div class="f"><label>Kainos</label><div style="display:grid;gap:6px;margin-top:6px"><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" style="width:auto;min-height:0;margin:0;flex:none" name="pdf-offer" value="client" checked> Komercinis pasiūlymas (kainos užsakovui)</label><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" style="width:auto;min-height:0;margin:0;flex:none" name="pdf-offer" value="cost"> Vidinis (savikaina) – tik jūsų įmonei</label></div></div>` : ''}
       <label class="f" id="pdf-url-f"${o.kind === 'client' ? '' : ' style="display:none"'}>3D peržiūros nuoroda – QR kodui klientui (neprivaloma)<input id="pdf-url" type="url" placeholder="https://…" value="${esc((app && app.p && app.p.viewerUrl) || '')}"></label>
@@ -131,7 +138,9 @@
       const r = { format: (f.querySelector('#pdf-fmt .on') || {}).dataset ? f.querySelector('#pdf-fmt .on').dataset.f : 'a4' };
       SECTIONS.forEach(([k]) => { r[k] = !!f.querySelector(`input[name="${k}"]`).checked; });
       const kb = f.querySelector('#pdf-kind .on'); r.kind = kb && (kb.dataset.k === 'client' || kb.dataset.k === 'pp') ? kb.dataset.k : 'full';
-      try { localStorage.setItem('pdfOpts', JSON.stringify(r)); } catch (e) { /* localStorage nepasiekiamas ar pilnas – nuostata neprivaloma, programa dirba su numatytąja */ }
+      const mem = Object.assign({}, r); // įsiminimui: šios versijos pasirinkimas; kitos versijos – toks, koks buvo
+      if (simple) { mem.kindSimple = r.kind; mem.kind = N.pdfOptions().kind; } else if (o.kindSimple) mem.kindSimple = o.kindSimple;
+      try { localStorage.setItem('pdfOpts', JSON.stringify(mem)); } catch (e) { /* localStorage nepasiekiamas ar pilnas – nuostata neprivaloma, programa dirba su numatytąja */ }
       // kainų režimas neįsimenamas: kiekvieną kartą numatytasis – pasiūlymas užsakovui
       const ui = f.querySelector('#pdf-url'), url = ui ? ui.value.trim() : '';
       if (r.kind === 'client' && app.p) { r.viewerUrl = /^https?:\/\//i.test(url) ? url : ''; if ((app.p.viewerUrl || '') !== r.viewerUrl) { app.p.viewerUrl = r.viewerUrl || undefined; if (app.save) app.save(); } } // QR kodui (pdf-client.js)
@@ -724,10 +733,16 @@
         for (const k of N.Details.list(p)) {
           page(N.Details.title(p, k), 'Tipinis mazgas iš projekto konstrukcijų: sluoksniai ir storiai (mm), U vertės, šilumos tilteliai. Tikslinti konstruktoriui.', first ? 'Statybiniai mazgai' : null);
           first = false;
-          await drawingPage('det', k, '', '', null, { x: M, y: 28 * K, w: W - 2 * M, h: H - 56 * K });
-          const DK = N.Drawings.kinds.det, notes = DK.notes(p, k, DK.build(p, k, 10).info);
-          let ny = H - 25 * K;
-          notes.forEach((t) => { const warn = t.startsWith('⚠'); setF(8, warn, warn ? [212, 53, 28] : MUT); doc.splitTextToSize(lt(t.replace('⚠ ', '! ').replace(/Ψ/g, 'psi').replace(/≈/g, '~').replace(/≤/g, '<=')), W - 2 * M).slice(0, 2).forEach((l) => { if (ny < H - 11 * K) { doc.text(l, M, ny); ny += 3.8 * FK; } }); });
+          // R24: pastabos suskaičiuojamos prieš brėžinį – visos eilutės telpa virš poraštės (buvo nukerpamos po ketvirtos), brėžiniui paliekama vietos
+          const DK = N.Drawings.kinds.det, notes = [];
+          DK.notes(p, k, DK.build(p, k, 10).info).forEach((t) => {
+            const warn = t.startsWith('⚠'); setF(8, warn);
+            doc.splitTextToSize(lt(t.replace('⚠ ', '! ').replace(/Ψ/g, 'psi').replace(/λ/g, 'lambda')), W - 2 * M).forEach((l) => notes.push([l, warn]));
+          });
+          const nh = 12.5 * K + (notes.length - 1) * 3.8 * FK; // nuo lapo apačios iki pirmos pastabų eilutės
+          await drawingPage('det', k, '', '', null, { x: M, y: 28 * K, w: W - 2 * M, h: H - 28 * K - Math.max(28 * K, nh + 4 * K) });
+          let ny = H - Math.max(25 * K, nh);
+          notes.forEach(([l, warn]) => { setF(8, warn, warn ? [212, 53, 28] : MUT); doc.text(l, M, ny); ny += 3.8 * FK; });
         }
       } catch (e) { console.error('Mazgai PDF', e); }
     }

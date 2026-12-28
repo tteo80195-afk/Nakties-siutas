@@ -1206,7 +1206,7 @@
         // FABLE-A (K3): kameros posūkis seka veikėjo posūkį ribotu kampiniu greičiu (≤ 6 rad/s ir ≤ 30 cm lanko per kadrą) –
         // staigiai pasisukus (maršruto posūkis, 0,37 rad per kadrą) kamera nebešoka 0,6–0,9 m per kadrą
         if (t3.yaw == null || !Number.isFinite(t3.yaw)) t3.yaw = w.yaw;
-        let yawDir = 0;
+        let yawDir = 0; const yaw0 = t3.yaw, off0 = t3.off ? { dy: t3.off.dy, de: t3.off.de } : null; // kadro pradžia (žr. „posūkis atšaukiamas“)
         { let dq = w.yaw - t3.yaw; dq -= Math.round(dq / (2 * Math.PI)) * 2 * Math.PI;
           yawDir = Math.abs(dq) > 0.03 ? Math.sign(dq) : 0;
           // einant maršrutu (spustelėk ir eik) – ≤ 6 rad/s ir ≤ 18 cm lanko per kadrą; valdant pačiam (pelė, klavišai) – iki 14 rad/s
@@ -1228,7 +1228,7 @@
             }
             t3.yaw = y0 + step;
           } }
-        const cy = t3.yaw;
+        let cy = t3.yaw;
         const mk = (dy, de) => { const e = N.clamp(el0 + de, -0.15, 1.35), a = cy + dy; return new T.Vector3(-Math.cos(a) * Math.cos(e), Math.sin(e), -Math.sin(a) * Math.cos(e)); };
         // (d) kaip GTA: jei už nugaros ankšta (< 1,2 m), kamera „nuslysta“ į šoną ar aukščiau, kur laisviau (sklandžiai, t3.off)
         let best = { dy: 0, de: 0, ok: this._thirdFree(piv, mk(0, 0), want, w.level) };
@@ -1243,15 +1243,24 @@
         { const mo = 0.2 / Math.max(t3.cur || 0, 0.5); // FABLE-A (K3): ≤ 20 cm lanko per kadrą, kad ir koks kadro laikas
           t3.off.dy += N.clamp((best.dy - t3.off.dy) * ko, -mo, mo); t3.off.de += N.clamp((best.de - t3.off.de) * ko, -mo, mo); }
         if (Math.abs(best.dy - t3.off.dy) + Math.abs(best.de - t3.off.de) > 0.01) busy = true;
-        const dir = mk(t3.off.dy, t3.off.de);
+        let dir = mk(t3.off.dy, t3.off.de);
         // kritikas 31: laisvas atstumas – mažesnis iš dviejų: nuo galvos ir nuo peties taško (kamera per petį)
         // FABLE-A (K3): peties poslinkis iškart apribojamas laisva vieta šone – kitaip peties taškas atsidurdavo sienoje, laisvas atstumas
         // tapdavo 0 ir kamera per vieną kadrą šokdavo 2–3 m prie galvos (o po to atgal: 1 ↔ 3 persijungimai)
         const sh = w.shoulder || 1, rgt = new T.Vector3(-Math.sin(cy) * sh, 0, Math.cos(cy) * sh);
         const shFree = this._thirdFree(piv, rgt, 0.45, w.level), shMax = Math.max(0, Math.min(0.38, shFree - 0.08));
         if (t3.sh != null && Math.abs(t3.sh) > shMax) t3.sh = Math.sign(t3.sh) * shMax;
-        const shPrev = t3.sh || 0, pivSh = Math.abs(shPrev) > 0.01 ? piv.clone().add(new T.Vector3(-Math.sin(cy) * shPrev, 0, Math.cos(cy) * shPrev)) : null;
-        const ok = Math.min(this._thirdFree(piv, dir, want, w.level), pivSh ? this._thirdFree(pivSh, dir, want, w.level) : Infinity);
+        let pivSh = null;
+        const freeNow = () => { const s0 = t3.sh || 0; pivSh = Math.abs(s0) > 0.01 ? piv.clone().add(new T.Vector3(-Math.sin(cy) * s0, 0, Math.cos(cy) * s0)) : null; return Math.min(this._thirdFree(piv, dir, want, w.level), pivSh ? this._thirdFree(pivSh, dir, want, w.level) : Infinity); };
+        let ok = freeNow();
+        // e1228 (BAIGTA 18): pasisukus kampas staiga užstoja kamerą (laisva > 0,3 m mažiau nei dabartinis atstumas) – šio kadro posūkis atšaukiamas,
+        // kamera pirma pritraukiama (t3.pull), sukama kitą kadrą; kitaip vienu kadru lankas + pritraukimas > 0,5 m
+        if (yawDir && off0 && ok < t3.cur - 0.3) {
+          const k1 = { cy, dir, ok, dy: t3.off.dy, de: t3.off.de, pivSh };
+          cy = t3.yaw = yaw0; t3.off.dy = off0.dy; t3.off.de = off0.de; dir = mk(off0.dy, off0.de); ok = freeNow();
+          if (ok > k1.ok + 0.1) t3.pull = busy = true;
+          else { cy = t3.yaw = k1.cy; t3.off.dy = k1.dy; t3.off.de = k1.de; dir = k1.dir; ok = k1.ok; pivSh = k1.pivSh; } // kliūtis ne dėl posūkio
+        }
         // kritikas 31 (kamera): kampas pastebimas iš anksto (kryptys ±0,2 rad) – pritraukiama ne greičiau kaip 10 m/s, atgal – lėtai (~0,6 s);
         // tik jei kamera jau būtų sienoje (daugiau nei 5 cm už laisvo atstumo) – iškart iki laisvo
         const pa = pivSh || piv, okA = Math.min(ok, this._thirdFree(pa, mk(t3.off.dy + 0.2, t3.off.de), want, w.level) + 0.15, this._thirdFree(pa, mk(t3.off.dy - 0.2, t3.off.de), want, w.level) + 0.15);
@@ -1282,7 +1291,8 @@
         else if (t3.tight && t3.fT >= 0.4) t3.tight = false;
         if (t3.tight && ok < 0.95) t3.fpHold = N.clamp((0.95 - ok) / 0.4, 0, 1);
         const fpWant = t3.tight ? (t3.fpHold || 0) : 0;
-        { const mf = 0.16 / Math.max(t3.fpDist || 1, 0.16); // ≤ ~30 cm kameros kelio per kadrą pereinant į ankštą vaizdą ir atgal
+        { const mf = 0.16 / Math.max(t3.fpk > 0.02 ? t3.fpDist || 1 : Math.max(t3.fpDist || 1, t3.cur + 0.5), 0.16); // fpk = 0 – fpDist pasenęs (paskutinis ankštas vaizdas), imamas ne mažesnis už dabartinį atstumą
+          // ≤ ~30 cm kameros kelio per kadrą pereinant į ankštą vaizdą ir atgal
           t3.fpk += N.clamp((fpWant - t3.fpk) * (1 - Math.exp(-dt * (fpWant > t3.fpk ? 16 : 5))), -mf, mf); }
         if (Math.abs(fpWant - t3.fpk) < 0.004) t3.fpk = fpWant; else busy = true;
         t3.fp = t3.fp ? t3.fpk > 0.3 : t3.fpk > 0.6; // histerezė – be 1↔3 blaškymosi
@@ -1690,6 +1700,7 @@
         if (cam) break;
       }
       if (!cam) cam = [c[0] + 1, c[1] + 1];
+      this.orbit.look0 = { c, pts, k: 0.7, s: G.dist(cam, c) }; // apsidairant kamera laikosi priešingoje kambario pusėje (_lookBack)
       const fy = this._floorAt ? this._floorAt(c[0], c[1], r.level).y : M(N.levelZ(p, r.level));
       const L = N.getLevel(p, r.level) || { height: 270 };
       const ey = fy + Math.min(N.clamp(eye || 167, 90, 215) / 100, M(L.height) - 0.25);
@@ -1704,6 +1715,21 @@
       this._applyOrbit();
       this.dirty = true;
       return true;
+    }
+    /** Naujokas R10: „Viduje“ apsidairant kamera stovėjo kampe ir pasukta įsiremdavo į sieną (visas langas pilkas). Dabar ji slenka aplink kambario
+        vidurį – visada už jo, priešingoje žvilgsniui pusėje, ≥ 0,75 m nuo sienos (mažame kambaryje – kiek telpa). Keičia c (kameros vietą). */
+    _lookBack(c, theta) {
+      const L = this.orbit.look0; if (!L) return;
+      const d = [Math.sin(theta), Math.cos(theta)]; let D = Infinity;
+      for (let i = 0; i < L.pts.length; i++) { // spindulys iš vidurio atgal iki kambario krašto
+        const a = L.pts[i], b = L.pts[(i + 1) % L.pts.length], ex = b[0] - a[0], ey = b[1] - a[1], den = d[0] * ey - d[1] * ex;
+        if (Math.abs(den) < 1e-9) continue;
+        const ax = a[0] - L.c[0], ay = a[1] - L.c[1], t = (ax * ey - ay * ex) / den, u = (ax * d[1] - ay * d[0]) / den;
+        if (t > 0 && u >= 0 && u <= 1) D = Math.min(D, t);
+      }
+      if (!Number.isFinite(D)) return;
+      L.s += (Math.min(L.k * D, Math.max(D - 75, 25)) - L.s) * 0.35; // tolygiai
+      c.x = M(L.c[0] + d[0] * Math.min(L.s, Math.max(D - 30, 5))); c.z = M(L.c[1] + d[1] * Math.min(L.s, Math.max(D - 30, 5)));
     }
     /** Išeinama iš „Viduje“ vaizdo: įprasta orbitinė kamera. */
     _lookOff() {
@@ -1746,6 +1772,7 @@
           } else if (this.orbit.look) { // kritikas 2 (7): viduje – apsidairoma (kamera stovi, sukasi žvilgsnis)
             const o = this.orbit, c = this.cam.position.clone();
             o.theta -= dx * 0.0042; o.phi = N.clamp(o.phi - dy * 0.0035, 0.08, 1.52);
+            this._lookBack(c, o.theta);
             const sp = Math.sin(o.phi);
             o.target.set(c.x - o.radius * sp * Math.sin(o.theta), c.y - o.radius * Math.cos(o.phi), c.z - o.radius * sp * Math.cos(o.theta));
             this._applyOrbit();
@@ -1778,7 +1805,7 @@
           // priartinimas link žymeklio
           const hit = f < 1 ? this._ray(e, true) : null;
           if (hit) o.target.lerp(hit.point, 1 - f);
-          o.radius *= f;
+          o.radius *= f; o.look0 = null; // ratuku priartinta – kamera lieka ten, kur vartotojas nuėjo
           if (o.look && o.radius > 6) this._lookOff();
           this._applyOrbit();
           this.dirty = true;

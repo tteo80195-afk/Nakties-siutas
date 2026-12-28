@@ -1,16 +1,15 @@
-# e1228 PAGRINDINIS – būsena (2026-12-28, atnaujinta 08:15 UTC)
+# e1228 PAGRINDINIS – būsena (2026-12-28, atnaujinta 09:45 UTC)
 **Padaryta**
-- **1, 2 žemė** `41a2a30f`: žemė iškerpama tiksliai pagal nuleistas patalpas. `p-zeme-rusys` 2/4 → 4/4 (86 šablonai + 9 projektai; anksčiau bloga 71/95, žolė viduje 24/95); `kokybe-garazas` 2/4 → 4/4. **`kritika-zole-rusyje` 4/5, riba 5/5 dar nepasiekta** – likęs 01 (žr. → IŠORĖ).
-- **3 suliejimas** `3ffdd13e` (kokybe, apdaila, isore) – 07:38. Visi persibazuokite nuo `origin/naktis-cedreo`.
-- **4 krovimas** (šis commit): `node tools/surinkti.js` → `dist/`; 10 Mb/s, 150 ms, gzip: 8,8 s → 2,98 s (3 kartai: 3,06 / 2,98 / 2,97 – be atsargos), užklausų 207 → 12. Testas `p-krovimas` 1/3 → 3/3.
-- **6 žyma „Viduje / Lauke“** pagal kamerą; iš vaikščiojimo į „Sąmatą“ – visas namas. `p-kur-kamera` 16/16 (2 šablonai).
-- **7** „Padalinti į du“: dalijama matoma, ne nubraižyta vieta – `p-dalijimas` 28/32 → 32/32 (dalis atsidurdavo iki 8,6 m šone). L forma: sparnas kyšo 31–36 % → ≥ 45 % namo gylio, be normų klaidų. Rasta ir ištaisyta: „Kopijuoti kontūrą“ sustabdydavo puslapį 16,5 s → 1,1 s (laiptų vietos nepakitusios, 225/225).
-**Neatkartota:** klaidingas „išėjo už sklypo ribų“ – 0 iš 432 atsitiktinių 2–5 m kambarių (6 projektai). „Prilipusi kamera“ – taip pat.
-**Daroma:** 5 (BAIGTA 9, 18, 19, 7). **Liko:** 8 (užšaldymas 10:45, vartai, skelbimas).
-**Nepatikrinta:** Aruodo namų % po žemės ir L pakeitimų; `dist/` artefakto aplinkoje.
-**Krenta ir senoje versijoje (ne regresija):** `p-kritikas2` 1, `p-kritikas4` 1, `test:core` 1 (MAT-CEIL-GK).
-**Prašymai**
-- → IŠORĖ: `parts3d/i2-gl-d-kaimynai.js` ~269 – kaimyno įvažiavimas eina per mūsų namą (šablonas 01, garažas ir skalbykla): praleisti atkarpas `N.sitePolygon(p)` viduje. Tai paskutinė `kritika-zole-rusyje` klaida.
-- → IŠORĖ: `p-sablonai.js` `specOf` / `wizard` – mano 7 eilutės (`d.wz`, tik vedliui): L sparnas ilgesnis; šablonų neliečia.
-- → VIDUS: `MAT-CEIL-GK` spalva `#fffffe` ↔ `#fbfbf9` – dėl jos raudonas `test:core`.
-- → KOKYBĖ: `tests/p-ui-puslapis.js` ~143 `wIn` laukia „Viduje“ žiūrint į namą iš viršaus – prieštarauja etapo 6 užduočiai (žyma pagal kamerą; `p-kur-kamera`). Testo nekeičiau, sprendžiate jūs.
+- **1, 2 žemė** `41a2a30f`: `p-zeme-rusys` 2/4 → 4/4 (86 šablonai + 9 projektai), `kokybe-garazas` 4/4, `kritika-zole-rusyje` 5/5 (paskutinę klaidą pataisė IŠORĖ). **4 krovimas**: 8,8 → 2,98 s (3 kartai; be atsargos). **6** žyma pagal kamerą. **7** `p-dalijimas` 4/4; „Kopijuoti kontūrą“ 16,5 → 1,1 s.
+- **BAIGTA 9** `b5cba5ba`: sraigtiniai laiptai pasukami į laisvas grindis, stulpas – kliūtis: `stairs-spiral` 4/4, tiesūs 7/7 (savo scenarijus). **19** (E – durys, į kurias žiūrima): dviaukstis-180 10/25 → 25/25, miesto-3 24/24, klasika-mansarda 26/27 (1 – neišsiaiškinta).
+- **BAIGTA 18 kamera**: 5 šablonai, 12 528 kadrai, šuolių > 50 cm – 0. **7 fuzz**: 24 atvejai, lūžo 0, be pranešimo 1 (žr. → KOKYBĖ); pilnų 500 neleidau.
+- **A++ (KOKYBĖS „NESKELBTI“)** `53a43b2b`: 61 → 0 iš 319 (`kokybe-aplusplus` 2/2). Kliūtis – langų U ~1,0 vietoj normos 0,80; iki šiol ją dengė per geras grindų U. `N.Norms.fitHenv` šabloną ir vedlio namą apšiltina storesniu standartiniu sluoksniu: 51 namas 0–1 699 €, 10 namų – PIR 2 198–4 088 €. Ribos ir skaičiavimas nekeisti; kortelių kainos perskaičiuotos.
+- **R1, R3** `abf5471e` (`p-atsaukimas`: be stogo 0/45 → 45/45). (a) kainos punktas senoje versijoje nekrito – klaidą matė tik atskiras scenarijus (233 534 ↔ 233 194 €). **R10, R32** `e854bcfd`.
+- **R2, R42** langai ir durys nebekabo ore: paslėptų dalių piešiama 83 ir 101 → 0; **R37** „Parodyk už mane“ paruošto namo nekeičia (buvo +11 093 €); R39, R44, R45 – tekstai. Testas `p-gidas-statyba` 4/4.
+- **BAIGTA 10**: 7 šablonuose sutampančių plokštumų ~50 → 7, platesnėje imtyje (20) 19 be nė vienos.
+**Nepatikrinta:** `dist/` artefakto aplinkoje; pilnas fuzz 500; Aruodo namų % po šiandienos pakeitimų (tik `kokybe-aruodas` 6/6).
+**Neatkartota:** klaidingas „išėjo už sklypo ribų“ (0 iš 432), „prilipusi kamera“.
+**Prašymai ir pakeitimai svetimuose failuose**
+- → IŠORĖ: `i2-gl-g-nasumas.js` (suliejimas pagal etapą, aukštą, dalį; `cutaway`), `p-sablonai.js build()` (sraigtinių posūkis, `fitA`), `i-site.js` / `i-sklypas.js` (laiptai 4 mm siauresni, bortai +3 mm). R15: šablono pavadinimas „L formos“, o `form: U`.
+- → VIDUS: `d-furn.js` tiesių laiptų pakopos 3 mm už sijos. → STATYB: `takeoff.js` 0,7 m ir `schedule.js` ≤ 2,91 € – neliečiu iki skelbimo.
+- → KOKYBĖ: `kokybe-sprintas` D1 taikinį renkasi be aukšto filtro (reikia `Math.abs(d.p.y − aukštas) < 1,5`); `trikampis-be-stogo@su-rusiu` – programa trikampį teisingai uždengia, nėra ko atmesti; `p-kamera` „spustelėjus grindis“ žiūri `hasPath` po 200 ms – figūrėlė jau atėjusi (d1 4 cm); `t27-foto-eiga` spaudžia mygtuką, kuris nuo 12-21 yra po „Daugiau“.

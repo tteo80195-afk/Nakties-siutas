@@ -34,17 +34,19 @@
             if (ot <= fo + 1 || ob >= -1) return null; // anga visa virš juostos arba visa po ja
             return { s0: s - o.w / 2 - 2, s1: s + o.w / 2 + 2, ob: Math.max(fo, ob), ot: Math.min(0, ot) };
           }).filter(Boolean)).sort((x, y) => x.s0 - y.s0);
-          let s0 = -10;
-          const piece = (e0, e1, y0, y1) => { if (e1 - e0 > 2 && y1 - y0 > 2) box([a[0] + ux[0] * (e0 + e1) / 2, a[1] + ux[1] * (e0 + e1) / 2], ux, e1 - e0, y1 - y0, 20, y0, wm, pick).userData.part = 'splitband'; };
-          cols.forEach((c) => { const c0 = Math.max(c.s0, s0), c1 = Math.min(c.s1, L + 10); piece(s0, Math.min(c0, L + 10), fo, 0); if (c1 > c0) { piece(c0, c1, fo, c.ob); piece(c0, c1, c.ot, 0); } s0 = Math.max(s0, c1); });
-          piece(s0, L + 10, fo, 0);
+          // e1228 (BAIGTA 10): juostos viršus ir apačia 6–10 mm žemiau grindų ir pakopų (grindų storyje), galai 3 mm trumpesni už gretimos juostos šoną – niekas nemirga toje pačioje plokštumoje
+          const dT = 0.6 + (i % 3) * 0.2, eL = L + 9.7;
+          let s0 = -9.7;
+          const piece = (e0, e1, y0, y1) => { if (e1 - e0 > 2 && y1 - y0 > 2) box([a[0] + ux[0] * (e0 + e1) / 2, a[1] + ux[1] * (e0 + e1) / 2], ux, e1 - e0, y1 - y0 - (y1 === 0 ? dT : 0) + (y0 === fo ? dT : 0), 20, y0 - (y0 === fo ? dT : 0), wm, pick).userData.part = 'splitband'; };
+          cols.forEach((c) => { const c0 = Math.max(c.s0, s0), c1 = Math.min(c.s1, eL); piece(s0, Math.min(c0, eL), fo, 0); if (c1 > c0) { piece(c0, c1, fo, c.ob); piece(c0, c1, c.ot, 0); } s0 = Math.max(s0, c1); });
+          piece(s0, eL, fo, 0);
         });
       }
     });
     A.flights(p, li).forEach((f) => {
       const hr = f.hiRoom || f.loRoom, mat = matOf(hr ? floorMatId(hr) : 'fl-oak-natural'), pick = f.loRoom ? { kind: 'room', id: f.loRoom.id } : null;
       const at = (ac) => [f.c[0] + f.n[0] * ac, f.c[1] + f.n[1] * ac];
-      box(at(0), f.u, f.w, f.hi - f.lo, f.t, f.lo, mat, pick); // slenkstis sienos storyje
+      box(at(0), f.u, f.w, f.hi - f.lo - 0.3, f.t, f.lo, mat, pick); // slenkstis sienos storyje (3 mm žemiau aukštesnio lygio grindų – nemirga)
       for (let k = 0; k < f.steps; k++) {
         const top = f.hi - k * f.rise;
         box(at(f.t / 2 + (k + 0.5) * f.tread), f.u, f.w, top - f.lo, f.tread, f.lo, mat, pick);

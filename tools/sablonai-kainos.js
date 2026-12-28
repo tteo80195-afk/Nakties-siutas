@@ -11,6 +11,8 @@ const L = require('./sablonai-lib');
 (async () => {
   const { b, pg, srv, errs } = await L.openApp();
   const ids = await pg.evaluate(() => N.TEMPLATES.map((t) => t.id).concat(N.TEMPLATES_PLUS.map((t) => t.id)));
+  // raktas – kaip ką tik atidarytoje programoje (N.PRICES_REV 1): kainų maiša prieš skaičiavimą, nes kuriant namus sąrašas papildomas (e1228: buvo keyOk false)
+  const hash = (await pg.evaluate(() => N.TplPlus.pricesKey())).split('|')[1], key = '1|' + hash;
   const out = {};
   const t0 = Date.now();
   for (let i = 0; i < ids.length; i += 10) {
@@ -25,7 +27,6 @@ const L = require('./sablonai-lib');
     Object.assign(out, part);
     if ((i + 10) % 50 === 0) console.log(`  … ${Math.min(i + 10, ids.length)}/${ids.length} (${Math.round((Date.now() - t0) / 1000)} s)`);
   }
-  const key = await pg.evaluate(() => N.TplPlus.pricesKey());
   const bad = ids.filter((id) => !out[id] || !(out[id][0] > 0));
   bad.forEach((id) => { console.log('  ✗ ' + id); delete out[id]; });
   const lines = Object.keys(out).map((id) => `  ${JSON.stringify(id)}: ${JSON.stringify(out[id])},`);

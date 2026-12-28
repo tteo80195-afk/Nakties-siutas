@@ -18,6 +18,7 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'app');
+const ISO = require('./kokybe/iso13370.js');
 const PDIR = path.join(__dirname, 'golden', 'projects');
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.hdr': 'application/octet-stream' };
 const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'text/html' }); s.end(d); }); }).listen(0);
@@ -52,13 +53,25 @@ const HELP = `
     eval(HELP);
     const p = mk('TK-112', [{ idx: -1, height: 250 }, 0], [['s', -1, 'storage', R(0, 0, 600, 800)], ['a', 0, 'living', R(0, 0, 600, 800)], ['b', 0, 'bedroom', R(600, 0, 1000, 800)]]);
     const e = N.Norms.energy(p), r = N.Norms.energy(load(rus));
-    return { floor: e.el.floor.ua, uF: e.uFloor, fF: e.fF, len: e.el.edge.len, edge: e.el.edge.ua, floorA: e.el.floor.a, rFloor: r.el.floor.ua, rEdge: r.el.edge.ua, rHenv: r.Henv, rH: r.H, rKers: r.Kers };
+    /* nuo 4aa4a425 U – iš projekto sluoksnių (ISO 6946 / 13370): testui imami TIK sluoksniai, U skaičiuojamas tests/kokybe/iso13370.js */
+    const lay = (q) => { if (!(N.Statyb && N.Statyb.uEnv)) return null; const C = N.Core.derive(q).constructions; const o = {}; for (const k of ['wall', 'roof', 'floor', 'base']) if (C[k]) o[k] = C[k].layers.map((l) => ({ name: l.name, t: l.t, lam: l.lam, frac: l.frac })); return o; };
+    return { floor: e.el.floor.ua, uF: e.uFloor, fF: e.fF, len: e.el.edge.len, edge: e.el.edge.ua, floorA: e.el.floor.a, rFloor: r.el.floor.ua, rEdge: r.el.edge.ua, rHenv: r.Henv, rH: r.H, rKers: r.Kers, lay: lay(p), rLay: lay(load(rus)), rU: { wall: r.uWall, roof: r.uRoof, base: r.uBase }, w: p.settings.extWall / 100 };
   }, { HELP, rus: proj('rusys') });
   chk(near(t112.floorA, 48 + 32), 'TK-112: grindų gaubtas = rūsio 48 + 1 a. ant grunto 32 m² (ne grindys virš lauko)', t112.floorA);
-  chk(near(t112.floor, 48 * 0.12 * 0.4 + 32 * t112.uF * t112.fF, 0.01), 'TK-112: grindų U·A = 48 × 0,12 × 0,4 + 32 × U × 0,6', [t112.floor, t112.uF, t112.fF]);
+  /* rūsys: aukštis 2,50 + perdanga 0,30; TK-112 rūsys 48 m², P 28 m, 1 a. ant grunto 32 m², P 16 m. rusys: rūsys 56 m² (P 30), ant grunto 40 m² (P 18) */
+  const wantFloor = (L, a1, p1, a2, p2) => a1 * ISO.uFloor(L.floor, a1, p1, t112.w, ISO.depth(250, 30)) * 0.4 + a2 * ISO.uFloor(L.floor, a2, p2, t112.w, 0) * 0.6;
+  const w112 = t112.lay ? wantFloor(t112.lay, 48, 28, 32, 16) : 48 * 0.12 * 0.4 + 32 * t112.uF * t112.fF;
+  chk(near(t112.floor, w112, 0.01), 'TK-112: grindų U·A = rūsio 48 m² × U × 0,4 + 32 m² × U × 0,6 (U iš sluoksnių, ISO 13370)', [t112.floor, w112]);
   chk(near(t112.len, 44, 0.06), 'TK-112: pamatų mazgo ilgis = rūsio 28 + 1 a. dalies be rūsio 16 = 44 m', t112.len);
   chk(near(t112.edge, 28 * 0.08 + 16 * 0.1, 0.01), 'TK-112: pamatų Ψ·l = 28 × 0,08 + 16 × 0,10 = 3,84 W/K', t112.edge);
-  chk(near(t112.rFloor, 5.21, 0.01) && near(t112.rEdge, 4.2, 0.01) && near(t112.rHenv, 54.8, 0.05), 'TK-112: etalonas rusys – grindys 5,21, Ψ·l 4,2, Henv 54,8 W/K', [t112.rFloor, t112.rEdge, t112.rHenv]);
+  /* rusys etalonas su sluoksnių U: grindys 5,18 (buvo 5,21 su lentelės U), Henv 54,58 (buvo 54,8: sienos −0,08, rūsio sienos −0,11, grindys −0,03).
+     Kiekvienas U dar patikrinamas nepriklausomai iš sluoksnių. */
+  const eR = t112.rLay ? { floor: wantFloor(t112.rLay, 56, 30, 40, 18), henv: 54.58 } : { floor: 5.21, henv: 54.8 };
+  chk(near(t112.rFloor, eR.floor, 0.01) && near(t112.rEdge, 4.2, 0.01) && near(t112.rHenv, eR.henv, 0.05), `TK-112: etalonas rusys – grindys ${eR.floor.toFixed(2)}, Ψ·l 4,2, Henv ${eR.henv} W/K`, [t112.rFloor, t112.rEdge, t112.rHenv]);
+  if (t112.rLay) {
+    const L = t112.rLay, ind = { wall: ISO.uAir(L.wall, 0.13, 0.04), roof: ISO.uAir(L.roof, 0.10, 0.04), base: ISO.uBase(L.base, L.floor, t112.w, ISO.depth(250, 30)) };
+    for (const k of ['wall', 'roof', 'base']) chk(rel(t112.rU[k], ind[k], 0.005), `TK-112: rusys U (${k}) = nepriklausomas skaičiavimas iš sluoksnių ±0,5 %`, [t112.rU[k], ind[k]]);
+  }
   chk(rel(t112.rH, 70.12) && rel(t112.rKers, 2.11), 'TK-112: etalonas rusys – H 70,12 W/K, Kers 2,11', [t112.rH, t112.rKers]);
 
   /* ---------- TK-104: įstrižas kampas – stogo plotas iš daugiakampio ---------- */
@@ -66,10 +79,12 @@ const HELP = `
     eval(HELP);
     const p = mk('TK-104', [0], [['a', 0, 'living', [[0, 0], [1000, 0], [1000, 700], [700, 1000], [0, 1000]]]]);
     const e = N.Norms.energy(p), r = N.Norms.energy(load(lis));
-    return { roof: e.el.roof.a, pitched: !!(N.ROOF_TYPES[p.roof.type] || {}).pitched, lRoof: r.el.roof.a, lUA: r.el.roof.ua };
+    const lq = N.Statyb && N.Statyb.uEnv ? N.Core.derive(load(lis)).constructions.roof.layers.map((l) => ({ name: l.name, t: l.t, lam: l.lam, frac: l.frac })) : null;
+    return { roof: e.el.roof.a, pitched: !!(N.ROOF_TYPES[p.roof.type] || {}).pitched, lRoof: r.el.roof.a, lUA: r.el.roof.ua, lay: lq };
   }, { HELP, lis: proj('l-istriza') });
   chk(near(t104.roof, 95.5 * (t104.pitched ? 1.1 : 1), 0.01), 'TK-104: 10 × 10 m be 3 × 3 m kampo – stogo gaubtas 95,5 m² (× 1,1 šaltam stogui)', t104);
-  chk(near(t104.lRoof, 99.55, 0.01) && near(t104.lUA, 9.02, 0.01), 'TK-104: etalonas l-istriza – 90,5 × 1,1 = 99,55 m², U·A 9,02 W/K', [t104.lRoof, t104.lUA]);
+  const eL = t104.lay ? 99.55 * ISO.uAir(t104.lay, 0.10, 0.04) : 9.02;
+  chk(near(t104.lRoof, 99.55, 0.01) && near(t104.lUA, eL, 0.01), `TK-104: etalonas l-istriza – 90,5 × 1,1 = 99,55 m², U·A ${eL.toFixed(2)} W/K (U iš sluoksnių)`, [t104.lRoof, t104.lUA]);
 
   /* ---------- TK-256 ir TK-257: pastogė ---------- */
   const tAt = await pg.evaluate(({ HELP, man }) => {
