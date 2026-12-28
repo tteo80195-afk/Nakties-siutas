@@ -1,9 +1,9 @@
 // Daugiabučio aukšto planas: korpusai iš sekcijų, vietinėse koordinatėse (u – išilgai, v – nuo kiemo iki gatvės), po to perkelti į sklypą.
 import { isdestykButa, PLOCIAI, taskas, konturasRemu, irangosKampas, BUTU_PAV } from '../../bendra/butai.js';
-import { laiptine } from '../../bendra/liftai-laiptai.js';
+import { namoLaiptine } from '../../bendra/liftai-laiptai.js';
 import { r3, plotas } from '../bokstas/geom.js';
 
-export const LAIPT_G = 5.3, AIKST = 1.7, KIEMO = LAIPT_G + AIKST, KOR = 1.8, GALERIJA = 1.7, LIFTO_W = 2.0, LIFTO_G = 2.8;
+export const LAIPT_G = 6.0, AIKST = 1.7, KIEMO = LAIPT_G + AIKST, KOR = 1.8, GALERIJA = 1.7, LIFTO_W = 2.0, LIFTO_G = 2.8;
 export const SUDETIS = { mazi: [1, 2, 1, 2, 3], misri: [2, 3, 1, 4, 2, 3], seimos: [3, 4, 2, 5, 3, 4] };
 
 /** Parenka butų eilę ruožui L (m): kambarių skaičiai ir pločiai; suma lygiai L. */
@@ -36,7 +36,8 @@ export function rinkinys() {
     for (const k of b.kambariai) R.patalpos.push({ id: `${id}-${k.id}`, paskirtis: k.paskirtis, pav: k.pav, k: konturasRemu(rb, k.k), butas: id, ...(k.slapia ? { slapia: true } : {}) });
     for (const d of b.durys) R.durys.push({ a: taskas(rb, d.a), b: taskas(rb, d.b), h: d.h, is: d.is === 'BENDRAS' ? holas : `${id}-${d.is}`, i: `${id}-${d.i}`, iejimo: d.iejimo });
     for (const l of b.langai) R.langai.push({ a: taskas(rb, l.a), b: taskas(rb, l.b), w: l.w, h: l.h, sill: l.sill, zona: `${id}-${l.kambarys}`, butas: id, balkonas: l.balkonas });
-    for (const e of b.iranga) R.iranga.push({ modelis: e.modelis, c: taskas(rb, [e.u, e.v]), dydis: [e.du, e.dv, e.h], kampas: irangosKampas(rb, e.puse) });
+    for (const e of b.iranga) R.iranga.push({ modelis: e.modelis, zona: `${id}-${e.kamb}`, c: taskas(rb, [e.u, e.v]), dydis: [e.du, e.dv, e.h], kampas: irangosKampas(rb, e.puse) });
+    for (const q of b.nes || []) R.siena(rb, q[0], q[1]);
     R.butai.push({ id, n: b.n, pav: BUTU_PAV[b.n], plotas: r3(plotas(S(0, 0, o.w, o.g))), stovai: b.stovai.map((s) => taskas(rb, s)), iejimas: [taskas(rb, ie.a), taskas(rb, ie.b)], rusis: o.rusis });
     return b;
   };
@@ -46,8 +47,8 @@ const remas = (r, du, dv, uz = 1, vz = 1) => ({ o: taskas(r, [du, dv]), u: r.u.m
 
 /** Laiptinės ruožas kiemo pusėje: laiptai [0..sw], liftas, praėjimas (1 aukšte – įėjimas). Grąžina holo id. */
 function laiptinesLangas(R, rem, id, u0, ws, o) {
-  const sw = laiptine(o.h, { plotis: o.marsas }).dydis[0] + 0.25, lw = o.liftas ? LIFTO_W : 0, S = R.S, hol = `${id}-hol`, p0 = u0 + sw + lw, p1 = u0 + ws;
-  R.zona(rem, `${id}-laipt`, 'laiptine', `Laiptinė ${o.nr}`, S(u0, 0, u0 + sw, LAIPT_G)); R.laiptai.push({ nr: o.nr, c: taskas(rem, [u0 + sw / 2, LAIPT_G - 0.12 - laiptine(o.h, { plotis: o.marsas }).dydis[1] / 2]), kampas: kamp(rem, 180), zona: `${id}-laipt` });
+  const sw = namoLaiptine(o.h, o.marsas).dydis[0] + 0.25, lw = o.liftas ? LIFTO_W : 0, S = R.S, hol = `${id}-hol`, p0 = u0 + sw + lw, p1 = u0 + ws;
+  R.zona(rem, `${id}-laipt`, 'laiptine', `Laiptinė ${o.nr}`, S(u0, 0, u0 + sw, LAIPT_G)); R.laiptai.push({ nr: o.nr, c: taskas(rem, [u0 + sw / 2, LAIPT_G - 0.12 - namoLaiptine(o.h, o.marsas).dydis[1] / 2]), kampas: kamp(rem, 180), zona: `${id}-laipt` });
   R.duris(rem, [u0 + sw / 2 - 0.55, LAIPT_G], [u0 + sw / 2 + 0.55, LAIPT_G], hol, `${id}-laipt`, 2.1, { gaisr: true });
   R.zona(rem, hol, o.nr0 ? 'vestibiulis' : 'koridorius', o.nr0 ? 'Laiptinės vestibiulis' : 'Aukšto aikštelė', S(u0, LAIPT_G, p1, KIEMO));
   if (o.liftas) { R.zona(rem, `${id}-lift`, 'liftu-sachta', 'Liftas', S(u0 + sw, LAIPT_G - LIFTO_G, p0, LAIPT_G), { atvira: true }); R.liftai.push({ c: taskas(rem, [u0 + sw + lw / 2, LAIPT_G - 0.12 - 1.3]), front: taskas(rem, [u0 + sw + lw / 2, LAIPT_G + 0.02]), kampas: kamp(rem, 180), nr: o.nr });
@@ -66,7 +67,7 @@ function pataisykSk(R, rem, id, a, b) { const d = R.durys.at(-1); d.a = taskas(r
 export function kamp(rem, prid = 0) { return (Math.round((Math.atan2(rem.u[1], rem.u[0]) * 180) / Math.PI) + (rem.u[0] * rem.v[1] - rem.u[1] * rem.v[0] < 0 ? prid + 180 : prid) + 720) % 360; }
 
 export const kiaurPlotis = (n) => PLOCIAI.kiaurinis[n][1];
-export const LANGO_W = 7.0;
+export const LANGO_W = 7.2;
 
 /** Kiaurinė sekcija: butas – laiptinė su mažu butu gatvės pusėje – butas. */
 export function sekcija(R, rem, id, u0, wa, wb, na, nb, o) {
@@ -82,7 +83,7 @@ export function sekcija(R, rem, id, u0, wa, wb, na, nb, o) {
   R.siena(rem, [u0, 0], [u0, D]); R.siena(rem, [u1, KIEMO], [u1, D]); R.siena(rem, [u2, KIEMO], [u2, D]); R.siena(rem, [u2 + wb, 0], [u2 + wb, D]);
 }
 function wcMazas(R, rem, id, u, v) { void R; void rem; void id; void u; void v; }
-function vitrina(R, rem, a, b, v, zona, vid) { const c = (a + b) / 2, L = (b - a) / 2 - vid - 0.9; if (L > 0.9) for (const [x0, x1] of [[a + 0.55, c - vid - 0.35], [c + vid + 0.35, b - 0.55]]) R.langas(rem, [x0, v], [x1, v], { w: r3(x1 - x0), h: 2.5, sill: 0.3, zona, vitrina: true }); }
+function vitrina(R, rem, a, b, v, zona, vid) { const c = (a + b) / 2, L = (b - a) / 2 - vid - 0.9; if (L > 0.9) for (const [x0, x1] of [[a + 0.55, c - vid - 0.35], [c + vid + 0.35, b - 0.55]]) { const n = Math.max(1, Math.ceil((x1 - x0 + 0.45) / 3.1)), w = (x1 - x0 - 0.45 * (n - 1)) / n; for (let i = 0; i < n; i++) { const a0 = x0 + i * (w + 0.45); R.langas(rem, [a0, v], [a0 + w, v], { w: r3(w), h: 2.5, sill: 0.3, zona, vitrina: true }); } } }
 function parduotuve(R, rem, id, u0, u1, D, hol) {
   R.zona(rem, id, 'prekyba', 'Parduotuvė arba kavinė', R.S(u0, 0, u1, D)); const c = (u0 + u1) / 2; void hol;
   R.duris(rem, [c - 0.9, D], [c + 0.9, D], id, 'LAUKAS', 2.4, { lauko: true }); vitrina(R, rem, u0, u1, D, id, 0.9); R.langas(rem, [c - 0.9, 0], [c + 0.9, 0], { w: 1.8, h: 1.2, sill: 1.4, zona: id });
@@ -90,8 +91,8 @@ function parduotuve(R, rem, id, u0, u1, D, hol) {
 
 /** Kampinė sekcija D×D: korpusai jungiasi prie u=0 ir v=0, fasadai u=D ir v=D. */
 export function kampas(R, rem, id, o) {
-  const D = o.D, s = LANGO_W - 0.1, hol = `${id}-hol`, S = R.S, sw = laiptine(o.h, { plotis: o.marsas }).dydis[0] + 0.25, lw = o.liftas ? LIFTO_W : 0;
-  R.zona(rem, `${id}-laipt`, 'laiptine', `Laiptinė ${o.nr}`, S(0, 0, sw, LAIPT_G)); R.laiptai.push({ nr: o.nr, c: taskas(rem, [sw / 2, LAIPT_G - 0.12 - laiptine(o.h, { plotis: o.marsas }).dydis[1] / 2]), kampas: kamp(rem, 180), zona: `${id}-laipt` });
+  const D = o.D, s = 6.9, hol = `${id}-hol`, S = R.S, sw = namoLaiptine(o.h, o.marsas).dydis[0] + 0.25, lw = o.liftas ? LIFTO_W : 0;
+  R.zona(rem, `${id}-laipt`, 'laiptine', `Laiptinė ${o.nr}`, S(0, 0, sw, LAIPT_G)); R.laiptai.push({ nr: o.nr, c: taskas(rem, [sw / 2, LAIPT_G - 0.12 - namoLaiptine(o.h, o.marsas).dydis[1] / 2]), kampas: kamp(rem, 180), zona: `${id}-laipt` });
   R.duris(rem, [sw / 2 - 0.55, LAIPT_G], [sw / 2 + 0.55, LAIPT_G], hol, `${id}-laipt`, 2.1, { gaisr: true });
   R.zona(rem, hol, o.nr0 ? 'vestibiulis' : 'koridorius', o.nr0 ? 'Įėjimo vestibiulis' : 'Aukšto aikštelė', S(0, LAIPT_G, o.nr0 && o.pas !== 'rusys' ? D : s, KIEMO));
   if (o.liftas) { R.zona(rem, `${id}-lift`, 'liftu-sachta', 'Liftas', S(sw, LAIPT_G - LIFTO_G, sw + lw, LAIPT_G), { atvira: true }); R.liftai.push({ c: taskas(rem, [sw + lw / 2, LAIPT_G - 0.12 - 1.3]), front: taskas(rem, [sw + lw / 2, LAIPT_G + 0.02]), kampas: kamp(rem, 180), nr: o.nr }); R.zona(rem, `${id}-sk`, 'technine', 'Skydinė ir ryšiai', S(sw, 0, sw + lw, LAIPT_G - LIFTO_G)); R.duris(rem, [sw + lw, 0.9], [sw + lw, 1.75], `${id}-pr`, `${id}-sk`); }
@@ -112,13 +113,13 @@ export function kampas(R, rem, id, o) {
 
 /** Koridorinis korpusas: butai abiejose koridoriaus pusėse, laiptinės kiemo (v=0) eilėje. langeliai – laiptinių vietos [u0…]. */
 export function koridorinis(R, rem, id, L, o) {
-  const g = o.g, S = R.S, D = 2 * g + KOR, sw = laiptine(o.h, { plotis: o.marsas }).dydis[0] + 0.25, lw = LIFTO_W * o.liftu, pw = 1.9, ws = sw + lw + pw, kor = `${id}-kor`;
+  const g = o.g, S = R.S, D = 2 * g + KOR, sw = namoLaiptine(o.h, o.marsas).dydis[0] + 0.25, lw = LIFTO_W * o.liftu, pw = 1.9, ws = sw + lw + pw, kor = `${id}-kor`;
   R.zona(rem, kor, o.nr0 && o.pas !== 'rusys' ? 'vestibiulis' : 'koridorius', 'Koridorius', S(0, g, L, g + KOR));
   if (o.pas !== 'rusys') for (const u of [0, L]) R.langas(rem, [u, g + 0.35], [u, g + KOR - 0.35], { w: 1.1, h: 1.5, sill: 0.85, zona: kor, bendras: true });
   const ruozai = []; let u = 0; const vieta = o.vietos;
   vieta.forEach((s, i) => {
     if (s - u > 0.5) ruozai.push([u, s]); const nr = i + 1, q = `${id}-L${nr}`, tz = g - LAIPT_G;
-    R.zona(rem, `${q}-laipt`, 'laiptine', `Laiptinė ${nr}`, S(s, 0, s + sw, LAIPT_G)); R.laiptai.push({ nr, c: taskas(rem, [s + sw / 2, LAIPT_G - 0.12 - laiptine(o.h, { plotis: o.marsas }).dydis[1] / 2]), kampas: kamp(rem, 180), zona: `${q}-laipt` });
+    R.zona(rem, `${q}-laipt`, 'laiptine', `Laiptinė ${nr}`, S(s, 0, s + sw, LAIPT_G)); R.laiptai.push({ nr, c: taskas(rem, [s + sw / 2, LAIPT_G - 0.12 - namoLaiptine(o.h, o.marsas).dydis[1] / 2]), kampas: kamp(rem, 180), zona: `${q}-laipt` });
     R.zona(rem, `${q}-t`, 'tamburas', 'Priešdūminis tambūras', S(s, LAIPT_G, s + sw, g)); void tz;
     R.duris(rem, [s + sw / 2 - 0.55, LAIPT_G], [s + sw / 2 + 0.55, LAIPT_G], `${q}-t`, `${q}-laipt`, 2.1, { gaisr: true }); R.duris(rem, [s + sw / 2 - 0.55, g], [s + sw / 2 + 0.55, g], kor, `${q}-t`, 2.1, { gaisr: true });
     if (lw) { R.zona(rem, `${q}-lift`, 'liftu-sachta', 'Liftai', S(s + sw, g - LIFTO_G, s + sw + lw, g), { atvira: true }); for (let j = 0; j < o.liftu; j++) R.liftai.push({ c: taskas(rem, [s + sw + LIFTO_W * (j + 0.5), g - 0.12 - 1.3]), front: taskas(rem, [s + sw + LIFTO_W * (j + 0.5), g + 0.02]), kampas: kamp(rem, 180), nr });
@@ -146,7 +147,7 @@ export function koridorinis(R, rem, id, L, o) {
 
 /** Galerinis korpusas: butai iš lauko galerijos (v<0), laiptinės su liftu galuose. */
 export function galerinis(R, rem, id, L, o) {
-  const g = o.g, S = R.S, lp = laiptine(o.h, { plotis: o.marsas }).dydis, sw = lp[0] + 0.25, lw = o.liftas ? LIFTO_W : 0, gal = `${id}-gal`, ws = sw + lw;
+  const g = o.g, S = R.S, lp = namoLaiptine(o.h, o.marsas).dydis, sw = lp[0] + 0.25, lw = o.liftas ? LIFTO_W : 0, gal = `${id}-gal`, ws = sw + lw;
   R.zona(rem, gal, 'galerija', 'Atvira galerija', S(0, -GALERIJA, L, 0), { lauke: true });
   const lang = [[0, true], ...(o.dvi ? [[L - ws, false]] : [])];
   lang.forEach(([s], i) => {
@@ -162,16 +163,24 @@ export function galerinis(R, rem, id, L, o) {
   return { D: g, ws };
 }
 
-/** Rūsys: koridorius per visą korpusą, sandėliukai, techninės patalpos. */
-export function rusioJuosta(R, rem, id, L, D, k0, k1, holai, laisva, prefix) {
-  const S = R.S, kor = `${id}-rk`; R.zona(rem, kor, 'koridorius', 'Rūsio koridorius', S(0, k0, L, k1)); let nr = prefix;
-  for (const [a, b] of laisva) {                                  // kiemo pusė – techninės patalpos
-    const m = Math.max(1, Math.round((b - a) / 7)), pav = ['Šilumos punktas', 'Vandens įvadas ir siurblinė', 'Dviračių saugykla', 'Vėdinimo įranga', 'Elektros įvadas']; for (let i = 0; i < m; i++) { const x0 = a + ((b - a) * i) / m, x1 = a + ((b - a) * (i + 1)) / m, z = `${id}-T${r3(x0)}`; R.zona(rem, z, 'technine', pav[(i + Math.round(a)) % 5], S(x0, 0, x1, k0)); R.duris(rem, [(x0 + x1) / 2 - 0.5, k0], [(x0 + x1) / 2 + 0.5, k0], kor, z); }
+/** Dalija ruožą [a,b] ties laikančių sienų vietomis; per siauri galai nepaliekami. */
+export const dalyk = (a, b, lin, v0, v1, mn = 1.1) => { const o = [a]; for (const u of [...new Set(lin.filter((q) => Math.min(q.v1, v1) - Math.max(q.v0, v0) > 0.6).map((q) => q.u))].sort((x, y) => x - y)) if (u - o.at(-1) >= mn && b - u >= mn) o.push(u); o.push(b); return o.slice(1).map((x, i) => [o[i], x]); };
+/** Rūsys: koridorius per visą korpusą, sandėliukai ir techninės patalpos – tarp viršutinių aukštų laikančių sienų (lin: [{u,v0,v1}]). */
+export function rusioJuosta(R, rem, id, L, D, k0, k1, holai, laisva, prefix, lin = []) {
+  const S = R.S, kor = `${id}-rk`; R.zona(rem, kor, 'koridorius', 'Rūsio koridorius', S(0, k0, L, k1)); let nr = prefix, ti = 0;
+  const pav = ['Šilumos punktas', 'Vandens įvadas ir siurblinė', 'Dviračių saugykla', 'Vėdinimo įranga', 'Elektros įvadas'];
+  for (const [a, b] of laisva) if (b - a > 0.8) for (const [x0, x1] of dalyk(a, b, lin, 0, k0, 1.3)) {      // kiemo pusė – techninės patalpos
+    const z = `${id}-T${r3(x0)}`; R.zona(rem, z, 'technine', pav[ti++ % 5], S(x0, 0, x1, k0)); R.duris(rem, [(x0 + x1) / 2 - 0.45, k0], [(x0 + x1) / 2 + 0.45, k0], kor, z); if (x0 > a) R.siena(rem, [x0, 0], [x0, k0]);
   }
-  const eile = (v0, v1, a, b, kv, kid) => { const m = Math.floor((b - a) / 1.55); for (let i = 0; i < m; i++) { const x0 = a + ((b - a) * i) / m, x1 = a + ((b - a) * (i + 1)) / m; nr++; R.zona(rem, `${id}-S${nr}`, 'sandeliukas', `Sandėliukas ${nr}`, S(x0, v0, x1, v1)); R.duris(rem, [(x0 + x1) / 2 - 0.42, kv], [(x0 + x1) / 2 + 0.42, kv], kid, `${id}-S${nr}`); } };
-  const g = D - k1;
-  if (g > 6.4) { const c = L / 2, k2 = `${id}-rk2`, p = `${id}-rp`; R.zona(rem, k2, 'koridorius', 'Sandėliukų koridorius', S(0, D - 1.7, L, D)); R.zona(rem, p, 'koridorius', 'Praėjimas', S(c - 0.8, k1, c + 0.8, D - 1.7)); R.anga(kor, p); R.anga(p, k2); const v = k1 + (D - 1.7 - k1) / 2; for (const [a, b] of [[0, c - 0.8], [c + 0.8, L]]) { eile(k1, v, a, b, k1, kor); eile(v, D - 1.7, a, b, D - 1.7, k2); } }
-  else eile(k1, D, 0, L, k1, kor);
+  const eile = (v0, v1, a, b, kv, kid) => { for (const [s0, s1] of dalyk(a, b, lin, v0, v1)) { if (s0 > a) R.siena(rem, [s0, v0], [s0, v1]); const m = Math.max(1, Math.floor((s1 - s0) / 1.55)); for (let i = 0; i < m; i++) { const x0 = s0 + ((s1 - s0) * i) / m, x1 = s0 + ((s1 - s0) * (i + 1)) / m; nr++; R.zona(rem, `${id}-S${nr}`, 'sandeliukas', `Sandėliukas ${nr}`, S(x0, v0, x1, v1)); R.duris(rem, [(x0 + x1) / 2 - 0.42, kv], [(x0 + x1) / 2 + 0.42, kv], kid, `${id}-S${nr}`); } } };
+  for (const v of [k0, k1]) R.siena(rem, [0, v], [L, v]);
+  const g = D - k1, us = [...new Set(lin.filter((q) => q.v1 > k1 + 1).map((q) => q.u))].sort((a, b) => a - b), sk = Math.floor(L / 26) + 1;
+  if (g > 6.4) {
+    const k2 = `${id}-rk2`, v = k1 + (D - 1.7 - k1) / 2; R.zona(rem, k2, 'koridorius', 'Sandėliukų koridorius', S(0, D - 1.7, L, D));
+    // praėjimai tarp koridorių – prie laikančios sienos, kad jos nekirstų
+    const tinka = [0, ...us].filter((u) => u + 2.7 <= L && !us.some((q) => q > u + 0.01 && q < u + 2.7)), pr = []; for (let i = 0; i < sk; i++) { const c = ((i + 0.5) * L) / sk, u = (tinka.length ? tinka : [Math.max(0, L / 2 - 0.8)]).slice().sort((a, b) => Math.abs(a - c) - Math.abs(b - c))[0]; if (!pr.includes(u)) pr.push(u); }
+    pr.sort((a, b) => a - b); let nuo = 0; for (const [i, u] of [...pr, L].entries()) { if (u - nuo > 0.8) { eile(k1, v, nuo, u, k1, kor); eile(v, D - 1.7, nuo, u, D - 1.7, k2); } if (u < L) { const p = `${id}-rp${i}`; R.zona(rem, p, 'koridorius', 'Praėjimas', S(u, k1, u + 1.6, D - 1.7), { atvira: true }); R.anga(kor, p); R.anga(p, k2); if (u > 0.1) R.siena(rem, [u, k1], [u, D - 1.7]); nuo = u + 1.6; } }
+  } else eile(k1, D, 0, L, k1, kor);
   for (const h of holai) R.anga(kor, h);
   return nr;
 }

@@ -6,7 +6,7 @@ import { r3, plotas, plotasZ, pjaukStac, riba } from '../tipai/bokstas/geom.js';
 const S = (u0, v0, u1, v1) => [[r3(u0), r3(v0)], [r3(u1), r3(v0)], [r3(u1), r3(v1)], [r3(u0), r3(v1)]];
 export const BUTU_PAV = { 1: '1 kambario butas', 2: '2 kambarių butas', 3: '3 kambarių butas', 4: '4 kambarių butas', 5: '5 kambarių butas' };
 /** Mažiausias ir įprastas buto plotis pagal kambarių skaičių (m). */
-export const PLOCIAI = { vienpusis: { 1: [4.9, 5.6], 2: [6.6, 7.4], 3: [9.4, 10.2], 4: [12.2, 13], 5: [15, 16] }, kiaurinis: { 2: [5.2, 5.6], 3: [6, 6.6], 4: [7.8, 8.4], 5: [10, 10.6] } };
+export const PLOCIAI = { vienpusis: { 1: [5, 5.6], 2: [7.2, 7.6], 3: [9.5, 10.2], 4: [12.2, 13], 5: [15, 16] }, kiaurinis: { 2: [5.2, 5.6], 3: [6, 6.6], 4: [7.8, 8.4], 5: [10, 10.6] } };
 /** Kiek kambarių telpa į plotį. */
 export function kambariuPagalPloti(w, rusis = 'vienpusis', noras = 5) {
   const P = PLOCIAI[rusis]; let n = 0;
@@ -23,7 +23,7 @@ export function isdestykButa(o) {
     const M = (p) => [r3(o.w - p[0]), p[1]];
     r.kambariai.forEach((k) => { k.k = k.k.map(M).reverse(); });
     for (const d of [...r.durys, ...r.langai]) { const a = M(d.a), b = M(d.b); d.a = b; d.b = a; }
-    r.stovai = r.stovai.map(M); r.iranga.forEach((i) => { i.u = r3(o.w - i.u); if (i.puse === 'k') i.puse = 'd'; else if (i.puse === 'd') i.puse = 'k'; });
+    r.stovai = r.stovai.map(M); r.nes = r.nes?.map((q) => q.map(M)); r.iranga.forEach((i) => { i.u = r3(o.w - i.u); if (i.puse === 'k') i.puse = 'd'; else if (i.puse === 'd') i.puse = 'k'; });
   }
   r.n = o.kambariai; r.plotas = r3(r.kambariai.reduce((s, k) => s + plotas(k.k), 0));
   return r;
@@ -62,7 +62,7 @@ function vienpusis({ w, g, kambariai: n, sonas = false, balkonas = true, hLango 
   const K = (id, paskirtis, pav, k, slapia) => R.kambariai.push({ id, paskirtis, pav, k, ...(slapia ? { slapia: true } : {}) });
   const langas = (id, u0, u1, balk) => { const L = u1 - u0, pl = balk ? Math.min(3, L - 0.7) : riba(L - 1.3, 1.2, 2.1), c = (u0 + u1) / 2; R.langai.push({ a: [r3(c - pl / 2), g], b: [r3(c + pl / 2), g], w: r3(pl), h: balk ? 2.35 : hLango, sill: balk ? 0.05 : 0.85, kambarys: id, balkonas: balk || undefined }); };
   if (n === 1) {
-    const h1 = 1.55, b1 = h1 + riba(w * 0.4, 1.95, 2.4);           // prieškambaris | vonia | virtuvės niša + kambarys
+    const h1 = 1.55, b1 = h1 + riba(w * 0.4, Math.max(1.95, 4.15 / (dv - 0.16) + 0.2), 2.4);           // prieškambaris | vonia | virtuvės niša + kambarys
     K('priesk', 'prieskambaris', 'Prieškambaris', S(0, 0, h1, dv)); K('vonia', 'vonia', 'Vonios kambarys', S(h1, 0, b1, dv), true);
     const nisa = w - b1 >= 1.15;
     K('svet', 'svetaine-virtuve', 'Kambarys su virtuvės niša', nisa ? [[0, dv], [b1, dv], [b1, 0], [w, 0], [w, g], [0, g]].map((p) => p.map(r3)) : S(0, dv, w, g));
@@ -76,17 +76,17 @@ function vienpusis({ w, g, kambariai: n, sonas = false, balkonas = true, hLango 
     return R;
   }
   // svetainė su virtuve – u ∈ [0, wl] per visą gylį; miegamieji – dešinėje; šoninis langas (jei kampinis) – svetainėje
-  const dal = { 2: 0.53, 3: 0.4, 4: 0.33, 5: 0.29 }[n], wl = riba(w * dal, 3.5, Math.min(6.6, w - (n - 1) * 2.75)), wr = w - wl;
+  const dal = { 2: 0.53, 3: 0.4, 4: 0.33, 5: 0.29 }[n], wl = riba(w * dal, 3.55, Math.max(3.55, Math.min(6.6, w - (n === 2 ? 3.62 : (n - 1) * 2.84)))), wr = w - wl;
   K('svet', 'svetaine-virtuve', 'Svetainė su virtuve', S(0, 0, wl, g));
   // miegamieji
-  const sv = Array.from({ length: n - 1 }, (_, i) => (i === n - 2 && n > 2 ? 1.12 : 1)), suma = sv.reduce((a, b) => a + b, 0); let u = wl;
+  const sv = Array.from({ length: n - 1 }, (_, i) => (i === n - 2 && n > 2 && wr / (n - 0.88) > 2.84 ? 1.12 : 1)), suma = sv.reduce((a, b) => a + b, 0); let u = wl;
   sv.forEach((s, i) => { const u1 = i === n - 2 ? w : u + (wr * s) / suma, id = 'mieg' + (i + 1); const tev = i === n - 2;
     K(id, 'miegamasis', tev ? 'Tėvų miegamasis' : n > 2 ? `Vaikų kambarys${n > 3 ? ' ' + (i + 1) : ''}` : 'Miegamasis', S(u, vf, u1, g)); langas(id, u, u1, false);
     const c = riba((u + u1) / 2, u + 0.6, u1 - 0.6); R.durys.push(D([c - 0.43, vf], [c + 0.43, vf], 'hol', id)); lova(R, id, u, u1, vf, g, tev || n === 2); u = u1; });
   // galinė juosta: vonia prie svetainės (bendras stovas su virtuve), WC, prieškambario įėjimas, likutis
-  const wb = n === 2 ? riba(wr - 1.4, 1.75, 2.4) : 2.35, st = 1.4; let x = wl;
+  const wb = n === 2 ? riba(wr - 1.4, 1.75, Math.max(2.2, 4.2 / (dv - 0.16) + 0.2)) : 2.35, st = 1.4; let x = wl;
   K('vonia', 'vonia', 'Vonios kambarys', S(x, 0, x + wb, dv), true); sanitarija(R, 'vonia', x, x + wb, 0, dv - 0.05, x, true); R.durys.push(D([x + wb - 0.95, dv], [x + wb - 0.12, dv], 'hol', 'vonia')); x += wb;
-  if (n >= 3) { K('wc', 'wc', 'Tualetas', S(x, 0, x + 1.05, dv), true); R.iranga.push({ modelis: 'unitazas', u: r3(x + 0.52), v: 0.42, du: 0.38, dv: 0.65, h: 0.82, puse: 'g', kamb: 'wc' }, { modelis: 'praustuvas', u: r3(x + 0.25), v: 1.25, du: 0.3, dv: 0.42, h: 0.86, puse: 'k', kamb: 'wc' }); R.durys.push(D([x + 0.12, dv], [x + 0.93, dv], 'hol', 'wc')); x += 1.05; }
+  if (n >= 3) { K('wc', 'wc', 'Tualetas', S(x, 0, x + 1.5, dv), true); R.iranga.push({ modelis: 'unitazas', u: r3(x + 0.95), v: 0.42, du: 0.38, dv: 0.65, h: 0.82, puse: 'g', kamb: 'wc' }, { modelis: 'praustuvas', u: r3(x + 0.25), v: 1.25, du: 0.3, dv: 0.42, h: 0.86, puse: 'k', kamb: 'wc' }); R.durys.push(D([x + 0.12, dv], [x + 0.93, dv], 'hol', 'wc')); x += 1.5; }
   const lik = w - x - st; let s1 = x + st;
   if (lik < 0.9) s1 = w;
   const hx0 = x; R.durys.push(D([x + 0.22, 0], [x + 1.17, 0], 'BENDRAS', 'hol', 2.1, { iejimo: true }));
@@ -97,6 +97,7 @@ function vienpusis({ w, g, kambariai: n, sonas = false, balkonas = true, hLango 
       R.durys.push(D([s1 + 1.15, dv], [s1 + 1.98, dv], 'hol', 'vonia2')); K('garderobas', 'garderobas', 'Drabužinė', S(b2, 0, w, dv)); R.durys.push(D([b2 + 0.2, dv], [b2 + 1.0, dv], 'hol', 'garderobas'));
     } else { K('garderobas', 'garderobas', 'Drabužinė', S(s1, 0, w, dv)); const c = (s1 + w) / 2, q = Math.min(0.4, (w - s1) / 2 - 0.08); R.durys.push(D([c - q, dv], [c + q, dv], 'hol', 'garderobas')); }
   }
+  if (w > 7.8) { R.nes = [[[wl, 0], [wl, g]]]; if (wr > 7.6) { const q = R.kambariai.filter((k) => k.paskirtis === 'miegamasis').map((k) => k.k[1][0]).slice(0, -1), c = wl + wr / 2, m = q.sort((a, b) => Math.abs(a - c) - Math.abs(b - c))[0]; if (m) R.nes.push([[m, vf], [m, g]]); } }
   R.durys.push(D([wl, dv + 0.17], [wl, dv + 1.07], 'hol', 'svet')); R.stovai.push([wl + 0.15, 0.15]);
   virtuve(R, wl, 0.08, Math.min(dv - 0.65, 2), 'd', 'svet'); svetaine(R, 'svet', 0, wl, vf, g); langas('svet', 0, wl, balkonas);
   if (sonas) { R.langai.push({ a: [0, r3(vf + 0.6)], b: [0, r3(vf + 2.1)], w: 1.5, h: hLango, sill: 0.85, kambarys: 'svet', sonas: true }); R.langai.push({ a: [0, 0.6], b: [0, 1.8], w: 1.2, h: 1.2, sill: 1.1, kambarys: 'svet', sonas: true }); }
@@ -105,7 +106,7 @@ function vienpusis({ w, g, kambariai: n, sonas = false, balkonas = true, hLango 
 
 function kiaurinis({ w, g, kambariai: n, sonas = false, balkonas = true, hLango = 1.5, iejimoV }) {
   const R = { kambariai: [], durys: [], langai: [], stovai: [], iranga: [] };
-  const hs = 1.3, dw = 2.15, vh = iejimoV - hs / 2, vn = vh - dw, vs = vh + hs;     // šiaurės juosta 0…vn, šlapia vn…vh, holas vh…vs, pietūs vs…g
+  const hs = 1.4, dw = 2.15, vh = iejimoV - hs / 2, vn = vh - dw, vs = vh + hs;     // šiaurės juosta 0…vn, šlapia vn…vh, holas vh…vs, pietūs vs…g
   const K = (id, paskirtis, pav, k, slapia) => R.kambariai.push({ id, paskirtis, pav, k, ...(slapia ? { slapia: true } : {}) });
   const langas = (id, v, u0, u1, balk) => { const L = u1 - u0, pl = balk ? Math.min(3, L - 0.7) : riba(L - 1.3, 1.2, 2.1), c = (u0 + u1) / 2; R.langai.push({ a: [r3(c - pl / 2), v], b: [r3(c + pl / 2), v], w: r3(pl), h: balk ? 2.35 : hLango, sill: balk ? 0.05 : 0.85, kambarys: id, balkonas: balk || undefined, galinis: v === 0 || undefined }); };
   const nisa = 1.3, wl = n <= 3 ? w : n === 4 ? riba(w * 0.6, 4.2, w - 2.8) : riba(w * 0.44, 4.2, w - 5.6);
@@ -117,7 +118,7 @@ function kiaurinis({ w, g, kambariai: n, sonas = false, balkonas = true, hLango 
   let nr = 0;
   for (let i = 0; i < pm; i++) { const a = (u0s * i) / pm, b = (u0s * (i + 1)) / pm, id = 'mieg' + ++nr; K(id, 'miegamasis', `Vaikų kambarys${pm > 1 ? ' ' + nr : ''}`, S(a, vs, b, g)); langas(id, g, a, b, false); const c = riba((a + b) / 2, 0.6, w - nisa - 0.55); R.durys.push(D([c - 0.43, vs], [c + 0.43, vs], 'hol', id)); lova(R, id, a, b, vs, g, false); }
   // vidurys: praėjimas į šiaurinius kambarius ties jų riba; dešinėje – vonia (bendras stovas su virtuvės niša), kairėje – WC ir drabužinė
-  const m = n === 2 ? 0 : r3(w / 2), p0 = n === 2 ? 0 : r3(m - 0.98), p1 = n === 2 ? 1.3 : r3(m + 0.98), kt = (k) => k.filter((p, i) => { const q = k[(i + 1) % k.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; }).map((p) => p.map(r3));
+  const m = n === 2 ? 0 : r3(w / 2), p0 = n === 2 ? 0 : r3(m - 0.98), p1 = n === 2 ? 1.4 : r3(m + 0.98), kt = (k) => k.filter((p, i) => { const q = k[(i + 1) % k.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; }).map((p) => p.map(r3));
   K('hol', 'prieskambaris', 'Prieškambaris ir holas', kt([[p0, vn], [p1, vn], [p1, vh], [w - nisa, vh], [w - nisa, vs], [0, vs], [0, vh], [p0, vh]]));
   R.durys.push(D([0, iejimoV - 0.475], [0, iejimoV + 0.475], 'BENDRAS', 'hol', 2.1, { iejimo: true }));
   if (n === 2) { K('mieg', 'miegamasis', 'Miegamasis', S(0, 0, w, vn)); langas('mieg', 0, 0, w, false); R.durys.push(D([0.22, vn], [1.08, vn], 'hol', 'mieg')); lova(R, 'mieg', 0, w, 0, vn); }
@@ -125,10 +126,11 @@ function kiaurinis({ w, g, kambariai: n, sonas = false, balkonas = true, hLango 
     const a = 'mieg' + ++nr, b = 'mieg' + ++nr; K(a, 'miegamasis', n > 3 ? 'Darbo kambarys' : 'Vaikų kambarys', S(0, 0, m, vn)); K(b, 'miegamasis', 'Tėvų miegamasis', S(m, 0, w, vn));
     langas(a, 0, 0, m, false); langas(b, 0, m, w, false); lova(R, a, 0, m, 0, vn, false); lova(R, b, m, w, 0, vn);
     R.durys.push(D([m - 0.93, vn], [m - 0.08, vn], 'hol', a), D([m + 0.08, vn], [m + 0.93, vn], 'hol', b));
-    const wc = p0 > 2.5 ? 1.2 : p0;
+    const wc = p0 > 2.6 ? 1.5 : p0;
     K('wc', 'wc', 'Tualetas ir skalbykla', S(0, vn, wc, vh), true); R.durys.push(D([wc / 2 - 0.4, vh], [wc / 2 + 0.4, vh], 'hol', 'wc')); R.iranga.push({ modelis: 'unitazas', u: r3(wc / 2), v: r3(vn + 0.42), du: 0.38, dv: 0.65, h: 0.82, puse: 'g', kamb: 'wc' }); R.stovai.push([r3(wc / 2), r3(vn + 0.15)]);
     if (wc < p0) { K('garderobas', 'garderobas', 'Drabužinė', S(wc, vn, p0, vh)); R.durys.push(D([(wc + p0) / 2 - 0.4, vh], [(wc + p0) / 2 + 0.4, vh], 'hol', 'garderobas')); }
   }
+  if (n >= 4) R.nes = [[[u0s, vs], [u0s, g]], [[m, 0], [m, vn]]];                                        // platus butas: vidinės laikančios sienos
   K('vonia', 'vonia', 'Vonios kambarys', S(p1, vn, w, vh), true); sanitarija(R, 'vonia', p1, w, vn, vh - 0.05, w, true); R.durys.push(D([p1, vh - 1.0], [p1, vh - 0.15], 'hol', 'vonia'));
   R.stovai.push([w - 0.15, vh - 0.15]);
   R.iranga.push({ modelis: 'virtuves-spinteles', u: r3(w - 0.38), v: r3(vh + 1.5), du: 0.62, dv: 2.7, h: 0.9, puse: 'd', kamb: 'svet' }, { modelis: 'saldytuvas', u: r3(w - 0.4), v: r3(vh + 3.2), du: 0.64, dv: 0.6, h: 1.95, puse: 'd', kamb: 'svet' });
