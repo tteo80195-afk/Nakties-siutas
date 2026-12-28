@@ -15,12 +15,12 @@ export function zmogausGeometrija(THREE, seed = 0, poza = 'eina') {
   for (const s of [-1, 1]) {
     const z = s * 0.085, zg = e * s * 0.24; let kel, pad;
     if (sed) { kel = [0.42, K - 0.04, z]; pad = [0.45, 0.07, z]; } else { kel = [0.03 * e + zg * 0.55 + 0.02, 0.5, z]; pad = [zg - (s < 0 ? 0.06 * e : 0), 0.08 + (s < 0 ? 0.05 * e : 0), z]; }
-    kugis(R, [0, K, z], kel, 0.088, 0.062, 6, a); kugis(R, kel, pad, 0.062, 0.042, 6, sijonas && !sed ? oda : a); elipse(R, [pad[0] + 0.055, pad[1] - 0.035, z], [0.13, 0.042, 0.045], bat, 6, 4);
+    kugis(R, [0, K, z], kel, 0.088, 0.062, 6, a); kugis(R, kel, pad, 0.062, 0.042, 6, sijonas && !sed ? oda : a); elipse(R, kel, [0.064, 0.066, 0.064], sijonas && !sed ? oda : a, 6, 4); elipse(R, [pad[0] + 0.055, pad[1] - 0.035, z], [0.13, 0.042, 0.045], bat, 6, 4);
     const pt = [0.01, 1.41 + y0, s * 0.19], al = [-e * s * 0.13 + (e ? 0 : 0.02), 1.13 + y0, s * 0.235], rk = [-e * s * 0.2 + 0.09 + (sed ? 0.15 : 0), (sed ? 0.98 : 0.89) + y0, s * 0.2];
-    kugis(R, pt, al, 0.056, 0.045, 5, v); kugis(R, al, rk, 0.045, 0.034, 5, v); elipse(R, rk, [0.04, 0.05, 0.03], oda, 5, 3);
+    kugis(R, pt, al, 0.056, 0.045, 5, v); kugis(R, al, rk, 0.045, 0.034, 5, v); elipse(R, al, [0.047, 0.047, 0.047], v, 5, 4); elipse(R, pt, [0.062, 0.062, 0.062], v, 6, 4); elipse(R, rk, [0.04, 0.05, 0.03], oda, 5, 3);
   }
-  elipse(R, [0, K + 0.05, 0], [0.125, 0.13, 0.165], a); elipse(R, [0.005, 1.23 + y0, 0], [0.122, 0.26, 0.185], v, 9, 6); elipse(R, [0, 1.4 + y0, 0], [0.095, 0.09, 0.215], v);
-  if (palt || sijonas) kugis(R, [0, 1.06 + y0, 0], [0.01, sijonas ? 0.52 : 0.66, 0], 0.145, 0.2, 9, palt ? v : a);
+  { const q = palt || sijonas ? 0.8 : 1; elipse(R, [0, K + 0.05, 0], [0.125 * q, 0.13, 0.165 * q], palt ? v : a); } elipse(R, [0.005, 1.23 + y0, 0], [0.122, 0.26, 0.185], v, 9, 6); elipse(R, [0, 1.4 + y0, 0], [0.095, 0.09, 0.215], v);
+  if (palt || sijonas) kugis(R, [0, 1.06 + y0, 0], [0.01, sijonas ? 0.52 : 0.66, 0], 0.152, 0.215, 10, palt ? v : a);
   kugis(R, [0, 1.42 + y0, 0], [0.015, 1.55 + y0, 0], 0.052, 0.048, 6, oda); elipse(R, [0.025, 1.645 + y0, 0], [0.092, 0.118, 0.076], oda, 8, 6); elipse(R, [-0.008, 1.68 + y0, 0], [0.1, 0.108, 0.088], pl, 8, 6);
   if (f() < 0.4) elipse(R, [-0.15, 1.25 + y0, 0], [0.09, 0.19, 0.13], im(VIRSUS), 6, 4);
   return R.geometrija(THREE);
