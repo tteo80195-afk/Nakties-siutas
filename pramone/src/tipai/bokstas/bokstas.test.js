@@ -121,3 +121,19 @@ test('papėdė: prekybos aukštų žmonės išeina – 1 m laiptų ne daugiau ž
     for (const z of m.zonos.filter((q) => /laiptineP/.test(q.id))) { const h = m.aukstai.find((x) => x.id === z.aukstas).z; for (const e of m.elementai) if (e.rusis === 'kolona') for (const k of e.kartoti || [[0, 0, 0]]) if (Math.abs(e.pos[2] + k[2] - h) < 0.1) assert.ok(!viduje(z.kontura, e.pos[0] + k[0], e.pos[1] + k[1]), `${s.id} ${z.id}: kolona laiptinėje`); }
   }
 });
+
+test('rūsys ne giliau −9 m, o kai stovėjimo vietų per mažai – parašomas konkretus sprendimas su tais pačiais skaičiais kaip normų patikroje', async () => {
+  const { parkavimoSprendimas } = await import('./tikrink.js'), { skaiciuok } = await import('../../statybininkas/skaiciuok.js'); let su = 0;
+  for (const p of [...T.sablonai.map((s) => s.param), { aukstai: 30, pozeminiai: 5 }]) {
+    const m = T.sukurk(p), z = Math.min(0, ...m.aukstai.map((a) => a.z)); assert.ok(z >= -9.001, `rūsys ${z} m`);
+    if (p.pozeminiai > 3) assert.ok(m.pataisyta.some((q) => q.param === 'pozeminiai' && /−9 m/.test(q.kodel)));
+    const q = skaiciuok(m).normos.find((x) => /^parkavimas_/.test(x.kodas)), r = parkavimoSprendimas(m); assert.equal(r.length, q && q.reiksme < q.riba ? 1 : 0);
+    if (r.length) { su++; const t = r[0].tekstas.replace(/(\d) (?=\d)/g, '$1'); for (const v of [q.reiksme, q.riba, Math.ceil(q.riba * 0.25)]) assert.ok(t.includes(String(v)), `${v}: ${t}`); }
+  }
+  assert.ok(su >= 4);
+});
+
+test('kraštinės parametrų reikšmės: rygeliai ir branduolio sienos nepersikrauna', async () => {
+  const { skaiciuok } = await import('../../statybininkas/skaiciuok.js');
+  for (const p of [{ plotis: 84 }, { gylis: 72 }, { pakopos: 4 }, { aukstoH: 4.5 }, { zingsnis: 12 }]) for (const e of skaiciuok(T.sukurk(p)).konstrukcija.elementai) assert.ok(!(e.isnaudojimas > 1), `${JSON.stringify(p)}: ${e.pav} ${Math.round(e.isnaudojimas * 100)} %`);
+});
