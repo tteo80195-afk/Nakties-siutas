@@ -36,6 +36,9 @@ test('pavyzdys be klaidų, o sugadintas modelis pagaunamas', () => {
   assert.ok(g((k) => { k.elementai = k.elementai.filter((e) => !e.id.startsWith('kol-a1')); k.fasadai = []; k.elementai = k.elementai.filter((e) => e.sluoksnis === 'konstrukcija'); }).includes('kabo-ore'), 'be antro aukšto kolonų viršus kabo');
   assert.ok(g((k) => { k.elementai[1].id = k.elementai[0].id; }).includes('kartojasi-id'));
 });
+test('kabantis elementas: po perdanga gerai, šalia pastato – klaida', () => {
+  for (const [x, blogai] of [[10, false], [60, true]]) { const m = naujas({}); m.elementai.push({ id: 'orts', rusis: 'ortakis', aukstas: 'a0', sluoksnis: 'inzinerija', pos: [x, 4, 2.5], dydis: [2, 0.4, 0.3], medz: 'plienas', kabo: true }); assert.equal(kodai(m).includes('kabo-ore'), blogai); }
+});
 test('kabančios dalys: 60 000 gabalų per < 2 s', () => {
   const kart = []; for (let i = 0; i < 60000; i++) kart.push([(i % 200) * 1.0, Math.floor(i / 200) % 100, Math.floor(i / 20000) * 1.0]);
   const t = performance.now(), r = kabanciosDalys({ elementai: [{ id: 'x', rusis: 'siena', sluoksnis: 'konstrukcija', pos: [0, 0, 0], dydis: [1, 1, 1], kartoti: kart }] });
