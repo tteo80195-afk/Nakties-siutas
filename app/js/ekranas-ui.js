@@ -435,6 +435,17 @@
   }
   E.placeUnderStrip = placeUnderStrip;
 
+  /* ---------- 2D langelio mastelio mygtukai „+ − ⛶“ – langelio antraštėje: apatiniame kampe jie dengė planą (garažą).
+     Telefone antraštė plano lape slepiama – ten mygtukai lieka savo vietoje. ---------- */
+  function zoomBar() {
+    const bs = $('#inbar .inbs'), z = document.querySelector('#cv .zoom'), home = document.querySelector('#cv > .zoomw');
+    if (!bs || !z || !home) return;
+    let w = $('#ekZbar');
+    if (phone()) { if (z.parentNode !== home) home.appendChild(z); if (w) w.remove(); return; }
+    if (!w) { w = document.createElement('span'); w.id = 'ekZbar'; w.className = 'zoomw ek-zbar'; bs.insertBefore(w, bs.firstChild); }
+    if (z.parentNode !== w) w.appendChild(z);
+  }
+
   /* ---------- 10) Telefone antraštėje nėra „Pakartoti“ (p-ekranai.css slepia #redo) – meniu „Projektas“ viršuje: Atšaukti / Pakartoti ---------- */
   function menuUndo() {
     const m = $('#menu');
@@ -513,7 +524,8 @@
     });
     window.addEventListener('resize', () => { if (E._moreOn) setMore(false); });
     // N.Shell / N.App gali būti paruošti vėliau
-    swapUI(); patchInsets(); watchWalk(); menuUndo();
+    swapUI(); patchInsets(); watchWalk(); menuUndo(); zoomBar();
+    window.addEventListener('resize', zoomBar);
     // išsaugojimas: A.save() rašo po 0,9 s – uždarant / perkraunant kortelę iškart po pakeitimo paskutinis pakeitimas dingdavo → įrašoma nedelsiant
     const flush = () => { const A = N.App; if (!A || !A.p || A.viewOnly || !N.Store || !N.Store.save) return; try { clearTimeout(A._st); N.Store.save(A.p); } catch (e) { /* vieta baigėsi – lieka ankstesnė kopija */ } };
     window.addEventListener('pagehide', flush);
