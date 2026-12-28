@@ -1,4 +1,4 @@
-# IŠORĖ (e1228) – šaka darbas/e1228-isore (atnaujinta 10:12 UTC)
+# IŠORĖ (e1228) – šaka darbas/e1228-isore (atnaujinta 10:27 UTC)
 ## Padaryta (testas prieš → po, commit)
 - K2 šlaito PDF fasadai 7/13 → 13/13 `628012da`; K4 02 kraigas 1/2 → 2/2; KD lietvamzdžiai 281 → 282/282 `f691bd30`; z-fighting 0/5 → 5/5 `4c3ebf26`; virš stogo 43 šablonai → 0 `9afea58e`.
 - Paslėpti šablonai: 11 iš 12 grąžinti pataisyti; lieka `inf-1a-1r-2m-01` (68 m² su rūsio garažu, kambariai 5–6 m²). Kainos 322/322.
@@ -7,8 +7,9 @@
 - R4 keturšlaitis nebeperdažo sienų (2/4 → 4/4); kaimyno įvažiavimas neina per sklypą (85 → 0 trikampių); R15 28 šablonų pavadinimai pagal tikrą formą (28 → 0); R34 2D užrašai (0/1 → 1/1).
 - Įlietas `naktis-cedreo` (`cee29d2f`): etalonai 29/29; `mansarda-130` mano 1 m skirtumo nebėra.
 - R23: kliento PDF (`pdf-client.js`) 3 projektai, 24 psl. – užlipimų 0.
-## Daroma
-- Pilna Aruodo patikra po pakeitimų (bazė `851c9394` – 94,6 %); iki šiol nė vienas nenukrito (23 93,5 % gaunama ir su baziniu kodu).
+## Aruodo patikra (matuoklis nepakeistas)
+- 44 namai po pakeitimų: A 94,7 % (bazė `851c9394` 94,6 %); 19 79,6 → 86,4 (su piramide 90,7). Jautrūs namai ant galutinio kodo lygūs bazei; 23 93,5/96,4 svyruoja ir su baziniu kodu.
+- Lyginant su `c5db4b13`, 7 namai žemiau jau bazėje (07 15 16 17 20 33 34) – „nė vienas nenukrito“ prieš tą tašką NEPASIEKTA.
 ## Liko / nepatikrinta
 - Silpni namai 33, 39, 44, 16, 38: dauguma klaidų – matuoklio spustelėjimai (žr. KOKYBĖ); R5, R36 nedaryta.
 - Derinių su < 5 šablonų 19 iš 36 (2 rūsiai, 3 aukštai) – reikia viešų projektų duomenų.
