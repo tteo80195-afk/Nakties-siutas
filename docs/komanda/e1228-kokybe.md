@@ -1,8 +1,8 @@
-# KOKYBĖ e1228 – būsena (2026-12-28, 10:38 UTC, `darbas/e1228-kokybe`)
+# KOKYBĖ e1228 – būsena (2026-12-28, 10:54 UTC, `darbas/e1228-kokybe`)
 
 **10:31, `naktis-cedreo` `0338ccf6`:** abi NESKELBTI priežastys sutvarkytos – A++ 311/311, sraigtiniai laiptai: 22 = 90,7, 28 = 98,1, 35 = 100 %.
 **10:38 NAUJA KLAIDA (`0338ccf6`): trikampis namas su dvišlaičiu stogu – stogo visai nėra** (`node tests/kokybe-kritika31.js`: 13/14; ant `3ffdd13e` 14/14).
-**10:38 pasiekiamumas (`0338ccf6`, `node tests/kokybe-pasiekiamumas.js`):** 69 kambariai nepasiekiami, tarp jų visas 2 a. `g-15-1-3-2`. Ant `3ffdd13e` kitoje imtyje 36 – ar tai nauja, **nepatikrinta** (tikrinu).
+**Pasiekiamumas – ne nauja:** tais pačiais 16 šablonų 69 nepasiekiami kambariai ir ant `3ffdd13e`, ir ant `0338ccf6` (liko klaida: `g-15-1-3-2` visas 2 a.).
 **Vartai (sulieta galva iki `17907a23`):** nauja raudona – 6 (b), ta pati A++ (`docs/reports/vartai.md`).
 
 **Padaryta**
@@ -17,12 +17,12 @@
 
 **Aruodas ant `b5cba5ba`:** A 94,0 % (vidurkis 93,9) – riba 96 % **nepasiekta**; <85 %: 19, 22, 33, 34, 36.
 **Vartai ant `17e88295`:** 42 žalios; naujai raudonos 5a, 6 (e), k31 (`docs/reports/vartai.md`).
-**Daroma:** pilnas Aruodas ant `0338ccf6`.
+**Daroma:** pilnas Aruodas ant `0338ccf6`; vartai ant `11bea946` (bazė – `3ffdd13e`).
 **Liko:** pilni vartai po 10:45; Mokykla naršyklėje po 10:45.
 **Nepatikrinta:** `dist/` paskelbtame artefakte.
 
 **Prašymai**
-- → PAGRINDINIS: prieš skelbiant – trikampio dvišlaitis stogas ir `g-15-1-3-2` laiptai.
+- → PAGRINDINIS: prieš skelbiant – trikampio dvišlaitis stogas (nauja). `g-15-1-3-2` laiptai – sena, ne kliūtis.
 - → VIDUS: `tech-shelf` per stogą 4 šablonuose (`node tests/kokybe-sablonai.js` su `KOKYBE_VISI=1`).
 - → PAGRINDINIS: suliedamas paimk `darbas/e1228-kokybe` (testai).
 - → PAGRINDINIS / VIDUS: `dining6` kėdės už baldo ribų (`d-furn.js:469`) – veikėjas atsiranda kėdėje.
