@@ -30,11 +30,12 @@ export default (B) => {
     // branduolys perduoda sklypą kaip kontūrą, pastatus – su modeliais; kliūtis – visų antžeminių aukštų dėmės
     const pp = pastatai || [], sk = Array.isArray(sklypas) ? { kontura: sklypas, ivaziavimai: pp.flatMap((p) => p.ivaziavimai || []) } : sklypas, kont = pp.length ? pp.flatMap((p) => demes(p)) : kontura ? [kontura] : [];
     kontura ||= kont[0]; const D = isdestyk(rusis, sk, kont), g = new T.Group(), G = new Map(); g.name = 'aplinka-' + rusis;
-    const dek = (geom, medz, x, y, z, k, d, sp, sesel = true) => { const r = geom.uuid + medz; if (!G.has(r)) G.set(r, { geom, medz, l: [], sesel }); G.get(r).l.push([x, y, z, k, d, sp]); };
+    const dek = (geom, medz, x, y, z, k, d, sp, sesel = true) => { const r = geom.uuid + medz + sesel; if (!G.has(r)) G.set(r, { geom, medz, l: [], sesel }); G.get(r).l.push([x, y, z, k, d, sp]); };
     const deze = (medz, x, y, z, dx, dy, dz, k = 0, sp, sesel) => dek(DEZ, medz, x, z, y, k, [dx, dz, dy], sp, sesel);
     const Q = D.kvartalas, S = D.sklypas, W = D.gatve;
     // pagrindas – asfaltas; kvartalai pakelti bortu 14 cm. Sklypo danga 6 cm žemiau ±0,00, kad pastatų plokštės su ja nesutaptų
-    deze('asfaltas', (Q[0] + Q[2]) / 2, (Q[1] + Q[3]) / 2, -0.7, 1500, 1500, 0.5, 0, null, false);
+    const vr = D.kvartalai.reduce((r, k) => [Math.min(r[0], k.r[0]), Math.min(r[1], k.r[1]), Math.max(r[2], k.r[2]), Math.max(r[3], k.r[3])], Q), wA = D.gatve;
+    deze('asfaltas', (vr[0] + vr[2]) / 2, (vr[1] + vr[3]) / 2, -0.7, vr[2] - vr[0] + 2 * wA, vr[3] - vr[1] + 2 * wA, 0.5, 0, null, false); deze('zole', (Q[0] + Q[2]) / 2, (Q[1] + Q[3]) / 2, -1.2, 9000, 9000, 0.7, 0, null, false);
     const kv = (r, medz, bortas = 0.25) => { const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2, w = r[2] - r[0], h = r[3] - r[1]; deze('bortas', cx, cy, -0.5, w, h, 0.41, 0, null, false); deze(medz, cx, cy, -0.4, w - 2 * bortas, h - 2 * bortas, 0.34, 0, null, false); };
     kv(Q, 'trinkeles'); for (const k of D.kvartalai) kv(k.r, k.medz);
     deze(D.danga, (S[0] + S[2]) / 2, (S[1] + S[3]) / 2, -0.4, S[2] - S[0], S[3] - S[1], 0.32, 0, null, false);
@@ -47,7 +48,7 @@ export default (B) => {
     for (let i = 0.6; i < W - 0.5; i += 1.1) for (const y of [Q[3], Q[1] - W]) for (const x of [Q[0] + 3, Q[2] - 3]) br(x, y + i, 3, 0.5);
     for (const k of D.kaimynai) deze('kaimynai', k.x, k.y, -0.1, k.w, k.g, k.h + 0.1, 0, k.spalva, k.ziedas <= 2);
     for (const k of D.vaga) deze('aliuminis', k.x, k.y, k.z, k.w, k.g, k.h, 0, null, false);
-    D.medziai.forEach((m, i) => { const q = medis(m.rusis, m.toli ? 1 : i % 2 + 1, m.toli), d = [m.h, m.h, m.h]; dek(q.laja, m.rusis === 'pusis' ? 'lapija-tamsi' : m.rusis === 'berzas' ? 'lapija-sviesi' : 'lapija', m.x, -0.06, m.y, m.kampas, d); if (q.kamienas) dek(q.kamienas, 'zieve', m.x, -0.06, m.y, m.kampas, d); });
+    D.medziai.forEach((m, i) => { const q = medis(m.rusis, m.toli ? 1 : i % 2 + 1, m.toli), d = [m.h, m.h, m.h]; dek(q.laja, m.rusis === 'pusis' ? 'lapija-tamsi' : m.rusis === 'berzas' ? 'lapija-sviesi' : 'lapija', m.x, -0.06, m.y, m.kampas, d, null, !m.toli); if (q.kamienas) dek(q.kamienas, 'zieve', m.x, -0.06, m.y, m.kampas, d, null, !m.toli); });
     for (const z of D.zmones) { const h = 0.94 + ((z.r * 37) % 11) / 90; dek(zmogus(z.r), 'figuros', z.x, -0.05, z.y, z.kampas, [h, h, h]); }
     for (const a of D.auto) dek(autom(AUTO[a.r]), 'figuros', a.x, -0.2, a.y, a.kampas, [1, 1, 1], new T.Color(DAZAI[a.sp]).toArray());
     for (const z of D.zibintai) { deze('aliuminis-tamsus', z.x, z.y, -0.05, 0.13, 0.13, 5.6); const c = Math.cos(z.kampas * Math.PI / 180), s = Math.sin(z.kampas * Math.PI / 180); deze('aliuminis-tamsus', z.x + c * 0.7, z.y + s * 0.7, 5.55, 1.6, 0.16, 0.09, z.kampas); deze('sviesa-silta', z.x + c * 1.0, z.y + s * 1.0, 5.51, 0.8, 0.12, 0.035, z.kampas, null, false); }

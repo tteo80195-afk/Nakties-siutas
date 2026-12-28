@@ -100,10 +100,11 @@ export function seiderioParametrai(d, vakaras) {
       if (r === 'langas') f = f.replace('void main() {', LANGAS + '\nvoid main() {');
       if (kodas) {
         f = f.replace('#include <color_fragment>', `#include <color_fragment>
-          float rAukstis=0., rSi=0.; { vec3 NN=normalize(vWn); bool vert=abs(NN.y)<.7; vec2 q=vert?vec2(dot(vWp,normalize(vec3(NN.z,1e-5,-NN.x))),vWp.y):vWp.xz;
+          float rAukstis=0., rSi=0., rEm=0.; { vec3 NN=normalize(vWn); bool vert=abs(NN.y)<.7; vec2 q=vert?vec2(dot(vWp,normalize(vec3(NN.z,1e-5,-NN.x))),vWp.y):vWp.xz;
           vec3 sp=vec3(1.); float si=0., au=0.; ${kodas} diffuseColor.rgb*=sp; rAukstis=au; rSi=si; }`)
           .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+rSi,.04,1.);')
           .replace('#include <normal_fragment_maps>', RELJEFAS);
+        f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=rEm*vec3(1.,.93,.82);');
         f = f.replace('#include <opaque_fragment>', RUKAS + '\n#include <opaque_fragment>');
         if (r === 'kaimynas') f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=dega;');
       }

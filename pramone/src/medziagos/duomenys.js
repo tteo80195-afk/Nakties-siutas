@@ -9,6 +9,11 @@ export const MEDZIAGOS = {
   // ── konstrukcijos
   'gelzbetonis-C30': m('Gelžbetonis C30/37', 'betonas', '#b9b7b1', 0.86, 0, { rastas: 'betonas' }),
   'gelzbetonis-C35': m('Gelžbetonis C35/45', 'betonas', '#b5b3ad', 0.86, 0, { rastas: 'betonas' }),
+  'gelzbetonis-C35-balta': m('Gelžbetonis C35/45, baltai dažyta apačia', 'betonas', '#f1efe9', 0.78, 0, { rastas: 'lubos' }),
+  'gelzbetonis-C40-balta': m('Gelžbetonis C40, baltai glaistytas', 'betonas', '#efede7', 0.72, 0, { rastas: 'tinkas' }),
+  'gelzbetonis-C50-balta': m('Gelžbetonis C50, baltai glaistytas', 'betonas', '#efede7', 0.72, 0, { rastas: 'tinkas' }),
+  'gelzbetonis-C60-balta': m('Gelžbetonis C60, baltai glaistytas', 'betonas', '#efede7', 0.72, 0, { rastas: 'tinkas' }),
+  'blokeliai': m('Silikatiniai blokeliai, glaistyti', 'mūras', '#dedcd5', 0.85, 0, { rastas: 'tinkas' }),
   'gelzbetonis-C40': m('Gelžbetonis C40/50', 'betonas', '#b1b0ab', 0.85, 0, { rastas: 'betonas' }),
   'gelzbetonis-C50': m('Gelžbetonis C50/60', 'betonas', '#adaca8', 0.85, 0, { rastas: 'betonas' }),
   'gelzbetonis-C60': m('Gelžbetonis C60/75', 'betonas', '#a9a8a5', 0.85, 0, { rastas: 'betonas' }),
@@ -93,7 +98,7 @@ export const MEDZIAGOS = {
   'zenklinimas': m('Kelio ženklinimas', 'danga', '#eeeeea', 0.8, 0, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }),
   'vanduo': m('Vanduo', 'danga', '#3f7f8c', 0.04, 0, { rastas: 'vanduo', f0: 0.05 }),
   // ── kita
-  'figuros': m('Žmonės ir automobiliai', 'aplinka', '#ffffff', 0.55, 0, { vertexColors: true }),
+  'figuros': m('Žmonės ir automobiliai', 'aplinka', '#ffffff', 0.55, 0, { rastas: 'figura' }),
   'balta': m('Balta matinė', 'vidus', '#f3f3f0', 0.55),
   'pilka': m('Pilka matinė', 'vidus', '#9ea3a6', 0.6),
   'juoda': m('Juoda matinė', 'vidus', '#23262a', 0.6),
