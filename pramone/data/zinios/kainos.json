@@ -182,14 +182,14 @@
  {
   "kodas": "KAIN-FASADAS-LT",
   "tema": "kainos/stiklo_fasadas",
-  "reiksme": null,
+  "reiksme": "434 (vidurinė pusė objektų 351-622)",
   "vienetas": "EUR/m2",
-  "taikymas": "LT stiklo fasado kainos nerasta: prielaida – tikslinama",
-  "saltinis": "Nerasta (WebSearch 2026-12-28)",
-  "url": "",
-  "punktas": "-",
-  "data": "nezinoma",
-  "patikrinta": "ne"
+  "taikymas": "LT vieno tiekėjo 2026 m. pasiūlymų vidurkis (karkasinis fasadas, vid. elementas 32 m2). PVM ir ar įskaičiuotas montavimas – nenurodyta",
+  "saltinis": "Kevalas: fasadai ir vitrinos",
+  "url": "https://kevalas.lt/fasadai-ir-vitrinos",
+  "punktas": "puslapio kainų dalis",
+  "data": "2026",
+  "patikrinta": "taip"
  },
  {
   "kodas": "KAIN-PLOKSTE-SIENA-40",
@@ -482,14 +482,14 @@
  {
   "kodas": "KAIN-PARKINGAS-POZEMINIS-SAVIKAINA",
   "tema": "kainos/parkingas",
-  "reiksme": null,
+  "reiksme": "12000-15000",
   "vienetas": "EUR/vieta",
-  "taikymas": "Požeminės vietos statybos savikainos nerasta: prielaida – tikslinama",
-  "saltinis": "Nerasta (WebSearch 2026-12-28)",
-  "url": "",
-  "punktas": "-",
-  "data": "nezinoma",
-  "patikrinta": "ne"
+  "taikymas": "LT (Vilnius), požeminės vietos savikaina pagal plėtotojo atstovą; PVM nenurodytas; 2025 m. pradžia – indeksuoti",
+  "saltinis": "TV3 (cituoja Citus)",
+  "url": "https://www.tv3.lt/naujiena/verslas/butas-ir-parkingas-kainuoja-tiek-pat-uz-vieta-masinai-ir-80-tukst-euru-n1391740",
+  "punktas": "straipsnis",
+  "data": "2025-01-19",
+  "patikrinta": "taip"
  },
  {
   "kodas": "M2-SANDELIS-KOMPLEKTAS",
@@ -730,5 +730,53 @@
   "punktas": "-",
   "data": "nezinoma",
   "patikrinta": "ne"
+ },
+ {
+  "kodas": "M2-ANGARAS-ORLAIVIU-KAUNAS",
+  "tema": "kainos/m2/angaras",
+  "reiksme": "apie 1415",
+  "vienetas": "EUR/m2",
+  "taikymas": "LT, išvestinė: didžiausias pasiūlymas 6,15 mln. EUR su PVM / apie 4345 m2 (4 apšiltinti orlaivių angarai su antresolėmis, ~7,1 m). Sutartis dar nepasirašyta",
+  "saltinis": "Infokaunas (Kauno savivaldybės pirkimas)",
+  "url": "https://infokaunas.lt/kaunas-uz-mazdaug-6-mln-euru-planuoja-pastatyti-keturis-orlaiviu-angarus/",
+  "punktas": "straipsnis",
+  "data": "2026-10-12",
+  "patikrinta": "taip"
+ },
+ {
+  "kodas": "M2-BIURAI-INVESTICIJA-VILNIUS",
+  "tema": "kainos/m2/biurai",
+  "reiksme": "apie 3430",
+  "vienetas": "EUR/m2",
+  "taikymas": "LT, išvestinė: investicija >34 mln. EUR / 9900 m2 (6 a. verslo centras). Tai INVESTICIJA (gali apimti sklypą, projektavimą, finansavimą), ne statybos savikaina; PVM nenurodytas",
+  "saltinis": "Statybų naujienos: Jasinskio2",
+  "url": "https://www.statybunaujienos.lt/naujiena/Vilniaus-centre-atidarytas-verslo-centras-Jasinskio2-modernios-biuru-erdves-salia-Tauro-kalno/25967",
+  "punktas": "straipsnis",
+  "data": "2026-01-23",
+  "patikrinta": "taip"
+ },
+ {
+  "kodas": "M2-DAUGIABUTIS-SOCIALINIS-IVERTIS",
+  "tema": "kainos/m2/daugiabutis",
+  "reiksme": "apie 4000",
+  "vienetas": "EUR/m2",
+  "taikymas": "LT, Šiauliai, socialinis būstas: tarybos nario (opozicija) įvertis iš 7 mln. EUR už 41 butą; techninio projekto dar nėra, apdaila/PVM nenurodyta. Tik viršutinis orientyras",
+  "saltinis": "LRT",
+  "url": "https://www.lrt.lt/naujienos/verslas/4/3109408/siauliu-valdzios-uzmojai-stulbina-uz-milijonus-statys-dvaro-rumus-ar-socialini-busta",
+  "punktas": "straipsnis",
+  "data": "2026-11-19",
+  "patikrinta": "ne"
+ },
+ {
+  "kodas": "KAIN-ANGARAS-KARKASAS-BORGA",
+  "tema": "kainos/plieno_karkasas",
+  "reiksme": "apie 170",
+  "vienetas": "EUR/m2",
+  "taikymas": "LT, išvestinė iš 12x24 m angaro: rėmai 20015 + Z profiliai 4510 + 100 mm sienų/120 mm stogo plokštės 25000 = 49525 EUR be PVM / 288 m2. Be pamatų, vartų, langų, montavimo",
+  "saltinis": "Borga: 24x12 m angaro kaina",
+  "url": "https://www.borga.lt/product/angaras-24x12/",
+  "punktas": "kainų lentelės",
+  "data": "nezinoma",
+  "patikrinta": "taip"
  }
 ]
