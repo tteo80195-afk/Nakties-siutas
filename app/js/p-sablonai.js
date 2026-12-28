@@ -492,6 +492,8 @@
     return p;
   }
 
+  /** e1228: privaloma A++ – trūkstamą šiltinimą parenka N.Norms.fitHenv (langų nuostoliams atsverti). */
+  const fitA = (p) => { try { if (N.Norms && N.Norms.fitHenv) N.Norms.fitHenv(p); } catch (e) { console.warn('A++ šiltinimas', e); } };
   function build(d) {
     const p = N._house(specOf(d));
     if (d.mirror) mirror(p);
@@ -504,6 +506,7 @@
     p.name = d.name;
     const q = applyFix(N.normalize(p), d.fix);
     q.items.forEach((it) => { if ((N.ITEMS[it.cat] || {}).stairs === 'spiral' && N.spiralRot) { const r = N.spiralRot(q, it); if (r !== (it.rot || 0)) { it.rot = r; q._rev = (q._rev || 0) + 1; } } }); // e1228 (BAIGTA 9): apačia ir viršus – į laisvas grindis
+    fitA(q);
     return q;
   }
 
@@ -546,7 +549,7 @@
     const m = d.meta || {};
     const rn = d.roof && d.roof.ends === 'half' ? 'pusvalminis' : ROOF_NAME[(d.roof || {}).type];
     const X = d.ext && N.TplExt && N.TplExt.EXT[d.ext];
-    const parts = [FL_NAME[d.fl === '1.5' ? 1.5 : +d.fl] + (d.bas ? (d.bas > 1 ? ', 2 rūsiai' : ', su rūsiu') : ''), (FORM_NAME[d.form] || '').toLowerCase() + ' planas', rn ? rn + ' stogas' : '', X ? 'fasadas – ' + X.name : ''];
+    const parts = [FL_NAME[d.fl === '1.5' ? 1.5 : +d.fl] + (d.bas ? (d.bas > 1 ? ', 2 rūsiai' : ', su rūsiu') : ''), (FORM_NAME[d.form] || '').replace(/^[A-ZĄ-Ž](?=[a-zą-ž])/, (c) => c.toLowerCase()) + ' planas', rn ? rn + ' stogas' : '', X ? 'fasadas – ' + X.name : ''];
     if (d.compact) parts.push('kompaktiškas išdėstymas');
     else {
       if (d.garage) parts.push(d.garage === 2 ? 'dvivietis garažas' : 'garažas');
@@ -752,7 +755,7 @@
       note = (note ? note + ' ' : '') + tt('Mažiausias {fl} namas su {n} miegam. – apie {a} m² (prašėte {b} m²), todėl sukūrėme jį.', { fl: flN, n: bed, a: A, b: asked });
     } else if (Ar < T * 0.9) note = (note ? note + ' ' : '') + tt('Didžiausias toks namas – apie {a} m² (prašėte {b} m²).', { a: A, b: asked });
     if (d.tiny) note = (note ? note + ' ' : '') + tt('Mažam namui – kompaktiškas išdėstymas su sraigtiniais laiptais (laiptus galėsite pakeisti).');
-    p.name = 'Mano namas – ' + (FORM_NAME[form] || '').toLowerCase() + ', ' + flN;
+    p.name = 'Mano namas – ' + (FORM_NAME[form] || '').replace(/^[A-ZĄ-Ž](?=[a-zą-ž])/, (c) => c.toLowerCase()) + ', ' + flN;
     p.template = null;
     p.wizard = { form, form0, fl, bas, bed, area: asked, compact: !!d.compact, tiny: !!d.tiny };
     const warn = roomWarns(p);
@@ -852,6 +855,7 @@
     if (r._pol) return r;
     r._pol = true;
     try { polishLive(r.p); if (N.furnCheckFix) N.furnCheckFix(r.p, { any: true }); } catch (e) { console.warn('vedlio pataisos', e); }
+    fitA(r.p);
     r.p._rev = (r.p._rev || 0) + 1;
     r.errors = errsOf(r.p); r.warn = roomWarns(r.p); r.meta = metaOfProject(r.p);
     return r;

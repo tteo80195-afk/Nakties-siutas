@@ -22766,6 +22766,7 @@ void main() {
       const F = this._bF;
       if (F.rises.some((r) => r.g === 'found' && r.f < 0.999)) return 1;
     }
+    if (this.bAnim && ud && ud.part === 'det-pots' && !(this.stage && this.stage.done && this.stage.done.has('landscape'))) return 0; // vazonai – tik sutvarkius aplinką
     return stageVis0.call(this, ud);
   };
   /** Pirmą kartą paleidus statybas – namas ir sklypas 3/4 kampu iš viršaus; platesniame lange namas pastumiamas į kairę (dešinėje atsidaro „Statybos“ skydelis). */
@@ -31177,8 +31178,11 @@ void main() {
       // tekstūruotos plokščios dangos (įvažiavimas, takai – „zone“): lieka su tekstūra (plokščia spalva atrodė kaip rudas lopas)
       let pave = false; if (low && o.material.map) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox, sx = (bb.max.x - bb.min.x) * o.matrixWorld.getMaxScaleOnAxis(), sz = (bb.max.z - bb.min.z) * o.matrixWorld.getMaxScaleOnAxis(), sy = (bb.max.y - bb.min.y) * o.matrixWorld.getMaxScaleOnAxis(); pave = (top.userData || {}).part === 'zone' || (Math.max(sx, sz) >= 2 && sy < 0.4); }
       const k = low && ga.normal && !alpha && !pave ? 'flat|' + (o.geometry.index ? 'i' : 'n') + (o.material.side === T.DoubleSide ? 'd' : '') : matSig(o.material) + '|' + attrKey(o.geometry);
-      if (!groups.has(k)) { const L = []; if (k.startsWith('flat|')) L.flat = true; groups.set(k, L); }
-      o.userData.glTop = top; groups.get(k).push(o);
+      // e1228 (naujokas R2, R42): suliejama tik tai, kas slepiama kartu – to paties etapo, aukšto ir dalies (P _updateVisibility). Anksčiau 1 aukšto langai
+      // buvo suliejami su kiemo daiktais: prieš statybą kabėjo ore tuščiame sklype, o „be stogo“ rūsyje matėsi viršutinio aukšto langai ir durys
+      const tu = top.userData || {}, st = tu.stage || '', kv = k + '||' + st + (/^(ground|landscape)?$/.test(st) ? '' : '|' + (tu.level == null ? '' : tu.level) + '|' + (tu.part || '')) + (tu.part === 'det-pots' ? '|det-pots' : ''); // vazonai statybos metu slepiami atskirai
+      if (!groups.has(kv)) { const L = []; if (k.startsWith('flat|')) L.flat = true; groups.set(kv, L); }
+      o.userData.glTop = top; groups.get(kv).push(o);
     };
     view.root.children.forEach((c) => {
       if (c.isMesh) put(c, c);

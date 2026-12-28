@@ -1355,6 +1355,25 @@
     };
   }
 
+  /* ---------- Paruošto namo šiltinimas iki privalomos A++ (e1228) ---------- */
+  /** Šablonui ir vedlio namui: jei vienintelė kliūtis A++ – atitvarų nuostoliai Henv > Henv(A++) (langų Uw ~1,0 vietoj normos 0,8), parenkamas mažiausias
+      standartinis storesnis grindų, sienų ar abiejų šiltinimas, o kai storiai jau didžiausi – PIR (N.INSUL_TYPES). Ribos ir skaičiavimas nekeičiami;
+      kviečiama tik kuriant namą (naudotojas dar nieko nepasirinko), storiai tik didinami. Grąžina true, jei šiltinimas pakeistas. */
+  function fitHenv(p) {
+    const ex = p.exterior || (p.exterior = {});
+    const e = energy(p);
+    if (!e || e.failA.length !== 1 || e.failA[0] !== 'henv') return false;
+    const I = e.ins, F = N.INSUL_FLOOR.filter((t) => t > I.floor), W = N.INSUL_WALL.filter((t) => t > I.wall), T = [];
+    F.forEach((t) => T.push({ insFloor: t })); W.forEach((t) => T.push({ insWall: t }));
+    W.forEach((w) => F.forEach((t) => T.push({ insWall: w, insFloor: t })));
+    if (I.type !== 'pir' && I.types.includes('pir')) [I.wall].concat(W).forEach((w) => [I.floor].concat(F).forEach((t) => T.push({ insType: 'pir', insWall: w, insFloor: t })));
+    for (const o of T) {
+      const q = Object.assign({}, p, { exterior: Object.assign({}, ex, o), _rev: (p._rev || 0) + 1 }), E = energy(q); // tik šiltinimas – kita dalis bendra, energy() projekto nekeičia
+      if (E && !E.failA.length) { Object.assign(ex, o); p._rev = (p._rev || 0) + 1; return true; }
+    }
+    return false;
+  }
+
   /* ---------- Patobulinimai su kainos pokyčiu ---------- */
   /** Patobulinimų kandidatai: [raktas, pavadinimas, pakeitimas(q)]. Tas pats pakeitimas taikomas ir „Taikyti“ mygtuku. */
   function improveCands(p) {
@@ -2839,7 +2858,7 @@
     roomArea: CA.roomArea,
     /** Aukšto plotai iš N.Norms.areas: {naud, bend, gyv, pag, neg, gross}. */
     summaryCounts, furnItems, // furnItems – baldų patikros radiniai normų skydeliui (N.Core.derive → D.norms.furn)
-    levelArea: CA.levelArea, check, checklist, stateCounts, STATES: STATE, siteKnown, reportCSV, reportHTML, roomHeights, energy, classify: (m) => { const r = classify(m); return { cls: r.cls[0], failA: r.failA }; }, insulAuto, STR_ENERGY: STR_A, improve, improveCands, applyImprove, foundations, buildingHeight, pdfPage, ui, cached: C, classOf, RULES: R };
+    levelArea: CA.levelArea, check, checklist, stateCounts, STATES: STATE, siteKnown, reportCSV, reportHTML, roomHeights, energy, classify: (m) => { const r = classify(m); return { cls: r.cls[0], failA: r.failA }; }, insulAuto, STR_ENERGY: STR_A, fitHenv, improve, improveCands, applyImprove, foundations, buildingHeight, pdfPage, ui, cached: C, classOf, RULES: R };
   // U lentelės šilumos nuostoliams pagal patalpas (engineering.js, EN 12831) – tos pačios reikšmės kaip energiniame naudingume
   N.Norms.U = { win: U_WIN, winOf: U_WIN_OF, door: U_DOOR, floorF: FLOOR_F, psiFound: PSI_FOUND, bridge: DT_BRIDGE, vo: STR_A.vo, fanW: STR_A.fanModel, eta: 0.8, nInf: (recup) => (recup ? STR_A.n50Model.recup : STR_A.n50Model.natural) / 20, str: STR_A, hdd: HDD, seasonH: SEASON_H, qInt: 2.5, aT: 4 };
   /** Sparta: šildymo ir pamatų palyginimai skaičiuojami fone (extBlock „Skaičiuojama…“); testams ir eksportui – suskaičiuoti iškart. */

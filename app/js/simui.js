@@ -304,12 +304,12 @@
     if (sim.stages.some((s) => d >= s.start && d < s.end)) return null;
     const next = sim.stages.filter((s) => s.start > d).sort((a, b) => a.start - b.start)[0];
     if (!next) return null;
-    const until = fmtD(S.wdDate(sim.startDate, next.start));
-    if (sim.notice && d < sim.notice) return { k: 'permit', text: t('Laukiama leidimo: pranešimas apie statybos pradžią ir laukimas iki darbų (~10 d. d.), darbai prasidės {d}.', { d: until }), next };
+    const until = fmtD(S.wdDate(sim.startDate, next.start)), untilS = until.replace(/\.$/, ''); // untilS – sakinio gale (tašką deda sakinys, ne „… 11 d..“)
+    if (sim.notice && d < sim.notice) return { k: 'permit', text: t('Laukiama leidimo: pranešimas apie statybos pradžią ir laukimas iki darbų (~10 d. d.), darbai prasidės {d}.', { d: untilS }), next };
     const curing = sim.stages.find((s) => d >= s.end && d < (s.release || 0));
     if (curing && next.ready > d) {
       const what = curing.waitKind === 'concrete' ? t('sukietės betonas') : curing.waitKind === 'screed' ? t('išdžius grindų lyginamasis sluoksnis') : t('išdžius tinkas');
-      return { k: 'cure', text: t('Laukiama, kol {w} ({s}); kitas etapas – {d}.', { w: what, s: t(curing.name), d: until }), next };
+      return { k: 'cure', text: t('Laukiama, kol {w} ({s}); kitas etapas – {d}.', { w: what, s: t(curing.name), d: untilS }), next };
     }
     if (next.rule === 'wet-outdoor' || next.rule === 'ground' || next.rule === 'wet-indoor') {
       return { k: 'cold', text: t('Laukiama šilumos: šlapieji darbai galimi, kai dienos vidurkis ≥ +5 °C („{s}“ – nuo {d}).', { s: t(next.name), d: until }), next, canWinter: next.rule === 'wet-outdoor' && !(sim.opts && sim.opts.mit && sim.opts.mit.winter) };
