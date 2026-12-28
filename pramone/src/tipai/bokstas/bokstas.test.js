@@ -158,3 +158,12 @@ test('šablonai kraštinėse reikšmėse: niekas neperkrauta, aukštų nemažina
     const p = { ...T.sablonai.find((q) => q.id === id).param, ...x }, m = T.sukurk(p); assert.equal(m.param.aukstai, p.aukstai, id); assert.ok(!('_gilinti' in m.param));
     for (const e of skaiciuok(m).konstrukcija.elementai) assert.ok(!(e.isnaudojimas > 1), `${id} ${JSON.stringify(x)}: ${e.pav} ${Math.round(e.isnaudojimas * 100)} %`); }
 });
+
+test('biurai niekada nelieka tušti: kolona prie lifto durų baldų neatima', async () => {
+  const { viduje: vid, plotas: pl } = await import('./geom.js');
+  for (const [id, aukstai] of [['miesto-biurai', 34], ['miesto-biurai', 10], ['lesis-prie-upes', 37], ['lesis-prie-upes', 25], ['super-80', 78]]) {
+    const m = T.sukurk({ ...T.sablonai.find((s) => s.id === id).param, aukstai }), V = m.elementai.filter((e) => e.rusis === 'baldas').flatMap((e) => (e.kartoti || [[0, 0, 0]]).map((p) => [e.pos[0] + p[0], e.pos[1] + p[1], e.pos[2] + p[2]])), A = new Map(m.aukstai.map((a) => [a.id, a.z]));
+    const Z = m.zonos.filter((z) => z.paskirtis === 'biuras' && Math.abs(pl(z.kontura)) > 40), tusti = Z.filter((z) => !V.some((p) => Math.abs(p[2] - A.get(z.aukstas)) < 0.6 && vid(z.kontura, p[0], p[1])));
+    assert.ok(Z.length > 5, id); assert.deepEqual(tusti.map((z) => `${id} ${aukstai} a.: ${z.aukstas} ${z.pav}`), []);
+  }
+});

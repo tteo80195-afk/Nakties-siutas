@@ -27,6 +27,8 @@ Kas veikia: visi 12 kelių praėjo iki PDF, konsolės klaidų nėra, kaina persi
 | Miesto pirtis (salė 7 m) | **3,60 m** | 8,9 m |
 | Būstinė su atriumu | 34,70 m | 36,6 m |
 
+![pirtis: ekranas ir PDF](11-pirtis-aukstis-ekranas-ir-pdf.jpg)
+
 ## Pagal tipą
 | Tipas | Rodyčiau? | Kodėl ne iki galo |
 |---|---|---|
