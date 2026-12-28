@@ -37,7 +37,7 @@ export const parametrai = [
   pas('virsune', 'Viršūnė', 'Tūris', 'karuna', [{ v: 'parapetas', pav: 'Plokščias stogas su parapetu' }, { v: 'karuna', pav: 'Stiklinė karūna' }, { v: 'pakopine', pav: 'Pakopinė karūna' }, { v: 'smaile', pav: 'Smailė' }, { v: 'sraigtasparniai', pav: 'Sraigtasparnių aikštelė' }, { v: 'sodas', pav: 'Stogo sodas' }]),
   pas('paskirtis', 'Paskirtis', 'Vidus', 'biurai', [{ v: 'biurai', pav: 'Biurai' }, { v: 'viesbutis', pav: 'Viešbutis' }, { v: 'butai', pav: 'Butai' }, { v: 'misrus', pav: 'Biurai, viešbutis ir butai' }]),
   num('aukstoH', 'Tipinio aukšto aukštis', 'Vidus', 3.2, 4.5, 0.1, 3.9, 'm'), num('vestibiulioH', 'Vestibiulio aukštis', 'Vidus', 4.5, 10, 0.5, 7, 'm'),
-  jun('apzvalga', 'Apžvalgos aukštas su restoranu', 'Vidus', true), num('pozeminiai', 'Požeminiai lygiai', 'Vidus', 0, 5, 1, 2),
+  jun('apzvalga', 'Apžvalgos aukštas su restoranu', 'Vidus', true), num('pozeminiai', 'Požeminiai lygiai', 'Vidus', 0, 3, 1, 2),
   pas('medziaga', 'Laikančioji konstrukcija', 'Konstrukcija', 'gelzbetonis', [{ v: 'gelzbetonis', pav: 'Gelžbetonis' }, { v: 'plienas', pav: 'Plieninis karkasas, gelžbetoninis branduolys' }]),
   pas('sistema', 'Standumo sistema', 'Konstrukcija', 'auto', SISTEMOS), num('zingsnis', 'Kolonų žingsnis', 'Konstrukcija', 3, 12, 0.5, 9, 'm'),
   pas('balkonai', 'Butų balkonai', 'Fasadas', 'nera', BALKONAI, { rodyti: (p) => p.paskirtis === 'butai' || p.paskirtis === 'misrus' }),
@@ -54,7 +54,7 @@ function sutvarkyk(param) {
   const p = { ...P0, ...param }, pat = [];
   for (const d of parametrai) {
     const v = p[d.id];
-    if (d.rusis === 'skaicius') { const n = Number.isFinite(+v) && v !== null && v !== '' ? riba(d.zingsnis >= 1 ? Math.round(+v) : +v, d.min, d.max) : d.numatyta; if (n !== v) { pat.push({ param: d.id, buvo: v, tapo: n, kodel: 'Reikšmė už leistinų ribų' }); p[d.id] = n; } }
+    if (d.rusis === 'skaicius') { const n = Number.isFinite(+v) && v !== null && v !== '' ? riba(d.zingsnis >= 1 ? Math.round(+v) : +v, d.min, d.max) : d.numatyta; if (n !== v) { pat.push({ param: d.id, buvo: v, tapo: n, kodel: d.id === 'pozeminiai' && +v > d.max ? 'Žemiausių požeminių grindų altitudė negali būti žemiau −9 m (Gaisrinės saugos pagrindiniai reikalavimai, 3 priedo 2 p.)' : 'Reikšmė už leistinų ribų' }); p[d.id] = n; } }
     else if (d.rusis === 'pasirinkimas' && !d.pasirinkimai.some((q) => q.v === v)) { pat.push({ param: d.id, buvo: v, tapo: d.numatyta, kodel: 'Tokio pasirinkimo nėra' }); p[d.id] = d.numatyta; }
     else if (d.rusis === 'jungiklis') p[d.id] = !!v;
   }
@@ -250,7 +250,7 @@ function surink(p, S, X, br, pataisyta, tikVejas = false) {
   const stSachta = (nr) => new Set(X.L.grupes.filter((g) => nr <= g.iki + 1).map((g) => g.id)), stStoja = (a) => new Set(X.L.grupes.filter((g) => a.nr <= 1 || g.aukstai.includes(a.nr) || (g === X.L.grupes.at(-1) && (a.paskirtis === 'apzvalga' || a.paskirtis === 'techninis') && a.nr > g.nuo)).map((g) => g.id));
   const skylesK = [];
   const tBr = (nr) => { const f = nr <= n * 0.34 ? 0 : nr <= n * 0.67 ? 0.5 : 1; return r3(Math.round((st.t + (st.tVirs - st.t) * f) * 20) / 20); };
-  const tVid = (a) => (a.h > 5 ? (n > 50 ? 0.45 : 0.35) : n > 50 && a.nr <= n * 0.3 ? 0.35 : n > 50 && a.nr <= n * 0.5 ? 0.3 : n > 50 && a.nr <= n * 0.78 ? 0.25 : n > 34 && a.nr <= n * 0.25 ? 0.25 : 0.2);   // vidinės branduolio sienos: aukštame vestibiulyje – dėl klupumo, žemai – dėl apkrovos
+  const tVid = (a) => (a.h > 5 || (a.nr === 1 && n > 34) ? (n > 50 ? 0.45 : 0.35) : a.h > 4.2 ? (n > 50 ? 0.35 : 0.25) : n > 50 && a.nr <= n * 0.3 ? 0.35 : n > 50 && a.nr <= n * 0.5 ? 0.3 : n > 50 && a.nr <= n * 0.78 ? 0.25 : n > 34 && a.nr <= n * 0.25 ? 0.25 : 0.2);   // vidinės branduolio sienos: aukštame vestibiulyje – dėl klupumo, žemai – dėl apkrovos
   const ketv = (k, t) => (i, a, b) => (Math.abs(a[0] - b[0]) < 1e-3 && (Math.abs(a[0] - br.x0) < 1e-3 || Math.abs(a[0] - br.x1) < 1e-3) && Math.min(a[1], b[1]) > br.y0 - 1e-3 && Math.max(a[1], b[1]) < br.y1 + 1e-3) || (Math.abs(a[1] - b[1]) < 1e-3 && (Math.abs(a[1] - br.y0) < 1e-3 || Math.abs(a[1] - br.y1) < 1e-3) && Math.min(a[0], b[0]) > br.x0 - 1e-3 && Math.max(a[0], b[0]) < br.x1 + 1e-3) ? t / 2 + 0.01 : antKonturo(k, a, b) ? 0.3 : 0.075;
   const kol1 = stovai.map((q) => [q.x, q.y, q.da[1]]), evJuosta = evakuacijosJuosta(br, kol1), papede = papedesVieta(S.A[0].kont, br, S.A, kol1, br.lp.plotis, laiptine);
   for (const a of visi) {
@@ -376,9 +376,11 @@ function atimk(d, T) {
   return R.map(([x, y]) => ({ ...d, a: [r3(d.a[0] + u[0] * x), r3(d.a[1] + u[1] * x)], b: [r3(d.a[0] + u[0] * y), r3(d.a[1] + u[1] * y)] }));
 }
 
+/** Požeminio lygio aukštis: trys lygiai po 3 m telpa iki −9 m grindų altitudės (Gaisrinės saugos pagrindiniai reikalavimai, 3 priedo 2 p.); keturi – jau ne. */
+const pozH = (m) => (m >= 3 ? 3 : 3.4);
 function pozeminiai(p, br, stovai, S) {
   const m = p.pozeminiai, A = []; if (!m) return { A, vietu: 0, zn: 0, evak: [], dek() {} };
-  const h = 3.4, taip = [];
+  const h = pozH(m), taip = [];
   // važiavimo takas 6 m aplink branduolį ten, kur nėra kolonų; vietos – už jo
   const ats = stovai.map((s) => Math.max(br.x0 - s.x, s.x - br.x1, br.y0 - s.y, s.y - br.y1)); let a0 = 0.6;
   for (; a0 < 24; a0 += 0.25) if (!ats.some((d) => d > a0 - 0.75 && d < a0 + 6.75)) break;
@@ -457,12 +459,15 @@ function sachtosAngos(k) {
   const r = remai(k), m = Math.ceil((r.w * r.g) / 26); if (m < 2 || k.length !== 4) return [k]; const x = r.w >= r.g, L = (x ? r.w : r.g) - 0.2 * (m - 1), z = L / m;
   return Array.from({ length: m }, (_, i) => { const a = (x ? r.x0 : r.y0) + i * (z + 0.2); return (x ? staciakampis(a, r.y0, a + z, r.y1) : staciakampis(r.x0, a, r.x1, a + z)).map((q) => q.map(r3)); });
 }
+/** Gelžbetoninio krašto rygelio aukštis: M = w·L²/10 (tęstinė sija), μ ≤ 0,25 (C40), kas 5 cm. L – tarp kolonų ašių, tr – perdangos juosta, tenkanti rygeliui. */
+function rygelioH(L, pl, tr, b) { const w = (1.35 * (pl.vid * 25 + 2.3) + 1.5 * 5) * (tr * 0.75 + 0.65) + 12, M = (w * (L * 0.92) ** 2) / 10; return Math.ceil((Math.sqrt(M / (0.25 * b * 26667)) + 0.055) * 20 - 1e-6) / 20; }
 function krastoSijos(E, A, visi, stovai, { p, pl, sistema, plien, zing, sj, br, Lpl, n }) {
-  const hs0 = sistema === 'vamzdis' ? 1.0 : 0.55, bs = plien ? 0.3 : 0.4;
+  const hs0 = sistema === 'vamzdis' ? 1.0 : 0.55, bs = plien ? 0.3 : 0.4, ilg = {};
   A.forEach((a, i) => {
-    const hs = a.podiumas && !plien ? Math.max(hs0, 0.6) : hs0, z = r3(a.z + a.h - pl.t - hs);
     const f = a.podiumas ? stovai.filter((s) => s.pakopa <= 0 && s.rusis !== 'vidine' && (s.rusis === 'papedes')) : stovai.filter((s) => s.rusis !== 'vidine' && s.rusis !== 'papedes' && s.fasade <= a.pakopa && s.iki >= a.nr && s.pakopa >= a.pakopa && antFasado(s, a));
     const c = [0, 0]; const e = f.map((s) => ({ ...s, f: Math.atan2(s.y - c[1], s.x - c[0]) })).sort((x, y) => x.f - y.f), ms = a.podiumas ? 1 : a.s;
+    const l1 = Math.max(0, ...e.map((u, j) => { const v = e[(j + 1) % e.length], l = hyp(u.x - v.x, u.y - v.y) * ms; return l > Math.max(zing, 9) * 2.2 ? 0 : l; }));
+    const hs = plien ? hs0 : (ilg[a.podiumas ? 'p' : 'b'] = Math.max(ilg[a.podiumas ? 'p' : 'b'] || 0, a.podiumas ? Math.max(hs0, 0.6) : hs0, rygelioH(l1, pl, a.podiumas ? p.podiumoIssikisimas / 2 : Lpl / 2, bs))), z = r3(a.z + a.h - pl.t - hs);
     for (let j = 0; j < e.length; j++) { const u = e[j], v = e[(j + 1) % e.length], l = hyp(u.x - v.x, u.y - v.y); if (l > Math.max(zing, 9) * 2.2 || l < 1) continue; const g = atkarpa([u.x * ms, u.y * ms], [v.x * ms, v.y * ms], bs, hs, z); E.dek({ rusis: 'sija', sluoksnis: 'konstrukcija', dydis: [Math.round((g.dydis[0]) * 50) / 50, bs, hs], medz: plien ? 'plienas-S355' : 'gelzbetonis-C40', meta: { pav: 'Krašto rygelis' } }, g.pos, g.kampas); }
     if (plien) plienoSijynas(E, A, a, A[i + 1], stovai, { pl, br, ms });
   }); void visi; void Lpl; void n; void p;

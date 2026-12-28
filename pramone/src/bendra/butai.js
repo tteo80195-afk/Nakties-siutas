@@ -51,9 +51,19 @@ function lova(R, id, u0, u1, v0, v1, dvigule = true) {
   R.iranga.push({ modelis: 'lova', u: r3(u1 - 1.08), v: r3((v0 + v1) / 2), du: 2.02, dv: w, h: 0.5, puse: 'd', kamb: id });
 }
 function svetaine(R, id, u0, u1, v0, v1) {
-  const c = (v0 + v1) / 2, pl = u1 - u0;
-  R.iranga.push({ modelis: 'sofa', u: r3(u0 + 0.55), v: r3(c + 0.2), du: 0.92, dv: Math.min(2.2, v1 - v0 - 1.4), h: 0.8, puse: 'k', kamb: id });
-  if (pl > 3.3) R.iranga.push({ modelis: 'valgomojo-stalas', u: r3(u1 - 1.15), v: r3(v0 + 0.75), du: 0.8, dv: 1.3, h: 0.75, puse: 'd', kamb: id });
+  const c = (v0 + v1) / 2 + 0.2, pl = u1 - u0, dv = Math.min(2.2, v1 - v0 - 1.4), i = (modelis, u, v, du, dvv, h, puse = 'k') => R.iranga.push({ modelis, u: r3(u), v: r3(v), du: r3(du), dv: r3(dvv), h, puse, kamb: id });
+  i('sofa', u0 + 0.55, c, 0.92, dv, 0.8);
+  if (pl > 3.3) i('valgomojo-stalas', u1 - 1.15, v0 + 0.75, 0.8, 1.3, 0.75, 'd');
+  poilsis(i, u0, u1, c, 1, v1, dv);
+}
+/** Poilsio vieta priešais sofą: kilimas, staliukas, televizorius prie priešingos sienos, toršeras; platesniame kambaryje – fotelis ir augalas prie lango. s = 1 – sofa prie u0, −1 – prie u1. */
+function poilsis(i, u0, u1, c, s, v1, dv) {
+  const pl = u1 - u0, nuo = s > 0 ? u0 : u1, pr = s > 0 ? 'k' : 'd', ki = s > 0 ? 'd' : 'k', U = (d) => nuo + s * d;
+  if (pl < 3.2) return; const p = pl >= 4.2;
+  i('kilimas', U(p ? 1.9 : 1.6), c, p ? 2 : 1.5, 2.6, 0.02, pr); i('staliukas', U(1.65), c, 0.55, 1.1, 0.38, pr); i('televizorius', U(pl - 0.3), c, 0.4, 1.6, 1.3, ki);
+  if (v1 - c - dv / 2 > 0.75) i('torseras', U(0.4), c + dv / 2 + 0.35, 0.4, 0.4, 1.6, pr);
+  if (pl >= 5 && v1 - c > 2.2) i('fotelis', U(2.6), c + 1.45, 0.8, 0.8, 0.8, 'f');
+  if (pl >= 4.2) i('gele', U(pl - 0.4), v1 - 0.4, 0.5, 0.5, 1.5, ki);
 }
 
 function vienpusis({ w, g, kambariai: n, sonas = false, balkonas = true, hLango = 1.5 }) {
@@ -72,6 +82,7 @@ function vienpusis({ w, g, kambariai: n, sonas = false, balkonas = true, hLango 
     R.stovai.push([bu - 0.15, 0.15]); sanitarija(R, 'vonia', h1, bu, 0, dv - 0.05, bu, true);
     if (nisa) virtuve(R, bu, 0.08, dv - 0.2, 'k', 'svet'); else virtuve(R, w, dv + 0.1, dv + 2, 'd', 'svet');
     R.iranga.push({ modelis: 'sofa-lova', u: r3(w - 0.6), v: r3(g - 1.35), du: 0.95, dv: 2, h: 0.8, puse: 'd', kamb: 'svet' }); langas('svet', 0, w, balkonas);
+    { const i = (modelis, u, v, du, dvv, h, puse) => R.iranga.push({ modelis, u: r3(u), v: r3(v), du, dv: dvv, h, puse, kamb: 'svet' }); if (g - dv > 4.4) { i('valgomojo-stalas', 2.35, dv + 1, 0.8, 1.3, 0.75, 'k'); poilsis(i, 0, w, g - 1.35, -1, g, 2); } }
     if (sonas) R.langai.push({ a: [0, r3(dv + 0.9)], b: [0, r3(dv + 2.1)], w: 1.2, h: hLango, sill: 0.85, kambarys: 'svet', sonas: true });
     return R;
   }
