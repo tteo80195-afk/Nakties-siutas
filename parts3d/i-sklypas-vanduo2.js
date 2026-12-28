@@ -11,9 +11,9 @@
   const memo = {}, cached = (k, f) => memo[k] || (memo[k] = f());
   const add = (g, geo, m, sh) => { const me = new T.Mesh(geo, m); me.castShadow = !!sh; me.receiveShadow = true; g.add(me); return me; };
 
-  /** Visas grupės medžiagas perkelia į kokybės lygį (kopijos su glTier) – Žemoje kokybėje lieka tik baseino korpusas (kvietimų biudžetas, → GRAFIKA-L). */
+  /** Visas grupės medžiagas perkelia į kokybės lygį (kopijos su glTier) – Žemoje kokybėje lieka baseino korpusas ir du gultai (userData.base) (kvietimų biudžetas, → GRAFIKA-L). */
   const tierCache = new Map();
-  const toTier = (grp, tier) => grp.traverse((o) => { if (!o.isMesh || !o.material || (o.material.userData && o.material.userData.glTier)) return; const k = o.material.uuid + tier; let m = tierCache.get(k); if (!m) { m = o.material.clone(); m.userData = Object.assign({}, o.material.userData, { glTier: tier, cached: true }); if (m.userData.winterKind && P.MATS) P.MATS.push({ m, base: new T.Color(m.userData.baseHex) }); tierCache.set(k, m); } o.material = m; });
+  const toTier = (grp, tier) => grp.traverse((o) => { if (!o.isMesh || o.userData.base || !o.material || (o.material.userData && o.material.userData.glTier)) return; const k = o.material.uuid + tier; let m = tierCache.get(k); if (!m) { m = o.material.clone(); m.userData = Object.assign({}, o.material.userData, { glTier: tier, cached: true }); if (m.userData.winterKind && P.MATS) P.MATS.push({ m, base: new T.Color(m.userData.baseHex) }); tierCache.set(k, m); } o.material = m; });
   /* ---------- medžiagos ---------- */
   const stoneM = (c, id) => (P ? P.stone(c, 'pc' + id) : mat(c, { roughness: 0.85 }));
   const darkM = () => mat('#2a2c2e', { roughness: 0.85 });
@@ -45,10 +45,10 @@
   function lounger(g, x, y, z, ry, s, frameC, cushC, tier) {
     const gr = new T.Group(); gr.position.set(x, y, z); gr.rotation.y = ry; gr.scale.setScalar(s); g.add(gr);
     const fm = mat(frameC, { roughness: 0.4, metalness: 0.7 }), cm = cached('cu|' + cushC, () => { const m = new T.MeshStandardMaterial({ color: cushC, roughness: 0.95 }); m.userData.cached = true; return m; });
-    for (const sx of [-0.85, 0.3]) for (const sz of [-0.3, 0.3]) { const l = add(gr, new T.CylinderGeometry(0.02, 0.02, 0.28, 8), fm, true); l.position.set(sx, 0.14, sz); }
+    for (const sx of [-0.85, 0.3]) for (const sz of [-0.3, 0.3]) { const l = add(gr, new T.CylinderGeometry(0.02, 0.02, 0.28, 8), fm, true); l.position.set(sx, 0.14, sz); l.userData.base = true; }
     for (const sz of [-0.31, 0.31]) B(gr, fm, -1.0, 0.27, sz - 0.015, 0.12, 0.29, sz + 0.015);
-    rbox(gr, cm, 1.1, 0.08, 0.62, -0.44, 0.3, 0, 0, 0, 0.07);
-    const bg = new T.Group(); bg.position.set(0.12, 0.3, 0); bg.rotation.z = 0.62; gr.add(bg); rbox(bg, cm, 0.95, 0.08, 0.62, 0.475, 0, 0, 0, 0, 0.07);
+    rbox(gr, cm, 1.1, 0.08, 0.62, -0.44, 0.3, 0, 0, 0, 0.07).userData.base = true; // gultai (kojos, pagalvės) – ir Žemoje kokybėje: aprašas žada „aikštelę su gultais“ (R36)
+    const bg = new T.Group(); bg.position.set(0.12, 0.3, 0); bg.rotation.z = 0.62; gr.add(bg); rbox(bg, cm, 0.95, 0.08, 0.62, 0.475, 0, 0, 0, 0, 0.07).userData.base = true;
     for (const sz of [-0.31, 0.31]) B(bg, fm, 0.0, -0.02, sz - 0.015, 0.95, 0.0, sz + 0.015);
     if (tier !== 'low') { const tw = whiteM(); rbox(gr, tw, 0.5, 0.025, 0.58, -0.35, 0.385, 0, 0, 0, 0.02); const pl = add(bg, new T.CapsuleGeometry(0.1, 0.4, 4, 10), cm, true); pl.rotation.x = Math.PI / 2; pl.position.set(0.85, 0.12, 0); pl.scale.set(1, 1, 0.7); }
     return gr;

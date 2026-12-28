@@ -1156,7 +1156,8 @@
   /** Prideda zonas „Įvažiavimas prie garažo“ nuo vartų iki esamos kietos dangos (įvažiavimas / terasa / takas / žvyras) arba – jei dangos nėra – iki sklypo ribos (gatvės).
       Idempotentiška (zonos žymimos link:true). Grąžina pridėtų skaičių. */
   function garageLinkApply(p) {
-    const g = G(); p.rooms = (p.rooms || []).filter((r) => !r.link); let n = 0;
+    const g = G(), graded = (p.rooms || []).some((r) => r.link && r.grade != null); p.rooms = (p.rooms || []).filter((r) => !r.link); let n = 0;
+    if (graded) p._rev = (p._rev || 0) + 1; // reljefo talpykla pagal _rev – be senos aikštelės
     const hard = (p.rooms || []).filter((r) => N.isOutdoor && N.isOutdoor(r) && (r.level || 0) === 0 && /driveway|patio|terrace|gravel/.test(r.type) && r.pts && r.pts.length >= 3 && !r.yard);
     const poly = N.sitePolygon ? N.sitePolygon(p) : null, houses = N.levelPolys ? N.levelPolys(p, 0) : [];
     garageDoors(p).forEach((d) => {
@@ -1168,6 +1169,8 @@
       const a = [d.c[0] - d.u[0] * d.W / 2, d.c[1] - d.u[1] * d.W / 2], b = [d.c[0] + d.u[0] * d.W / 2, d.c[1] + d.u[1] * d.W / 2];
       const pts = [a, b, [b[0] + d.n[0] * L, b[1] + d.n[1] * L], [a[0] + d.n[0] * L, a[1] + d.n[1] * L]].map((v) => [Math.round(v[0]), Math.round(v[1])]);
       p.rooms.push({ id: N.uid('r'), level: 0, type: 'driveway', name: 'Įvažiavimas prie garažo', pts: g.area(pts) > 0 ? pts : pts.reverse(), floor: 'out-paving-dark', link: true }); n++;
+      // šlaite žemė prieš vartus nebūtinai ties namo pagrindu (garažo grindys – ten): aikštelė išlyginama (žemės darbai įeina į sąmatą)
+      const T = N.Terrain; if (T && T.ground && Math.abs(T.ground(p, d.c[0] + d.n[0] * 80, d.c[1] + d.n[1] * 80) - T.BASE) > 5) p.rooms[p.rooms.length - 1].grade = T.BASE;
     });
     if (n) p._rev = (p._rev || 0) + 1;
     return n;

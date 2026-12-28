@@ -358,7 +358,7 @@
     if (!N.ROOF_WIN) return;
     if (!N.ROOF_WIN['dormer-box']) N.ROOF_WIN['dormer-box'] = { kind: 'dormer', style: 'box', name: 'Kukulė „bakselis“ (plokščias stogelis)', short: 'Bakselis', w: 220, price: 'STO-08', mult: 1.1, iso: true };
     // ≥ 10 kukulių / frontonėlių variantų: forma (dvišlaitis, vienšlaitis, „bakselis“) × plotis
-    const FORMS = { gable: ['Frontonėlis su dvišlaičiu stogeliu', 'Dvišlaitis', 'STO-08', 1, [150, 260, 320]], shed: ['Frontonėlis su vienšlaičiu stogeliu', 'Vienšlaitis', 'STO-08', 1.15, [200, 340]], hip: ['Kukulė „vilkiukas“ (keturšlaitis stogelis)', 'Vilkiukas', 'STO-08', 1.2, [150, 200, 260, 340]], box: ['Kukulė „bakselis“ (plokščias stogelis)', 'Bakselis', 'STO-08', 1.1, [180, 300, 380]] };
+    const FORMS = { gable: ['Frontonėlis su dvišlaičiu stogeliu', 'Dvišlaitis', 'STO-08', 1, [150, 180, 260, 320]], shed: ['Frontonėlis su vienšlaičiu stogeliu', 'Vienšlaitis', 'STO-08', 1.15, [200, 340]], hip: ['Kukulė „vilkiukas“ (keturšlaitis stogelis)', 'Vilkiukas', 'STO-08', 1.2, [150, 200, 260, 340]], box: ['Kukulė „bakselis“ (plokščias stogelis)', 'Bakselis', 'STO-08', 1.1, [180, 300, 380]] };
     Object.keys(FORMS).forEach((st) => FORMS[st][4].forEach((w) => { const id = 'dormer-' + st + '-' + w; if (!N.ROOF_WIN[id]) N.ROOF_WIN[id] = { kind: 'dormer', style: st, name: FORMS[st][0] + ' ' + (w / 100).toFixed(1).replace('.', ',') + ' m', short: FORMS[st][1] + ' ' + w, w, price: FORMS[st][2], mult: +(FORMS[st][3] * (0.75 + w / 800)).toFixed(2), iso: true }; }));
   }
   registerDormerPresets();

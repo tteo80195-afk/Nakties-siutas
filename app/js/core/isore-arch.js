@@ -77,6 +77,8 @@
         V('gilus-2m', 'Gilus (2 m) su stulpais', 'Deep (2 m) with posts', { roof: 'shed', sup: 'posts4', d: 200 }, 1.3),
         V('zalias', 'Žaliu stogu', 'Green roof', { roof: 'flat', sup: 'columns', green: 1 }, 1.5),
         V('mediena-gegnes', 'Medinis su atviromis gegnėmis', 'Timber with exposed rafters', { roof: 'gable', sup: 'posts4', rc: '#8b6a45', wood: 1 }, 1.25),
+        V('platus-5m', 'Platus (5 m) dvišlaitis su stulpais', 'Wide (5 m) gable with posts', { roof: 'gable', sup: 'posts', w: 500, d: 250 }, 1.3),
+        V('platus-6m', 'Platus (6 m) dvišlaitis su stulpais', 'Wide (6 m) gable with posts', { roof: 'gable', sup: 'posts', w: 600, d: 250 }, 1.3),
       ],
     },
     pergola: {
@@ -94,6 +96,8 @@
         V('kampine-6m', 'Didelė (6 × 4 m)', 'Large (6 × 4 m)', { top: 'louvres', frame: 'alu', posts: 4, w: 600, d: 400, rc: '#f1f0ea' }, 2.6),
         V('su-sieneliu', 'Su šonine stikline siena', 'With a glass side wall', { top: 'slats', frame: 'steel', posts: 2, sideglass: 1, rc: '#2f3338' }, 1.7),
         V('ruda-aliuminis', 'Aliuminio, rudos spalvos', 'Aluminium, brown', { top: 'slats', frame: 'alu', posts: 2, rc: '#5f3f28' }, 1.5),
+        V('ilga-9m', 'Ilga (9 m) medinė', 'Long (9 m) timber', { top: 'slats', frame: 'wood', posts: 2, w: 900 }, 1.1),
+        V('ilga-11m', 'Ilga (11 m) medinė', 'Long (11 m) timber', { top: 'slats', frame: 'wood', posts: 2, w: 1100 }, 1.1),
       ],
     },
     carport: {
@@ -281,9 +285,27 @@
     const ops = F().extOpenings ? F().extOpenings(p).filter((x) => x.li === level) : [];
     const want = (x) => x.n[0] * D[0] + x.n[1] * D[1] > 0.7;
     let anchor = null;
+    // erkeris ir pergolė – dienos zonos dalys: be nurodyto lango dedami ties svetaine toje pusėje (ne ties plačiausiu kito kambario langu ar ilgiausios sienos viduriu)
+    if ((type === 'bay' || type === 'pergola') && !spec.opening) {
+      const onLv = p.rooms.filter((r) => r.level === level && r.pts.length >= 3), main = onLv.filter((r) => r.type === 'living' || /svetain/i.test(r.name || ''));
+      const day = main.length ? main : onLv.filter((r) => r.type === 'kitchen' || r.type === 'dining'); // be atskiros svetainės – virtuvė / valgomasis
+      const inDay = (q) => day.some((r) => Gm.inPoly(q, r.pts));
+      if (type === 'bay') anchor = ops.filter((x) => x.o.kind === 'window' && want(x) && inDay([x.c[0] - x.n[0] * ((x.t || 30) / 2 + 10), x.c[1] - x.n[1] * ((x.t || 30) / 2 + 10)])).sort((m, k) => k.o.w - m.o.w)[0];
+      if (!anchor) {
+        let best = null; // ilgiausia išorinė svetainės kraštinė toje pusėje
+        day.forEach((r) => r.pts.forEach((u, i) => {
+          const q = r.pts[(i + 1) % r.pts.length], L = Gm.dist(u, q), m = [(u[0] + q[0]) / 2, (u[1] + q[1]) / 2], out = [m[0] + D[0] * 30, m[1] + D[1] * 30];
+          if (L < Math.min(w, 250) || Math.abs((q[0] - u[0]) * D[0] + (q[1] - u[1]) * D[1]) > 1) return;
+          if (!Gm.inPoly([m[0] - D[0] * 10, m[1] - D[1] * 10], r.pts) || p.rooms.some((o) => o.level === level && !N.isOutdoor(o) && Gm.inPoly(out, o.pts))) return;
+          if (!best || L > best.L) best = { L, m };
+        }));
+        const at = best && placeAt(p, type, v, best.m, level, w);
+        if (at) return at;
+      }
+    }
     if (spec.opening) anchor = ops.find((x) => x.o.id === spec.opening);
     else if (T.anchor === 'door' || T.anchor === 'entrance') anchor = ops.filter((x) => x.o.kind === 'door' && (T.anchor === 'entrance' ? !/garage/.test(x.o.type) : true) && (spec.side ? want(x) : true))[0];
-    else if (T.anchor === 'window') anchor = ops.filter((x) => x.o.kind === 'window' && (spec.side ? want(x) : true)).sort((a, b) => b.o.w - a.o.w)[0];
+    else if (T.anchor === 'window' && !anchor) anchor = ops.filter((x) => x.o.kind === 'window' && (spec.side ? want(x) : true)).sort((a, b) => b.o.w - a.o.w)[0];
     if (!anchor && T.anchor === 'garage') { // šalia garažo vartų (kitoje pusėje nuo durų plokštės), 35 cm nuo staktos
       const gd = ops.find((x) => x.o.kind === 'door' && /garage/.test(x.o.type || '') && (!spec.side || want(x)));
       if (gd) { const t0 = gd.t || e2(p) * 2, off = gd.o.w / 2 + 35 + w / 2; return { level, a: [Math.round(gd.c[0] + gd.n[0] * t0 / 2 + gd.u[0] * (off - w / 2)), Math.round(gd.c[1] + gd.n[1] * t0 / 2 + gd.u[1] * (off - w / 2))], u: gd.u, n: gd.n, w, garage: gd.o.id, y: 0 }; }
