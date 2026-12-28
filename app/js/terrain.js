@@ -155,7 +155,9 @@
     const fnd = (p.exterior && p.exterior.foundation) || 'PAM-01';
     const zones = (p.rooms || []).filter((r) => (r.level || 0) === 0 && isFinite(r.grade) && r.grade !== null && r.pts && r.pts.length >= 3 && N.isOutdoor && N.isOutdoor(r))
       .map((r) => ({ id: r.id, name: r.name, pts: r.pts, z: +r.grade, bb: G.bbox(r.pts) }));
-    const I = { rev: p._rev, pts, plane, res, site, rect, basements, fnd, flat: !pts.length, lowSide: null, zb: null, zones, ret: s.talus ? RET_TALUS : RET, lat: lattice(pts) };
+    // garažo grindys (nuleistos iki žemės) guli ant užpilo: šlaite po jomis žemė – ties namo pagrindu (be rūsio po namu)
+    const garages = basements.length || !N.Arch ? [] : (p.rooms || []).filter((r) => (r.level || 0) === 0 && r.type === 'garage' && r.pts && r.pts.length >= 3 && N.Arch.floorOff(p, r) === N.Arch.GARAGE_DROP).map((r) => r.pts);
+    const I = { rev: p._rev, pts, plane, res, site, rect, basements, garages, fnd, flat: !pts.length, lowSide: null, zb: null, zones, ret: s.talus ? RET_TALUS : RET, lat: lattice(pts) };
     cache.set(p, I);
     try { I.zIn = basements.length ? N.levelZ(p, Math.min(...basements)) - 40 : -45; } catch (e) { I.zIn = -45; } // žemė po namu: žemiau žemiausio rūsio grindų (KRITIKA K18 / K23)
     I.ramps = [];
@@ -249,6 +251,7 @@
       const onLow = { S: y > r.y1 - e0 && x > r.x0 - ext && x < r.x1 + ext, N: y < r.y0 + e0 && x > r.x0 - ext && x < r.x1 + ext, W: x < r.x0 + e0 && y > r.y0 - ext && y < r.y1 + ext, E: x > r.x1 - e0 && y > r.y0 - ext && y < r.y1 + ext }[I.lowSide];
       if (onLow) return Math.min(nat, I.zb);
     }
+    if (I.garages.length && I.garages.some((q) => G.inPoly([x, y], q))) return BASE;
     if (I.rect && inRect(I.rect, x, y)) return Math.min(nat, I.zIn != null ? I.zIn : -45); // KRITIKA K18: po namu žemė visada žemiau grindų pagrindo (garaže neauga žolė)
     if (I.fnd === 'PAM-02' && !I.basements.length) return Math.max(-45, Math.min(nat, -15));
     return Math.min(nat, -15);
