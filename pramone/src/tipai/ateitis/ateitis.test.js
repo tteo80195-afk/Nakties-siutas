@@ -7,6 +7,8 @@ import { planas, plotas } from './formos.js';
 import { perdangosStoris } from './konstrukcija.js';
 import { MEDZIAGOS } from '../../medziagos/duomenys.js';
 import { apimtys } from '../../statybininkas/apimtys.js';
+import { santvaruStrypai } from './strypai.js';
+import { matuok } from '../../statybininkas/matas.js';
 import { konstrukcija } from '../../statybininkas/konstrukcija.js';
 
 const M = T.sablonai.map((s) => [s.id, T.sukurk(s.param)]), viduj = ([x, y], k) => { let r = false; for (let i = 0, j = k.length - 1; i < k.length; j = i++) if (k[i][1] > y !== k[j][1] > y && x < (k[j][0] - k[i][0]) * (y - k[i][1]) / (k[j][1] - k[i][1]) + k[i][0]) r = !r; return r; };
@@ -84,4 +86,9 @@ test('atriumas – tik kol viršutinio aukšto grindys iki 26,5 m, ir tai paaiš
 test('Santraukoje – visų bokštų liftai', () => { for (const [id, m] of M) if (m.param.forma !== 'kupolas') assert.equal(+m.rodikliai.find((r) => r[0] === 'Liftai')[1], m.branduoliai.reduce((s, b) => s + (b.liftai || 0), 0), id); });
 test('lubų detalės kabo virš galvos ir neišlenda pro perdangą, zonų danga – visuose šablonuose', () => {
   for (const [id, m] of M) { if (m.param.forma === 'kupolas') continue; const auk = new Map(m.aukstai.map((a) => [a.id, a])), l = m.elementai.filter((e) => e.modelis === 'ateitis-lubos'); assert.ok(l.length, id); for (const e of l) { const a = auk.get(e.aukstas); assert.ok(e.pos[2] - a.z >= 2.6 && e.pos[2] + e.dydis[2] <= a.z + a.h - 0.1, id); } assert.ok(m.elementai.some((e) => e.rusis === 'danga' && e.sluoksnis === 'vidus'), id); }
+});
+test('santvarų strypai parinkti po vieną: visi laiko, o plieno „Sluoksniuose“ – iki 80 kg/m²', () => {
+  for (const [id, riba] of [['sluoksniai', 80], ['vartai', 30]]) { const m = M.find(([i]) => i === id)[1], a = apimtys(m), E = santvaruStrypai(m); assert.ok(new Set(E.map((e) => e.profilis)).size >= 5, `${id}: skirtingi profiliai`);
+    const kg = m.elementai.filter((e) => e.sluoksnis === 'konstrukcija' && /^plienas/.test(e.medz)).reduce((s, e) => s + (matuok(e).kg || 0), 0) / a.bendras; assert.ok(kg > 1 && kg <= riba, `${id}: ${kg.toFixed(0)} kg/m²`);
+    const K = konstrukcija(m, a); for (const e of K.elementai) assert.ok(!(e.isnaudojimas > 1), `${id} ${e.pav}: ${e.isnaudojimas}`); }
 });

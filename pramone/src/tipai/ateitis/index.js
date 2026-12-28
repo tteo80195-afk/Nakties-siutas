@@ -7,6 +7,8 @@ import { vejas, ZYMA, PRIELAIDOS, PRADINIAI, nustatykKF } from './konstrukcija.j
 import { liftuGrupes } from './liftai.js';
 import { apimtys } from '../../statybininkas/apimtys.js';
 import { konstrukcija } from '../../statybininkas/konstrukcija.js';
+import { EILE, patikraSuJegomis, parink, pritaikykStrypus } from './strypai.js';
+import { SABLONU_STRYPAI } from './strypai-sablonu.js';
 import { SABLONAI } from './sablonai.js';
 
 const TIPAI = { bokstas: 'Vientisas bokštas', dvyniai: 'Bokštai su oro tiltais', atriumas: 'Būstinė aplink atriumą', ziedas: 'Žiedas', lankas: 'Lankas', banga: 'Banga', konsoles: 'Konsolių sluoksniai', vartai: 'Vartai', kupolas: 'Stiklo kupolas' };
@@ -61,9 +63,9 @@ function stogoPlotas(K, p) {
   const v = new Map(); for (const a of K.aukstai) v.set(a.id[0], a); return { plotas: Math.round([...v.values()].reduce((s, a) => s + plotas(a.kontura), 0)) };
 }
 /** Naujas sustiprinimas pagal konstrukcijų patikrą arba null, kai niekas neperkrauta. */
-export function sustiprink(m, kf) {
+export function sustiprink(m, kf, K = konstrukcija(m, apimtys(m)), beSantvaru = false) {
   const n = { ...kf }, did = (k, u, riba) => { n[k] = Math.min(riba, Math.max(n[k], kf[k] * Math.max(1.05, u * 1.05))); };
-  for (const e of konstrukcija(m, apimtys(m)).elementai) { const u = e.isnaudojimas; if (!(u > 1)) continue;
+  for (const e of K.elementai) { const u = e.isnaudojimas; if (!(u > 1) || (beSantvaru && e.rusis === 'santvara')) continue;
     if (e.rusis === 'kolona') did(/CHS168/.test(e.pav) ? 'stogelis' : /CHS|SHS|HE/.test(e.pav) ? 'plienas' : 'kolona', u, 6); else if (e.rusis === 'praspaudimas') { did('kolona', Math.min(1.5, u * u), 6); did('perdanga', Math.min(1.15, u), 1.8); }
     else if (e.rusis === 'perdanga') did('perdanga', u, 1.8); else if (e.rusis === 'siena' || e.rusis === 'stabilumas' || e.rusis === 'standumas') { did('siena', u, 3); n.vidSiena = Math.min(0.65, Math.max(n.vidSiena, kf.vidSiena * u * 1.03)); }
     else if (e.rusis === 'santvara') did('santvara', u, 5); else if (e.rusis === 'sija') did('sija', u, 3); else if (e.rusis === 'polis') did('polis', u, 2); else if (e.rusis === 'pamatas') { if (/plokšt/.test(e.pav)) n.plokste = Math.min(7, kf.plokste + Math.max(1.5, (u - 1) * 14)); else n.stogelis = 1.1; } }
@@ -71,20 +73,26 @@ export function sustiprink(m, kf) {
 }
 const PARINKTA = new Map(); // parametrai → sustiprinimas: tas pats pastatas antrą kartą nebetikrinamas
 // šablonų sustiprinimas žinomas iš anksto (kad atsidarytų greitai); ar jo pakanka, tikrina ateitis.test.js
-const SABLONU_KF = { sluoksniai: { plienas: 1.22 } }, sablonuKF = () => { for (const s of SABLONAI) { const { p } = pritaikyk(s.param); PARINKTA.set(JSON.stringify(p), { kf: { ...PRADINIAI, ...SABLONU_KF[s.id] }, konsole: p.konsole }); } };
+const SABLONU_KF = { sluoksniai: { plienas: 1.23 } }, sablonuKF = () => { for (const s of SABLONAI) { const { p } = pritaikyk(s.param); PARINKTA.set(JSON.stringify(p), { kf: { ...PRADINIAI, ...SABLONU_KF[s.id] }, konsole: p.konsole, strypai: SABLONU_STRYPAI[s.id] ? [...SABLONU_STRYPAI[s.id]].map((x) => parseInt(x, 36)) : null }); } };
 /** Pastatas parenkamas formulėmis, patikrinamas ta pačia konstrukcijų patikra, kurią mato naudotojas, ir silpnos dalys sustiprinamos (daugiausia keturis kartus). */
 function sukurk(q) {
   let { p, pataisyta } = pritaikyk(q); const prad = JSON.stringify(p); let m;
-  const bandyk = (P, kf, daugiausia) => { for (let i = 0; ; i++) { nustatykKF(kf); m = statyk({ ...P }, pataisyta); const n = i < daugiausia ? sustiprink(m, kf) : null; if (!n) return kf; kf = n; } };
+  const suSantvaromis = p.forma === 'konsoles' || p.forma === 'vartai'; let strypai = null, silpnas = false, maziausia = 0; // aukšto santvarų strypams profiliai parenkami po vieną
+  const bandyk = (P, kf, daugiausia) => { for (let i = 0; ; i++) { nustatykKF(kf); m = statyk({ ...P }, pataisyta); if (strypai) pritaikykStrypus(m, strypai); if (i >= daugiausia) { silpnas = daugiausia > 0 && silpna(m); return kf; }
+    if (!suSantvaromis) { const n = sustiprink(m, kf); if (!n) return kf; kf = n; continue; }
+    const q = patikraSuJegomis(m, apimtys(m)), s = q.E.length ? parink(q, strypai) : null, n = sustiprink(m, kf, q.K, true); if (s) strypai = s; if (n) kf = n;
+    if (!s && !n) { silpnas = neislaiko(q.K); if (silpnas && strypai && maziausia < EILE.length - 1) { maziausia += maziausia ? 2 : 3; const kur = blogasAukstas(m, q); strypai = strypai.map((k, j) => (kur(q.E[j]) ? Math.max(k, Math.min(maziausia, EILE.length - 1)) : k)); continue; } return kf; } } }; // per plonas tinklas konsolę remtų tik iš vienos pusės – tada to aukšto santvara standinama visa
   try {
-    if (!PARINKTA.size) sablonuKF(); const zin = PARINKTA.get(prad); if (zin) { if (zin.konsole !== p.konsole) pataisyta = mazink(pataisyta, p, zin.konsole); p = { ...p, konsole: zin.konsole }; bandyk(p, zin.kf, 0); return m; }
-    let kf = bandyk(p, p.aukstai > 40 ? { ...PRADINIAI, siena: 1.8, vidSiena: 0.65, polis: 1.12, plokste: 5 } : PRADINIAI, 4);
+    if (!PARINKTA.size) sablonuKF(); const zin = PARINKTA.get(prad); if (zin) { if (zin.konsole !== p.konsole) pataisyta = mazink(pataisyta, p, zin.konsole); p = { ...p, konsole: zin.konsole }; strypai = zin.strypai || null; bandyk(p, zin.kf, 0); return m; }
+    let kf = bandyk(p, p.aukstai > 40 ? { ...PRADINIAI, siena: 1.8, vidSiena: 0.65, polis: 1.12, plokste: 5 } : PRADINIAI, suSantvaromis ? 9 : 4);
     // konsolė, kurios neišlaiko nei storesnės santvaros, nei kolonos, trumpinama – pastatas negali kaboti
-    if (p.forma === 'konsoles') { const visos = pataisyta, P = p; for (let k = P.konsole; silpna(m) && k > 0;) { k = Math.max(0, k - 3); p = { ...P, konsole: k }; pataisyta = mazink(visos, P, k); kf = bandyk(p, PRADINIAI, 4); } }
-    if (PARINKTA.size > 200) { PARINKTA.clear(); sablonuKF(); } PARINKTA.set(prad, { kf, konsole: p.konsole }); return m;
+    if (p.forma === 'konsoles') { const visos = pataisyta, P = p; for (let k = P.konsole; silpnas && k > 0;) { k = Math.max(0, k - 3); p = { ...P, konsole: k }; pataisyta = mazink(visos, P, k); strypai = null; maziausia = 0; kf = bandyk(p, PRADINIAI, 7); } }
+    if (PARINKTA.size > 200) { PARINKTA.clear(); sablonuKF(); } PARINKTA.set(prad, { kf, konsole: p.konsole, strypai }); return m;
   } finally { nustatykKF(); }
 }
-const silpna = (m) => { const K = konstrukcija(m, apimtys(m)); return K.elementai.some((e) => e.isnaudojimas > 1) || K.ispejimai.some((e) => e.kodas === 'apkrovos-kelias'); };
+/** Aukšto, kuriame nutrūko apkrovos kelias, santvaros strypai (nežinomas – visi). */
+const blogasAukstas = (m, { K, E }) => { const nr = new Set(K.ispejimai.filter((e) => e.kodas === 'apkrovos-kelias').map((e) => +(/aukštas (\d+)/.exec(e.tekstas) || [])[1])), z = m.aukstai.filter((a) => nr.has(a.nr)), tarp = (e) => { const v = (e.kelias[0][2] + e.kelias[1][2]) / 2; return z.some((a) => v > a.z - 0.8 && v < a.z + a.h + 0.2); }; return E.some(tarp) ? tarp : () => true; };
+const neislaiko = (K) => K.elementai.some((e) => e.isnaudojimas > 1) || K.ispejimai.some((e) => e.kodas === 'apkrovos-kelias'), silpna = (m) => neislaiko(konstrukcija(m, apimtys(m)));
 const mazink = (T, p, k) => [...T, { param: 'konsole', buvo: p.konsole, tapo: k, kodel: 'Ilgesnės konsolės perdavimo santvaros neišlaikytų' }];
 function statyk(p, pataisyta) {
   const K = Object.assign(new Kaupas(), { zmoniu: p.aukstai > 24 ? 4 : p.aukstai > 9 ? 2 : 1 }), F = { bokstas, dvyniai, atriumas, konsoles, vartai, kupolas }[p.forma], r = F ? F(K, p) : juostinis(K, p, p.forma); baigtiBaldus(K); grindys(K); zonuDangos(K); pamatai(K, { apk: p.forma === 'dvyniai' ? 26 : 20.5 });
