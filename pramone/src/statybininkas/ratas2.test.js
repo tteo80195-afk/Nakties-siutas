@@ -24,7 +24,7 @@ test('liftai: jei reikia daugiau, nei yra modelyje, naudotojas mato kodėl', () 
 
 test('evakuacija: plotis imamas iš branduolio, žmonės – iš aukšto virš žemės, 80 aukštų laikas sutampa su tipo', () => {
   const { D, m } = rask('super-80'), N = Object.values(D.normos).flat().filter((x) => x?.pav), p = N.find((x) => x.pav === 'Laiptų plotis pagal žmonių skaičių'), l = N.find((x) => x.kodas === 'evakuacijos_laikas_viso' || x.pav === 'Viso pastato išėjimo laiptais laikas');
-  assert.equal(p.reiksme, m.branduoliai[0].laiptuPlotis); assert.ok(!/aukštas 1\)/.test(JSON.stringify(p.dydziai))); assert.equal(l.reiksme, m.skaiciavimai.evakuacijaMin); assert.equal(l.bukle, 'reikalavimas'); assert.match(l.pastaba, /etapinė evakuacija/);
+  assert.equal(p.reiksme, m.branduoliai[0].laiptuPlotis); assert.ok(!/aukštas 1\)/.test(JSON.stringify(p.dydziai))); assert.equal(l.reiksme, m.skaiciavimai.evakuacijaMin); assert.equal(l.bukle, 'reikalavimas'); assert.equal(l.dydziai.at(-1).join(' '), `t ${m.skaiciavimai.evakuacijaMin} min`); assert.match(l.pastaba, /etapinė evakuacija/);
   assert.ok(evakuacijosLaikas({ zmones: 9950, laiptines: 2, plotis: 1.2, aukstis: 330 }) > 60);
 });
 test('vidinio kiemo oda ir kupolas patenka į fasado kiekį, stogas po kupolu neskaičiuojamas', () => {
