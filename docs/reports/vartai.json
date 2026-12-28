@@ -1,7 +1,7 @@
 {
- "head": "b5cba5ba",
- "base": "b5cba5b",
- "at": "2026-12-28T10:30:28.648Z",
+ "head": "11bea946",
+ "base": "11bea94",
+ "at": "2026-12-28T11:26:55.654Z",
  "rows": {
   "1": {
    "s": "žalia",
@@ -29,18 +29,14 @@
    "keys": []
   },
   "6": {
-   "s": "raudona",
-   "why": "(e) baldai neišlenda per stogą: pažeista 1 iš 16",
-   "keys": [
-    "(e) baldai neišlenda per stogą: pažeista # iš #"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "7": {
-   "s": "raudona",
-   "why": "(iii) su paaiškinimu: be pranešimo 3 iš 60",
-   "keys": [
-    "(iii) su paaiškinimu: be pranešimo # iš #"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "8": {
    "s": "žalia",
@@ -78,11 +74,9 @@
    "keys": []
   },
   "19": {
-   "s": "raudona",
-   "why": "(D1) E atidaro tas duris, į kurias žiūrima: 23/25",
-   "keys": [
-    "(D#) E atidaro tas duris# į kurias žiūrima: #/#"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "20": {
    "s": "žalia",
@@ -274,11 +268,9 @@
    "keys": []
   },
   "k31": {
-   "s": "raudona",
-   "why": "(T) trikampis namas: stogas dengia visą kontūrą (8/9 stogo tipų)",
-   "keys": [
-    "(T) trikampis namas: stogas dengia visą kontūrą (#/# stogo tipų)"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "g": {
    "s": "raudona",

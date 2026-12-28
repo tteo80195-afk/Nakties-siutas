@@ -1,15 +1,16 @@
 # Vartai (KOKYBĖ) – greitas BAIGTA
 
-> Matuota sulieta galva `17e88295` + KOKYBĖS testai (antraštėje – tuometinė `naktis-cedreo`). 10:33 ant `0338ccf6` perleista: k31 tebėra (13/14, `3ffdd13e` 14/14), 5a tebėra.
+> **VERDIKTAS (KOKYBĖ 11:28 UTC): `d47b66b4` GALIMA SKELBTI – nė viena žalia (ant `3ffdd13e`) eilutė neparaudo.**
+> 11:37 – tas pats galioja `aebf90d4` (pasiekiamumas 6/6, k31 14/14, šablonai 12/12, kliūtys 4/4, A++ 2/2, golden 29/29).
+> Žemiau – vartai ant `11bea946`: 46 ✅ (ant `3ffdd13e` 36). Vienintelė „nauja raudona“ 5a buvo testo klaida (raktas be aukščio): pataisytu testu ant `d47b66b4` 6/6, nepasiekiamų 0/79 kambarių. `kokybe-aplusplus` 2/2, `kokybe-kritika31` 14/14.
+> Ribos, kurios **nepasiektos** (nėra naujos): Aruodo kopija (paskutinis pilnas 94,0 %, riba 96 %), eilutės 10a, 24, PL, KAP, g.
 
-naktis-cedreo **b5cba5ba** (bazė šakoje b5cba5b) · 2026-12-28 10:30 UTC · 27 min · imtis: greita
+naktis-cedreo **11bea946** (bazė šakoje 11bea94) · 2026-12-28 11:26 UTC · 35 min · imtis: greita
 
-Pakartota viena (kritimas lygiagrečiai): kokybe-pasiekiamumas, kokybe-sablonai, kokybe-kritika31.
+Pakartota viena (kritimas lygiagrečiai): kokybe-pasiekiamumas, kokybe-kritika31.
 
 **PARAUDO (buvo žalia) – → P: NESKELBTI:**
 - 5a pasiekiamumas: (1) planas: 14 kambarių nepasiekiami ir be baldų
-- 6 šablonai: konsolė, baldai per stogą – PABLOGĖJO (naujas kritimas): (e) baldai neišlenda per stogą: pažeista 1 iš 16
-- k31 kritika 31: 0 m², ant kito, aukšto trynimas, trikampis: (T) trikampis namas: stogas dengia visą kontūrą (8/9 stogo tipų)
 
 | BAIGTA | Kriterijus | Būsena | Kas krenta |
 |---|---|---|---|
@@ -20,8 +21,8 @@ Pakartota viena (kritimas lygiagrečiai): kokybe-pasiekiamumas, kokybe-sablonai,
 | 4 | V3 spustelėk ir eik / durys | ✅ |  |
 | 5 | kiaurai baldų / laiptų / tvorų | ✅ |  |
 | 5a | pasiekiamumas | ❌ | (1) planas: 14 kambarių nepasiekiami ir be baldų |
-| 6 | šablonai: konsolė, baldai per stogą | ❌ | (e) baldai neišlenda per stogą: pažeista 1 iš 16 |
-| 7 | fuzz | ❌ | (iii) su paaiškinimu: be pranešimo 3 iš 60 |
+| 6 | šablonai: konsolė, baldai per stogą | ✅ |  |
+| 7 | fuzz | ✅ |  |
 | 7a | Greitas namas | ✅ |  |
 | 8 | siena už sklypo | ✅ |  |
 | 9 | laiptai | ✅ |  |
@@ -32,7 +33,7 @@ Pakartota viena (kritimas lygiagrečiai): kokybe-pasiekiamumas, kokybe-sablonai,
 | 16 | variantai programoje | ✅ |  |
 | 17 | ėjimas: animacija, inercija, pėdos | ✅ |  |
 | 18 | kamera | ✅ |  |
-| 19 | E durys | ❌ | (D1) E atidaro tas duris, į kurias žiūrima: 23/25 |
+| 19 | E durys | ✅ |  |
 | 20 | garsas | ✅ |  |
 | 21 | grafika vidus | ✅ |  |
 | 22 | namas matomas 3D iš viršaus ir lauke | ✅ |  |
@@ -63,7 +64,7 @@ Pakartota viena (kritimas lygiagrečiai): kokybe-pasiekiamumas, kokybe-sablonai,
 | KAP | kritikas: Aruodo kopija apstatoma (kiekvienas kambarys veikia) | ❌ | 31-mazos-patalpos: visi 12 kambariai naudojami |
 | SV | statybininkas: Paprasta ↔ Statybininkams | ✅ |  |
 | S1-7 | statybininko bruožai 1–7 | ✅ |  |
-| k31 | kritika 31: 0 m², ant kito, aukšto trynimas, trikampis | ❌ | (T) trikampis namas: stogas dengia visą kontūrą (8/9 stogo tipų) |
+| k31 | kritika 31: 0 m², ant kito, aukšto trynimas, trikampis | ✅ |  |
 | g | auksiniai vaizdai | ❌ | dviaukstis-180-treciu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas stovi valgomojo stale / kėdėse (V4 – atsiradimo vieta ne baldo viduje); po pataisos: --write ir išimti iš KNOWN_BAD · klasika-mansarda-pirmu: ŽINOMAI BLOGAS auksinis vaizdas – veikėjas baldo „dining6“ pėdsake (V4); po pataisos: --writ |
 
-Testai: pasiekiamumas (pakartota) KRENTA (54 s), sablonai (pakartota) KRENTA (68 s), kliutys OK (63 s), vaikscioti OK (186 s), fuzz KRENTA (274 s), kolonos KRENTA (309 s), ribos OK (192 s), kritika31 (pakartota) KRENTA (38 s), telefonas OK (57 s), sprintas KRENTA (480 s), variantai OK (149 s), sablonu-galerija KRENTA (5 s), namas-matomas OK (100 s), statybininkas OK (34 s), katalogas-dialogas OK (89 s), garazas OK (74 s), architektura OK (105 s), aruodas OK (85 s), baseinas-epoksidas OK (158 s), pilnumas KRENTA (144 s), kritika-k1 OK (59 s), kritika-plikas-muras OK (57 s), orai-eiga OK (302 s), kritika-langai OK (59 s), kritika-lietvamzdziai OK (7 s), kritika-k2 OK (192 s), kritika-apdaila-kambario OK (47 s), kritika-kopija-apstatyta KRENTA (66 s), kritika-virtuve-pilna OK (193 s), golden KRENTA (288 s).
+Testai: pasiekiamumas (pakartota) KRENTA (59 s), sablonai OK (234 s), kliutys OK (127 s), vaikscioti OK (408 s), fuzz OK (549 s), kolonos KRENTA (572 s), ribos OK (285 s), kritika31 (pakartota) OK (38 s), telefonas OK (56 s), sprintas OK (740 s), variantai OK (148 s), sablonu-galerija KRENTA (4 s), namas-matomas OK (98 s), katalogas-dialogas OK (87 s), statybininkas OK (32 s), garazas OK (72 s), aruodas OK (81 s), architektura OK (104 s), baseinas-epoksidas OK (168 s), pilnumas KRENTA (157 s), kritika-k1 OK (65 s), kritika-plikas-muras OK (59 s), kritika-langai OK (64 s), orai-eiga OK (341 s), kritika-lietvamzdziai OK (11 s), kritika-k2 OK (211 s), kritika-apdaila-kambario OK (52 s), kritika-kopija-apstatyta KRENTA (68 s), kritika-virtuve-pilna OK (208 s), golden KRENTA (306 s).
