@@ -32683,6 +32683,8 @@ void main() {
         const pl = [[w - 10, d - 10], [10, d - 10]]; if (posts >= 4) pl.push([w - 10, 10 + 0], [10, 10]);
         if (posts >= 4) { pl.length = 0; pl.push([10, d - 10], [w - 10, d - 10], [10, 10], [w - 10, 10]); }
         if (posts === 2) { pl.length = 0; pl.push([10, d - 10], [w - 10, d - 10]); }
+        // ilga pergolė: tarpiniai stulpai, kad sijos tarpatramis būtų ≤ 4 m
+        for (let i = 1, n = w > 650 ? Math.ceil((w - 20) / 400) : 1; i < n; i++) { const s = 10 + ((w - 20) * i) / n; pl.push([s, d - 10]); if (posts >= 4) pl.push([s, 10]); }
         for (const [s, h] of pl) this.box(s - 6, s + 6, h - 6, h + 6, this.ground(s, h) - this.z0, H, fm);
         // atrama prie sienos – sija
         this.box(0, w, 0, 10, H - 18, H - 2, fm);
