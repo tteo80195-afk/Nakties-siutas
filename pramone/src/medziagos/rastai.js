@@ -62,6 +62,10 @@ export const RASTAI = {
   asfaltas: `sp*=.84+.20*fbm(q*.35)+.14*nB(q*38.); si-=.06*fbm(q*.2); au=.0015*nB(q*60.);`,
   trinkeles: `float eil=floor(q.y/.2); float v=hB(vec2(eil,floor(q.x/.4+.5*mod(eil,2.)))); float ar=1.-smoothstep(.05,.25,fwidth(q.y)); sp*=mix(1.,.84+.26*v,ar)*(.94+.12*fbm(q*.4)); float t=max(tarpas(q.y,.2,.010),tarpas(q.x+.2*mod(eil,2.),.4,.010)); sp*=1.-.4*t; au=-.004*t;`,
   'lauko-plokstes': `vec2 d=vec2(1.2,.6); float eil=floor(q.y/d.y); sp*=.90+.15*hB(vec2(eil,floor(q.x/d.x+.5*mod(eil,2.)))); sp*=.94+.12*fbm(q*1.1); float t=max(tarpas(q.y,d.y,.010),tarpas(q.x+.6*mod(eil,2.),d.x,.010)); sp*=1.-.38*t; au=-.003*t;`,
-  kaimynas: `if(vert){ vec2 c=q/vec2(3.2,3.4); vec2 f=fract(c), e=fwidth(c)*.7+.01; float l=smoothstep(.20-e.x,.20+e.x,f.x)*(1.-smoothstep(.80-e.x,.80+e.x,f.x))*smoothstep(.28-e.y,.28+e.y,f.y)*(1.-smoothstep(.80-e.y,.80+e.y,f.y));
-    vec3 lan=vec3(.36,.42,.47)*(.8+.5*hB(floor(c)+2.)); sp=mix(sp,lan,l*.72); si-=.35*l; dega=l*step(.60,hB(floor(c)+vec2(floor(vWp.x/60.),11.)))*(.45+.7*hB(floor(c)*1.3)); } else dega=0.;`,
+  // miesto namai: penki fasadų tipai pagal namo sėklą (langeliai, juostos, stiklas, piliastrai, plyta), pirmame aukšte vitrinos, stogai – žalias, žvyro ar bituminis
+  kaimynas: `float kst=vSt.z; if(vert){ vec2 km=kst<.30?vec2(3.2,3.4):kst<.50?vec2(6.4,3.5):kst<.68?vec2(1.6,3.7):kst<.84?vec2(2.3,3.3):vec2(2.9,3.6); vec4 kr4=kst<.30?vec4(.20,.80,.28,.80):kst<.50?vec4(.03,.97,.34,.82):kst<.68?vec4(.06,.94,.13,.97):kst<.84?vec4(.29,.71,.10,.95):vec4(.27,.69,.24,.78);
+    km.x*=.9+.3*fract(kst*37.); if(q.y<4.2 && kst>.22){ km=vec2(4.4,4.2); kr4=vec4(.05,.95,.07,.84); }
+    vec2 c=q/km; vec2 f=fract(c), e=fwidth(c)*.7+.01; float l=smoothstep(kr4.x-e.x,kr4.x+e.x,f.x)*(1.-smoothstep(kr4.y-e.x,kr4.y+e.x,f.x))*smoothstep(kr4.z-e.y,kr4.z+e.y,f.y)*(1.-smoothstep(kr4.w-e.y,kr4.w+e.y,f.y)); bool kgl=kst>=.50&&kst<.68;
+    vec2 kc=floor(kgl?c/vec2(3.,1.):c); vec3 lan=(kgl?mix(vec3(.38,.48,.56),vec3(.52,.64,.76),smoothstep(4.,60.,q.y)):vec3(.33,.40,.46))*(.85+.35*hB(kc+2.)); sp=mix(sp,lan,l*(kgl?.88:.74)); si-=.35*l; dega=l*step(kgl?.52:.60,hB(kc+vec2(floor(kst*97.),11.)))*(.45+.7*hB(kc*1.3)); }
+    else { dega=0.; if(NN.y>.97) sp*=(kst<.34?vec3(.84,.84,.82):kst<.60?vec3(.50,.62,.36):vec3(.56,.57,.60))*(.9+.2*fbm(q*.25)); }`,
 };

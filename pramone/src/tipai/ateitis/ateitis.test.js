@@ -15,10 +15,12 @@ test('šablonai: bent 8 ir iš tikrųjų skirtingi – forma, oda arba aukštis'
   assert.ok(M.length >= 8); const r = M.map(([, m]) => [m.param.forma, m.param.planas, m.param.oda, m.param.santvara, Math.round(m.aukstai.length / 6), Math.round(m.param.ilgis / 20)].join()); assert.equal(new Set(r).size, M.length);
   assert.ok(new Set(M.map(([, m]) => m.param.forma)).size >= 7, 'bent 7 skirtingos tūrio formos');
 });
-test('šablonų laikančios dalys neviršija leistino išnaudojimo daugiau, nei nurodyta būsenoje', () => {
-  // ribos – žinomi likučiai (docs/komanda/ateitis.md); naujas viršijimas testą sugriauna
-  const RIBA = { sluoksniai: 1.05 };
-  for (const [id, m] of M) for (const e of konstrukcija(m, apimtys(m)).elementai) assert.ok(!(e.isnaudojimas > (RIBA[id] || 1.02)), `${id}: ${e.pav} ${Math.round(e.isnaudojimas * 100)} %`);
+test('kiekvienas šablonas stovi: jokių neatremtų kolonų, visos laikančios dalys iki 100 %', () => {
+  for (const [id, m] of M) { const K = konstrukcija(m, apimtys(m)); for (const e of K.elementai) assert.ok(!(e.isnaudojimas > 1.0005), `${id}: ${e.pav} ${Math.round(e.isnaudojimas * 100)} %`); assert.deepEqual(K.ispejimai.filter((q) => ['apkrovos-kelias', 'atrama-be-pamato'].includes(q.kodas)).map((q) => q.tekstas), [], id); }
+});
+test('konsolių blokai remiasi į vidines kolonas su bet kokiu poslinkiu, o santvarų aukštas – techninis, be darbo vietų', () => {
+  const q = T.sablonai.find((s) => s.id === 'sluoksniai').param; for (const konsole of [0, 5, 8, 12]) { const m = T.sukurk({ ...q, konsole }), K = konstrukcija(m, apimtys(m)); assert.deepEqual(K.ispejimai.filter((e) => e.kodas === 'apkrovos-kelias').map((e) => e.tekstas), [], `konsolė ${konsole}`);
+    const t = m.aukstai.filter((a) => a.paskirtis === 'technine').map((a) => a.id); assert.ok(t.length >= 1); for (const e of m.elementai) if (e.rusis === 'baldas') assert.ok(!t.includes(e.aukstas), e.id); }
 });
 test('liftų šablonuose pakanka rytiniam pikui, o „Būstinės“ atriumas neviršija 26,5 m ribos', () => {
   for (const [id, m] of M) { const S = m.aukstai.reduce((s, a) => s + Math.abs(plotas(a.kontura)) - (a.skyles || []).reduce((q, k) => q + Math.abs(plotas(k)), 0), 0), l = m.branduoliai.reduce((s, b) => s + (b.liftai || 0), 0); assert.ok(l >= 2, id); if (m.aukstai.length > 8) assert.ok(S / l < 4200, `${id}: vienam liftui ${Math.round(S / l)} m²`); }
@@ -46,4 +48,16 @@ test('liftų daugėja su plotu, perdanga storėja su tarpatramiu ir lieka 0,22�
 test('pritaikyk: neįmanomas derinys pakeičiamas ir paaiškinamas, tinkamas – nekeičiamas', () => {
   const a = pritaikyk({ forma: 'bokstas', planas: 'keturkampis', aukstai: 60, ilgis: 26, plotis: 14, sukimas: 180 }); assert.ok(a.pataisyta.length >= 2); assert.ok(a.pataisyta.every((q) => q.kodel && q.kodel.length > 10));
   for (const s of T.sablonai) assert.deepEqual(pritaikyk(s.param).pataisyta, [], s.id); void plotas;
+});
+
+test('baseinuose nestovi kolonos, daiktai ar žmonės, o plane jie apvalūs', () => {
+  for (const [id, dydziai] of [['biosfera', [50, 78, 110]], ['ziedas', [110, 130, 160]]]) for (const ilgis of dydziai) {
+    const m = T.sukurk({ ...T.sablonai.find((s) => s.id === id).param, ilgis }), b = m.elementai.find((e) => e.rusis === 'baseinas'); assert.ok(b.kontura.length >= 24, `${id}: baseino kontūras`);
+    const viduje = (x, y) => Math.hypot((x - b.pos[0]) / (b.dydis[0] / 2), (y - b.pos[1]) / (b.dydis[1] / 2)) < 1.02;
+    for (const e of m.elementai) { if (e === b || !['kolona', 'baldas', 'suolas', 'zmogus', 'augalas', 'medis'].includes(e.rusis)) continue; const p = e.kelias?.[0] || e.pos; if (!p) continue; for (const q of e.kartoti || [[0, 0, 0]]) if (p[2] + (q[2] || 0) < 1) assert.ok(!viduje(p[0] + q[0], p[1] + q[1]), `${id} ${ilgis}: ${e.rusis} ${e.modelis || ''} baseine`); }
+  }
+});
+test('stogo plotas: žiedas be kiemo, trys bokštai – trys stogai', () => {
+  const z = T.sukurk(T.sablonai.find((s) => s.id === 'ziedas').param), p = z.param, S = Math.PI * ((p.ilgis / 2) ** 2 - (p.ilgis / 2 - p.plotis) ** 2); assert.ok(Math.abs(z.stogas.param.plotas / S - 1) < 0.03, `${z.stogas.param.plotas} ≠ ${S}`);
+  const d = T.sukurk(T.sablonai.find((s) => s.id === 'dangaus-tiltai').param); assert.ok(d.stogas.param.plotas > 3000, String(d.stogas.param.plotas));
 });

@@ -31,6 +31,7 @@ export default (B) => {
       s('nerudijantis', [hx, A[1] - 0.45, A[2]], [hx, C[1] - 0.45, C[2]], 0.018);
     }
   });
+  mod('balkono-tureklas', ({ d, x, y, m }) => { d(m, [x, y - 0.03, 0.016]); d('nerudijantis', [x, 0.03, 0.05], [0, y - 0.03, 0]); });
   // --- durys ---
   const stakta = (d, x, y, z, m, pl = 0.06) => { d(m, [pl, y, z + 0.06], [-x / 2 + pl / 2, 0, 0]); d(m, [pl, y, z + 0.06], [x / 2 - pl / 2, 0, 0]); d(m, [x, pl, z + 0.06], [0, y - pl, 0]); };
   const rank = (d, x, z) => { for (const q of [-1, 1]) { d('nerudijantis', [0.13, 0.022, 0.022], [x - 0.05, 1.02, q * (z / 2 + 0.05)]); d('nerudijantis', [0.045, 0.16, 0.012], [x, 0.95, q * (z / 2 + 0.005)]); } };

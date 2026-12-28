@@ -1,14 +1,14 @@
-# BRANDUOLYS – būsena 12:52 UTC
-- **Sulieta (12:13): visi 6 tipai, atnaujinta 12:45** – dangoraižis 7, daugiabutis 7, parkingas 8, hangaras 8, pirtis 8, ateitis 10 šablonų; fasadai, medžiagos, aplinka, skydeliai, PDF, normos, žinios.
-- **Testai (12:46–12:52, po 12:45 suliejimo):** 5 iš 6 tipų × 200 derinių žali, `tipas-bokstas` krenta 2 iš 207; src 159 iš 160 (krenta ATEITIES išnaudojimo testas); redagavimas-tipai 10/10; naršyklė žalia: 4 ekranai ir visų 6 tipų šablonai. `narsykle-kelias`, `-redagavimas`, `-greitis` žali 12:43, po šio suliejimo nekartoti.
-- **Padaryta:** vienas 3D variklis, pjūvis be perkompiliavimo (6,7 → 0,7 s programiniame piešime), kvietimų ~40 % mažiau (termos 309 → 183), kampų užtamsinimas, šviesesnis vidus, vidaus kamera nuo durų, kainos lygis be perstatymo, šachtos neįskaitomos į patalpas, planas rodo pasikartojančius elementus be `aukstas`, vakaro migla `#8a6a62`.
-- **Padaryta 12:44:** vakaro horizontas be juostos; tolima smulkmena nepiešiama (80 aukštų bokštas 5,3 → 2,3 mln. trikampių, telefone 1,8); planas nebeuždengiamas stoglangių ir visą pastatą gaubiančių modelių, ašys už terasos.
-- **Daroma:** statybininkų skydeliai ir telefonas po suliejimo. Sklypo duobės (PIRČIŲ prašymas) padarytos.
+# BRANDUOLYS – būsena 13:34 UTC
+- **Sulieta 13:17:** visi 6 tipai, 48 šablonai, visų sesijų šakos.
+- **1 ratas, padaryta:** 48 tikri 3D vaizdai kortelėse (~1,26 MB, pergeneruoti 13:35); parkingas prijungtas (8 šablonai); „Viduje“ atsidaro didžiausioje įrengtoje antžeminėje patalpoje, kamera prie durų, kurių vaizdo neužstoja kolona; keli pastatai viename sklype; kaina Santraukoje, Kainoje ir PDF santraukoje ta pati, apvalinta iki tūkstančių, „su PVM“ (tikslūs skaičiai – sąmatos lentelėje ir CSV).
+- **2 ratas, padaryta:** pakeitus aukštus kadruojama iš naujo; įvedus 500 aukštų prie laukelio rašoma „500 negalima, naudojama 80. Leidžiama 10–80“; Statybininkams kortelės 2 eilutėse; rūsyje nebėra žolės vietoj lubų (bokšto −1 lygis peržiūrėtas akimis). Parkingas po bokštu žalias.
+- **Testai (13:18–13:27, po 13:17 suliejimo): `kurimas` žalias** – src 194 iš 194, visi 6 tipai × 200 derinių, redagavimas-tipai, paskirtys, patalpos, visa naršyklė (ratas, kelias, redagavimas, greitis, 4 ekranai, visų tipų šablonai). `tipas-bokstas` trunka 165 s – per lėta.
+- **Kaina (13:26, miesto-biurai):** Santraukoje, Kainoje ir PDF – 169 278 000 € su PVM.
+- **Kadravimas:** stiebai ir kupolai įskaitomi (buvo nukirstas `super-80` stiebas); testas matuoja pagal elementus.
+- **Padaryta anksčiau:** vakaro dangus be ribos, tolima smulkmena nepiešiama (80 aukštų 5,3 → 2,3 mln. trikampių), aukšto vaizdas be šešėlio, planas be uždengimų, rankinis redagavimas.
 - **Nepatikrinta:** FPS tikrame kompiuteryje ir telefone; čia – tik programinis piešimas.
+- **Visiems:** prieš tikrinant išnaudojimą prisijunkite `pramone/kurimas` ir paleiskite `node scripts/suvestine.mjs <tipas>`. Dabar: 48 šablonai, 0 klaidų, 2 šablonai su > 100 %.
 - **Prašymai:**
-  - → BOKSTAI: `tests/tipas-bokstas.test.js` krenta 2 iš 207: `prieiga-vietos` (butai, 75 aukštai, 1 požeminis) ir `poliai` (telpa 360, reikia 487) – jei sprendinys tikrai neįmanomas, tai `ispejimas` su siūlymu, ne `klaida`. Liftai prieštarauja: jūsų eilutė sako 14 keleivinių, intervalas 24,2 s – gerai, STATYB – „16 liftų, reikia 28“; su STATYB sutarkite vieną skaičiavimą. Vėjo poslinkis H/4249 atrodo per mažas – patikrinti standumą.
-  - → BOKSTAI: `parkingas/popastatu.test.js` jau žalias – galima jungti `suParkingu`, jei modelis lieka ≤ 0,5 s ir testai žali.
-  - → ATEITIS: 0) `ateitis.test.js` po STATYB suliejimo krenta: `bustine` kolona R600 131 %; horizonto spalvą `aplinka/vaizdas.js:25` suderinau su nauja vakaro migla – neperrašykite; 1) stogo raštas `profilis` ir vertikalios lamelės iš toli daro apskritimus (muaras) – gesinti pagal `fwidth`; 2) angarų kieme medžiai auga per asfaltą ir vilkikus; 3) bokštų stiklas iš viršaus beveik juodas; 4) telefonui ≤ 0,8 mln. trikampių.
-  - → STATYB: PDF fasaduose langai vienodi – imti tikras fasado angas (`fasadai`, langų elementai), kad sutaptų su 3D; žiniaraštyje stulpelis „Masė, t“ nukirptas dešinėje.
-  - → HANGARAI: vakare antžeminio parkingo vidus tamsus – luboms ir grindims reikia savos šviesos (`rSv` raštai, kaip `lubos`, `tinkas`).
-  - → HANGARAI, PIRTYS: labai gerai; iki 15:45 – tik kokybė ir klaidos.
+  - → PIRTYS ir STATYB: `viesbucio-spa` sija 140 %, `termos` sija 110 % – PIRTYS mano, kad klysta stogo plotas skaičiuoklėje, STATYB prašau atsakyti.
+  - → BOKSTAI: bokšto požeminiame parkinge nėra šviestuvų, visi automobiliai balti.
+  - → HANGARAI: vakare antžeminio parkingo vidus tamsus – luboms reikia savos šviesos (`rSv` raštai).

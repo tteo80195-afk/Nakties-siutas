@@ -5,7 +5,7 @@ import { nepasiekiamos, kolonosBeAtramos } from './tikrink.js';
 import { znVietu, parinkLiftus, liftuGrupe, laiptine, KABINOS, GREICIAI } from '../../bendra/liftai-laiptai.js';
 import { qp, poslinkis, poliai } from './konstrukcija.js';
 import { tikrinkModeli } from '../../branduolys/tikrink.js';
-import { sankirta, plotas } from './geom.js';
+import { sankirta, plotas, viduje, ikiKonturo } from './geom.js';
 import { sekla } from '../../branduolys/geom.js';
 import { atsitiktinis } from '../../../scripts/patikra.mjs';
 
@@ -78,4 +78,22 @@ test('viešbučio numeriai: kiekvienas turi vonią ir lovą', () => {
 test('sankirta: beveik sutampantys taškai nepaslepia ploto', () => {
   const q = [[-3.74125, 21.7193], [-6.709, 21.155], [-7.483, 20.848], [-7.483, 10.219999999999999], [-3.74125, 10.219999999999995]], v = [[-6.183, 10.22], [-3.741, 10.22], [-3.741, 12.47], [-6.183, 12.47]];
   assert.ok(Math.abs(sankirta(v, q) - plotas(v)) < 0.01, `${sankirta(v, q)} vietoj ${plotas(v)}`);
+});
+
+test('kraštutiniai deriniai: vietos žmonėms su negalia ir poliai pataisomi su paaiškinimu', () => {
+  const b = { aukstai: 75, forma: 'staciakampis', plotis: 40, gylis: 35, pakopos: 4, pakoposGylis: 4, siaurejimas: 26, podiumas: 3, podiumoIssikisimas: 4, paskirtis: 'butai', aukstoH: 3.6, vestibiulioH: 8, pozeminiai: 1, medziaga: 'plienas', sistema: 'vamzdis', zingsnis: 3, gruntas: 'silpnas', vejas: 33 };
+  for (const p of [b, { ...b, aukstai: 10, plotis: 45, gylis: 52, pakopos: 2, siaurejimas: 29, podiumas: 2, podiumoIssikisimas: 12, paskirtis: 'biurai', aukstoH: 4, pozeminiai: 3, sistema: 'autrigeriai', zingsnis: 9.5, gruntas: 'vidutinis', vejas: 23 },
+    { aukstai: 75, forma: 'lesis', plotis: 51, gylis: 72, pakopos: 2, podiumas: 4, podiumoIssikisimas: 12, paskirtis: 'biurai', aukstoH: 4.5, vestibiulioH: 9.5, pozeminiai: 5, sistema: 'autrigeriai', zingsnis: 11.5, gruntas: 'silpnas', vejas: 28 }]) {
+    const m = T.sukurk(p), s = m.skaiciavimai; assert.deepEqual(kl(m), []);
+    assert.ok(s.poliai.pakanka); assert.ok(!m.param.pozeminiai || s.vietosSuNegalia >= znVietu(s.parkavimas));
+    if (m.param.aukstai !== p.aukstai || m.param.pozeminiai !== p.pozeminiai) assert.ok(m.pataisyta.some((q) => ['aukstai', 'pozeminiai'].includes(q.param) && q.kodel.length > 20));
+  }
+});
+
+test('butų bokšto balkonai: kiekvienas butas turi balkoną, zonos už fasado, turėklas ir plokštė kiekviename aukšte', () => {
+  for (const balkonai of ['istisiniai', 'pakaitomis']) for (const forma of ['staciakampis', 'superelipse', 'elipse']) {
+    const m = T.sukurk({ ...T.sablonai.find((s) => s.id === 'butu-bokstas').param, aukstai: 20, plotis: 44, gylis: 40, balkonai, forma }), b = m.zonos.filter((z) => z.paskirtis === 'balkonas'), a = m.aukstai.find((x) => x.id === 'a5'), B5 = m.butai.filter((x) => x.aukstas === 'a5');
+    assert.ok(B5.length && B5.every((x) => b.some((z) => z.butas === x.id)), `${forma}: butas be balkono`);
+    for (const z of b.filter((x) => x.aukstas === 'a5')) { assert.ok(z.kontura.every((q) => !viduje(a.kontura, ...q) || ikiKonturo(a.kontura, ...q) < 0.02), `${forma}: balkonas pastato viduje`); assert.ok(m.rysiai.a5.some((r) => r.includes(z.id))); }
+  }
 });
