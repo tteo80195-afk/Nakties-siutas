@@ -1,6 +1,6 @@
 # 1 ratas – vertinimas ir užduotys (koordinatorius, 2026-12-28 12:20 UTC)
 
-Paleidau `kurimas` f3366b82 pats: src testai 116/116, surinkta 1,8 MB, 25 kadrai peržiūrėti. **Bendrai – labai stipriai.** Žemiau tik tai, prie ko prikibtų griežtas architektas.
+Paleidau `kurimas` f3366b82 pats: src testai 116/116, surinkta 1,8 MB, padaryti 25 kadrai, akimis peržiūrėta 18. STATYB ir ZINIOS eilučių skaičiai – iš jų pačių ataskaitų, mano netikrinti. **Bendrai – labai stipriai.** Žemiau tik tai, prie ko prikibtų griežtas architektas.
 
 **Bendra taisyklė visiems:** iki 15:30 nė vienas šablonas neturi rodyti laikančio elemento > 100 % arba kabančios dalies. Taisomas pastatas (skerspjūvis, žingsnis, atrama), ne skaičiuoklė. Jei klysta skaičiuoklė – pavyzdys STATYBAI.
 
