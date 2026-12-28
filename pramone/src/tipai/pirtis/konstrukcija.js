@@ -41,7 +41,7 @@ export function konstrukcija(pl, at, K, p, zonos, kol = []) {
     kont.forEach((k, i) => { const sk = bas.filter((b) => !b.lauke && viduje([b.x, b.y], k)).map(baseinoSkyle), r = rus.length && t.id === 'priekis'; if (r) sk.push(st4(pl.patalpos.find((q) => q.id === 'laiptine1').skyle)); el.push(Plo(`grindys-${t.id}${i || ''}`, k, -0.2, 0.2, 'gelzbetonis-C30', { rusis: r ? 'perdanga' : 'pamatas', ...(sk.length ? { skyles: sk } : {}), meta: { turis: t.id, grindys: true } })); });
   }
   // Grindų danga patalpomis: šlapioje zonoje – neslidi plytelė
-  const DANGA = { sale: 'p-plytele-neslidi', galerija: 'p-plytele-neslidi', dusai: 'p-plytele-neslidi', 'wc-slapias': 'p-plytele-neslidi', wc: 'p-plytele-neslidi', garine: 'p-mozaika', hamamas: 'p-marmuras', rusiska: 'p-plytele-neslidi', sauna: 'p-plytele-neslidi', infra: 'p-termo', persirengimo: 'p-plytele-sviesi', vestibiulis: 'p-akmuo', koridorius: 'p-akmuo', kavine: 'v-azuolas', technine: 'gelzbetonis-C30', sandelis: 'gelzbetonis-C30', laiptine: 'p-akmuo' };
+  const DANGA = { sale: 'p-plytele-neslidi', galerija: 'p-plytele-neslidi', dusai: 'p-plytele-neslidi', 'wc-slapias': 'p-plytele-neslidi', wc: 'p-plytele-neslidi', garine: 'p-mozaika', hamamas: 'p-mozaika', rusiska: 'p-plytele-neslidi', sauna: 'p-plytele-neslidi', infra: 'p-termo', persirengimo: 'p-plytele-sviesi', vestibiulis: 'p-akmuo', koridorius: 'p-akmuo', kavine: 'v-azuolas', technine: 'gelzbetonis-C30', sandelis: 'gelzbetonis-C30', laiptine: 'p-akmuo' };
   for (const z of zonos) if (z.paskirtis !== 'terasa') { const sk = bas.filter((b) => b.r === z.id).map(baseinoSkyle), ls = pl.patalpos.find((q) => q.id === z.id)?.skyle; if (ls && z.nr0 === 1) sk.push(st4(ls)); if (ls && z.nr0 === 0 && rus.length && z.id === 'laiptine1') sk.push(st4(ls)); el.push(Plo(`danga-${z.id}`, z.kontura, z.z, 0.03, DANGA[z.paskirtis] || 'v-azuolas', { aukstas: z.nr0, sluoksnis: 'vidus', rusis: 'perdanga', ...(sk.length ? { skyles: sk } : {}), meta: { danga: true, slidumas: z.mikro.slid } })); }
     else { const sk = bas.filter((b) => b.r === z.id).map(baseinoSkyle); el.push(Plo(`terasa-${z.id}`, z.id === 'terasa' ? z.kontura : itrauk(z.kontura, 0.01), -0.12, 0.15, 'p-terasa', { rusis: 'perdanga', sluoksnis: 'aplinka', ...(sk.length ? { skyles: sk } : {}), meta: { terasa: true } })); }
 
@@ -133,5 +133,7 @@ export function konstrukcija(pl, at, K, p, zonos, kol = []) {
   /* vėdinimo magistralė virš šlapios zonos */
   const sg = T.find((t) => t.sale), gl = pl.patalpos.find((r) => r.id === 'galerija');
   if (sg?.st && gl?.st) { const dO = apv(Math.min(0.8, 0.3 + plotas(st4(sg.st)) / 900)); el.push({ id: 'ortakis-sales', rusis: 'ortakis', aukstas: 0, sluoksnis: 'inzinerija', kelias: [[sg.st[0] + 0.6, gl.st[1] + 0.6, H - 0.55], [sg.st[2] - 0.6, gl.st[1] + 0.6, H - 0.55]].map((q) => q.map((v) => apv(v))), pos: [apv((sg.st[0] + sg.st[2]) / 2), apv(gl.st[1] + 0.6), apv(H - 0.55)], dydis: [0.3, 0.3, 0.3], profilis: `CHS${Math.round(dO * 500)}x2`, kampas: 0, medz: 'v-metalas', prie: `stogas-galerija` }); }
+  // Matomos perdangos ir sijos dažytos: viduje nelieka pilko betono (vakare – juodų lubų)
+  for (const e of el) if (e.medz === 'gelzbetonis-C30' && ['perdanga', 'sija'].includes(e.rusis) && e.aukstas !== -1) e.medz = 'p-dazytas-gelzbetonis';
   return { el, kn };
 }
