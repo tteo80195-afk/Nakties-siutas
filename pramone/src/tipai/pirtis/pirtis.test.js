@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import pirtis from './index.js'; import { atsitiktiniai, klaidos } from './bandymai.js'; import { viduje } from '../../vidus/geom.js'; import { skaiciuok } from '../../statybininkas/skaiciuok.js';
+import pirtis from './index.js'; import { atsitiktiniai, klaidos } from './bandymai.js'; import { centras, viduje } from '../../vidus/geom.js'; import { planas } from '../../vaizdas/planas.js'; import { skaiciuok } from '../../statybininkas/skaiciuok.js';
 
 test('šablonai: bent 6, skirtingos formos, be klaidų ir be pataisymų', () => {
   assert.ok(pirtis.sablonai.length >= 6); assert.ok(new Set(pirtis.sablonai.map((s) => s.param.kompozicija)).size >= 6);
@@ -111,5 +111,27 @@ test('sieniniai šviestuvai prie terasos durų: lauke, ne ant langų ir durų', 
     const ang = m.elementai.filter((e) => (e.rusis === 'langas' || e.rusis === 'durys') && /^s0-/.test(e.id)), vid = m.zonos.filter((z) => z.zona !== 'laukas' && z.aukstas === 'a1');
     for (const e of L) for (const q of e.kartoti) { const P = [e.pos[0] + q[0], e.pos[1] + q[1]]; assert.ok(!vid.some((z) => viduje(P, z.kontura)), `${s.id}: ${e.id} viduje`);
       for (const o of ang) { const k = ((o.kampas || 0) * Math.PI) / 180, x = P[0] - o.pos[0], y = P[1] - o.pos[1]; assert.ok(Math.abs(x * Math.cos(k) + y * Math.sin(k)) > o.dydis[0] / 2 + 0.04 || Math.abs(y * Math.cos(k) - x * Math.sin(k)) > 0.6, `${s.id}: ${e.id} ant ${o.id}`); } }
+  }
+});
+
+test('šablonų įspėjimai: visi lankytojai telpa, evakuacijos kelio skaičius tikrai didesnis už ribą', () => {
+  for (const s of pirtis.sablonai) for (const q of pirtis.tikrink(pirtis.sukurk(s.param))) {
+    assert.ok(q.lygis === 'info' || q.kodas !== 'talpa', `${s.id}: ${q.tekstas}`);
+    const m = q.lygis !== 'info' && q.tekstas.match(/kelias ([\d,]+) m .*daugiau nei (\d+) m/);
+    if (m) assert.ok(Number(m[1].replace(',', '.')) > Number(m[2]), `${s.id}: ${q.tekstas}`);
+  }
+});
+
+test('planas: įėjimo žymeklis virš matmens, lankytojo kelias neina per lauką ir per vestibiulio užrašą', () => {
+  for (const s of pirtis.sablonai) {
+    const m = pirtis.sukurk(s.param), svg = planas(m, 'a1', { plocioPx: 700, ekranas: [700, 640] }), u = Number(svg.match(/data-u="([\d.]+)"/)[1]), y1 = Math.max(...m.aukstai.find((a) => a.id === 'a1').kontura.map((p) => p[1]));
+    const K = [...svg.matchAll(/translate\(([-\d.]+) ([-\d.]+)\)"><circle r="([\d.]+)"/g)].map((q) => q.slice(1).map(Number)); assert.ok(K.length >= 3, s.id);
+    for (const [, y, r] of K) assert.ok(y + r <= y1 + u * 1.3, `${s.id}: žymeklis dengia matmenį (${(y + r - y1).toFixed(2)} m)`);
+    const vid = m.zonos.filter((z) => z.z === 0 && !z.lauke), v = vid.find((z) => z.id === 'vestibiulis'), c = centras(v.kontura), xs = v.kontura.map((p) => p[0]), ys = v.kontura.map((p) => p[1]), stac = Math.max(...ys) - Math.min(...ys) > 1.5 * (Math.max(...xs) - Math.min(...xs)), [A, B] = stac ? [0.4, 1] : [1, 0.4];   // siaurame aukštame kambaryje užrašas stačias
+    for (const k of m.keliai.filter((q) => q.zona === 'sausa')) for (let i = 1; i < k.taskai.length; i++) for (let j = 0; j <= 20; j++) {
+      const [p, q] = [k.taskai[i - 1], k.taskai[i]], x = [p[0] + ((q[0] - p[0]) * j) / 20, p[1] + ((q[1] - p[1]) * j) / 20];
+      if (i > 1) assert.ok(vid.some((z) => viduje(x, z.kontura)) || vid.some((z) => z.durys.some((d) => Math.hypot(d.pos[0] - x[0], d.pos[1] - x[1]) < 1.2)), `${s.id}: ${k.pav} eina per lauką (${x})`);
+      assert.ok(Math.abs(x[0] - c[0]) > A || Math.abs(x[1] - c[1]) > B, `${s.id}: ${k.pav} eina per užrašą „${v.pav}“`);
+    }
   }
 });

@@ -32,3 +32,8 @@ test('mazguose – laikanti plokštė, o ne grindų danga; stogo mazgas pagal st
   for (const [t, id, rus] of [['pirtis', 'rotonda', 'zalias'], ['hangaras', 'arka-mediena', 'plokste'], ['daugiabutis', 'galerinis-medis', 'plokste'], ['ateitis', 'lasas', 'zalias'], ['bokstas', 'miesto-biurai', 'plokscias']]) { const m = modelis(t, id), S = skaiciuok(m), Z = []; assert.equal(stogoRusis(m), rus, id); const q = { R() {}, T() {}, Z: (x, y, s) => Z.push(s), m() {}, v() {}, X: (x) => x, Y: (y) => y, L: { apskritimas() {} } }; for (const z of mazguSarasas(m, S.ap, { sienos: 0.2, stogas: 0.15 })) z.piesk(q);
     for (const s of Z) { const n = /^(?:Perdanga|Stogo perdanga) (\d+) mm/.exec(s); if (n) assert.ok(+n[1] >= 100, `${id}: ${s}`); } assert.equal(Z.some((s) => /EPS/.test(s)), rus !== 'plokste', id); assert.equal(Z.some((s) => /Substratas/.test(s)), rus === 'zalias', id); }
 });
+test('šaltinių tekstuose klientui – be darbinių pastabų, bet abejonė lieka pažymėta', async () => {
+  const { SALTINIAI } = await import('../kainos/saltiniai.js'), { NORMOS } = await import('../normos/saltiniai.js'), re = /ištrauko[sj]|ištrauktam|neskaityt|neradau|nerašau|neatidar|nepavyko|yahoo|matyt[ai]s? tik/i;
+  for (const [k, q] of Object.entries(SALTINIAI)) assert.ok(!re.test(`${q.pav} ${q.trumpai}`), `${k}: ${q.trumpai}`); for (const [k, q] of Object.entries(NORMOS)) assert.ok(!re.test(`${q.t} ${q.s} ${q.past || ''} ${q.p}`), `${k}: ${q.t} ${q.past}`);
+  assert.ok(Object.values(NORMOS).filter((q) => !q.ok).length > 0); assert.equal(SALTINIAI[Object.keys(SALTINIAI).find((k) => /Skelbiu\.lt skelbimas/.test(SALTINIAI[k].trumpai))].ok, 0);
+});

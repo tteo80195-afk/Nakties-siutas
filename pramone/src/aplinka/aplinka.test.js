@@ -58,3 +58,8 @@ test('telefone tolimas medis perpus lengvesnis, bet laja lieka tokio pat dydžio
   const plat = kiek(true), w = globalThis.innerWidth, h = globalThis.innerHeight; let tel, arti; try { globalThis.innerWidth = 390; globalThis.innerHeight = 844; tel = kiek(true); arti = kiek(false); } finally { globalThis.innerWidth = w; globalThis.innerHeight = h; }
   tel.forEach((q, i) => { assert.ok(q.t <= plat[i].t * 0.62, `${q.t} iš ${plat[i].t}`); for (const a of ['x', 'y', 'z']) assert.ok(Math.abs(q.d[a] / plat[i].d[a] - 1) < 0.25, `laja ${a}: ${q.d[a]} vietoj ${plat[i].d[a]}`); assert.ok(arti[i].t > plat[i].t * 2, 'artimi medžiai lieka tankūs'); });
 });
+
+test('telefone žmogus ≤ 0,65 trikampių, bet tokio pat ūgio, pločio ir tų pačių spalvų', async () => {
+  const THREE = await import('three'), { zmogausGeometrija } = await import('./figuros.js'), M = (g) => { g.computeBoundingBox(); return [g.attributes.position.count / 3, g.boundingBox.getSize(new THREE.Vector3()), new Set(Array.from({ length: g.attributes.uv.count }, (_, i) => g.attributes.uv.getX(i).toFixed(3) + '|' + g.attributes.uv.getY(i).toFixed(3)))]; };
+  for (let n = 0; n < 12; n++) { const p = n >= 8 ? 'stovi' : 'eina', [t0, d0, s0] = M(zmogausGeometrija(THREE, n, p)), [t1, d1, s1] = M(zmogausGeometrija(THREE, n, p, true)); assert.ok(t1 <= t0 * 0.65, `${n}: ${t1} iš ${t0}`); assert.ok(Math.abs(d1.y - d0.y) < 0.05 && Math.abs(d1.x - d0.x) < 0.08 && Math.abs(d1.z - d0.z) < 0.08, `${n}: ${d1.toArray()} vietoj ${d0.toArray()}`); assert.deepEqual([...s1].sort(), [...s0].sort()); }
+});

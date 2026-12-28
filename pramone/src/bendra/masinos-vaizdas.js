@@ -20,7 +20,10 @@ const MEDZ = {
 };
 /* Šviestuvo šviesa ant grindų ir lubų – viena plokštė su minkšta dėme (tekstūra), matoma tik vakare. */
 function demesTekstura() { const n = 64, d = new Uint8Array(n * n * 4); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const r = Math.min(1, Math.hypot(i - (n - 1) / 2, j - (n - 1) / 2) / (n / 2 - 1)), v = Math.round(255 * (0.5 + 0.5 * Math.cos(Math.PI * r)) ** 1.25), k = (i * n + j) * 4; d[k] = d[k + 1] = d[k + 2] = v; d[k + 3] = 255; } const t = new THREE.DataTexture(d, n, n); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }
-const sviesosMedz = (stipris) => ({ spalva: '#000000', siurkstumas: 1, transparent: true, opacity: 1, blending: 2, depthWrite: false, specularIntensity: 0, langai: false, emissiveMap: demesTekstura(), sviecia: { spalva: '#ffd9ac', stipris, diena: 0 } });
+// Telefone ir judant vaizdas piešiamas tiesiai į ekraną: ten dėmė dedama jau ant ekrano spalvų ir paprasta sudėtis grindis perdegina iki baltumo.
+// Todėl tiesiai – „screen“ maišymas (rezultatas niekada neviršija baltos), o į tarpinį vaizdą su papildomu apdorojimu – sudėtis, kaip buvo.
+export function sviesosMaisymas(r) { const tiesiai = r.getRenderTarget() === null; this.blending = tiesiai ? THREE.CustomBlending : THREE.AdditiveBlending; this.blendSrc = THREE.OneMinusDstColorFactor; this.blendDst = THREE.OneFactor; }
+const sviesosMedz = (stipris) => ({ onBeforeRender: sviesosMaisymas, spalva: '#000000', siurkstumas: 1, transparent: true, opacity: 1, blending: 2, depthWrite: false, specularIntensity: 0, langai: false, emissiveMap: demesTekstura(), sviecia: { spalva: '#ffd9ac', stipris, diena: 0 } });
 /** Dėmė plano plokštumoje; aukstyn = false – žiūri žemyn (luboms). */
 export const sviesosDeme = (F, w, d, y, medz, aukstyn = true) => F.pr(new THREE.PlaneGeometry(w, d).rotateX(aukstyn ? -Math.PI / 2 : Math.PI / 2), medz, 0, y, 0);
 /* Plokščių siūlės ir skardos bangos – tekstūra su mipmap: iš toli išblunka tolygiai, o ne virsta ratilais (muaru). plotis × aukštis m, f(u, v) – ryškumas 0…1. */
