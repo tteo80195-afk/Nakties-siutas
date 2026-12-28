@@ -379,11 +379,12 @@
       return best;
     };
     // ilgis: patogus (h ≈ 17,5), jei netelpa – trumpesnis, bet dar tinkamas (h ≤ 18,5, b ≥ 25, 2h + b ≥ 60)
-    const lens = [d];
+    const lens = [d]; let dLast = 0;
     if (!it.id && def.stairs === 'straight') {
       const H = riseIt(p, Object.assign({}, it, { level: li })), n = Math.ceil(H / RULE.hMax), h = H / n;
       const dMin = Math.ceil(((n - 1) * Math.max(RULE.bMin, RULE.min - 2 * h)) / 5) * 5;
       if (dMin < d) lens.push(Math.round((d + dMin) / 10) * 5, dMin);
+      if (!cache) { const n20 = Math.ceil(H / 20), dNorm = Math.ceil(((n20 - 1) * RULE.bMin) / 5) * 5; if (2 * (H / n20) + RULE.bMin <= RULE.max && dNorm < Math.min(d, dMin)) dLast = dNorm; } // e1228: normų riba (h ≤ 20, b ≥ 25; norms.js) – tik jei patogesni netelpa ten, kur spustelėta
     }
     // L, U ir pasukami: taip pat trumpiausias dar tinkamas ilgis (e1228: L pasukami 310 cm aukštyje – 370 ir 300 cm; anksčiau bandyta tik 370, laiptai nustumiami iki 85 cm)
     if (!it.id && def.stairs !== 'straight' && def.stairs !== 'spiral') {
@@ -394,7 +395,9 @@
     // Aruodas (laiptai ±10 cm): pirmiausia – bet kuris leistinas ilgis (ilgiausias), kuriam laiptai telpa ten, kur spustelėta (≤ 10 cm);
     // tik jei nė vienas netelpa – kaip anksčiau (patogiausias ilgis, artimiausia laisva vieta)
     const res0 = lens.map((L) => ({ L, r: search(L) }));
-    const near = res0.find((q) => q.r && !q.r.bad && Math.hypot(q.r.x - pt[0], q.r.y - pt[1]) <= 10);
+    const isNear = (q) => q.r && !q.r.bad && Math.hypot(q.r.x - pt[0], q.r.y - pt[1]) <= 10;
+    let near = res0.find(isNear);
+    if (!near && dLast) { const q = { L: dLast, r: search(dLast) }; if (isNear(q)) near = q; }
     if (near) { best = near.r; dUsed = near.L; }
     else for (const q of res0) { const r = q.r; if (r && (!best || r.bad < best.bad)) { best = r; dUsed = q.L; } if (best && !best.bad) break; }
     if (!near && !cache && !it.id && best) { // e1228: žmogus spustelėjo – iš tinkamų ilgių imamas tas, kuriam laiptus reikia pastumti mažiausiai
