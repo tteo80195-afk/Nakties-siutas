@@ -15,7 +15,7 @@ export const T = 0.5, SKERS = 6, GRUPE = 3, RAMPA = 6.8, JUOSTA_KRASTE = 8, PRIE
 const SIJOS = ['IPE360', 'IPE400', 'IPE450', 'IPE500', 'IPE550', 'IPE600', 'HEA550', 'HEA600', 'HEA650', 'HEA700', 'HEA800'];
 /** Perdangos aukštis po grindimis (plokštė + sijos), m. */
 export function perdangosAukstis(kons, w, a, L, storis = 0) {
-  if (kons === 'plokste') { const t0 = GRUPE * w + T > 8.5 || a >= 7 ? 0.32 : 0.3, t = Math.max(t0, storis / 1000); return { viso: t, plokste: t }; }   // didesnis kolonų žingsnis – storesnė plokštė
+  if (kons === 'plokste') { const n = GRUPE * w + T, b = 2 * L + a, t0 = n > 8.7 && b > 16.8 ? 0.33 : n > 8.1 || b > 16.25 ? 0.32 : 0.3, t = Math.max(t0, storis / 1000); return { viso: t, plokste: t }; }   // didesnis kolonų žingsnis – storesnė plokštė
   const tarpatramis = 2 * L + a, zingsnis = (GRUPE * w + T) / 3, g = PLOKSTE[kons] * 25 + 1, q = (1.35 * g + 1.3 * 2.5) * zingsnis;
   if (kons === 'plienas') { const s = parinkSija(SIJOS, tarpatramis, q, 2.5 * zingsnis, { riba: 250, Lz: 0.1 }); return { viso: 0.14 + profilis(s.profilis).h, plokste: 0.14, sija: s.profilis, eta: s.eta, zingsnis, tarpatramis }; }
   const h = Math.ceil(tarpatramis / 26 * 20) / 20; return { viso: h, plokste: 0.12, briauna: h - 0.12, zingsnis, tarpatramis };

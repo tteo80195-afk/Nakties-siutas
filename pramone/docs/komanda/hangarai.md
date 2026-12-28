@@ -1,17 +1,17 @@
-# HANGARAI – būsena (2026-12-28 13:10 UTC)
+# HANGARAI – būsena (2026-12-28 13:20 UTC)
 
 **Padaryta** (šaka `pramone/hangarai`)
 - **2 ratas:** oro uosto parkingas – 3,27 → 1,42 mln. trikampių (toli stovintys automobiliai supaprastinti), klostytas trijų atspalvių fasadas su tarpais, laiptinių bokštai su „P“, saulės elektrinė ant viršaus. Sandėlį pavertus angaru, servisu, sporto sale ar pastoge dokų nelieka, o angare atsiranda lėktuvų vartai per visą tarpatramį (testas – visi 8 šablonai). Stogo ir lamelių „ratilų“ žiūrėtuose vaizduose nebėra. Santraukoje – dokai, vartai, vietos, laisvas aukštis. `po-parku` atramos be pamato nebekartoja (juostiniai pamatai).
 - **Parkingas:** 8 šablonai (miesto, požeminis po parku, pusaukščių, prekybos, oro uosto, įkrovimo, persėdimo, biurų). 108 atvejai per `patikra` – 0 klaidų. Ribos iš ZINIOS (keliai iki laiptinės, rampų nuolydis ir skaičius, gylis, vietos žmonėms su negalia, įkrovimas).
 - **Hangaras:** 8 šablonai, 108 atvejai – 0 klaidų, kūrimas iki 273 ms (150 derinių, be kitos apkrovos). Gamyklos vidus: linijos, saugos takai, robotų tvorelės, kranas. Planas su ašimis: įranga matoma visuose keturiuose žiūrėtuose šablonuose.
-- **Išnaudojimas:** su nauju STATYB plokščių svoriu visuose 16 šablonų nė vieno laikančio elemento > 100 %. Atsitiktiniai: hangaras 0 iš 60, parkingas 2 iš 60 (žr. prašymą dėl pusaukščių; antro atvejo nenagrinėjau).
+- **Išnaudojimas:** su nauju STATYB plokščių svoriu visuose 16 šablonų nė vieno laikančio elemento > 100 %. Atsitiktiniai: hangaras 0 iš 60, parkingas – tik pusaukščiai (žr. prašymą). Monolitinė perdanga: 720 vietų, juostos ir viršaus derinių, blogiausias 99,5 % (buvo 104,7 %), pridėtas testas.
 - **Vakaras ir telefonas:** hangaruose šviečia stoglangiai, langai ir fasado prožektoriai; 390 px plotyje žiūrėti 4 šablonai – telpa.
 - **Statybininkams:** hangaras – sniegas, vėjas, gruntas; parkingas – gruntas, plokštės storis. Visi keičia konstrukciją ir kainą.
 - **Parkingas po bokštu:** `suParkingu(modelis)` (`tipai/parkingas/popastatu.js`), pritaikytas prie naujo bokštų rūsio su laiptinėmis į lauką. 27 atvejai – 0 klaidų, kelias iki laiptinės 25–35 m. Vietos: miesto-biurai 390 → 579, super-80 524 → 704, apvalus 232 → 334, lesis-prie-upes 130 → 168, pakopinis 124 → 151. butu-bokstas ir istrizas-tinklas – paliekamas jų rūsys, ten vietų daugiau.
 
-**Daroma** – atsitiktinių parkingų perkrovos, vaizdų peržiūra iš arti.
+**Daroma** – vaizdų peržiūra iš arti.
 
-**Nepatikrinta** – aklakelių ilgis (norma – pusė kelio); vietos plotis 2,5 m ir sprinklerių slenkstis (šaltinio neturiu); A tipo vietos tik pasakytos tekstu; hangaro kūrimo laikas, kai kompiuteris apkrautas (matyta iki 2 s). Po daugiabučiu parkingas netelpa: rūsio sienos kas 6 m.
+**Nepatikrinta** – žiūrint tiksliai iš viršaus ant plokščių stogų matosi ploni sienų briaunų brūkšniai: ar taip ir tikroje vaizdo plokštėje, nežinau (čia piešia procesorius); aklakelių ilgis (norma – pusė kelio); vietos plotis 2,5 m ir sprinklerių slenkstis (šaltinio neturiu); A tipo vietos tik pasakytos tekstu; hangaro kūrimo laikas, kai kompiuteris apkrautas (matyta iki 2 s). Po daugiabučiu parkingas netelpa: rūsio sienos kas 6 m.
 
 **Prašymai**
 - → BRANDUOLYS: rūsio viduje vietoj lubų matosi žolė (visi tipai su rūsiu). Priežastis – `src/aplinka/vaizdas.js:38`, žolės plokštė −1,2…−0,5 m kerta rūsio lubas. Išbandyta pataisa: `scena.js:172` aplinką slėpti, kai `rez === 'vidus'` ir aukšto `nr < 0` – lubos matosi parkinge ir bokšte.
