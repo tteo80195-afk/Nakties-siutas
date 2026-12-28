@@ -41,7 +41,9 @@ const REACH = (o) => {
         if (Math.hypot(c[0] - x, c[1] - y) < 3) continue;
         const f = v._floorAt(c[0], c[1], l, fy); // ref = dabartinis aukštis, kaip _walkTry
         if (f.y - fy >= 0.6) continue;
-        const k = key(c[0], c[1], f.level, f.y);
+        // prie sienos (_collide pastūmė) – 4 cm langelis: 80 cm duryse centrui lieka ~12 cm juosta, ir 15 cm tinklelis ją praleisdavo (PAGRINDINIO radinys, įrodyta ėjimu pro duris)
+        const near = !o.coarse && Math.hypot(c[0] - tx, c[1] - ty) > 0.5;
+        const k = near ? 'f' + Math.round(c[0] / 4) + ',' + Math.round(c[1] / 4) + ',' + f.level + ',' + Math.round(f.y) : key(c[0], c[1], f.level, f.y);
         if (seen.has(k)) continue;
         seen.add(k); Q.push([c[0], c[1], f.level, f.y]);
       }
@@ -67,7 +69,7 @@ const REACH = (o) => {
   const A = await L.open();
   const pg = A.pg;
   const all = await pg.evaluate(() => [...new Set(N.TEMPLATES.concat(N.TplPlus.all()).map((t) => t.id))]);
-  const list = L.VISI ? all : all.filter((_, i) => i % Math.ceil(all.length / (L.GREITAI ? 8 : 16)) === 0);
+  const list = process.env.PAS_IDS ? process.env.PAS_IDS.split(',') : L.VISI ? all : all.filter((_, i) => i % Math.ceil(all.length / (L.GREITAI ? 8 : 16)) === 0);
   let rooms = 0, bad = 0, badT = 0, furnOnly = 0, noEntry = 0, stairLv = 0, wallRm = 0; const byType = {}, ex = { I: [], P: [] };
   let sN = 0, sClosed = 0, sOpen = 0, sN1 = 0; const sEx = [];
   for (const id of list) {

@@ -1,7 +1,7 @@
 {
- "head": "11bea946",
- "base": "11bea94",
- "at": "2026-12-28T11:26:55.654Z",
+ "head": "59e22ab3",
+ "base": "59e22ab",
+ "at": "2026-12-28T14:45:31.773Z",
  "rows": {
   "1": {
    "s": "žalia",
@@ -142,11 +142,9 @@
    "keys": []
   },
   "5a": {
-   "s": "raudona",
-   "why": "(1) planas: 14 kambarių nepasiekiami ir be baldų",
-   "keys": [
-    "(#) planas: # kambarių nepasiekiami ir be baldų"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "7a": {
    "s": "žalia",
@@ -154,11 +152,9 @@
    "keys": []
   },
   "10a": {
-   "s": "raudona",
-   "why": "(2) kolonos ne durų angoje: 1 iš 158",
-   "keys": [
-    "(#) kolonos ne durų angoje: # iš #"
-   ]
+   "s": "žalia",
+   "why": "",
+   "keys": []
   },
   "10b": {
    "s": "žalia",
