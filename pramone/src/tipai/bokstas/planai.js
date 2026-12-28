@@ -1,6 +1,8 @@
 // Dangoraižio aukštų planai: patalpos žiede tarp branduolio ir fasado.
 import { pjauk, valyk, viduje, ikiKonturo, pjaukStac, plotas, remai, r3, riba, sankirta, staciakampis } from './geom.js';
 import { vestibiulioBaldai, atviroAukstoBaldai, irenkPatalpa, dedykle } from './baldai.js';
+import { prekybosBaldai } from '../daugiabutis/parduotuve.js';
+import { grynas } from './sudetis.js';
 import { branduolioPatalpos } from './branduolys.js';
 import { isdestykButa, kambariuPagalPloti, konturasRemu, taskas, irangosKampas, BUTU_PAV } from '../../bendra/butai.js';
 
@@ -84,6 +86,11 @@ export function aukstoPlanas(kont, br, paskirtis, bus, par = {}) {
         dek(id, 'butas', `Laisvo plano butas (${Math.round(plotas(q))} m²)`, q, { butas: id }); butai.push({ id, n: Math.max(1, Math.round(plotas(q) / 26)), plotas: r3(plotas(q)), pav: 'Laisvo plano butas', puse: j.id, kamp, krastai: krastaiButo(j, kamp, i), stovai: [] }); void kv2;
         const c = (e0 + e1) / 2; durys.push({ a: T(c - 0.48, 0), b: T(c + 0.48, 0), h: 2.1, is: j.ziedas, i: id, iejimo: true });
       }
+    }
+    if (paskirtis === 'prekyba') {                               // parduotuvės ir kavinės: kasa prie įėjimo iš koridoriaus, lentynos eilėmis
+      const L = P.filter((q) => q.paskirtis === 'prekyba'), D = durys.filter((d) => L.some((q) => q.id === d.i)).map((d) => ({ ...d, lauko: true }));
+      const isore = (d) => { const q = L.find((x) => x.id === d.i), x = Math.abs(d.a[0] - d.b[0]) < 1e-3, m = [(d.a[0] + d.b[0]) / 2, (d.a[1] + d.b[1]) / 2], zn = viduje(q.k, m[0] + (x ? 0.3 : 0), m[1] + (x ? 0 : 0.3)) ? -1 : 1; return x ? [zn, 0] : [0, zn]; };
+      iranga.push(...prekybosBaldai({ patalpos: L.map((q) => ({ id: q.id, k: grynas(q.k, 0.1) })), durys: D, kolonos: par.kolonos || [], isore, lentynu: 48, staliuku: 28 }));
     }
     if (paskirtis === 'butai') for (const q of P) if (q.paskirtis === 'butas') irenkPatalpa(q, 'butas', { durys, kolonos: par.kolonos, iranga });
     return { patalpos: P, durys, iranga, liftai: B.liftai, laiptai: B.laiptai, butai };
