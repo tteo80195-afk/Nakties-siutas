@@ -10,7 +10,7 @@
 - RADINIAI-0835 testai 4/4 (`4d06d2d6`; R17 be katalogo langų). Krovimas 2,98 s prie 3 s – ribinis.
 - Mokykla: E1 kritinė saugos klaida rasta ir ištaisyta.
 
-**→ STATYB / PAGRINDINIS, prieš suliejant STATYB `4fc5952c`:** nuotekų vamzdžiai VN plane trūksta (neprijungtų 112 → 151), kortelių kainos liks senos (`docs/reports/saku-perziura.md`).
+**→ STATYB / PAGRINDINIS, prieš suliejant STATYB `4fc5952c`:** nuotekų vamzdžiai VN plane trūksta (ant `0f98d5aa` neprijungtų 173, su `lane()` eilute 18; bazėje 112), kortelių kainos liks senos (`docs/reports/saku-perziura.md`).
 **→ PAGRINDINIS, saugumas:** svetimo projekto `id` / pastabų `nr` vykdo JavaScript; pilnoje saugykloje rodoma „Išsaugota“ – `kokybe-importas` 1/7 (`docs/reports/importo-saugumas.md`).
 **Licencijos → KOORDINATORIUS:** OFL, Apache 2.0, BSD dalys be įrašo (`licencijos-auditas.md`).
 **Vyksta:** pilnas Aruodas ant `59e22ab3`; Mokyklos 6 pamokų patikra.
