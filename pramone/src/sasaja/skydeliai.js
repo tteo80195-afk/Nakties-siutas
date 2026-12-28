@@ -15,7 +15,8 @@ export function santrauka(el, k) {
   if (visi.length > 1) { const ks = visi.every((x) => x.D.kaina) ? visi.reduce((q, x) => q + x.D.kaina.suma, 0) : null; el.append(h('h3', {}, `Visas projektas (${visi.length} pastatai)`), eil([...visi.map((x) => [x.pav, x.D.kaina ? F.eur(x.D.kaina.suma) : F.m2(x.D.plotai.bendras)]), ['Bendras plotas', F.m2(visi.reduce((q, x) => q + x.D.plotai.bendras, 0))], ks != null && ['Iš viso', F.eur(ks)]]), h('h3', {}, `Pasirinktas: ${k.pastatas.pav}`)); }
   if (D.kaina) el.append(h('h3', {}, 'Kaina'), h('div', { class: 'did' }, F.eur(D.kaina.suma)), h('div', { style: 'color:var(--tek2)' }, [D.kaina.uzM2 && `${F.eur(D.kaina.uzM2)}/m²`, D.trukme?.men && `statyba apie ${sk(D.trukme.men)} mėn.`].filter(Boolean).join(' · ')));
   el.append(h('h3', {}, 'Pastatas'), eil([['Bendras plotas', F.m2(P.bendras)], P.naudingas > 0 && ['Patalpų plotas', F.m2(P.naudingas)], ['Užstatymas', F.m2(P.uzstatymas)], ['Tūris', F.m3(P.turis)], ['Aukštis', F.m(H)], ['Aukštai', po.length ? `${virs.length} + ${po.length} po žeme` : virs.length]]));
-  for (const [pav, x] of m.rodikliai || []) if (x != null) el.lastChild.tBodies[0].append(h('tr', {}, h('td', {}, pav), h('td', {}, x)));
+  const yra = new Set([...el.lastChild.querySelectorAll('td:first-child')].map((q) => q.textContent)); // to paties rodiklio du kartus nerodome
+  for (const [pav, x] of m.rodikliai || []) if (x != null && !yra.has(pav)) el.lastChild.tBodies[0].append(h('tr', {}, h('td', {}, pav), h('td', {}, x)));
   const pp = Object.entries(P.pagalPaskirti).sort((a, b) => b[1] - a[1]).slice(0, 10); if (pp.length > 1) el.append(h('h3', {}, 'Plotai pagal paskirtį'), eil(pp.map(([a, b]) => [paskirtiesPav(a), F.m2(b)])));
   el.append(h('p', { class: 'past' }, 'Neperžiūrėta konstruktoriaus – tik pagalbinė priemonė.'));
 }
