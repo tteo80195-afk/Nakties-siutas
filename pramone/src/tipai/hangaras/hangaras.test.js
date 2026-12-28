@@ -78,3 +78,7 @@ test('priestato liftai: sporte nuo 3 aukštų du, siauras 3+ aukštų priestatas
   assert.deepEqual([n({ paskirtis: 'sportas', priestatas: 3 }), n({ paskirtis: 'sportas', priestatas: 4 }), n({ priestatas: 3 }), n({ priestatas: 1 })], [[3, 2], [4, 2], [3, 1], [1, 0]]);
   const m = T.sukurk({ ...b, priestatas: 4, priestatoGylis: 8 }); assert.equal(m.param.priestatoGylis, 9.5); assert.ok(m.elementai.some((e) => e.modelis === 'lifto-sachta-stiklas'));
 });
+test('sporto pastate aikštė – kiekviename tarpatramyje', () => {
+  const b = T.sablonai.find((s) => s.id === 'gamykla').param;
+  for (const navos of [1, 2, 3]) { const m = T.sukurk({ ...b, paskirtis: 'sportas', navos }); assert.equal(m.elementai.filter((e) => e.modelis === 'aiksteles-linijos').length, m.param.navos); assert.equal(m.param.kranas, '0'); assert.deepEqual(T.tikrink(m).filter((r) => r.lygis === 'klaida'), []); }
+});

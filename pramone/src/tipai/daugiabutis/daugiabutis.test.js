@@ -59,7 +59,7 @@ test('pirmo aukšto parduotuvės ir kavinės: kiekvienoje yra baldų, jie nelend
   let salonu = 0;
   for (const s of t.sablonai) {
     const m = t.sukurk(s.param), vis = (f) => m.elementai.filter(f).flatMap((e) => (e.kartoti || [[0, 0, 0, 0]]).map((p) => ({ x: e.pos[0] + p[0], y: e.pos[1] + p[1], z: e.pos[2] + p[2], d: e.dydis, k: ((e.kampas || 0) + (p[3] || 0)) % 180 })));
-    const baldai = vis((e) => ['kavines-baras', 'kavines-stalas', 'prekiu-lentyna', 'kasa'].includes(e.modelis)), kol = vis((e) => e.rusis === 'kolona');
+    const baldai = vis((e) => ['kavines-baras', 'kavines-stalas', 'prekiu-lentyna', 'kasa', 'saldymo-vitrina', 'prekystalis', 'vitrinos-ekspozicija'].includes(e.modelis)), kol = vis((e) => e.rusis === 'kolona');
     for (const z of m.zonos.filter((q) => q.paskirtis === 'prekyba' && q.aukstas === 'a1')) { salonu++; assert.ok(baldai.some((b) => viduje(z.kontura, b.x, b.y)), `${s.id} ${z.id}: tuščia patalpa`); }
     for (const b of baldai) { const w = b.k === 90 ? b.d[1] : b.d[0], g = b.k === 90 ? b.d[0] : b.d[1]; assert.ok(!kol.some((c) => Math.abs(c.z - b.z) < 0.5 && Math.abs(c.x - b.x) < (w + c.d[0]) / 2 && Math.abs(c.y - b.y) < (g + c.d[1]) / 2), `${s.id}: baldas kolonoje ${JSON.stringify(b)}`); }
   }
@@ -94,4 +94,13 @@ test('aukštas namas su parduotuvėmis ir stiprus gruntas: perkeliamosios sijos,
 test('balkonų turėklai – ne pertvaros; plytų namo laikančios sienos – mūras', async () => {
   const { skaiciuok } = await import('../../statybininkas/skaiciuok.js'), { default: D } = await import('./index.js'), { default: B } = await import('../bokstas/index.js');
   for (const [T, id] of [[D, 'plytu-sekcijinis'], [D, 'taskinis-16'], [B, 'butu-bokstas']]) { const m = T.sukurk(T.sablonai.find((q) => q.id === id).param), K = skaiciuok(m).kiekiai, tur = new Set(m.elementai.filter((e) => /urėklas/.test(e.meta?.pav)).map((e) => e.id)), kiek = (k) => K.filter((q) => q.kodas === k).reduce((s, q) => s + q.kiekis, 0); assert.ok(tur.size && !K.some((q) => q.kodas === 'PER-STI' && q.is.some((i) => tur.has(i))), id); assert.ok(kiek('FAS-TUR') > 100, id); if (id === 'plytu-sekcijinis') assert.ok(kiek('MUR-LAI') > 1000); }
+});
+
+test('kvartalo parduotuvė: kasa, šaldymo vitrina, prekystalis ir lentynos toje pačioje patalpoje, kamera žiūri į prekes', () => {
+  const m = t.sukurk(t.sablonai.find((s) => s.id === 'kvartalas-kiemas').param), yra = (z, md) => m.elementai.some((e) => e.modelis === md && (e.kartoti || [[0, 0, 0]]).some((p) => viduje(z.kontura, e.pos[0] + p[0], e.pos[1] + p[1])));
+  const Z = m.zonos.filter((z) => z.paskirtis === 'prekyba'), P = Z.filter((z) => z.pav === 'Parduotuvė'), K = Z.filter((z) => /avinė$/.test(z.pav)); assert.equal(P.length + K.length, Z.length); assert.ok(P.length >= 10 && K.length >= 10, `${P.length} ${K.length}`);
+  for (const z of Z) assert.ok(z.kamera?.is && z.kamera?.i, `${z.id}: be žiūrėjimo taško`);
+  for (const z of P) assert.ok(yra(z, 'kasa') && (yra(z, 'saldymo-vitrina') || yra(z, 'prekystalis')), `${z.id}: be kasos ar prekių`);
+  for (const z of K) assert.ok(yra(z, 'kavines-baras') && yra(z, 'kavines-stalas') && !yra(z, 'prekystalis'), `${z.id}: kavinė be baro ar staliukų`);
+  assert.ok(P.filter((z) => yra(z, 'vitrinos-ekspozicija')).length >= 6, 'platesnių parduotuvių vitrinos tuščios');
 });

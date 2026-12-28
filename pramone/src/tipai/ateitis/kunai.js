@@ -42,7 +42,7 @@ export const branduolioZonos = ({ ca, cb, gilus }, x = 0, y = 0) => { const xl =
     ...(gilus ? [['sachta', 'Viršutinių aukštų liftai', s(-ca, CB, xl, cb)], ['technine', 'Skydinė ir vėdinimo šachta', s(xl, CB, ca, cb)], ['wc', 'Sanitarinis mazgas 1', s(-ca, -cb, -ca / 3, -CB)], ['wc', 'Sanitarinis mazgas 2', s(-ca / 3, -cb, ca / 3, -CB)], ['technine', 'Inžinerinė šachta', s(ca / 3, -cb, ca, -CB)]] : [])]; };
 
 /** Centrinis branduolys: liftų holas atviras į −x pusę, dvi laiptinės +x gale. sukta – pasukti 90°. */
-export function branduolys(K, { x = 0, y = 0, ca, cb, liftai, gilus = false, sukta = false }, { Z, H, aukId, nuo, iki, t, virsus = 3.2, medz, zonos: suZon = true }) {
+export function branduolys(K, { x = 0, y = 0, ca, cb, liftai, gilus = false, sukta = false }, { Z, H, aukId, nuo, iki, t, virsus = 3.2, medz, zonos: suZon = true, stogoAukstas = false }) {
   const R = (px, py) => (sukta ? [ap(x - py), ap(y + px)] : [ap(x + px), ap(y + py)]), z0 = Z[0], HH = Z.at(-1) - z0, kon = 'konstrukcija', S = (a, b, st, h = HH + virsus) => K.siena('siena', kon, medz, R(...a), R(...b), z0, st, h, { meta: { branduolys: true } }), P = (a, b, st) => K.siena('pertvara', kon, 'blokeliai', R(...a), R(...b), z0, st, HH + virsus - 0.25, { meta: { sachta: true } });
   // laikančios sienos storinamos į vidų, todėl angų ir patalpų vietos nesikeičia
   const h2 = t / 2, tg = vidineSiena(t), xl = ca - 5.8, kid = K.id('br'), tv = vidineSiena(t), staciakampis = (x0, y0, x1, y1) => [R(x0, y0), R(x1, y0), R(x1, y1), R(x0, y1)], cv = CB - (gilus ? tv / 2 : h2), tw = gilus ? tv : t;
@@ -51,12 +51,14 @@ export function branduolys(K, { x = 0, y = 0, ca, cb, liftai, gilus = false, suk
   P([xl + 0.3, 0], [ca - t, 0], 0.2);
   const pl = staciakampis(-ca, -cb, ca, cb), n = Math.round(liftai / (gilus ? 3 : 2)), w = 2.3; K.branduoliai.push({ id: kid, kontura: pl, nuo, iki, liftai, laiptines: 2 });
   K.el('perdanga', kon, medz, { kontura: pl, pos: [x, y, ap(z0 + HH + virsus)], storis: 0.25, aukstas: aukId.at(-1), meta: { sachtosDangtis: true } });
+  // stogoAukstas: ant paskutinės perdangos dar yra aukštas (terasa po kupolu) – jam irgi reikia durų
+  const nD = H.length + (stogoAukstas ? 1 : 0), HD = stogoAukstas ? [...H, virsus] : H;
   // durys: pirmos kiekvienoje eilėje – su aukštu (patikrai ir planui), kitos kartojamos per visus aukštus
-  const durys = (px, py, sk2, medzD, pl2, hd, meta) => { const d = R(px, py); if (sk2) aukId.forEach((a, k) => { if (Z[k] !== undefined && k < H.length) K.deze('durys', 'iranga', medzD, d[0], d[1], Z[k], sukta ? sk2 : pl2, sukta ? pl2 : sk2, hd, { aukstas: a, meta }); }); }, durysK = (px, py, sk2, medzD, pl2, hd, meta) => { const d = R(px, py); K.deze('durys', 'iranga', medzD, d[0], d[1], Z[0], sukta ? sk2 : pl2, sukta ? pl2 : sk2, hd, { kartoti: kartok(Z.slice(0, H.length), Z[0]), meta }); };
+  const durys = (px, py, sk2, medzD, pl2, hd, meta) => { const d = R(px, py); if (sk2) aukId.forEach((a, k) => { if (Z[k] !== undefined && k < nD) K.deze('durys', 'iranga', medzD, d[0], d[1], Z[k], sukta ? sk2 : pl2, sukta ? pl2 : sk2, hd, { aukstas: a, meta }); }); }, durysK = (px, py, sk2, medzD, pl2, hd, meta) => { const d = R(px, py); K.deze('durys', 'iranga', medzD, d[0], d[1], Z[0], sukta ? sk2 : pl2, sukta ? pl2 : sk2, hd, { kartoti: kartok(Z.slice(0, nD), Z[0]), meta }); };
   for (const s of [-1, 1]) for (let i = 0; i < n; i++) {
     const cx = -ca + tg + 0.15 + (i + 0.5) * w; if (cx + w / 2 > xl + 0.05) break;
     if (i) P([cx - w / 2, s * 1.45], [cx - w / 2, s * (CB - tw)], 0.12); (i ? durysK : durys)(cx, s * 1.3, 0.12, 'nerudijantis', 1.2, 2.3, { liftas: true });
-    for (const [h, zz] of pagalH(Z.slice(0, -1), H)) { const v = R(cx, s * 1.36); K.deze('pertvara', 'vidus', 'balta', v[0], v[1], zz[0] + 2.3, sukta ? 0.1 : w, sukta ? w : 0.1, h - 2.3 - 0.36, { kartoti: kartok(zz, zz[0]) }); }
+    for (const [h, zz] of pagalH(Z.slice(0, nD), HD)) { const v = R(cx, s * 1.36); K.deze('pertvara', 'vidus', 'balta', v[0], v[1], zz[0] + 2.3, sukta ? 0.1 : w, sukta ? w : 0.1, h - 2.3 - 0.36, { kartoti: kartok(zz, zz[0]) }); }
     const c = R(cx, s * (1.42 + (CB - tw - 1.42) / 2)), kk = Math.floor(((i * 7 + (s > 0 ? 3 : 0)) % 11) / 11 * (H.length - 1)); K.deze('liftas', 'iranga', 'nerudijantis', c[0], c[1], Z[kk], sukta ? 1.6 : 1.9, sukta ? 1.9 : 1.6, 2.4, { meta: { gaisrinis: i === 0 && s > 0, liftoNr: i * 2 + (s > 0 ? 2 : 1) } });
   }
   if (gilus) { // trečia liftų eilė atsiveria į koridorių
