@@ -40,4 +40,6 @@ Kas veikia: visi 12 kelių praėjo iki PDF, konsolės klaidų nėra, kaina persi
 | Dangoraižis | tik su paaiškinimu | visi šablonai su įspėjimais, PDF aukštis kitas |
 
 ## Galutinė versija (15:55 UTC)
+**KLAIDINGA – žr. `zinios-12.md`.** Matuota sena versija, nes `git fetch` neatnaujino `pramone/*` nuorodų.
+
 Atskiros užšaldytos versijos iki 15:55 UTC repozitorijoje neradau; naujausia `kurimas` tebėra **a6b5b64** (14:03) – ta pati, kurioje atlikti visi 12 kelių. Todėl **šie rezultatai ir atsakymas galioja kaip galutiniai**. Sesijų šakose yra nesulietų pakeitimų: pagal failus, 1, 2 ir 4 punktų vietos (`skydeliai.js`, `dokumentai/rinkinys.js:42`, `scena.js`, darbinės pastabos) jose tebėra. Jei versija po 15:55 bus sulieta, šią lentelę reikia patikrinti iš naujo.
