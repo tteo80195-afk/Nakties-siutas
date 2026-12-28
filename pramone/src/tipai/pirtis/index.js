@@ -64,7 +64,8 @@ const LAIKO = { rastai: 'mediena', klt: 'klt', plienas: 'klt', muras: 'muras', g
 const SISTEMA = { rastai: 'pirtis-medis', medis: 'pirtis-medis', degintas: 'pirtis-medis-degintas', plyta: 'pirtis-klinkeris', akmuo: 'pirtis-akmens', skalda: 'pirtis-akmens-skalda', tinkas: 'pirtis-tinkas', varis: 'pirtis-skarda-varis' };
 const AID = (nr) => (nr < 0 ? 'r1' : `a${nr + 1}`);
 
-function statyk(p, kf) {
+// tikMatavimui – greitas variantas parinkti patalpų dydį: tik persirengimo, dušų ir WC įranga, be konstrukcijos
+function statyk(p, kf, tikMatavimui = false) {
   const pl = planuok(p, kf), K0 = KONSTR[p.konstrukcija], f1 = FAS[p.fasadas];
   // Antras fasado akcentas: salė – kita medžiaga, kad tūriai skirtųsi
   const f2 = { rastai: 'p-lentos-rudos', medis: 'p-tinkas', degintas: 'p-lentos-rudos', plyta: 'p-klintis', akmuo: 'p-klintis', skalda: 'p-lentos-rudos', tinkas: 'p-lentos-rudos', varis: 'p-akmuo-tamsus' }[p.fasadas];
@@ -98,7 +99,9 @@ function statyk(p, kf) {
   for (const z of zonos) { const r = pl.patalpos.find((q) => q.id === z.id); if (!r.st || r.lauke || z.kontura.length !== 4) continue; const g = ribos(z.kontura), d = [0, 0, 0, 0], K4 = [g.x0, g.y0, g.x1, g.y1];
     for (const s of viso) { if (s.a !== r && s.b !== r) continue; const X = Math.abs(s.u[0]) > 0.5, v = X ? s.p0[1] : s.p0[0], i = X ? (Math.abs(v - g.y0) < Math.abs(v - g.y1) ? 1 : 3) : Math.abs(v - g.x0) < Math.abs(v - g.x1) ? 0 : 2; d[i] = Math.max(d[i], (s.isor ? 0 : s.t / 2) + APD); }
     const [a, b, c, e] = K4.map((v, i) => apv(v + (i < 2 ? 1 : -1) * d[i], 3)); z.vidus = [[a, b], [c, b], [c, e], [a, e]]; }
-  const kol = kolonuVietos(pl, viso, p.antras ? 2.9 : 3.2); kol.push(...fasadoKolonos(viso)); if (p.konstrukcija === 'muras') kol.push(...piliastrai(pl, viso, kol, 308)); kol.push(...anguKolonos(viso, kol)); kolonuPlotai(pl, viso, kol);
+  if (tikMatavimui) { irenkPirti(zonos.filter((z) => /^(pers|dus|wcs)-/.test(z.id)), pl.baseinai, p, pl.pr, []); return { zonos }; }
+  const kol = kolonuVietos(pl, viso, p.antras ? 2.9 : 3.2); kol.push(...fasadoKolonos(viso)); if (p.konstrukcija === 'muras') kol.push(...piliastrai(pl, viso, kol, 308)); kol.push(...anguKolonos(viso, kol));
+  kolonuPlotai(pl, viso, kol);
   el.push(...irenkPirti(zonos, pl.baseinai, p, pl.pr, kol)); const { el: ke, kn } = konstrukcija(pl, viso, K, p, zonos, kol); el.push(...ke);
   return { pl, zonos, el, kn, viso, truksta, K };
 }
@@ -113,10 +116,10 @@ const isorineAtk = (s) => isorine(s);
 
 export function sukurk(param = {}) {
   const { p, pataisyta } = normalizuok(param), kf = {}; let S;
-  for (let i = 0; i < 12; i++) {                                        // jei netelpa reikiami dušai, WC ar spintelės – patalpa didinama
-    S = statyk(p, kf); const maz = S.zonos.filter((z) => z.iranga?.reikia && z.iranga.reikia > (z.iranga.dusai ?? z.iranga.wc ?? z.iranga.spinteles)); if (!maz.length) break;
-    for (const z of maz) kf[z.id] = (kf[z.id] || 1) * Math.min(1.45, Math.max(1.12, (z.iranga.reikia / Math.max(1, z.iranga.dusai ?? z.iranga.wc ?? z.iranga.spinteles)) * 1.06));
-  }
+  // Jei netelpa reikiami dušai, WC ar spintelės – patalpa didinama: pirma greitai be kolonų, tada galutinis planas tikrinamas su kolonomis
+  const yra = (z) => z.iranga.dusai ?? z.iranga.wc ?? z.iranga.spinteles, maziau = () => { const maz = S.zonos.filter((z) => z.iranga?.reikia && z.iranga.reikia > yra(z)); for (const z of maz) kf[z.id] = (kf[z.id] || 1) * Math.min(1.45, Math.max(1.12, (z.iranga.reikia / Math.max(1, yra(z))) * 1.06)); return maz.length > 0; };
+  for (let i = 0; i < 10; i++) { S = statyk(p, kf, true); if (!maziau()) break; }
+  for (let i = 0; i < 6; i++) { S = statyk(p, kf); if (!maziau()) break; }
   const { pl, zonos, el, kn, viso, truksta, K } = S, aukstai = [];
   for (const nr of [-1, 0, 1]) {
     const pat = pl.patalpos.filter((r) => r.aukstas === nr && (!r.lauke || r.id === 'takas')); if (!pat.length) continue; const k = kilpos(atkarpos(pat.map((r) => ({ ...r, lauke: false }))));

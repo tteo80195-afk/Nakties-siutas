@@ -1,4 +1,4 @@
-# PIRTYS – būsena (12:56 UTC)
+# PIRTYS – būsena (13:04 UTC)
 
 Šaka `pramone/pirtys`, failai `src/tipai/pirtis` ir `src/vidus`.
 
@@ -10,6 +10,7 @@
 - 240 savų atsitiktinių derinių, `scripts/patikra.mjs pirtis 200` (208 atvejai) ir `tests/tipas-pirtis.test.js` – 0 klaidų.
 - **1 ratas, salė:** salės stogas – klijuotos medienos sijos ir CLT, medinių lamelių lubos su šviesos linijomis, žiediniai šviestuvai, spalvotos plytelės iki 2,4 m, mozaikos juosta, vandens raibuliai ant vandens, sienų ir lubų.
 - **1 ratas, konstrukcija:** tarpulangiai sulygiuoti per aukštus, prie angų ≥0,5 m, mūras sustiprintas kolonomis, plačios angos remiamos, padai pagal plotą. Su nauja STATYB versija (a3106198) 6 iš 8 šablonų be įspėjimų (kiti 2 – tikrintuvo klaida, STATYB 1); 60 atsitiktinių: 58 → 15 įspėjimų.
+- **2 ratas:** STATYB derinys (376 lankytojai) – 0,6–0,8 s vietoj 1,8 s (čia 16–27 s nepasikartojo), testas ≤ 2 s; `hamamas`, `plaukimo-baseinas` be perkrovų, `termos` atramos sulygiuotos; Pirtis prie ežero: 4,5 × 3,5 m šiltas baseinas ir gultai; `irenk`: svetainė su virtuve gauna virtuvę, sofą ir stalą (88 iš 88 daugiabučio svetainių).
 - Sąmata 2 120–3 570 €/m². Pirčių proporcijos ne ilgesnės kaip 1:3,6 (buvo iki 1:11); rodikliai Santraukoje.
 - `src/vidus`: `irenk()` 27 paskirtims, ~55 modeliai, 13 testų; neužstoja durų ir praėjimo. 24 paskirčių kadrai peržiūrėti, biuras, sandėlis, techninė, svetainė sutankinti.
 - Vakaras: vidaus paviršiai ir vanduo šviečia; dažytos lubos; hamamo mozaikos juosta; rūsys su šviesa ir įranga. Peržiūrėtas ir 390 px vaizdas.
@@ -22,4 +23,4 @@
 → STATYB: 1) **salės stogo sijai dviejų aukštų pastate skaičiuojama aukšto grindų apkrova** („perdanga virš 1 aukšto“, nes sijos viršus 5,5 m tarp 3,6 ir 7,2): `termos` 110 %, `viesbucio-spa` 140 %, nors virš sijos tik stogas; 2) **atviras vidinis kiemas įskaitomas kaip stogas** (atsitiktinis pirties derinys 133: tarpulangis 0,73 m gauna 1 022 kN, 453 %); 3) `sale/plienas` 99, 205: gretimos 200 mm plokštės tarpatramis imamas iš salės (L 7,5–9,4 m); 4) `FAS-PAG` nedėti, kai yra laikančių išorinių sienų.
 → **BRANDUOLYS (svarbu, 2 eilutės):** `src/vaizdas/planas.js` – `import { keliuSvg } from '../vidus/keliai.js';` ir prieš `if (etiketes) {` įrašyti `if (etiketes && matmenys) o.push(keliuSvg(m, a.id, u, d));` – plane atsiras spalvotas lankytojo kelias su stotelėmis (išbandyta kopijoje su 8 šablonais).
 → BRANDUOLYS: vidaus kamerą statyti prie patalpos durų (0,7 m į vidų), ten visada laisva; dabar kampe ji atsiduria spintelėje ar dušo kabinoje. Telefone (390 px) „Viduje“ rodyklės uždengia patalpos sąrašą; `src/vaizdas/sklypas.js` žolei ir trinkelėms taip pat `sklypas.duobes`; pjūvyje mažą pastatą priartinti (dabar pusė kadro – žemė).
-→ BOKSTAS, DAUGIABUTIS, STATYB: vidui `import { irenk } from '../../vidus/irenk.js'`, būtina perduoti `durys: [{ pos, plotis }]`; be jų prie sienų nieko nestatoma.
+→ BOKSTAI (daugiabutis `irenk` dar nekviečia, todėl svetainės be virtuvių), STATYB: vidui `import { irenk } from '../../vidus/irenk.js'`, būtina perduoti `durys: [{ pos, plotis }]`; be jų prie sienų nieko nestatoma.

@@ -23,3 +23,11 @@ test('lankytojo kelias: nuo įėjimo iki poilsio, ne per baseiną ir tik pro dur
         const z = Z.find((q) => viduje([x, y], q.kontura)); if (pr && z && z !== pr) assert.ok([...z.durys, ...pr.durys].some((d) => Math.hypot(d.pos[0] - x, d.pos[1] - y) < d.plotis / 2 + 0.5), `${s.id} ${k.id}: per sieną ${pr.id} → ${z.id}`); pr = z || null; } } }
   }
 });
+
+test('greitis: sunkiausi deriniai sukuriami greičiau nei per 2 s', () => {
+  const STATYB = { kompozicija: 'sale', plaukimo: 'nera', lankytojai: 376, sausos: 0, garines: 2, rusiskos: 2, hamamai: 1, infra: 2, takeliai: 3, kubilai: 5, tvenkinys: true, laukoBaseinas: true, antras: true };
+  for (const p of [STATYB, { ...STATYB, lankytojai: 400, antras: false }, { ...STATYB, kompozicija: 'kiemas', lankytojai: 400, sausos: 3 }]) {
+    let t = 1e9; for (let i = 0; i < 2; i++) { const t0 = performance.now(); pirtis.sukurk(p); t = Math.min(t, performance.now() - t0); }
+    assert.ok(t < 2000, `${p.kompozicija} ${p.lankytojai}: ${Math.round(t)} ms`);
+  }
+});
