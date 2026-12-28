@@ -110,17 +110,19 @@ export function sukurk(param = {}) {
     const pat = pl.patalpos.filter((r) => r.aukstas === nr && (!r.lauke || r.id === 'takas')); if (!pat.length) continue; const k = kilpos(atkarpos(pat.map((r) => ({ ...r, lauke: false }))));
     aukstai.push({ id: AID(nr), nr: nr < 0 ? -1 : nr + 1, z: nr < 0 ? -H_RUSIO : nr * H, h: nr < 0 ? H_RUSIO : H, paskirtis: nr < 0 ? 'technine' : 'pirtis', pav: nr < 0 ? 'Rūsys' : `${nr + 1} aukštas`, kontura: k[0], skyles: k.slice(1), pasukta: 0 });
   }
-  for (const z of zonos) delete z.nr0; for (const e of el) if (typeof e.aukstas === 'number') e.aukstas = AID(e.aukstas);
+  for (const z of zonos) { delete z.nr0; if (z.durys.some((d) => d.tipas === 'anga')) z.atvira = true; } for (const e of el) if (typeof e.aukstas === 'number') e.aukstas = AID(e.aukstas);
   const R = ribos(pl.patalpos.flatMap((r) => r.poly)), sal = Math.max(...pl.turiai.map((t) => t.h * (t.aukstu || 1)));
   const lb = pl.patalpos.filter((r) => r.r === 'laiptine' && r.aukstas === 0), iej = zonos.find((z) => z.id === 'vestibiulis').durys.find((d) => d.tipas === 'iejimas');
   const SG = p.tvenkinys ? Math.max(24, (R.x1 - R.x0) * 0.7) : 10;
+  const vt = talpa(zonos, pl), oras = zonos.reduce((s, z) => s + (z.lauke ? 0 : z.mikro?.oras || 0), 0), van = pl.baseinai.reduce((s, b) => s + b.plotas, 0), sk = (v) => Math.round(v).toLocaleString('lt-LT');
+  const rodikliai = [['Lankytojų vienu metu', sk(p.lankytojai)], ['Vietų pirtyse', sk(vt.pirtyse)], van && ['Baseinų vandens plotas', `${sk(van)} m²`], van && ['Baseinų vandens tūris', `${sk(pl.pr.turis)} m³`], ['Dušų', sk(vt.dusai)], ['WC kabinų', sk(vt.wc)], ['Krosnių ir garo galia', `${sk(vt.kW)} kW`], ['Ištraukiamas oras (prielaida – tikslinama)', `${sk(Math.max(1, Math.round(oras / 50)) * 50)} m³/h`]].filter(Boolean);
   return {
-    v: 1, tipas: 'pirtis', param: p, pav: 'Pirtis', pataisyta,
+    v: 1, tipas: 'pirtis', rodikliai, param: p, pav: 'Pirtis', pataisyta,
     sklypas: { kontura: [[R.x0 - 10, R.y0 - SG], [R.x1 + 10, R.y0 - SG], [R.x1 + 10, R.y1 + 20], [R.x0 - 10, R.y1 + 20]].map((q) => q.map((v) => apv(v))), ivaziavimai: [[apv((iej?.pos[0] || 0) + 6), apv(R.y1 + 20)]], uzimta: zonos.filter((z) => z.id === 'terasa' || z.lauke).map((z) => z.kontura), duobes: pl.baseinai.map((b) => [[b.x - b.w / 2, b.y - b.d / 2], [b.x + b.w / 2, b.y - b.d / 2], [b.x + b.w / 2, b.y + b.d / 2], [b.x - b.w / 2, b.y + b.d / 2]].map((q) => q.map((v) => apv(v)))) },
     asys: { x: [...new Set(pl.patalpos.filter((r) => r.st && r.aukstas === 0 && !r.lauke).flatMap((r) => [r.st[0], r.st[2]]))].sort((a, b) => a - b), y: [...new Set(pl.patalpos.filter((r) => r.st && r.aukstas === 0 && !r.lauke).flatMap((r) => [r.st[1], r.st[3]]))].sort((a, b) => a - b) },
     aukstai, branduoliai: lb.map((r) => ({ id: r.id, kontura: r.poly, nuo: p.rusys && r.id === 'laiptine1' ? -1 : 1, iki: p.antras ? 2 : 1, liftai: r.id === 'laiptine1' ? 1 : 0, laiptines: 1 })),
     zonos, elementai: el, fasadai: [], stogas: { rusis: 'savas', nuolydis: 0, medz: 'p-stogo-danga', param: { salesStogas: p.stogas } },
-    pirtis: { baseinai: pl.baseinai, turiai: pl.turiai.map((t) => ({ id: t.id, st: t.st, h: t.h, aukstu: t.aukstu || 1 })), konstrukcija: { ...kn, sistema: K.pav }, aukstis: apv(sal), truksta, vietos: talpa(zonos, pl), grupes: pl.pr.grupes.map(([id, pav, n]) => ({ id, pav, n })) },
+    pirtis: { baseinai: pl.baseinai, turiai: pl.turiai.map((t) => ({ id: t.id, st: t.st, h: t.h, aukstu: t.aukstu || 1 })), konstrukcija: { ...kn, sistema: K.pav }, aukstis: apv(sal), truksta, vietos: vt, grupes: pl.pr.grupes.map(([id, pav, n]) => ({ id, pav, n })) },
     vartotojo: param.vartotojo || {},
   };
 }

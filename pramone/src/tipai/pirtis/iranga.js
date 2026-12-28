@@ -38,7 +38,8 @@ const PIRTIES = {
   sauna(F, l, z, S) {
     const kub = F.w * F.d * 2.4, kW = Math.ceil(kub * N('krosniesGalia') + 2), g = Math.min(1.1, 0.42 + Math.cbrt(kW) * 0.14), kair = F.dx > F.w / 2, tr = F.d > 3.7 && F.w > 3;
     const pak = tr ? [{ h: 1.35, d: 0.6 }, { h: 0.9, d: 0.6 }, { h: 0.45, d: 0.4 }] : F.d > 2.2 ? [{ h: 0.9, d: 0.6 }, { h: 0.45, d: 0.4 }] : [{ h: 0.45, d: 0.55 }];
-    const L = suolai(F, l, z, MED[S.suolai] || 'p-drebule', pak, { sonas: F.w > pak.reduce((s, p) => s + p.d, 0) + g + 1.3 ? (kair ? 1 : 0) : undefined, nuoSono: 1.35 });
+    const gl = pak.reduce((s, p) => s + p.d, 0), platu = F.w > gl + g + 1.3, telpa1 = platu || F.w > gl + 0.95;
+    const L = suolai(F, l, z, MED[S.suolai] || 'p-drebule', pak, { sonas: telpa1 ? (kair ? 1 : 0) : undefined, nuoSono: platu ? 1.35 : Math.max(1.35, g + 1.1) });
     dalis(F, l, z, 'p-krosnis', 'v-antracitas', kair ? 0.12 : F.w - g - 0.12, 0.12, g, g, 0.95, { rusis: 'krosnis', meta: { kW, akmenys: Math.round(kW * 6), vaizdui: { tipas: 'elektrine' } } });
     dalis(F, l, z, 'p-kibiras', MED.termo, kair ? 0.1 : F.w - 0.4, g + 0.2, 0.3, 0.3, 0.32, { rusis: 'iranga' });
     return { vietos: Math.floor(L / N('suoloVieta')), kW, suoloIlgis: apv(L, 1) };
@@ -50,9 +51,10 @@ const PIRTIES = {
     const I = L.reduce((a, b) => a + b, 0); return { vietos: Math.floor(I / N('suoloVieta')), kW: Math.ceil(F.w * F.d * 2.3 * 0.7), suoloIlgis: apv(I, 1) };
   },
   rusiska(F, l, z, S) {
-    const g = Math.min(1.5, F.w * 0.42, F.d * 0.38), kair = F.dx > F.w / 2, pak = F.d > 3.1 ? [{ h: 1.15, d: 1.0 }, { h: 0.55, d: 0.5 }] : [{ h: 0.95, d: 0.8 }, { h: 0.5, d: 0.35 }], L = suolai(F, l, z, MED[S.suolai] || 'p-drebule', pak);
+    const g = Math.min(1.5, F.w * 0.42, F.d * 0.38), kair = F.dx > F.w / 2, pak = F.d > 3.1 ? [{ h: 1.15, d: 1.0 }, { h: 0.55, d: 0.5 }] : [{ h: 0.95, d: 0.8 }, { h: 0.5, d: 0.35 }], gl = pak[0].d + pak[1].d; let L = suolai(F, l, z, MED[S.suolai] || 'p-drebule', pak);
+    const sn = F.d - gl - Math.max(1.3, g + 0.5); if (sn > 1 && F.w > 2.1) { dalis(F, l, z, 'p-suolas', MED[S.suolai] || 'p-drebule', kair ? 0 : F.w - 0.5, F.d - gl - sn, 0.5, sn, 0.45, { pk: kair ? -90 : 90 }); L += sn; }
     dalis(F, l, z, 'p-krosnis-murine', 'p-plyta', kair ? 0.02 : F.w - g - 0.02, 0.02, g, g, 2.1, { rusis: 'krosnis', meta: { kW: Math.ceil(F.w * F.d * 2.4 * 0.9), akmenys: Math.round(g * g * 260), vaizdui: { tipas: 'murine' } } });
-    dalis(F, l, z, 'p-kibiras', MED.termo, kair ? 0.05 : F.w - 0.35, g + 0.08, 0.3, 0.3, 0.32, { rusis: 'iranga' }); if (F.w > 3.4) dalis(F, l, z, 'p-vantos', MED.termo, kair ? g + 0.1 : F.w - g - 0.7, 0, 0.6, 0.06, 0.6, { rusis: 'iranga', z: 1.3 });
+    if (F.d - gl > g + 0.4) dalis(F, l, z, 'p-kibiras', MED.termo, kair ? 0.05 : F.w - 0.35, g + 0.08, 0.3, 0.3, 0.32, { rusis: 'iranga' }); if (F.w > 3.4) dalis(F, l, z, 'p-vantos', MED.termo, kair ? g + 0.1 : F.w - g - 0.7, 0, 0.6, 0.06, 0.6, { rusis: 'iranga', z: 1.3 });
     return { vietos: Math.floor(L / 2 / 0.9) + 1, kW: Math.ceil(F.w * F.d * 2.4 * 0.9), suoloIlgis: apv(L, 1) };
   },
   hamamas(F, l, z) {
@@ -64,7 +66,9 @@ const PIRTIES = {
   infra(F, l, z, S) {
     const n = Math.max(1, Math.floor(F.w / 0.7)); dalis(F, l, z, 'p-suolas', MED[S.suolai] || 'p-kedras', 0, F.d - 0.6, F.w, 0.5, 0.45, { pk: 180 });
     for (let i = 0; i < n; i++) dalis(F, l, z, 'p-infra-skydas', 'p-infra', (F.w * (i + 0.5)) / n - 0.2, F.d - 0.07, 0.4, 0.06, 1.3, { rusis: 'krosnis', pk: 180, z: 0.5, meta: { kW: 0.5 } });
-    return { vietos: n, kW: n * 0.5, suoloIlgis: apv(F.w, 1) };
+    const sn = F.d - 0.7 - 1.1, m = F.w > 1.55 && sn > 0.7 ? Math.floor(sn / 0.7) : 0, desn = F.dx < F.w / 2, il = m * 0.7;   // gilioje kabinoje – ir palei šoną toliau nuo durų
+    if (m) { dalis(F, l, z, 'p-suolas', MED[S.suolai] || 'p-kedras', desn ? F.w - 0.5 : 0, F.d - 0.7 - il, 0.5, il, 0.45, { pk: desn ? 90 : -90 }); for (let i = 0; i < m; i++) dalis(F, l, z, 'p-infra-skydas', 'p-infra', desn ? F.w - 0.07 : 0.01, F.d - 0.7 - il + 0.7 * i + 0.15, 0.06, 0.4, 1.3, { rusis: 'krosnis', pk: desn ? 90 : -90, z: 0.5, meta: { kW: 0.5 } }); }
+    return { vietos: n + m, kW: (n + m) * 0.5, suoloIlgis: apv(F.w + il, 1) };
   },
 };
 

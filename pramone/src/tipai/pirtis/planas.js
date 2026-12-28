@@ -17,7 +17,10 @@ export function programa(p, kf = {}) {
   for (const q of pr.pirtys) q.plotas = Math.min(q.r === 'infra' ? 12 : 48, Math.max(MINP[q.r], ((n * 0.4) / S) * DAL[q.r] * 1.7));
   return pr;
 }
-const pirtLapas = (q) => lapas(q.id, q.plotas, q.r === 'hamamas' ? 4 : q.r === 'infra' ? 2 : 2.7, q.r === 'hamamas' ? 4 : q.r === 'infra' ? 2 : 2.5, { sv: 0.6 });
+const pirtLapas = (q) => { const m = q.r === 'hamamas' ? 4 : q.r === 'infra' ? 2 : 2.6, a = Math.max(m, Math.sqrt(q.plotas / 1.8)); return lapas(q.id, q.plotas, a, a, { sv: 0.6 }); };
+const suSv = (m, sv) => Object.assign(m, { sv });
+// Pirčių proporcijos: kiek ilgiausia pirtis viršija 1 : 1,9 (ilgi koridoriai pirtims netinka)
+const ilgumas = (m, pirtys) => pirtys.reduce((s, q) => { const r = m.get(q.id), w = r[2] - r[0], d = r[3] - r[1]; return Math.max(s, Math.max(w, d) / Math.min(w, d) - 1.9); }, 0);
 
 // Baseinai salėje: eilės iš priekio į galą. Grąžina mažiausią salę ir baseinus su padėtimi nuo salės centro.
 export function baseinai(p) {
@@ -88,17 +91,22 @@ export function planuok(p, kf) {
     const F = priekis(pr), gal = lapas('galerija', 0, 6, 0, { fd: Math.max(2.4, Math.min(3.2, 2 + n * 0.006)) });
     const Fw = Math.max(minW(F.A), minW(F.B)); let galas = null;
     if (komp === 'sale' || komp === 'kupolai' || komp === 'elka') {
-      let kaire, desine;
-      if (komp === 'kupolai') { const h = Math.ceil(pirtL.length / 2); kaire = pirtL.slice(0, h); desine = [...pirtL.slice(h), poil, tech]; } else { const h = pirtL.length > 4 ? Math.ceil(pirtL.length * 0.6) : pirtL.length; kaire = pirtL.slice(0, h); desine = [...pirtL.slice(h), poil, bar, tech]; }
-      desine = desine.filter(Boolean); if (komp === 'elka' && !desine.length) desine = [lapas('sandelis9', 8, 3, 3)]; const k = Math.max(bs.d, bs.w);
-      galas = eile(kaire.length && stulpelis(kaire), komp === 'kupolai' ? lapas('sale', n * 0.9 + bs.vanduo + 24, Math.max(k, 7.5), Math.max(k, 7.5), { sv: 1 }) : sal(), desine.length && stulpelis(desine), komp === 'elka' && lapas('kiemas', n * 0.3 + 70, 8.5, 7, { sv: 2.5 }));
-      W = Math.max(Fw, minW(galas)); let ger = null; const V = [], tk = komp === 'elka' ? 1.7 : komp === 'kupolai' ? 0.95 : 1.15;
-      for (let w = W; w < W * 2.2; w += Math.max(0.5, W * 0.04)) { const D = gylis(F.A, w) + F.koridorius + gylis(F.B, w) + gal.fd + gylis(galas, w); V.push({ w, D, S: w * D }); }
-      const Sm = Math.min(...V.map((v) => v.S)); for (const v of V) { const b = 0.5 * Math.abs(Math.log(v.w / v.D / tk)) + 2.5 * (v.S / Sm - 1); if (!ger || b < ger.b) ger = { b, w: v.w }; }
+      const N1 = pirtL.length, h0 = komp === 'kupolai' ? Math.ceil(N1 / 2) : N1 > 4 ? Math.ceil(N1 * 0.6) : N1, k = Math.max(bs.d, bs.w), V = [], tk = komp === 'elka' ? 1.7 : komp === 'kupolai' ? 0.95 : 1.15;
+      const med = (h) => {
+        const kaire = pirtL.slice(0, h); let desine = [...pirtL.slice(h), poil, komp !== 'kupolai' && bar, tech].filter(Boolean); if (komp === 'elka' && !desine.length) desine = [lapas('sandelis9', 8, 3, 3)];
+        return eile(kaire.length && suSv(stulpelis(kaire), 0.2), komp === 'kupolai' ? lapas('sale', n * 0.9 + bs.vanduo + 24, Math.max(k, 7.5), Math.max(k, 7.5), { sv: 3 }) : sal(), desine.length && suSv(stulpelis(desine), 0.3), komp === 'elka' && lapas('kiemas', n * 0.3 + 70, 8.5, 7, { sv: 2.5 }));
+      };
+      let ger = null;
+      for (const h of new Set([h0, N1, komp === 'kupolai' ? h0 : Math.ceil(N1 / 2)])) {
+        const G = med(h), w0 = Math.max(Fw, minW(G));
+        for (let w = w0; w < w0 * 2.2; w += Math.max(0.8, w0 * 0.07)) { const dg = gylis(G, w); if (dg > 1000) continue; const D = gylis(F.A, w) + F.koridorius + gylis(F.B, w) + gal.fd + dg; V.push({ G, w, D, S: w * D, il: ilgumas(isdestyk(G, 0, 0, w, dg), pr.pirtys) }); }
+      }
+      const Sm = Math.min(...V.map((v) => v.S)); for (const v of V) { const b = 0.5 * Math.abs(Math.log(v.w / v.D / tk)) + 2.5 * (v.S / Sm - 1) + 0.6 * v.il; if (!ger || b < ger.b) ger = { b, w: v.w, G: v.G }; }
+      galas = ger.G;
       W = Math.ceil(ger.w * 5) / 5;
     } else if (komp === 'kiemas') {
       const kiemas = lapas('kiemas', n * 0.9 + 60, 11, 11, { sv: 3 }), gv = (id) => lapas(id, 0, 0, 6, { fw: 2.8 });
-      galas = { kiemas: eile(stulpelis(pirtL), gv('galerijaV'), kiemas, gv('galerijaR'), stulpelis([poil, bar, tech, !poil && !bar && !tech && lapas('sandelis9', 8, 3, 3)])), sale: sal() };
+      galas = { kiemas: eile(suSv(stulpelis(pirtL), 0.1), gv('galerijaV'), kiemas, gv('galerijaR'), suSv(stulpelis([poil, bar, tech, !poil && !bar && !tech && lapas('sandelis9', 8, 3, 3)]), 0.2)), sale: sal() };
       W = Math.max(Fw, minW(galas.kiemas), bs.w); W = Math.max(W, Math.min(60, Math.sqrt(n * 7 + 300))); W = Math.ceil(W * 5) / 5;
     } else W = Math.max(Fw, Math.min(40, Math.sqrt(n * 6 + 120)));
     const dA = Math.ceil(gylis(F.A, W) * 10) / 10, dB = Math.ceil(gylis(F.B, W) * 10) / 10, y1 = dA + F.koridorius, y2 = y1 + dB, y3 = y2 + gal.fd;
