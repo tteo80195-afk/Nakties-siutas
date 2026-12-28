@@ -38,9 +38,9 @@ export function prijunkNumatytus() {
     const g = new THREE.Group(), [w = 5, , h = 8] = el.dydis || [5, 5, 8], k = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.18, h * 0.45, 7), M('medis-kamienas'));
     k.position.y = h * 0.225; g.add(k);
     for (const [x, y, z, r] of [[0, 0.62, 0, 0.42], [0.2, 0.55, 0.1, 0.3], [-0.2, 0.58, -0.08, 0.31], [0.02, 0.83, -0.02, 0.27], [-0.05, 0.52, 0.22, 0.28], [0.08, 0.6, -0.22, 0.28]]) {
-      const geo = new THREE.IcosahedronGeometry(r * w, 2), p = geo.attributes.position;
+      const geo = new THREE.IcosahedronGeometry(r * w, 3), p = geo.attributes.position;
       for (let i = 0; i < p.count; i++) { const q = 1 + 0.09 * Math.sin(p.getX(i) * 5.1 + p.getY(i) * 3.7) + 0.07 * Math.sin(p.getZ(i) * 6.3 + p.getX(i) * 2.9); p.setXYZ(i, p.getX(i) * q, p.getY(i) * q * 0.85, p.getZ(i) * q); }
-      geo.computeVertexNormals(); const s = new THREE.Mesh(geo, M('lapija')); s.position.set(x * w, y * h, z * w); g.add(s);
+      const nn = geo.attributes.normal, w3 = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { w3.fromBufferAttribute(p, i).normalize(); nn.setXYZ(i, w3.x, w3.y, w3.z); } const s = new THREE.Mesh(geo, M('lapija')); s.position.set(x * w, y * h, z * w); g.add(s);
     }
     return g;
   });

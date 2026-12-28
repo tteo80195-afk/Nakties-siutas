@@ -14,8 +14,8 @@ export const REZIMAI = [
   { id: 'aukstas', pav: 'Aukštas' }, { id: 'vidus', pav: 'Viduje' }, { id: 'konstrukcija', pav: 'Konstrukcija' },
 ];
 const DANGUS = {
-  diena: { virsus: '#5f94c6', vid: '#b5d0e4', horiz: '#eaf0f0', zeme: '#a9ab9d', saule: '#fff1dc', sStipris: 3.1, sKrypt: [-0.55, 0.72, 0.62], eksp: 0.92, aplink: 0.75, migla: '#dbe6ea' },
-  vakaras: { virsus: '#1d2f4f', vid: '#53648a', horiz: '#e6a878', zeme: '#2b2f36', saule: '#ffb98a', sStipris: 0.55, sKrypt: [-0.85, 0.22, 0.45], eksp: 1.0, aplink: 0.42, migla: '#8a7f8c' },
+  diena: { virsus: '#6fa3d2', vid: '#bcd5e6', horiz: '#f1f3ef', zeme: '#c9c6b8', saule: '#fff0d8', sStipris: 3.4, sKrypt: [-0.62, 0.68, 0.5], eksp: 1.0, aplink: 0.95, migla: '#e4ebeb' },
+  vakaras: { virsus: '#22365a', vid: '#6a7ca3', horiz: '#e3b79c', zeme: '#4a4d57', saule: '#ffc49a', sStipris: 0.7, sKrypt: [-0.85, 0.26, 0.45], eksp: 1.25, aplink: 0.8, migla: '#a3979f' },
 };
 
 export class Vaizdas {
@@ -25,7 +25,7 @@ export class Vaizdas {
     this.mob = mob;
     const r = (this.r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: saugotiKadra }));
     r.setPixelRatio(Math.min(devicePixelRatio || 1, mob ? 1.75 : 2)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false;
-    r.toneMapping = THREE.AgXToneMapping; r.localClippingEnabled = false; r.info.autoReset = true;
+    r.toneMapping = THREE.NeutralToneMapping; r.localClippingEnabled = false; r.info.autoReset = true;
     r.domElement.setAttribute('aria-label', '3D vaizdas'); r.domElement.tabIndex = 0; kur.appendChild(r.domElement);
     const s = (this.s = new THREE.Scene());
     this.kam = new THREE.PerspectiveCamera(38, 1, 0.3, 4000);
@@ -33,7 +33,7 @@ export class Vaizdas {
     Object.assign(this.v, { enableDamping: true, dampingFactor: 0.09, maxPolarAngle: Math.PI * 0.497, minDistance: 2, maxDistance: 1500, zoomToCursor: true });
     this.v.addEventListener('change', () => this.piesk());
     this.saule = new THREE.DirectionalLight('#fff', 3); this.saule.castShadow = true; this.saule.shadow.mapSize.setScalar(mob ? 2048 : 4096); this.saule.shadow.bias = -0.0004; this.saule.shadow.normalBias = 0.05;
-    this.pus = new THREE.HemisphereLight('#dfeaf2', '#8d8a7c', 0.5);
+    this.pus = new THREE.HemisphereLight('#f4f2ec', '#b8b2a2', 0.5);
     s.add(this.saule, this.saule.target, this.pus);
     this.dangus = new THREE.Mesh(new THREE.SphereGeometry(3000, 32, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: true, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, c: { value: new THREE.Color() }, d: { value: new THREE.Color() }, k: { value: new THREE.Vector3() }, sv: { value: 1 } },
       vertexShader: 'varying vec3 p; void main(){ p = position; vec4 q = projectionMatrix * modelViewMatrix * vec4(position,1.); gl_Position = q.xyww; }',
@@ -71,9 +71,10 @@ export class Vaizdas {
   nustatykLaika(l, tyliai) {
     this.laikas = l; const d = DANGUS[l] || DANGUS.diena, u = this.dangus.material.uniforms;
     u.a.value.set(d.virsus); u.b.value.set(d.vid); u.c.value.set(d.horiz); u.d.value.set(d.zeme); u.k.value.set(...d.sKrypt); u.sv.value = l === 'diena' ? 1 : 0.25;
-    this.saule.color.set(d.saule); this.saule.intensity = d.sStipris; this.r.toneMappingExposure = d.eksp; this.s.environmentIntensity = d.aplink; this.pus.intensity = l === 'diena' ? 0.45 : 0.18;
+    this.saule.color.set(d.saule); this.saule.intensity = d.sStipris; this.r.toneMappingExposure = d.eksp; this.s.environmentIntensity = d.aplink; this.pus.intensity = l === 'diena' ? 0.55 : 0.18;
     this.s.fog = new THREE.Fog(d.migla, 500, 2600);
-    if (!this.env[l]) { const s = new THREE.Scene(), k = this.dangus.clone(); k.position.set(0, 0, 0); k.scale.setScalar(0.02); s.add(k); const tm = this.r.toneMapping; this.r.toneMapping = THREE.NoToneMapping; this.env[l] = this.pm.fromScene(s, 0, 0.1, 200).texture; this.r.toneMapping = tm; }
+    if (!this.env[l]) { const s = new THREE.Scene(), k = this.dangus.clone(); k.position.set(0, 0, 0); k.scale.setScalar(0.02); k.material = k.material.clone(); for (const [q, n] of [['a', 0.5], ['b', 0.62], ['c', 0.35], ['d', 0.3]]) { const c = k.material.uniforms[q].value, g = c.r * 0.3 + c.g * 0.6 + c.b * 0.1; c.lerp(new THREE.Color(g * 1.03, g, g * 0.95), n); } s.add(k); // pilkesnis dangus šviesai – kad šešėliai nebūtų mėlyni
+      const tm = this.r.toneMapping; this.r.toneMapping = THREE.NoToneMapping; this.env[l] = this.pm.fromScene(s, 0, 0.1, 200).texture; this.r.toneMapping = tm; }
     this.s.environment = this.env[l]; vakaras(l === 'vakaras' ? 1 : 0); this.saulesDezute(); if (!tyliai) { this.aplinkaNauja(); this.piesk(); }
   }
   // pastatai: [{id, modelis, pos, kampas}]; perstatomi tik pasikeitę
@@ -100,6 +101,7 @@ export class Vaizdas {
     Object.assign(sh, { left: -r, right: r, top: r, bottom: -r, near: r * 0.4, far: r * 4.6 }); sh.updateProjectionMatrix(); this.saule.shadow.normalBias = r * 0.0009; this.r.shadowMap.needsUpdate = true;
   }
   aplinkaNauja() {
+    if (!this.pastatai.size) return;
     const r = JSON.stringify([this.aplinka || 0, this.laikas, [...this.pastatai.values()].map((x) => [x.pos, x.kampas, x.sklypas, x.modelis.aukstai.find((a) => a.nr >= 0)?.kontura])]);
     if (r === this.aplR) return; this.aplR = r;
     if (this.apl) { ismesk(this.apl); this.apl.traverse((o) => o.userData.savas && o.geometry?.dispose()); }
@@ -137,9 +139,9 @@ export class Vaizdas {
     const b = this.dezute(), a = this.akt, c = b.getCenter(new THREE.Vector3()), d = b.getSize(new THREE.Vector3());
     let kr = new THREE.Vector3(-0.72, 0.36, 1), t = c.clone();
     if (d.y > Math.max(d.x, d.z) * 1.4) kr.set(-0.75, 0.2, 1);
-    if (rez === 'is-virsaus') kr.set(-0.001, 1, 0.02);
+    if (rez === 'is-virsaus') kr.set(0, 1, 0.0015);
     if (rez === 'pjuvis') { const s = p.vieta ?? 0.5; if (p.asis === 'x') { t.x = b.min.x + d.x * s; kr.set(1, 0.14, 0.12); } else { t.z = b.min.z + d.z * s; kr.set(0.12, 0.14, 1); } }
-    if (rez === 'aukstas') { const f = aukstoRaktas(a.modelis, p.aukstas); const q = new THREE.Box3(new THREE.Vector3(a.d.x0, f.z, a.d.y0), new THREE.Vector3(a.d.x1, f.z + 1.6, a.d.y1)); const k = f.kontura; q.makeEmpty(); for (const w of k) { q.expandByPoint(new THREE.Vector3(w[0], f.z, w[1])); q.expandByPoint(new THREE.Vector3(w[0], f.z + 1.6, w[1])); } q.applyMatrix4(a.g.matrixWorld); b.copy(q); b.getCenter(t); b.getSize(d); kr.set(-0.28, 1, 0.62); }
+    if (rez === 'aukstas') { const f = aukstoRaktas(a.modelis, p.aukstas); const q = new THREE.Box3(new THREE.Vector3(a.d.x0, f.z, a.d.y0), new THREE.Vector3(a.d.x1, f.z + 1.6, a.d.y1)); const k = f.kontura; q.makeEmpty(); for (const w of k) { q.expandByPoint(new THREE.Vector3(w[0], f.z, w[1])); q.expandByPoint(new THREE.Vector3(w[0], f.z + 1.6, w[1])); } q.applyMatrix4(a.g.matrixWorld); b.copy(q); b.getCenter(t); b.getSize(d); kr.set(0, 1, 0.58); }
     if (rez === 'vidus') { const { taskas, kryptis } = this.vidausTaskas(p); this.anim = null; this.kam.position.copy(taskas); this.ziur = { h: kryptis, v: 0 }; this.v.target.copy(taskas); this.ziurek(); return; }
     kr.normalize();
     // atstumas, kad visi 8 kampai tilptų

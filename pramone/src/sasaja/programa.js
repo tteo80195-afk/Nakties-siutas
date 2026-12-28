@@ -71,6 +71,7 @@ export function paleisk(app) {
       h('aside', { class: 'kr' }, kT, kS), st, h('aside', { class: 'ds' }, dT, dS), mT);
     root.addEventListener('click', (e) => { if (!men.contains(e.target)) men.hidden = true; });
     app.replaceChildren(root);
+    if (matchMedia('(max-width:860px)').matches) men.prepend(pavad);
 
     const rodinys = seg([['3d', '3D'], ['planas', 'Planas']], (v) => { S.rodinys = v; atnaujinkVaizda(true); }, 'Rodinys');
     const laikas = h('button', { class: 'mg ik', onclick: () => keiskProjekta((p) => { p.laikas = p.laikas === 'vakaras' ? 'diena' : 'vakaras'; }) });

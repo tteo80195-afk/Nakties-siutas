@@ -99,7 +99,7 @@ dialog header{display:flex;justify-content:space-between;align-items:center;marg
 @media (max-width:860px){
  .pr{padding:18px 16px 40px}.pr h1{font-size:25px}.tipai{grid-template-columns:1fr 1fr;gap:16px 12px}.tipas .vz{aspect-ratio:4/3}.tipas b{font-size:16px;margin-top:8px}.tipas span.ap{font-size:13px}.sabl{grid-template-columns:1fr 1fr;gap:14px 12px}
  .rd{grid-template:52px minmax(210px,46dvh) 46px minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"v" "s" "t" "p"}
- .vir{padding:0 8px;gap:5px}.vir input.pavad{flex:1;width:0;min-width:0;padding:5px 4px}.vir .tarp,.vir .txt{display:none}.vir .seg button{padding:4px 9px}.vir .mg.grz{width:36px;padding:0;justify-content:center}
+ .vir{padding:0 8px;gap:5px}.vir input.pavad{width:100%;border-color:var(--rib);min-height:42px;margin-bottom:4px;font-size:16px}.vir .txt{display:none}.plk.ap .seg button{padding:4px 5px;font-size:13px}.vir .seg button{padding:4px 9px}.vir .mg.grz{width:36px;padding:0;justify-content:center}
  .kr,.ds{grid-area:p;border:0}.kr .tab,.ds .tab{display:none}.rd[data-puse=k] .ds,.rd[data-puse=d] .kr{display:none}
  .mobt{display:flex;grid-area:t;background:var(--pav);border-top:1px solid var(--rib)}
  .mg,.seg button{min-height:38px}.mg.ik{width:38px}.lk input[type=number]{min-height:38px;font-size:16px}.lk select{min-height:42px;font-size:16px}.kort select{font-size:16px}input[type=range]{height:34px}

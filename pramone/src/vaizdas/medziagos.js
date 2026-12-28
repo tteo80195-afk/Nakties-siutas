@@ -30,6 +30,7 @@ export function M(pav) {
 function sukurk(pav, a) {
   const { spalva = '#cccccc', siurkstumas = 0.8, metalas = 0, skaidrumas = 0, sviecia, mastelis, pav: _p, kaina: _k, stiklas, ...kiti } = a;
   const st = stiklas ?? skaidrumas > 0;
+  if (kiti.triuksmas) { const [k, f] = kiti.triuksmas; kiti.map = triuksmoTekstura(k, f); }
   const m = new THREE.MeshPhysicalMaterial({ color: spalva, roughness: siurkstumas, metalness: metalas });
   for (const [k, v] of Object.entries(kiti)) if (k in m) { if (m[k] && m[k].isColor) m[k].set(v); else m[k] = v; }
   if (st) { m.transparent = true; m.opacity = kiti.opacity ?? 1 - 0.8 * skaidrumas; m.depthWrite = false; m.side = kiti.side ?? THREE.FrontSide; m.transmission = 0; }
@@ -97,14 +98,22 @@ export function vakaras(k) { // 0 – diena, 1 – vakaras
   for (const m of gatavos.values()) if (m.userData.sviecia) m.emissiveIntensity = m.userData.dienaSviecia + (m.userData.sviecia - m.userData.dienaSviecia) * k;
 }
 
+// Tolydus triukšmas be siūlių (256 px) – žolei, dangoms, betonui, lapijai
+export function triuksmoTekstura(kontrastas = 0.2, smulkumas = [4, 16, 64], seka = 1) {
+  const n = 256, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), d = x.createImageData(n, n), v = new Float32Array(n * n);
+  let s = seka * 7919; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647); let sv = 0;
+  smulkumas.forEach((f, o) => { const g = Array.from({ length: f * f }, r), a = 1 / (o * 0.7 + 1); sv += a; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = (i * f) / n, w = (j * f) / n, i0 = u | 0, j0 = w | 0, q = (t) => t * t * (3 - 2 * t), fu = q(u - i0), fw = q(w - j0), e = (a_, b) => g[(b % f) * f + (a_ % f)]; v[j * n + i] += a * ((e(i0, j0) * (1 - fu) + e(i0 + 1, j0) * fu) * (1 - fw) + (e(i0, j0 + 1) * (1 - fu) + e(i0 + 1, j0 + 1) * fu) * fw); } });
+  for (let i = 0; i < n * n; i++) { const k = 255 * Math.min(1, 1 - kontrastas * 1.25 + kontrastas * 2.2 * (v[i] / sv)); d.data.set([k, k, k, 255], i * 4); }
+  x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+}
 // Numatytosios – kad viskas atrodytų tvarkingai ir be ATEITIES medžiagų
 for (const [p, a] of Object.entries({
-  gelzbetonis: { spalva: '#b9b7b0', siurkstumas: 0.88 }, betonas: { spalva: '#bdbbb4', siurkstumas: 0.9 },
+  gelzbetonis: { spalva: '#c6c3bb', siurkstumas: 0.88, mastelis: 5, triuksmas: [0.12, [4, 14, 90]] }, betonas: { spalva: '#bdbbb4', siurkstumas: 0.9 },
   plienas: { spalva: '#7f8a93', siurkstumas: 0.45, metalas: 0.65 }, aliuminis: { spalva: '#c9ced2', siurkstumas: 0.35, metalas: 0.8 },
   stiklas: { spalva: '#8fb0bd', siurkstumas: 0.04, metalas: 0.1, skaidrumas: 0.72, envMapIntensity: 1.6 }, 'stiklas-pilkas': { spalva: '#6d8591', siurkstumas: 0.04, metalas: 0.25, skaidrumas: 0.5, envMapIntensity: 1.7 },
   medis: { spalva: '#b98a58', siurkstumas: 0.65 }, gipsas: { spalva: '#eeece6', siurkstumas: 0.92 }, bitumas: { spalva: '#5d6164', siurkstumas: 0.95 },
-  plytos: { spalva: '#a65f45', siurkstumas: 0.9 }, asfaltas: { spalva: '#4c4f52', siurkstumas: 0.95 }, trinkeles: { spalva: '#aaa79f', siurkstumas: 0.92 }, zole: { spalva: '#7f9a5c', siurkstumas: 1 },
+  plytos: { spalva: '#a65f45', siurkstumas: 0.9 }, asfaltas: { spalva: '#626567', siurkstumas: 0.95, mastelis: 12, triuksmas: [0.2, [5, 64, 128]] }, 'medis-kamienas': { spalva: '#6f5f50', siurkstumas: 1 }, trinkeles: { spalva: '#c6c2b8', siurkstumas: 0.92, mastelis: 9, triuksmas: [0.05, [3, 64, 128]] }, zole: { spalva: '#93a273', siurkstumas: 1, mastelis: 60, triuksmas: [0.2, [5, 13, 128]] },
   vanduo: { spalva: '#4fa3b5', siurkstumas: 0.05, skaidrumas: 0.35, langai: false }, plyteles: { spalva: '#dfe2e1', siurkstumas: 0.35 }, guma: { spalva: '#26282a', siurkstumas: 0.9 },
-  audinys: { spalva: '#8a97a3', siurkstumas: 1 }, juoda: { spalva: '#2b2e31', siurkstumas: 0.6 }, balta: { spalva: '#f4f3ef', siurkstumas: 0.6 }, lapija: { spalva: '#66874a', siurkstumas: 1 },
+  audinys: { spalva: '#8a97a3', siurkstumas: 1 }, juoda: { spalva: '#2b2e31', siurkstumas: 0.6 }, balta: { spalva: '#f4f3ef', siurkstumas: 0.6 }, lapija: { spalva: '#7f9560', siurkstumas: 1, mastelis: 2.6, triuksmas: [0.75, [9, 24, 64]] },
   linija: { spalva: '#f4f4f0', siurkstumas: 0.8 }, sviesa: { spalva: '#fff4dd', siurkstumas: 0.5, sviecia: { spalva: '#ffe3b3', stipris: 3, diena: 0.5 } },
 })) if (!aprasai.has(p)) aprasai.set(p, a);
