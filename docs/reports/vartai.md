@@ -1,6 +1,7 @@
 # Vartai (KOKYBĖ) – greitas BAIGTA
 
 > **VERDIKTAS (KOKYBĖ 11:28 UTC): `d47b66b4` GALIMA SKELBTI – nė viena žalia (ant `3ffdd13e`) eilutė neparaudo.**
+> 11:37 – tas pats galioja `aebf90d4` (pasiekiamumas 6/6, k31 14/14, šablonai 12/12, kliūtys 4/4, A++ 2/2, golden 29/29).
 > Žemiau – vartai ant `11bea946`: 46 ✅ (ant `3ffdd13e` 36). Vienintelė „nauja raudona“ 5a buvo testo klaida (raktas be aukščio): pataisytu testu ant `d47b66b4` 6/6, nepasiekiamų 0/79 kambarių. `kokybe-aplusplus` 2/2, `kokybe-kritika31` 14/14.
 > Ribos, kurios **nepasiektos** (nėra naujos): Aruodo kopija (paskutinis pilnas 94,0 %, riba 96 %), eilutės 10a, 24, PL, KAP, g.
 
