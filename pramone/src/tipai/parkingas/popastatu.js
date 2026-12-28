@@ -16,8 +16,10 @@ export function rusioKliutys(m, a) {
   for (const e of m.elementai) { if (!e.pos || !e.dydis || e.kelias) continue; for (const k of kart(e)) { const z = e.pos[2] + k[2]; if (z > a.z + 1.6 || z + e.dydis[2] < a.z + 0.3 || z < a.z - 0.6) continue; const r = dezeEl(e, k), x = (r.x0 + r.x1) / 2, y = (r.y0 + r.y1) / 2;
     if (e.rusis === 'kolona') kolonos.push([x, y, r.x1 - r.x0, r.y1 - r.y0]); else if (e.rusis === 'durys') durys.push([x, y]); else if (['siena', 'pertvara', 'liftas', 'laiptai'].includes(e.rusis) && nuoKrasto(x, y, a.kontura) > 0.7) s.push(r); } }
   for (const b of m.branduoliai || []) if (b.kontura && (b.nuo ?? 0) <= a.nr) s.push(dezeK(b.kontura));
-  for (const q of m.zonos || []) if (q.aukstas === a.id && ['laiptine', 'tamburas'].includes(q.paskirtis)) s.push(dezeK(q.kontura));
-  const gr = []; for (const r0 of s) { let r = { ...r0 }; for (let vis = true; vis;) { vis = false; for (let i = gr.length - 1; i >= 0; i--) if (kertasi(gr[i], r, -0.35)) { const g = gr.splice(i, 1)[0]; r = R(Math.min(r.x0, g.x0), Math.min(r.y0, g.y0), Math.max(r.x1, g.x1), Math.max(r.y1, g.y1)); vis = true; } } gr.push(r); }
+  const iskysos = [];   // laiptinės iškyšose už rūsio sienos – atskiros, nesujungiamos su gretimomis sienomis
+  for (const q of m.zonos || []) if (q.aukstas === a.id && ['laiptine', 'tamburas'].includes(q.paskirtis)) { const d = dezeK(q.kontura), pc = [(d.x0 + d.x1) / 2, (d.y0 + d.y1) / 2]; if (nuoKrasto(...pc, a.kontura) < 2 && !(m.branduoliai || []).some((b) => b.kontura && kertasi(dezeK(b.kontura), d, 0.1))) iskysos.push(d); else s.push(d); }
+  const gr = []; for (const r0 of s.filter((q) => !iskysos.some((g) => kertasi(g, q, -0.35)))) { let r = { ...r0 }; for (let vis = true; vis;) { vis = false; for (let i = gr.length - 1; i >= 0; i--) if (kertasi(gr[i], r, -0.35)) { const g = gr.splice(i, 1)[0]; r = R(Math.min(r.x0, g.x0), Math.min(r.y0, g.y0), Math.max(r.x1, g.x1), Math.max(r.y1, g.y1)); vis = true; } } gr.push(r); }
+  gr.push(...iskysos);
   return { kolonos: kolonos.filter(([x, y]) => !gr.some((g) => x > g.x0 && x < g.x1 && y > g.y0 && y < g.y1)), branduoliai: gr, durys };
 }
 
