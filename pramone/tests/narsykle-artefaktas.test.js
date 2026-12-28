@@ -23,3 +23,19 @@ test('kai „downloads“ neleidžiama – pasakoma, ne tyli', async () => {
   const p = await ruosk(false); await p.getByRole('button', { name: 'Projekto meniu' }).click(); await p.getByRole('button', { name: /Išsaugoti į failą/ }).click();
   await p.waitForSelector('.pran'); assert.match(await p.locator('.pran').textContent(), /neleidžiama/); await p.close();
 });
+test('puslapis nesikreipia į internetą: vienas failas, jokių išorinių užklausų ir išteklių', async () => {
+  const p = await A.puslapis({ plotis: 1280, aukstis: 720, dpr: 0.5, be: '&be-sesiu' }), U = []; p.on('request', (r) => U.push(r.url())); await p.reload(); await p.waitForFunction(() => window.PRAMONE);
+  for (const [t, s] of [['bokstas', 'miesto-biurai'], ['ateitis', 'bustine'], ['pirtis', 'miesto-pirtis']]) { await p.evaluate(([t, s]) => { PRAMONE.atidaryk(t, s, { laikas: 'vakaras', versija: 'statybininkams' }); PRAMONE.rodyk({ vaizdas: 'planas' }); }, [t, s]); for (const k of ['Dokumentai', 'Kaina']) await p.locator('[role=tab]', { hasText: k }).first().click(); }
+  const T = await p.evaluate(() => ({ isor: [...document.querySelectorAll('script[src],link[href],img[src],iframe,source[src]')].map((e) => e.src || e.href || e.tagName).filter((u) => !/^(data|blob):/.test(u)), ist: performance.getEntriesByType('resource').map((r) => r.name).filter((u) => !/^(data|blob):/.test(u)) }));
+  assert.deepEqual(U.filter((u) => !/^(file|data|blob):/.test(u)), []); assert.deepEqual(T.isor, []); assert.deepEqual(T.ist, []); assert.deepEqual(p.klaidos, []); await p.close();
+});
+test('santraukos skaičiai sutampa su dokumentų skaičiais – visi šablonai', async () => {
+  const { pakrauk } = await import('../src/branduolys/pakrauk.js'); await pakrauk(); const { sukurkModeli } = await import('../src/branduolys/modelis.js'), { apimtys } = await import('../src/statybininkas/apimtys.js');
+  const p = await A.puslapis({ plotis: 1280, aukstis: 720, dpr: 0.5, be: '&be-sesiu' }); await p.evaluate(() => PRAMONE.bePiesimo()); let n = 0;
+  for (const t of A.T.filter((q) => q.id !== 'pavyzdys')) for (const s of t.sablonai) {
+    const y = await p.evaluate(([t, s]) => { PRAMONE.atidaryk(t, s); const e = Object.fromEntries([...document.querySelectorAll('.lent.eil tr')].map((r) => [r.cells[0].textContent, r.cells[1].textContent])); return { e, param: PRAMONE.projektas.pastatai[0].param }; }, [t.id, s]);
+    const a = apimtys(sukurkModeli(t.id, y.param)), sk = (v) => parseFloat(v.replace(/[^\d,−-]/g, '').replace(',', '.')); assert.ok(Math.abs(sk(y.e['Tūris'].replace('m³', '')) - a.turis) <= 1, `${s}: tūris ${y.e['Tūris']} / ${a.turis}`);
+    if (y.e['Aukštis']) assert.ok(Math.abs(sk(y.e['Aukštis']) - a.virsus) < 0.06, `${s}: aukštis ${y.e['Aukštis']} / ${a.virsus}`); else assert.ok(y.e['Gylis'], s); assert.ok(Math.abs(sk(y.e['Bendras plotas'].replace('m²', '')) - a.bendras) <= 1, `${s}: plotas`); n++;
+  }
+  assert.equal(n, 48); assert.deepEqual(p.klaidos, []); await p.close();
+});

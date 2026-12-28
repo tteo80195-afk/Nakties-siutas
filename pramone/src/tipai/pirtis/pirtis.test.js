@@ -104,3 +104,12 @@ test('terasos girlianda: tik palei laisvą kraštą, stulpeliai ne ant gultų, k
     }
   }
 });
+
+test('sieniniai šviestuvai prie terasos durų: lauke, ne ant langų ir durų', () => {
+  for (const s of pirtis.sablonai) {
+    const m = pirtis.sukurk(s.param), L = m.elementai.filter((e) => e.modelis === 'p-sieninis'), dur = m.elementai.filter((e) => e.rusis === 'durys' && e.meta?.tipas === 'terasa' && /^s0-/.test(e.id)); assert.equal(L.length, dur.length, s.id);
+    const ang = m.elementai.filter((e) => (e.rusis === 'langas' || e.rusis === 'durys') && /^s0-/.test(e.id)), vid = m.zonos.filter((z) => z.zona !== 'laukas' && z.aukstas === 'a1');
+    for (const e of L) for (const q of e.kartoti) { const P = [e.pos[0] + q[0], e.pos[1] + q[1]]; assert.ok(!vid.some((z) => viduje(P, z.kontura)), `${s.id}: ${e.id} viduje`);
+      for (const o of ang) { const k = ((o.kampas || 0) * Math.PI) / 180, x = P[0] - o.pos[0], y = P[1] - o.pos[1]; assert.ok(Math.abs(x * Math.cos(k) + y * Math.sin(k)) > o.dydis[0] / 2 + 0.04 || Math.abs(y * Math.cos(k) - x * Math.sin(k)) > 0.6, `${s.id}: ${e.id} ant ${o.id}`); } }
+  }
+});
