@@ -363,6 +363,8 @@
     dlg.addEventListener('click', (e) => {
       const tb = e.target.closest('[data-ktab]');
       if (tb) { if (K.mode === 'epoxy') K.ep = tb.dataset.ktab; else K.cur = tb.dataset.ktab; render(); return; }
+      // epoksidinės grindys – vidaus apdaila: „Žiūrėti 3D“ parodo tą patalpą iš vidaus, ne namą iš lauko
+      if (e.target.closest('[data-kview]') && K.mode === 'epoxy') { const rid = (K.rooms || [])[0]; K.close(); const A0 = A(); if (A0 && A0.setStep) A0.setStep('finish'); if (rid && N.Shell && N.Shell.enterInside) N.Shell.enterInside(A0, rid); return; }
       if (e.target.closest('[data-kview]')) { K.close(); const A0 = A(); if (A0 && A0.setStep && document.body.dataset.zone !== 'site') A0.setStep('site'); if (A0 && A0.v3 && A0.v3.fitView) A0.v3.fitView(); return; }
       const kc = e.target.closest('[data-kcat]');
       if (kc) { K.katAdd(kc.dataset.kcat); return; }
