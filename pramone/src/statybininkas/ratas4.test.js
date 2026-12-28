@@ -49,3 +49,9 @@ test('sąmatos PDF: kiekviena eilutė vieną kartą, pamato storis žiniaraštyj
   const { samatosCsv } = await import('../dokumentai/csv.js'); for (const [t, id] of [['bokstas', 'miesto-biurai'], ['parkingas', 'miesto'], ['pirtis', 'termos']]) { const m = model(t, id), r = skaiciuok(m), c = samatosCsv(r.kaina, 'x').split('\n'); const n = c.filter((l) => /;BAL;/.test(l)).length; assert.equal(n, r.kaina.eilutes.filter((q) => q.kodas === 'BAL').length, id); }
   assert.match(elementuCsv(model('bokstas', 'miesto-biurai'), 'x'), /pamatas;\d+×\d+, h = \d+/);
 });
+test('planų antraštėse aukštai nesikartoja, padai suglausti ir nė vienas perkrautas nepaslėptas', async () => {
+  const { planuGrupes } = await import('../dokumentai/rinkinys.js'); const v = planuGrupes(skaiciuok(model('ateitis', 'vartai')).ap).map((q) => q.pav);
+  for (const p of v) { const n = (p.split('aukšt')[0].match(/\d+/g) || []); assert.equal(new Set(n).size, n.length, p); }
+  const k = skaiciuok(model('pirtis', 'termos')).konstrukcija, p = k.elementai.filter((e) => e.rusis === 'pamatas'); assert.ok(p.length <= 8, String(p.length)); assert.ok(p.some((e) => /^Kiti pamatai/.test(e.pav)));
+  const di = Math.max(...p.map((e) => e.isnaudojimas)); assert.equal(p[0].isnaudojimas, di);
+});
