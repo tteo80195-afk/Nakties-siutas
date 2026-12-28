@@ -275,7 +275,7 @@ function kolonos(p, mazgai, strypai, xs, zVirsus, kraginiai) {
 function reminioGeom(p) {
   const n = p.navos || 1, L = p.tarpatramis, B = n * L, i = p.nuolydis / 100, mazgai = [], strypai = [];
   const vutoL = Math.max(1, L * 0.1), hr = Math.max(0.2, L / 42);           // rygelio aukštis – pirmas spėjimas
-  const zk = p.aukstis + hr * 1.6;                                          // rygelio ašis ties kolona: laisvas aukštis lieka ir po vutu
+  const zk = p.aukstis + (p.rygelioH ? p.rygelioH * 1.5 + 0.03 : hr * 1.6);     // rygelio ašis ties kolona: laisvas aukštis lieka ir po vutu
   const xs = Array.from({ length: n + 1 }, (_, k) => -B / 2 + k * L);
   const { virsus, kranoMazgai } = kolonos(p, mazgai, strypai, xs, zk, false);
   const vien = p.stogas === 'vienslaitis' && n === 1;
@@ -298,7 +298,7 @@ function reminioGeom(p) {
 function santvarosGeom(p) {
   const n = p.navos || 1, L = p.tarpatramis, B = n * L, i = p.nuolydis / 100, mazgai = [], strypai = [], forma = p.forma || 'trapecine';
   const xs = Array.from({ length: n + 1 }, (_, k) => -B / 2 + k * L);
-  const lauk = Math.max(6, 2 * Math.round(L / 3 / 2)), za = p.aukstis + 0.15;           // apatinės juostos ašis
+  const lauk = Math.max(6, 2 * Math.round(L / 3 / 2)), za = p.aukstis + (p.rygelioH ? p.rygelioH / 2 + 0.02 : 0.15);           // apatinės juostos ašis
   const hs = forma === 'lygiagreti' ? L / 14 : forma === 'lenkta' ? Math.max(0.8, L / 32) : Math.max(0.9, L / 18);
   const strele = forma === 'lenkta' ? L / 9 : L / 2 * i;
   const zv = (t) => za + hs + (forma === 'lenkta' ? strele * (1 - (2 * t - 1) ** 2) : (0.5 - Math.abs(t - 0.5)) * 2 * strele);
@@ -328,8 +328,9 @@ function santvarosGeom(p) {
   return { mazgai, strypai, xs, zKolonos: za, karnizoZ: za + hs, virsusMax: Math.max(...kontura.map((k) => k[1])), asis: kontura, santvaros, lauk, kranoMazgai, karnizai: virsKol,
     eiles: { kolona: EILES.kolona, vidine: EILES.kolona, virsutine: EILES.juosta, apatine: EILES.juosta, spyris: EILES.tinklelis, statramstis: EILES.tinklelis }, standumui: ['virsutine', 'apatine'], pradzia: { kolona: 3, vidine: 3 } };
 }
+const L0 = (p) => p.tarpatramis;
 function arkosGeom(p) {
-  const L = p.tarpatramis, f = p.aukstis + 0.5, R = (L * L / 4 + f * f) / (2 * f), zc = f - R, mazgai = [], strypai = [];
+  const L = p.tarpatramis, f = p.aukstis + (p.rygelioH ? p.rygelioH / 2 + 0.02 + (p.medziaga === 'klijuota' || L0(p) <= 36 ? 0 : Math.max(1, L0(p) / 45) / 2) : 0.5), R = (L * L / 4 + f * f) / (2 * f), zc = f - R, mazgai = [], strypai = [];
   const fi0 = f > R ? Math.PI - Math.asin(L / 2 / R) : Math.asin(L / 2 / R), gr = p.medziaga === 'klijuota' || L <= 36 ? false : true;
   const dal = 2 * Math.max(6, Math.round(R * fi0 / 3)), h = gr ? Math.max(1, L / 45) : 0, kontura = [], V = [], A = [];
   const statumas = (fi) => { const al = Math.abs(fi) * 180 / Math.PI; return al <= 30 ? 1 : al >= 60 ? 0 : (60 - al) / 30; };
