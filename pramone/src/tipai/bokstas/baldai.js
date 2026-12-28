@@ -3,12 +3,12 @@
 import { r3, remai, plotas, sankirta, krastinis } from './geom.js';
 
 const stac = (c, d, kampas, pad = 0) => { const a = (kampas * Math.PI) / 180, hx = d[0] / 2 + pad, hy = d[1] / 2 + pad, co = Math.cos(a), si = Math.sin(a); return [[-hx, -hy], [hx, -hy], [hx, hy], [-hx, hy]].map(([x, y]) => [c[0] + x * co - y * si, c[1] + x * si + y * co]); };
-const liecia = (a, b) => { const p = remai(a), q = remai(b); return p.x0 < q.x1 && p.x1 > q.x0 && p.y0 < q.y1 && p.y1 > q.y0; };
+const liecia = (p, q) => p.x0 < q.x1 && p.x1 > q.x0 && p.y0 < q.y1 && p.y1 > q.y0;      // gabaritai (remai)
 
 export function dedykle({ iranga, durys, kolonos = [] }) {
-  const uzimta = [], dz = durys.filter((d) => !d.atvira).map((d) => stac([(d.a[0] + d.b[0]) / 2, (d.a[1] + d.b[1]) / 2], [Math.abs(d.a[0] - d.b[0]) + 0.3, Math.abs(d.a[1] - d.b[1]) + 0.3], 0, 1.1)), ko = kolonos.map((q) => stac(q, [(q[2] || 1) + 0.1, (q[2] || 1) + 0.1], 0));
-  const telpa = (q, c, d, kampas, pad = 0.05) => { const s = stac(c, d, kampas, pad), S = plotas(s); return sankirta(s, q.k) > S - 0.02 && !ko.some((x) => liecia(x, s)) && !uzimta.some((x) => liecia(x, s)) && !dz.some((x) => liecia(x, s)); };
-  const dek = (q, modelis, c, dydis, kampas = 0, { tarpas = 0, takas = 0, ...kt } = {}) => { if (!telpa(q, c, dydis, kampas, 0.05 + takas)) return false; uzimta.push(stac(c, dydis, kampas, tarpas)); iranga.push({ modelis, c: c.map(r3), dydis, kampas, ...kt }); return true; };
+  const uzimta = [], dz = durys.filter((d) => !d.atvira).map((d) => stac([(d.a[0] + d.b[0]) / 2, (d.a[1] + d.b[1]) / 2], [Math.abs(d.a[0] - d.b[0]) + 0.3, Math.abs(d.a[1] - d.b[1]) + 0.3], 0, 1.1)).map(remai), ko = kolonos.map((q) => stac(q, [(q[2] || 1) + 0.1, (q[2] || 1) + 0.1], 0)).map(remai), rb = new Map(), ribos = (q) => { let r = rb.get(q); if (!r) rb.set(q, (r = remai(q.k))); return r; };
+  const telpa = (q, c, d, kampas, pad = 0.05) => { const s = stac(c, d, kampas, pad), r = remai(s), z = ribos(q); if (r.x0 < z.x0 - 0.01 || r.x1 > z.x1 + 0.01 || r.y0 < z.y0 - 0.01 || r.y1 > z.y1 + 0.01) return false; const l = (x) => liecia(x, r); return !ko.some(l) && !uzimta.some(l) && !dz.some(l) && sankirta(s, q.k) > plotas(s) - 0.02; };   // pigios patikros pirma
+  const dek = (q, modelis, c, dydis, kampas = 0, { tarpas = 0, takas = 0, ...kt } = {}) => { if (!telpa(q, c, dydis, kampas, 0.05 + takas)) return false; uzimta.push(remai(stac(c, dydis, kampas, tarpas))); iranga.push({ modelis, c: c.map(r3), dydis, kampas, ...kt }); return true; };
   /** Tinklelis patalpoje nuo jos vidurio į kraštus. */
   const tinklelis = (q, sx, sy, f, iki = 200) => { const r = remai(q.k), nx = Math.floor(r.w / sx), ny = Math.floor(r.g / sy), T = []; for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) T.push([r.x0 + (r.w - (nx - 1) * sx) / 2 + i * sx, r.y0 + (r.g - (ny - 1) * sy) / 2 + j * sy, i, j]); const vx = (nx - 1) / 2, vy = (ny - 1) / 2; T.sort((a, b) => Math.abs(a[2] - vx) * sx + Math.abs(a[3] - vy) * sy - Math.abs(b[2] - vx) * sx - Math.abs(b[3] - vy) * sy || a[2] - b[2] || a[3] - b[3]); let n = 0; for (const t of T) { if (n >= iki) break; if (f([t[0], t[1]], t[2], t[3])) n++; } return n; };
   /** Pirma laisva vieta iš sąrašo. */
