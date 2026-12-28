@@ -150,3 +150,11 @@ test('dviejų aukštų pirties pradinis pjūvis rodo baseiną, o ne dušų eilę
     assert.ok(m.pirtis.baseinai.some((b) => y > b.y && y < b.y + b.d / 2 + 2), `${s.id}: pjūvis ${y.toFixed(1)} m ne prie baseino`);
   }
 });
+
+test('aukštos salės lamelės lieka „Viduje“: visų skydų iki 1800 trikampių (didesnę grupę virš aukšto juostos vaizdas paslepia)', async () => {
+  const R = new Map(), B = new Proxy({}, { get: (_, k) => (k === 'registruokModeli' ? (id, fn) => R.set(id, fn) : () => {}) }); (await import('./vaizdas.js')).default(B); const M = new Proxy(() => ({}), {});
+  for (const param of [{ kompozicija: 'kiemas', lankytojai: 260, antras: true }, { kompozicija: 'sale', lankytojai: 400, antras: true, stogas: 'plokscias', plaukimo: '25' }]) {
+    const e = pirtis.sukurk(param).elementai.find((q) => q.modelis === 'p-lubos-lameles'); assert.ok(e, param.kompozicija);
+    let t = 0; R.get('p-lubos-lameles')(e, M).traverse((o) => { if (o.geometry) t = Math.max(t, o.geometry.attributes.position.count / 3); }); assert.ok(t > 20 && t * e.kartoti.length < 1800, `${param.kompozicija}: ${t * e.kartoti.length}`);
+  }
+});
