@@ -265,6 +265,7 @@ main.swap.ek-v3min:not(.walk) .ek-swrs{display:none}
 .ek-ksec{margin:18px 0 6px;font-size:15px}
 .ek-kf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .ek-kc .ek-kpv canvas{width:100%;height:100%;display:block;object-fit:cover}
+.ek-kc .ek-kpv canvas[hidden]{display:none}
 .ek-kr{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3}
 .ek-kpre{font-style:normal;font-weight:600;font-size:10.5px;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,#b7791f 16%,transparent);color:#8a5a12;white-space:nowrap}
 .ek-kmore{margin-top:10px;width:100%}

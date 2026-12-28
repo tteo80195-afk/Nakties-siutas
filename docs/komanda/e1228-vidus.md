@@ -1,4 +1,4 @@
-# e1228 VIDUS – būsena (2026-12-28, atnaujinta 11:02 UTC)
+# e1228 VIDUS – būsena (2026-12-28, atnaujinta 11:20 UTC)
 **Padaryta** (prieš → po)
 - Kolonos `d6854c06`+vėlesnis: ant baldų 14/136 → 0, durų angose 14/136 → 1; kolona virš kolonos 4 išsiskyrę → 0. `interjeras-kolonos` 6/6, golden 29/29.
 - Daiktai sienose `e6873271`: 35/311 → 0. Spintelės ant langų `9c5a4f7d`: 26 → 0. Rozetės angose `f371e9b4`: 219 → 0.
@@ -23,3 +23,6 @@
 - Iš RADINIAI B neimta: R7–R9, R16, R28, R29, R31, R41.
 - `tech-shelf` per stogą (KOKYBĖ): jau pataisė PAGRINDINIS `45a36f87`; 4 šablonai prieš suliejimą 2 krito, po – 0 (patikrinta ant `0c0875d4`). Nieko nekeičiau.
 - R46 (katalogo kortelės be paveikslo): taip pat ir `3c80` (`40021f15`, kadras), ne R17 pasekmė – netaisyta. Priežastis `ekranas.css:267` `canvas{display:block}` nepaiso `hidden`; taisymas viena eilutė `.ek-kc .ek-kpv canvas[hidden]{display:none}` (išbandyta naršyklėje, paveikslai atsiranda).
+- R46 pataisyta 11:20 (koordinatoriaus leidimu): `ekranas.css` viena eilutė; `ekranas-r46` 0/2 → 2/2 (tuščios 60/60 ir 23/47 → 0); `ekranas-kiemas` 56/56. Kadrai `docs/reports/kadrai/ekranas/r46-pries.png`, `r46-po.png`.
+→ PAGRINDINIS: R46 imk tik jei dar nepradėjai galutinių vartų; kitaip – kitam skelbimui.
+VIDUS darbas šiame etape baigtas.
