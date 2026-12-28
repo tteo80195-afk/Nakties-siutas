@@ -48,3 +48,4 @@ test('vėjas į salę su antresole: spaudžiamas visas salės aukštis; apvirtim
   const m = kurk('hangaras', { paskirtis: 'angaras', tarpatramis: 89, navos: 2, ilgis: 29, vejas: 'II' }), e = skaiciuok(m).konstrukcija.elementai.find((x) => /^Apvirtimas/.test(x.pav)), v = (k) => +e.dydziai.find((d) => d[0] === k)[1].replace(/[^\d,]/g, '').replace(',', '.');
   assert.ok(v('Mvėjo') > 8000, `${v('Mvėjo')}`); assert.ok(v('Gpam') > 0); assert.ok(e.isnaudojimas < 1);
 });
+test('žmonių skaičius sutampa su tipo skaičiumi (bokštas – visi, daugiabutis – gyventojai)', () => { for (const { t, id, m, D } of VISI) { const r = D.inzinerija.rodikliai, z = m.skaiciavimai?.zmones; if (t === 'bokstas') assert.ok(Math.abs(r.zmones - z) < 1, `${id} ${r.zmones} ${z}`); if (t === 'daugiabutis') assert.ok(Math.abs(r.gyventojai - z) < 1, `${id} ${r.gyventojai} ${z}`); } });

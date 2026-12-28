@@ -1,5 +1,5 @@
 // CSV lentelės: UTF-8 su BOM, skirtukas „;“, dešimtainis kablelis – atsidaro „Excel“ be nustatymų. Skaičiai – tie patys, suapvalinti kainos modulyje.
-import { ZYMA } from './lapas.js'; import { BUKLES } from '../normos/taisykles.js'; import { zymos, medzPav } from './breziniai.js';
+import { ZYMA } from './lapas.js'; import { BUKLES } from '../normos/taisykles.js'; import { zymos, tonos, medzPav } from './breziniai.js';
 export const sk2 = (x) => (x == null ? '' : String(x).replace('.', ','));
 const c = (v) => { const t = typeof v === 'number' ? sk2(Math.round(v * 1e4) / 1e4) : String(v ?? ''); return /[;"\n]/.test(t) || /^[=+@]/.test(t) ? `"${(/^[=+@]/.test(t) ? "'" : '') + t.replace(/"/g, '""')}"` : t; };
 export const csv = (eil) => '\ufeff' + eil.map((e) => e.map(c).join(';')).join('\r\n') + '\r\n';
@@ -8,4 +8,4 @@ export function samatosCsv(K, pav) { const e = [['Sąmata', pav, `lygis: ${K.lyg
 export const kiekiuCsv = (eil, pav) => csv([['Kiekių žiniaraštis', pav, ZYMA], [], ['Kodas', 'Pavadinimas', 'Medžiaga', 'Kiekis', 'Vnt.', 'Kilmė', 'Formulė', 'Prielaida', 'Modelio elementai'], ...eil.map((q) => [q.kodas, q.pav, q.variantas || '', q.kiekis, q.vnt, q.saltinis, q.formule || '', q.prielaida || '', (q.is || []).slice(0, 40).join(' ')])]);
 export const normuCsv = (N, pav) => csv([['Normų patikra', pav, ZYMA], [], ['Tema', 'Reikalavimas', 'Būsena', 'Formulė', 'Dydžiai', 'Reikšmė', 'Riba', 'Vnt.', 'Šaltinis', 'Redakcija', 'Nuoroda', 'Pastaba', 'Siūlymas'], ...N.map((x) => [x.tema, x.pav, BUKLES[x.bukle], x.formule, x.dydziai.map((d) => d.join(' = ')).join('; '), r3(x.reiksme), r3(x.riba), x.vnt, x.saltinis, x.redakcija, x.url || '', x.pastaba, x.taisymas || ''])]);
 const r3 = (x) => (typeof x === 'number' ? Math.round(x * 1000) / 1000 : x ?? '');
-export const elementuCsv = (m, pav) => csv([['Laikančių elementų žiniaraštis', pav, ZYMA], [], ['Žyma', 'Rūšis', 'Pjūvis, mm', 'Medžiaga', 'Kiekis, vnt.', 'Ilgis iš viso, m', 'Tūris, m3', 'Masė, t'], ...zymos(m).sar.map((z) => [z.zyme, z.rusis, z.sekcija, medzPav(z.medz), z.n, r3(z.L), r3(z.V), z.kg ? r3(z.kg / 1000) : ''])]);
+export const elementuCsv = (m, pav) => csv([['Laikančių elementų žiniaraštis', pav, ZYMA], [], ['Žyma', 'Rūšis', 'Pjūvis, mm', 'Medžiaga', 'Kiekis, vnt.', 'Ilgis iš viso, m', 'Tūris, m3', 'Masė, t'], ...zymos(m).sar.map((z) => [z.zyme, z.rusis, z.sekcija, medzPav(z.medz), z.n, r3(z.L), r3(z.V), tonos(z) ? r3(tonos(z)) : ''])]);
