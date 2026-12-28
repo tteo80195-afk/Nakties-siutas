@@ -48,7 +48,7 @@
   const skCat = (L) => (L === 1 && has('sk-baseinas-e') ? 'sk-baseinas-e' : L === 3 && has('sk-baseinas-p') ? 'sk-baseinas-p' : 'sk-baseinas');
   /** Kiemo baseinai – Aplinkos sk-baseinas variantai (spalva = variantas): [id, spalva, pavadinimas, pastaba]. */
   const SKPOOL = [
-    ['pool-comp', '#4fb3d9', 'Stačiakampis baseinas, žydras', 'gylis ~1,5 m, aikštelė su gultais – Aplinkos modelis'],
+    ['pool-comp', '#4fb3d9', 'Stačiakampis baseinas, žydras', 'gylis ~1,5 m, aikštelė su gultais'],
     ['pool-conc', '#1d3b45', 'Stačiakampis baseinas, juodas (veidrodinis)', 'gylis ~1,5 m, aikštelė su gultais'],
     ['pool-round', '#4fb3d8', 'Apvalus baseinas, žydras', 'apvalus, aikštelė aplink'],
     ['pool-inf', '#4db5dc', 'Begalybės krašto baseinas, žydras', 'begalybės kraštas su lataku (preliminari kaina)'],
@@ -65,14 +65,13 @@
       { id: 'pools', name: 'Baseinai ir kubilai', opts: [
         // Aplinkos baseinas sk-baseinas (parts3d/i-sklypas-vanduo2.js): variantas – pagal spalvą (SkDaiktai VAR): stačiakampis (0), apvalus (1), begalybės kraštas (2), natūralus (3); aikštelė su gultais – jų modelis
         ...SKPOOL.map(([id, color, name, note]) => (has(skCat(L)) ? { id, how: 'sk', cat: skCat(L), color, name, pv: /inf/.test(id) ? 'poolInf' : 'pool', note } : null)),
-        has('sk-kubilas') ? { id: 'tub-sk', how: 'sk', cat: 'sk-kubilas' + (L === 1 && has('sk-kubilas-e') ? '-e' : L === 3 && has('sk-kubilas-p') ? '-p' : ''), color: '#a65a36', name: 'Lauko kubilas (kedras)', pv: 'tub', note: 'Aplinkos kubilas' } : null,
+        has('sk-kubilas') ? { id: 'tub-sk', how: 'sk', cat: 'sk-kubilas' + (L === 1 && has('sk-kubilas-e') ? '-e' : L === 3 && has('sk-kubilas-p') ? '-p' : ''), color: '#a65a36', name: 'Lauko kubilas (kedras)', pv: 'tub' } : null,
         itemOpt('tub', 'hot-tub', 'tub'), itemOpt('tub-fb', fb('fable-kubilas-lauko'), 'tub'), itemOpt('plunge', 'cold-plunge', 'tub'),
       ] },
       { id: 'paving', name: 'Dangos', opts: [
         ...['out-paving', 'out-paving-dark', 'out-paving-red', 'out-paving-mix'].map((m) => matOpt('pv-' + m, m, 'paving', 'paving')),
         ...[1, 2, 4, 6, 10].map((i) => matOpt('pv-fb' + i, 'fable-lauko-trinkeles-' + i + '-' + L, 'paving', 'paving')),
         matOpt('pv-slabs', 'out-slabs', 'paving', 'slabs'), matOpt('pv-granite', 'out-granite', 'paving', 'slabs'),
-        { id: 'pv-ceramic', how: 'none', name: 'Lauko keramikos plytelės', pv: 'slabs', color: '#b8afa2', note: 'ruošia Aplinka – duomenų ir kainos dar nėra' },
         ...['out-deck', 'out-deck-larch', 'out-deck-thermo', 'out-deck-grey'].map((m) => matOpt('dk-' + m, m, 'deck', 'deck')),
         ...[1, 3, 5, 6, 11].map((i) => matOpt('dk-fb' + i, 'out-deck-fb' + i, 'deck', 'deck')),
         matOpt('gr-gravel', 'out-gravel', 'gravel', 'gravel'), matOpt('gr-bark', 'out-bark', 'gravel', 'gravel'),
@@ -86,7 +85,7 @@
       { id: 'lights', name: 'Šviestuvai', opts: [
         itemOpt('lamp', 'lamp-out', 'lamp'), itemOpt('solar', 'solar-lamp', 'lamp'),
         ...['post', 'tall', 'mushroom'].map((k) => itemOpt('bol-' + k, 'ik-l-bollard-' + k + (L === 1 ? '-eco' : L === 3 ? '-prem' : ''), 'lamp')),
-        { id: 'garland', how: 'site', kind: 'garland', cfg: { type: 'led', h: 250 }, len: 600, name: 'Lempučių girlianda 6 m', pv: 'garland', note: 'Aplinkos objektas' },
+        { id: 'garland', how: 'site', kind: 'garland', cfg: { type: 'led', h: 250 }, len: 600, name: 'Lempučių girlianda 6 m', pv: 'garland' },
       ] },
     ];
     T.forEach((x) => { x.opts = x.opts.filter(Boolean); });
@@ -103,6 +102,71 @@
   const R = (x, y, w, h) => ({ x0: x, y0: y, x1: x + w, y1: y + h });
   const hit = (a, b, m) => a.x0 < b.x1 + m && a.x1 > b.x0 - m && a.y0 < b.y1 + m && a.y1 > b.y0 - m;
   const bb = (pts) => { const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]); return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }; };
+  /** 1 aukšto vidaus patalpos ir lauko durys (vidurys c, sienos ašis u, normalė n į lauką, patalpos tipas). */
+  const indoor = (p) => (p.rooms || []).filter((r) => !(N.isOutdoor && N.isOutdoor(r)) && (r.level || 0) === 0 && r.pts && r.pts.length > 2);
+  const roomAt = (rooms, x, y) => rooms.find((r) => N.G.inPoly([x, y], r.pts));
+  function outward(rooms, c, u) {
+    const n = [-u[1], u[0]], a = roomAt(rooms, c[0] + n[0] * 40, c[1] + n[1] * 40), b = roomAt(rooms, c[0] - n[0] * 40, c[1] - n[1] * 40);
+    return !a === !b ? null : a ? { n: [-n[0], -n[1]], room: a } : { n, room: b };
+  }
+  const wallAxis = (w) => { const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1; return { len, u: [(w.b[0] - w.a[0]) / len, (w.b[1] - w.a[1]) / len] }; };
+  const driveMid = (p) => { const r = (p.rooms || []).find((q) => /driveway/.test(q.type || '') && q.pts && q.pts.length > 2); if (!r) return null; const b = bb(r.pts); return [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2]; };
+  function extDoors(p) {
+    if (!N.levelGeom) return [];
+    const rooms = indoor(p);
+    return N.levelGeom(p, 0).openings.filter((o) => o.o.kind === 'door' && o.wall.ext).map((o) => {
+      const { u } = wallAxis(o.wall), c = [o.wall.a[0] + u[0] * o.along, o.wall.a[1] + u[1] * o.along], out = outward(rooms, c, u);
+      return out && { c, u, n: out.n, w: o.o.w || 90, type: out.room.type || '' };
+    }).filter(Boolean);
+  }
+  /** Įėjimo ruožai (durų plotis + po 50 cm, 8 m į lauką) – ten eina takas, nieko nedėti. Įėjimas: durys iš holo / koridoriaus,
+   *  jei tokių nėra – arčiausios įvažiavimo, jei nėra ir jo – visos lauko durys. */
+  function entryPaths(p) {
+    const all = extDoors(p), dm = driveMid(p);
+    let e = all.filter((d) => /hall|corridor|entry/.test(d.type));
+    if (!e.length && dm && all.length) e = [all.slice().sort((a, b) => Math.hypot(a.c[0] - dm[0], a.c[1] - dm[1]) - Math.hypot(b.c[0] - dm[0], b.c[1] - dm[1]))[0]];
+    if (!e.length || all.length === 1) e = all;
+    return e.map((d) => { const k = d.w / 2 + 50; return bb([-k, k].flatMap((s) => [0, 800].map((t) => [d.c[0] + d.u[0] * s + d.n[0] * t, d.c[1] + d.u[1] * s + d.n[1] * t]))); });
+  }
+  /** Terasa prie namo: stačiakampis w × h prie išorinės sienos. Pirmenybė – svetainės / virtuvės siena, durys į kiemą, ne gatvės pusė. */
+  function houseSpot(p) {
+    if (!N.levelGeom || !N.G) return null;
+    const s = p.site || {}, S = R(s.x || 0, s.y || 0, s.w || 3000, s.d || 3000), rooms = indoor(p), G0 = N.levelGeom(p, 0);
+    const paths = entryPaths(p), doors = extDoors(p), dm = driveMid(p), all = rooms.flatMap((r) => r.pts), mid = all.length ? bb(all) : null;
+    const str = dm && mid ? [dm[0] - (mid.x0 + mid.x1) / 2, dm[1] - (mid.y0 + mid.y1) / 2] : null, sl = str ? Math.hypot(str[0], str[1]) || 1 : 1;
+    const occ = [];
+    (p.rooms || []).filter((r) => r.pts && r.pts.length > 2 && (r.level || 0) === 0 && N.isOutdoor && N.isOutdoor(r)).forEach((r) => occ.push(bb(r.pts)));
+    (s.objects || []).forEach((o) => { if (o && o.geom && o.geom.pts && o.geom.pts.length > 1 && !o.ref) occ.push(bb(o.geom.pts)); });
+    (p.items || []).filter((it) => (it.level || 0) === 0).forEach((it) => { const c = (N.ITEMS || {})[it.cat] || {}, iw = it.w || c.w || 60, id = it.d || c.d || 60; occ.push(R(it.x - iw / 2, it.y - id / 2, iw, id)); });
+    for (const [w, h] of [[500, 400], [400, 300], [300, 250]]) {
+      let best = null;
+      for (const wl of G0.walls) {
+        if (!wl.ext) continue;
+        const { len, u } = wallAxis(wl);
+        if (Math.abs(u[0]) > 0.02 && Math.abs(u[1]) > 0.02) continue; // tik tiesios sienos
+        const at = [];
+        if (len < w) at.push(len / 2); else for (let q = w / 2; q <= len - w / 2; q += 50) at.push(q);
+        for (const q of at) {
+          const c = [wl.a[0] + u[0] * q, wl.a[1] + u[1] * q], out = outward(rooms, c, u);
+          if (!out) continue;
+          const off = (wl.t || 30) / 2 + 2, hor = Math.abs(u[0]) > 0.5, cx = c[0] + out.n[0] * (off + h / 2), cy = c[1] + out.n[1] * (off + h / 2);
+          const r = hor ? R(cx - w / 2, cy - h / 2, w, h) : R(cx - h / 2, cy - w / 2, h, w);
+          if (r.x0 < S.x0 + 30 || r.y0 < S.y0 + 30 || r.x1 > S.x1 + S.x0 - 30 || r.y1 > S.y1 + S.y0 - 30) continue;
+          if (occ.some((o) => hit(r, o, 5)) || paths.some((o) => hit(r, o, 0))) continue;
+          let inside = false;
+          for (let x = r.x0 + 5; !inside && x < r.x1; x += 40) for (let y = r.y0 + 5; y < r.y1; y += 40) if (roomAt(rooms, x, y)) { inside = true; break; }
+          if (inside) continue;
+          let v = /living|kitchen|dining/.test(out.room.type || '') ? 0 : 600;
+          if (doors.some((d) => Math.abs((d.c[0] - c[0]) * u[0] + (d.c[1] - c[1]) * u[1]) < w / 2 && d.n[0] * out.n[0] + d.n[1] * out.n[1] > 0.9 && Math.abs((d.c[0] - c[0]) * u[1] - (d.c[1] - c[1]) * u[0]) < 40)) v -= 400;
+          if (str && (out.n[0] * str[0] + out.n[1] * str[1]) / sl > 0.5) v += 300;
+          v += Math.abs(q - len / 2) * 0.05;
+          if (!best || v < best.v) best = { v, x: Math.round(r.x0), y: Math.round(r.y0), w: Math.round(r.x1 - r.x0), h: Math.round(r.y1 - r.y0) };
+        }
+      }
+      if (best) return best;
+    }
+    return null;
+  }
   /** Laisva vieta w × h (cm) sklype: ne ant namo (paraštė 150 cm), ne ant kitų objektų ir daiktų, arčiau namo. */
   function spot(p, w, h) {
     const s = p.site || {}, S = R(s.x || 0, s.y || 0, s.w || 3000, s.d || 3000);
@@ -112,6 +176,7 @@
     (p.rooms || []).filter((r) => r.pts && r.pts.length > 2 && (r.level || 0) === 0).forEach((r) => occ.push([bb(r.pts), N.isOutdoor && N.isOutdoor(r) ? 40 : 150]));
     ((s.objects) || []).forEach((o) => { if (o && o.geom && o.geom.pts && o.geom.pts.length > 1 && !o.ref) occ.push([bb(o.geom.pts), 40]); });
     (p.items || []).filter((it) => (it.level || 0) === 0).forEach((it) => { const c = (N.ITEMS || {})[it.cat] || {}, iw = it.w || c.w || 60, id = it.d || c.d || 60; occ.push([R(it.x - iw / 2, it.y - id / 2, iw, id), 40]); });
+    entryPaths(p).forEach((r) => occ.push([r, 0]));
     const cx = (H.x0 + H.x1) / 2, cy = (H.y0 + H.y1) / 2;
     let best = null;
     for (let y = S.y0 + 100; y + h <= S.y1 - 100; y += 50) for (let x = S.x0 + 100; x + w <= S.x1 - 100; x += 50) {
@@ -149,8 +214,10 @@
     }
     if (o.how === 'site' || (o.how === 'paving' || o.how === 'deck' || o.how === 'gravel') && !opts.restyle) {
       const kind = o.how === 'site' ? o.kind : o.how === 'gravel' ? 'paving' : o.how;
-      const [w, h] = o.size || (o.how === 'site' ? [o.len || 600, 20] : [500, 400]);
-      const at = opts.at || spot(p, w, h);
+      let [w, h] = o.size || (o.how === 'site' ? [o.len || 600, 20] : [500, 400]);
+      const hs = o.how === 'deck' && !opts.at ? houseSpot(p) : null;
+      if (hs) { w = hs.w; h = hs.h; }
+      const at = opts.at || hs || spot(p, w, h);
       const geom = o.how === 'site' ? { t: 'line', pts: [[at.x, at.y + 10], [at.x + w, at.y + 10]] } : { t: 'polygon', pts: [[at.x, at.y], [at.x + w, at.y], [at.x + w, at.y + h], [at.x, at.y + h]] };
       const cfg = o.how === 'pool' || o.how === 'site' ? Object.assign({}, o.cfg) : o.how === 'deck' ? { mat: o.mat } : { mat: o.mat, base: o.how === 'gravel' ? 'gravel' : 'foot' };
       const ob = { id: uid('s'), kind, geom, cfg, by: 'kiemas' };
@@ -338,7 +405,7 @@
     tabs.innerHTML = T.map((x) => `<button type="button" role="tab" class="chip${K.cur === x.id ? ' on' : ''}" aria-selected="${K.cur === x.id}" data-ktab="${x.id}">${esc(t(x.name))} <span class="mu">${x.opts.filter((o) => o.how !== 'none').length}</span></button>`).join('');
     const tab = T.find((x) => x.id === K.cur);
     const nKind = (k) => ((p.site && p.site.objects) || []).filter((o) => o && !o.ref && o.kind === k).length + outdoorZones(p, k).length;
-    note.textContent = K.cur === 'paving' ? t('„Pridėti“ – naujas 5 × 4 m plotas laisvoje kiemo vietoje (paskui galite tempti plane); „Visoms“ – ta pati danga visoms jau nubraižytoms to tipo dangoms.') : t('Pridedama laisvoje kiemo vietoje šalia namo – paskui galite perkelti plane ar 3D (dukart spustelėjus).');
+    note.textContent = K.cur === 'paving' ? t('„Pridėti“ – naujas iki 5 × 4 m plotas: terasa prie namo sienos, kitos dangos laisvoje kiemo vietoje (paskui galite tempti plane). „Visoms“ – ta pati danga visoms jau nubraižytoms to tipo dangoms.') : t('Pridedama laisvoje kiemo vietoje šalia namo – paskui galite perkelti plane ar 3D (dukart spustelėjus).');
     grid.innerHTML = tab.opts.map((o) => {
       if (o.how === 'none') return card(o);
       const re = (o.how === 'paving' || o.how === 'gravel') ? nKind('paving') : o.how === 'deck' ? nKind('deck') : 0;
