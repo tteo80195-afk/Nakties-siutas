@@ -1,15 +1,15 @@
 # ATEITIS – būsena 13:21 UTC
 - **Padaryta (įkelta):**
   - 19 fasadų sistemų, ~100 medžiagų su raštais, stiklas su kambariais, 3 aplinkos (`miestas`, `parkas`, `pramone`).
-  - Futuristinis tipas: 9 formos, 10 šablonų, 24 parametrai. 200 derinių be klaidų (`tests/tipas-ateitis.test.js` 1/1); savi testai: tipas 14/14, aplinka 7/7, fasadai 4/4.
+  - Futuristinis tipas: 9 formos, 10 šablonų, 24 parametrai. 200 derinių be klaidų (`tests/tipas-ateitis.test.js` 1/1); savi testai: tipas 14/14, aplinka 7/7, fasadai 5/5.
   - Visi 10 šablonų be konstrukcijos įspėjimų: nėra neatremtų kolonų, jokia laikanti dalis neviršija 100 % (saugo testas), pamatų plokštės ir poliai yra visur.
-  - Greitis (SwiftShader): apie 100–175 piešimo kvietimų; 1,3–2,4 mln. trikampių kompiuteryje, 0,8–1,8 mln. telefone.
+  - Greitis (SwiftShader): vaizdas iš lauko – 83–130 piešimo kvietimų ir 1,3–2,4 mln. trikampių kompiuteryje; telefone 69–97 kvietimai ir 0,56–0,80 mln. trikampių (tikslas ≤ 0,8 pasiektas visuose 10).
 - **1 ratas (koordinatorius):**
   - Medžiai, žmonės ir suolai nebestovi ant kiemo dangų, terasų, vilkikų ir įvažiavimų; po pastatu – angos baseinams ir rūsiui; skardos raštas iš toli nemarguoja; stiklas iš viršaus atspindi dangų.
   - Miestas: 5 fasadų tipai, plyta, dvišlaičiai stogai, kvartalai su kiemais, bokštai ant podiumų.
   - Rasta ir ištaisyta: šaligatvio trinkelės dengė visą sklypo dangą – „parkas“ niekada nebuvo žalias. Dabar veja matoma, miesto aikštėse – vejos salos su takais (testas).
-- **Peržiūrėta akimis:** visi 10 iš lauko dieną ir vakare, vidus, pjūvis ir konstrukcija; planas 7; iš žmogaus akių aukščio 9; telefonas 7; pasuktas pastatas ir du pastatai viename sklype. Vakaras ir telefonas su nauja veja – tik testais.
-- **Liko:** 12 m konsolių poslinkis įspėja dėl praspaudimo (105 %) ir virpesių; telefone ≤ 0,8 mln. trikampių pasiekia tik „Biosfera“.
+- **Peržiūrėta akimis:** visi 10 iš lauko dieną ir vakare, vidus, pjūvis ir konstrukcija; planas 7; iš žmogaus akių aukščio 9; telefonas 7; pasuktas pastatas ir du pastatai viename sklype. Su nauja veja vakare žiūrėti 2 šablonai, telefone – 2.
+- **Liko:** 12 m konsolių poslinkis įspėja dėl praspaudimo (105 %) ir virpesių (šablonuose tokio nėra).
 - **Nepatikrinta:** FPS tikrame įrenginyje.
 - **Prašymai:**
   - → STATYB, BRANDUOLYS: „Žiedo“ kiemas (`aukstai[].skyles`) įskaitomas į užstatymą (13 271 vietoj ~7 190 m²) ir tūrį (289 305 m³), o vidinis fasadas (~276 m perimetro) į fasado plotą nepatenka. „Vartų“ užstatymas STATYB – 1 475 m² (tik vienas bokštas). Stogo plotą jau perduodu per `stogas.param.plotas`.
