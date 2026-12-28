@@ -4,7 +4,7 @@ Matuota tuo pačiu ėjimo kodu kaip programoje (`_collide`, `_floorAt`), slaptos
 
 Priežastys: laiptai užima visą holo plotį ir už jų lieka užtvertos durys; rūsio laiptai išlenda po kito aukšto laiptais; laiptų gale nėra vietos išlipti; durų vidurys ant dviejų kambarių pertvaros.
 
-## Pataisyta: 53 šablonai, 414 kambariai
+## Pataisyta: 85 šablonai, 551 kambariai
 
 Normų radinių pokytis kiekviename: 0 (jei kitaip – parašyta). „3D“ – tikras atidarymas naršyklėje: nepasiekiami be baldų / su baldais. Kaina – kortelės (su baldais).
 
@@ -37,7 +37,7 @@ Normų radinių pokytis kiekviename: 0 (jei kitaip – parašyta). „3D“ – 
 | `g-2-0-5-5` | 1 | 0 | 0 / 0 | 0→1 a.: tiesūs | 2 | 314906 → 314184 | -722 |
 | `g-2-0-6-1` | 1 | 0 | 0 / 0 | 0→1 a.: tiesūs | 4 | 342882 → 341780 | -1102 |
 | `g-2-0-6-2` | 1 | 0 | 0 / 0 | 0→1 a.: U su pasukamomis pakopomis | 1 | 373782 → 374759 | +977 |
-| `g-2-1-2-1` | 3 | 0 | 0 / 0 | 0→1 a.: U su pasukamomis pakopomis | 1 | 250552 → 252895 | +2343 |
+| `g-2-1-2-1` | 3 | 0 | 0 / 0 | 0→1 a.: U su pasukamomis pakopomis; -1→0 a.: U su pasukamomis pakopomis | 0 | 250552 → 252895 | +2343 |
 | `g-2-1-2-2` | 5 | 0 | 0 / 0 | -1→0 a.: tiesūs; 0→1 a.: tiesūs | 0 | 412843 → 412926 | +83 |
 | `g-2-1-2-3` | 12 | 0 | 0 / 0 | -1→0 a.: tiesūs; 0→1 a.: tiesūs | 0 | 342768 → 342317 | -451 |
 | `g-2-1-3-1` | 12 | 0 | 0 / 0 | 0→1 a.: U su pasukamomis pakopomis | 8 | 321051 → 324277 | +3226 |
@@ -59,14 +59,46 @@ Normų radinių pokytis kiekviename: 0 (jei kitaip – parašyta). „3D“ – 
 | `g-3-0-4-1` | 7 | 0 | 0 / 0 | 1→2 a.: tiesūs | 0 | 320390 → 319042 | -1348 |
 | `g-3-1-4-1` | 5 | 0 | 0 / 0 | 1→2 a.: tiesūs | 0 | 355479 → 355655 | +176 |
 | `g-3-1-4-2` | 11 | 0 | 0 / 0 | 0→1 a.: tiesūs; 1→2 a.: tiesūs; -1→0 a.: tiesūs | 2 | 455013 → 454318 | -695 |
+| `inf-2a-0r-2m-03` | 4 | 0 | 0 / 0 | 0→1 a.: U su pasukamomis pakopomis | 1 | 205376 → 206442 | +1066 |
 | `inf-2a-0r-3m-03` | 5 | 0 | 0 / 0 | 0→1 a.: U su pasukamomis pakopomis | 5 | 205838 → 205754 | -84 |
+| `inf-2a-0r-3m-07` | 2 | 0 | 0 / 0 | 0→1 a.: tiesūs | 2 | 287578 → 285551 | -2027 |
+| `inf-2a-0r-4m-02` | 1 | 0 | 0 / 0 | 0→1 a.: tiesūs | 2 | 243798 → 243120 | -678 |
+| `inf-2a-0r-4m-04` | 1 | 0 | 0 / 0 | 0→1 a.: tiesūs | 2 | 246065 → 244816 | -1249 |
+| `inf-2a-0r-4m-06` | 2 | 0 | 0 / 0 | 0→1 a.: tiesūs | 0 | 295685 → 294251 | -1434 |
+| `inf-2a-0r-4m-09` | 6 | 0 | 0 / 0 | 0→1 a.: tiesūs | 2 | 325425 → 326354 | +929 |
+| `inf-2a-0r-4m-11` | 1 | 0 | 0 / 0 | 0→1 a.: tiesūs | 2 | 238146 → 237427 | -719 |
+| `inf-2a-0r-5m-01` | 4 | 0 | 0 / 0 | 0→1 a.: tiesūs | 0 | 288543 → 287239 | -1304 |
+| `inf-2a-0r-5m-03` | 2 | 0 | 0 / 0 | 0→1 a.: tiesūs | 0 | 454107 → 452741 | -1366 |
+| `inf-2a-1r-2m-01` | 6 | 0 | 0 / 0 | 0→1 a.: U su pasukamomis pakopomis; -1→0 a.: U su pasukamomis pakopomis | 0 | 229720 → 231875 | +2155 |
+| `inf-2a-1r-4m-01` | 9 | 0 | 0 / 0 | 0→1 a.: tiesūs | 0 | 306199 → 304969 | -1230 |
+| `inf-2a-1r-4m-02` | 5 | 0 | 0 / 0 | 0→1 a.: tiesūs | 0 | 524637 → 524840 | +203 |
+| `inf-2a-1r-5m-01` | 6 | 0 | 0 / 0 | 0→1 a.: tiesūs | 0 | 644133 → 644283 | +150 |
+| `inf-2a-2r-4m-01` | 9 | 0 | 0 / 0 | 0→1 a.: tiesūs | 0 | 649797 → 649927 | +130 |
+| `inf-3a-0r-3m-01` | 5 | 0 | 0 / 0 | 1→2 a.: tiesūs | 2 | 366527 → 366123 | -404 |
+| `inf-3a-0r-3m-02` | 5 | 0 | 0 / 0 | 1→2 a.: tiesūs | 0 | 310513 → 310660 | +147 |
+| `inf-3a-0r-3m-03` | 5 | 0 | 0 / 0 | 0→1 a.: U su pasukamomis pakopomis; 1→2 a.: tiesūs | 2 | 343930 → 345637 | +1707 |
+| `inf-3a-0r-3m-04` | 5 | 0 | 0 / 0 | 1→2 a.: tiesūs | 0 | 406091 → 406107 | +16 |
+| `inf-3a-0r-4m-01` | 12 | 0 | 0 / 0 | 0→1 a.: tiesūs; 1→2 a.: tiesūs | 4 | 542951 → 542772 | -179 |
 | `inf-ma-0r-1m-02` | 4 | 0 | 0 / 0 | nekeisti | 1 | 165440 → 164936 | -504 |
 | `inf-ma-0r-1m-04` | 5 | 0 | 0 / 0 | nekeisti | 1 | 194398 → 194269 | -129 |
 | `inf-ma-0r-2m-01` | 3 | 0 | 0 / 0 | 0→1 a.: U su pasukamomis pakopomis | 2 | 201266 → 204535 | +3269 |
+| `inf-ma-0r-2m-02` | 3 | 0 | 0 / 0 | 0→1 a.: U su pasukamomis pakopomis | 2 | 182476 → 185493 | +3017 |
+| `inf-ma-0r-3m-03` | 1 | 0 | 0 / 0 | 0→1 a.: U su pasukamomis pakopomis | 3 | 220098 → 224210 | +4112 |
+| `inf-ma-0r-3m-10` | 1 | 0 | 0 / 0 | 0→1 a.: U su pasukamomis pakopomis | 3 | 205970 → 208518 | +2548 |
+| `inf-ma-0r-3m-11` | 1 | 0 | 0 / 0 | 0→1 a.: U su pasukamomis pakopomis | 3 | 211899 → 214497 | +2598 |
+| `inf-ma-0r-4m-01` | 1 | 0 | 0 / 0 | 0→1 a.: tiesūs | 2 | 225289 → 223956 | -1333 |
+| `inf-ma-0r-4m-03` | 1 | 0 | 0 / 0 | 0→1 a.: tiesūs | 2 | 236187 → 234766 | -1421 |
+| `inf-ma-0r-4m-10` | 2 | 0 | 0 / 0 | 0→1 a.: tiesūs | 3 | 337645 → 337425 | -220 |
+| `inf-ma-0r-4m-11` | 3 | 0 | 0 / 0 | 0→1 a.: tiesūs | 2 | 262143 → 260558 | -1585 |
+| `inf-ma-0r-5m-02` | 1 | 0 | 0 / 0 | 0→1 a.: tiesūs | 4 | 275673 → 275774 | +101 |
+| `inf-ma-0r-5m-03` | 2 | 0 | 0 / 0 | 0→1 a.: U su pasukamomis pakopomis | 3 | 252123 → 253584 | +1461 |
+| `inf-ma-1r-4m-01` | 9 | 0 | 0 / 0 | 0→1 a.: tiesūs | 5 | 294557 → 293890 | -667 |
+| `inf-ma-1r-4m-02` | 9 | 0 | 0 / 0 | -1→0 a.: tiesūs; 0→1 a.: tiesūs | 1 | 313602 → 312071 | -1531 |
+| `inf-ma-1r-5m-01` | 13 | 0 | 0 / 0 | -1→0 a.: tiesūs; 0→1 a.: tiesūs | 4 | 369318 → 367961 | -1357 |
 
 ## `g-` likę: 0
 
 
-## `inf-` likę (IŠORĖ): 32
+## `inf-` likę: 0
 
-`inf-2a-0r-2m-03` 4; `inf-2a-0r-3m-07` 2; `inf-2a-0r-4m-02` 1; `inf-2a-0r-4m-04` 1; `inf-2a-0r-4m-06` 2; `inf-2a-0r-4m-09` 6; `inf-2a-0r-4m-11` 1; `inf-2a-0r-5m-01` 4; `inf-2a-0r-5m-03` 2; `inf-2a-1r-2m-01` 6; `inf-2a-1r-4m-01` 9; `inf-2a-1r-4m-02` 5; `inf-2a-1r-5m-01` 6; `inf-2a-2r-4m-01` 9; `inf-3a-0r-3m-01` 5; `inf-3a-0r-3m-02` 5; `inf-3a-0r-3m-03` 5; `inf-3a-0r-3m-04` 5; `inf-3a-0r-4m-01` 12; `inf-ma-0r-2m-02` 3; `inf-ma-0r-3m-03` 1; `inf-ma-0r-3m-10` 1; `inf-ma-0r-3m-11` 1; `inf-ma-0r-4m-01` 1; `inf-ma-0r-4m-03` 1; `inf-ma-0r-4m-10` 2; `inf-ma-0r-4m-11` 3; `inf-ma-0r-5m-02` 1; `inf-ma-0r-5m-03` 2; `inf-ma-1r-4m-01` 9; `inf-ma-1r-4m-02` 9; `inf-ma-1r-5m-01` 13
+
