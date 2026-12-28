@@ -100,7 +100,8 @@ export function sulyginkTarpulangius(at) {
 // Vidiniai stiklai: pirties priekis į salę ar galeriją, pertvaros tarp vestibiulio ir kavinės
 export function vidiniaiStiklai(at) {
   for (const s of at) { const d = s.angos.find((o) => o.tipas === 'sauna' || (o.tipas === 'stikl' && [s.a.r, s.b?.r].some((q) => ['poilsis', 'baras', 'kavine'].includes(q)))); if (!d || !s.b || s.b.lauke || [s.a.r, s.b.r].some((q) => q === 'garine' || q === 'rusiska' || q === 'hamamas')) continue;
-    for (const [a, b] of [[0.3, d.t - d.w / 2 - 0.08], [d.t + d.w / 2 + 0.08, s.L - 0.3]]) { const L = Math.min(2.4, b - a); if (L > 0.5) s.angos.push({ t: b <= d.t ? b - L / 2 : a + L / 2, w: L, z0: 0.05, h: d.h - 0.05, rusis: 'langas', tipas: 'vidinis' }); } }
+    const tp = s.a.turis !== s.b.turis ? 0.5 : 0.08;   // tarp skirtingo aukščio dalių siena laiko viršutinę sieną – prie durų lieka tarpulangis
+    for (const [a, b] of [[0.3, d.t - d.w / 2 - tp], [d.t + d.w / 2 + tp, s.L - 0.3]]) { const L = Math.min(2.4, b - a); if (L > 0.5) s.angos.push({ t: b <= d.t ? b - L / 2 : a + L / 2, w: L, z0: 0.05, h: d.h - 0.05, rusis: 'langas', tipas: 'vidinis' }); } }
 }
 // Vidinė apdaila: pirtims – mediena ar akmuo, šlapioms – plytelės, išorinėms sienoms iš vidaus – dažai
 export const APDAILA = { sauna: 'p-sienos-drebule', infra: 'p-sienos-kedras', rusiska: 'p-sienos-liepa', garine: 'p-garines-mozaika', hamamas: 'p-hamamo-marmuras', sale: 'p-sales-tinkas', galerija: 'p-sales-tinkas', dusai: 'p-plytele-sviesi', 'wc-slapias': 'p-plytele-sviesi', wc: 'p-plytele-sviesi', technine: 'gelzbetonis-C30' };
@@ -125,11 +126,11 @@ export function sienuElementai(at, K, { hS, z0, ts, tp }) {
       if (!r || r.lauke) continue; const m = APDAILA[r.r] || (isor ? 'p-dazai' : null); if (!m) continue;
       const nuo = isor ? 0 : t / 2, hr = hS(r), ofs = sg * (nuo + APD / 2), dalis = (x0, x1, z1, hh, mz) => { if (x1 - x0 > 0.03 && hh > 0.02) el.push({ id: `${id}-ap${el.length}`, rusis: 'pertvara', aukstas: s.a.aukstas, sluoksnis: 'vidus', pos: [...centrasT(s, (x0 + x1) / 2, ofs), apv(z + z1)], dydis: [apv(x1 - x0), APD, apv(hh)], kampas: apv(s.k, 2), medz: mz, meta: { apdaila: true, a: r.id } }); }, juostos = r.r === 'hamamas' ? [[0, 1.5, m], [1.5, 1.72, 'p-garines-mozaika'], [1.72, 99, 'p-tadelaktas']] : ['sale', 'galerija'].includes(r.r) ? [[0, 2.4, K.salesPlytele], [2.4, 99, m]] : [[0, 99, r.r === 'sauna' ? K.pirtis : m]],
         pl = (x0, x1, z1, hh) => { for (const [a, b, mz] of juostos) { const lo = Math.max(a, z1), hi = Math.min(b, z1 + hh); dalis(x0, x1, lo, hi - lo, mz); } };
-      const tarp = ['sale', 'galerija'].includes(r.r) ? 0 : 0.005; let x = tarp; for (const g of [...s.angos].sort((p, q) => p.t - q.t)) { const l = g.t - g.w / 2, q = g.t + g.w / 2; pl(x, l, 0, hr); pl(l, q, 0, Math.min(g.z0, hr)); pl(l, q, g.z0 + g.h, hr - g.z0 - g.h); x = q;
+      let x = 0; for (const g of [...s.angos].sort((p, q) => p.t - q.t)) { const l = g.t - g.w / 2, q = g.t + g.w / 2; pl(x, l, 0, hr); pl(l, q, 0, Math.min(g.z0, hr)); pl(l, q, g.z0 + g.h, hr - g.z0 - g.h); x = q;
         // angokraščiai iš vidaus: nuo apdailos iki rėmo – patalpos medžiaga, ne fasado plyta
         if (isor && g.rusis !== 'anga' && g.w > 0.4) { const D = t / 2 - 0.06, S_ = 0.012, mz = juostos.at(-1)[2], ang = (x0, x1, zz, hh) => el.push({ id: `${id}-ak${el.length}`, rusis: 'pertvara', aukstas: s.a.aukstas, sluoksnis: 'vidus', pos: [...centrasT(s, (x0 + x1) / 2, (D - APD - 0.004) / 2), apv(z + zz)], dydis: [apv(x1 - x0), apv(D + APD + 0.004), apv(hh)], kampas: apv(s.k, 2), medz: mz, meta: { apdaila: true, angokrastis: true, a: r.id } });
           if (D > 0.04) { ang(l, l + S_, g.z0, g.h); ang(q - S_, q, g.z0, g.h); ang(l + S_, q - S_, g.z0 + g.h - S_, S_); if (g.z0 > 0.02) ang(l + S_, q - S_, g.z0, S_); } }
-      } pl(x, s.L - tarp, 0, hr);
+      } pl(x, s.L, 0, hr);
     }
     let x = a; for (const g of [...s.angos].sort((p, q) => p.t - q.t)) { const l = g.t - g.w / 2, r = g.t + g.w / 2; gab(x, l, 0, h); if (g.z0 > 0.02) gab(l, r, 0, g.z0); gab(l, r, g.z0 + g.h, h - g.z0 - g.h); x = r; }
     gab(x, b, 0, h); if (riba && h > riba + 0.01) gab(a, b, riba, h - riba, true);   // virš žemesnio stogo – viena ištisinė siena-sija

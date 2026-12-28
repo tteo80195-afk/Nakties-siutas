@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import pirtis from './index.js'; import { klaidos } from './bandymai.js'; import { viduje } from '../../vidus/geom.js'; import { skaiciuok } from '../../statybininkas/skaiciuok.js';
+import pirtis from './index.js'; import { atsitiktiniai, klaidos } from './bandymai.js'; import { viduje } from '../../vidus/geom.js'; import { skaiciuok } from '../../statybininkas/skaiciuok.js';
 
 test('šablonai: bent 6, skirtingos formos, be klaidų ir be pataisymų', () => {
   assert.ok(pirtis.sablonai.length >= 6); assert.ok(new Set(pirtis.sablonai.map((s) => s.param.kompozicija)).size >= 6);
@@ -48,13 +48,40 @@ for (const kompozicija of FORMOS) test(`ribos: forma „${kompozicija}“ su num
 });
 
 test('šlaitinių ir arkinių stogų gegnės, kraigas ir statramsčiai yra modelyje (sąmatai) ir laiko', () => {
-  const at = [{ kompozicija: 'juosta' }, { kompozicija: 'juosta', lankytojai: 40, sausos: 2, rusiskos: 2 }, { kompozicija: 'paviljonai', hamamai: 1 }, { kompozicija: 'sale', stogas: 'dvislaitis' }, { kompozicija: 'kiemas', stogas: 'arkinis' }, { kompozicija: 'elka', stogas: 'dvislaitis' }];
+  const at = [{ kompozicija: 'juosta' }, { kompozicija: 'juosta', lankytojai: 40, sausos: 2, rusiskos: 2 }, { kompozicija: 'paviljonai', hamamai: 1 }, { kompozicija: 'sale', stogas: 'dvislaitis' }, { kompozicija: 'kiemas', stogas: 'arkinis' }, { kompozicija: 'elka', stogas: 'dvislaitis' }, { kompozicija: 'sale', stogas: 'sedlinis' }];
   for (const p of at) {
     const m = pirtis.sukurk(p), v = JSON.stringify(p), yra = (re) => m.elementai.filter((e) => re.test(e.id));
     const g = yra(/^(gegnes|arkos)-/); assert.ok(g.length && g.every((e) => e.rusis === 'sija' && e.profilis && e.kartoti.length > 1), `${v}: nėra gegnių`);
-    if (p.stogas !== 'arkinis') assert.ok(yra(/^kraigas-/).length && yra(/^(kraigo-spyriai|statramsciai)-/).length, `${v}: kraigas be atramų`);
+    if (p.stogas === 'sedlinis') assert.ok(yra(/^sedlu-spyriai-/).length, `${v}: švieslangiai be statramsčių`);
+    else if (p.stogas !== 'arkinis') assert.ok(yra(/^kraigas-/).length && yra(/^(kraigo-spyriai|statramsciai)-/).length, `${v}: kraigas be atramų`);
     const ids = new Set([...g, ...yra(/^kraigas-/)].map((e) => e.id));
     const E = skaiciuok(m).konstrukcija.elementai.filter((e) => e.rusis === 'sija' && e.is.some((i) => ids.has(i))); assert.ok(E.length, `${v}: stogo sijos nepatikrintos`);
     for (const e of E) assert.ok(e.isnaudojimas <= 1, `${v}: ${e.pav} ${Math.round(e.isnaudojimas * 100)} %`);
   }
+});
+
+test('plokščio stogo kraštas: kontūras nesikerta, tarp skirtingo aukščio dalių nėra plyšių', () => {
+  const kerta = (a, b, c, d) => { const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; };
+  const viduje = ([x, y], K) => K.reduce((v, [x1, y1], i) => { const [x2, y2] = K[(i + 1) % K.length]; return (y1 > y) !== (y2 > y) && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1 ? !v : v; }, false);
+  const at = [...pirtis.sablonai.map((s) => [s.id, s.param]), ...['sale', 'kiemas', 'elka'].map((k) => [k, { kompozicija: k, stogas: 'plokscias', lankytojai: 90 }])]; let n0 = 0;
+  for (const [v, p] of at) {
+    const m = pirtis.sukurk(p), st = m.elementai.filter((e) => e.meta?.stogas && e.kontura), pl = st.filter((e) => /^stogas-/.test(e.id));
+    for (const e of pl) { const K = e.kontura, n = K.length; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) assert.ok(!kerta(K[i], K[(i + 1) % n], K[j], K[(j + 1) % n]), `${v}: ${e.id} kerta save`); }
+    if (m.elementai.some((e) => e.meta?.stogas && !e.kontura) || new Set(m.zonos.map((z) => z.aukstas)).size > 1) continue;   // šlaitinės dalys kontūro neturi, po antru aukštu stogo nėra
+    // aukštesnės dalies parapetas stovi ant jos sienos ir uždengia tarpą tarp dviejų stogų
+    const par = m.elementai.filter((e) => /^parapetas-/.test(e.id) && e.dydis).map((e) => { const k = ((e.kampas || 0) * Math.PI) / 180; return ([x, y]) => { const u = x - e.pos[0], w = y - e.pos[1]; return Math.abs(u * Math.cos(k) + w * Math.sin(k)) <= e.dydis[0] / 2 + 0.01 && Math.abs(w * Math.cos(k) - u * Math.sin(k)) <= e.dydis[1] / 2 + 0.01; }; });
+    for (const z of m.zonos.filter((q) => q.kontura && q.zona !== 'laukas')) { const X = z.kontura.map((q) => q[0]), Y = z.kontura.map((q) => q[1]);
+      for (let x = Math.min(...X) + 0.05; x < Math.max(...X); x += 0.13) for (let y = Math.min(...Y) + 0.05; y < Math.max(...Y); y += 0.13) if (viduje([x, y], z.kontura)) { n0++; assert.ok(st.some((e) => viduje([x, y], e.kontura)) || par.some((f) => f([x, y])), `${v}: virš ${z.id} (${x.toFixed(2)}; ${y.toFixed(2)}) nėra stogo`); } }
+  }
+  assert.ok(n0 > 2000, `patikrinta tik ${n0} taškų`);
+});
+
+test('tarp skirtingo aukščio dalių prie pirties durų lieka laikantis tarpulangis (≥ 0,5 m)', () => {
+  const m = pirtis.sukurk(atsitiktiniai(15)), ats = skaiciuok(m).radiniai.filter((q) => q.kodas === 'apkrovos-kelias' && q.lygis !== 'info'); assert.deepEqual(ats.map((q) => q.tekstas), []);
+  let n = 0;
+  for (const e of m.elementai.filter((q) => (q.rusis === 'langas' || q.rusis === 'durys') && /^s0-sale-/.test(q.id) && q.dydis)) {
+    const gr = e.id.replace(/-[a-z]*\d+$/, ''), k = ((e.kampas || 0) * Math.PI) / 180, t = (q) => q.pos[0] * Math.cos(k) + q.pos[1] * Math.sin(k);
+    for (const o of m.elementai.filter((q) => q.rusis === 'durys' && q !== e && q.id.replace(/-[a-z]*\d+$/, '') === gr)) { n++; const v = Math.abs(t(e) - t(o)) - (e.dydis[0] + o.dydis[0]) / 2; assert.ok(v >= 0.49, `${e.id} ir ${o.id}: ${v.toFixed(2)} m`); }
+  }
+  assert.ok(n > 0, 'nėra ką tikrinti');
 });
