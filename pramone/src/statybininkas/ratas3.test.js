@@ -5,7 +5,7 @@ await pakrauk();
 const rask = (tipas, id) => { const t = R.tipas(tipas), s = t.sablonai.find((q) => q.id === id); return skaiciuok(t.sukurk({ ...Object.fromEntries(t.parametrai.map((q) => [q.id, q.numatyta])), ...s.param })); };
 test('trukmė: 12 aukštų „Sluoksniai“ trumpesni už 32 aukštų bokštą, kuris tris kartus didesnis', () => {
   const s = rask('ateitis', 'sluoksniai'), b = rask('bokstas', 'miesto-biurai'); assert.ok(s.trukme.men < b.trukme.men, `${s.trukme.men} ir ${b.trukme.men}`);
-  const k = s.trukme.etapai.find((e) => e.id === 'karkasas'); assert.match(JSON.stringify(k.dydziai), /P-EP35/); assert.equal(k.dydziai.at(-1)[1], 'plieno montavimas');
+  const k = s.trukme.etapai.find((e) => e.id === 'karkasas'); assert.match(JSON.stringify(k.dydziai), /P-EP35/); assert.ok(s.trukme.palyginimas.some((e) => /Lõõtsa/.test(e.pav) && Math.abs(e.men - s.trukme.men) < 8)); assert.deepEqual(rask('pirtis', 'ezero-pirtis').trukme.palyginimas, []); assert.equal(k.dydziai.at(-1)[1], 'plieno montavimas');
 });
 test('trukmė: visų tipų visi šablonai turi baigtinę trukmę ir etapus', () => {
   for (const tipas of R.TVARKA) for (const s of R.tipas(tipas).sablonai) { const T = rask(tipas, s.id).trukme; assert.ok(Number.isFinite(T.men) && T.men > 1 && T.men < 90, `${tipas}/${s.id} ${T.men}`); for (const e of T.etapai) assert.ok(Number.isFinite(e.dienos) && e.dienos > 0, `${s.id} ${e.id}`); }
