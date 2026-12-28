@@ -92,3 +92,15 @@ test('laikančios sienos sausose patalpose nudažytos: plikas betonas ar mūras 
     for (const e of m.elementai.filter((q) => q.meta?.laikanti && !q.meta.isorine && /^s\d-/.test(q.id) && q.dydis[0] > 0.5)) for (const r of [e.meta.a, e.meta.b]) if (r && m.zonos.find((z) => z.id === r && z.zona !== 'laukas')) assert.ok(ap.has(`${e.id.replace(/-[a-z]*\d+$/, '')}|${r}`), `${s.id}: ${e.id} iš ${r} pusės be apdailos`);
   }
 });
+
+test('terasos girlianda: tik palei laisvą kraštą, stulpeliai ne ant gultų, kubilų ir ne ant liepto', () => {
+  for (const s of [...pirtis.sablonai, { id: 'namas+kubilai', param: { kompozicija: 'juosta', kubilai: 3, laukoBaseinas: true, tvenkinys: true } }]) {
+    const m = pirtis.sukurk(s.param), g = m.elementai.filter((e) => e.modelis === 'p-girlianda'), ter = m.zonos.find((z) => z.id === 'terasa'); assert.equal(g.length > 0, !!ter, s.id); if (!ter) continue;
+    const vid = m.zonos.filter((z) => z.zona !== 'laukas' && z.kontura), dal = m.elementai.filter((e) => e.dydis && (e.modelis === 'p-kubilas' || e.modelis === 'v-gultas' || e.modelis === 'p-lieptas')).flatMap((e) => (e.kartoti || [[0, 0, 0, 0]]).map((q) => ({ id: e.id, x: e.pos[0] + q[0], y: e.pos[1] + q[1], k: (((e.kampas || 0) + (q[3] || 0)) * Math.PI) / 180, w: e.dydis[0], d: e.dydis[1] })));
+    for (const e of g) for (const q of e.kartoti) for (const gal of [-1, 1]) {
+      const k = (e.kampas * Math.PI) / 180, P = [e.pos[0] + q[0] + (gal * e.dydis[0] * Math.cos(k)) / 2, e.pos[1] + q[1] + (gal * e.dydis[0] * Math.sin(k)) / 2];
+      for (const r of dal) { const x = P[0] - r.x, y = P[1] - r.y, u = Math.abs(x * Math.cos(r.k) + y * Math.sin(r.k)), v = Math.abs(y * Math.cos(r.k) - x * Math.sin(r.k)); assert.ok(u > r.w / 2 || v > r.d / 2, `${s.id}: stulpelis ${P.map((z) => z.toFixed(2))} ant ${r.id}`); }
+      assert.ok(!vid.some((z) => viduje(P, z.kontura)), `${s.id}: stulpelis ${P.map((z) => z.toFixed(2))} pastate`);
+    }
+  }
+});

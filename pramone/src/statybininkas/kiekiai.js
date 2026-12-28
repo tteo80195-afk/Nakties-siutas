@@ -1,7 +1,7 @@
 // Kiekiai iš modelio elementų, zonų, fasadų, stogo ir inžinerijos. Kiekviena eilutė žino savo kilmę (saltinis, formule, is).
 import { irangosVieta, irangosPastabos } from './iranga.js';
 import { sienosUzFasado } from './fasadas.js';
-import { matuok, medziaga, raktas } from './matas.js'; import { vaidmuo, stogoPlotas, isorine, durys } from './vaidmuo.js';
+import { matuok, medziaga, raktas, surenkama } from './matas.js'; import { vaidmuo, stogoPlotas, isorine, durys } from './vaidmuo.js';
 import { KATEGORIJOS } from './paskirtys.js';
 import { kainynas } from '../kainos/kainynas.js';
 
@@ -52,7 +52,7 @@ export function kiekiai(m, ap, inz) {
         }
         if (mt === 'mediena') { D('MED-KLI', 'Klijuotos medienos ir CLT konstrukcijos', q.V * (1 - (e.meta?.tuscias || 0)), 'm3', 'elementai', e.meta?.tuscias ? 'tik laikantis medžio sluoksnis: matmenys × (1 − tuščia dalis)' : 'tūris iš elemento matmenų', [e.id]); break; }
         if (mt === 'muras') { D('MUR-LAI', 'Laikantis mūras', q.A, 'm2', 'elementai', 'sienos ilgis × aukštis', [e.id]); break; }
-        if (e.rusis === 'perdanga' && /kiaurym|surenk|hollow|tt-|\btt\b/.test(md + ' ' + mr)) { D('SUR-PER', 'Surenkamos kiaurymėtos perdangos plokštės', q.A, 'm2', 'elementai', 'plokštės plotas', [e.id]); break; }
+        if (surenkama(e)) { D('SUR-PER', 'Surenkamos kiaurymėtos perdangos plokštės', q.A, 'm2', 'elementai', 'plokštės plotas', [e.id]); break; }
         if (mt === 'aliuminis') { D('FAS-LAM', kainynas['FAS-LAM'].pav, q.A, 'm2', 'elementai', 'metalinių ekranų plotas', [e.id]); break; }
         if (mt === 'stiklas') { D('FAS-STI', 'Stiklo ir aliuminio fasado sistema', q.A, 'm2', 'elementai', 'stiklinių sienų plotas', [e.id]); break; }
         // gelžbetonis (arba nenurodyta medžiaga)

@@ -86,3 +86,8 @@ test('svetainė su virtuve niekada nebūna tuščia: virtuvė, stalas, šviestuv
     }
   }
 });
+test('aukštas namas su parduotuvėmis ir stiprus gruntas: perkeliamosios sijos, sienos ir poliai neperkrauti', async () => {
+  const { skaiciuok } = await import('../../statybininkas/skaiciuok.js'), { default: D } = await import('./index.js');
+  for (const [id, x] of [['taskinis-16', { pirmas: 'komercija' }], ['taskinis-16', { gruntas: 'stiprus' }], ['nuomos-koridorinis', { aukstai: 16 }], ['kvartalas-kiemas', { aukstai: 16 }]]) { const K = skaiciuok(D.sukurk({ ...D.sablonai.find((q) => q.id === id).param, ...x })).konstrukcija;
+    for (const e of K.elementai) assert.ok(!(e.isnaudojimas > 1), `${id}: ${e.pav} ${Math.round(e.isnaudojimas * 100)} %`); assert.ok(!K.ispejimai.some((q) => q.kodas === 'apkrovos-kelias'), id); }
+});

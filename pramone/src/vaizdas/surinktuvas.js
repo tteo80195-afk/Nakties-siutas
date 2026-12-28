@@ -84,6 +84,13 @@ export function ismesk(g) {
   for (const x of g.userData.geom || []) x.dispose();
   g.removeFromParent();
 }
+/** Iš visų kopijų palieka tik tas, kurios yra aukščių juostoje [z0, z1]; be juostos – grąžina visas. */
+export function rodykJuosta(o, z0, z1) {
+  const u = o.userData, r = z0 == null ? null : `${z0}|${z1}`; if (!o.isInstancedMesh || !u.elementai || (u.juosta ?? null) === r) return; u.juosta = r;
+  u.visos ||= { m: o.instanceMatrix.array.slice(), e: u.elementai }; const { m, e } = u.visos, ar = o.instanceMatrix.array;
+  if (!r) { ar.set(m); u.elementai = e; o.count = e.length; } else { u.elementai = []; for (let i = 0; i < e.length; i++) { const y = m[i * 16 + 13]; if (y < z0 || y > z1) continue; ar.set(m.subarray(i * 16, i * 16 + 16), u.elementai.length * 16); u.elementai.push(e[i]); } o.count = u.elementai.length; }
+  o.instanceMatrix.needsUpdate = true;
+}
 export function elementasPagalPataikyma(h) {
   const u = h.object.userData;
   if (h.instanceId != null && u.elementai) return u.elementai[h.instanceId];
