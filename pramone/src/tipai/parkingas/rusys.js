@@ -10,7 +10,7 @@ import { centras } from '../../branduolys/geom.js';
 import { tiesiosIlgis, RIBOS } from '../../bendra/rampos.js';
 import { MASINOS, AUTO_SPALVOS, AUTO_RUSYS, maisa } from '../../bendra/masinos.js';
 import { R, kertasi, telpa, pasiekiama, suSkylemis } from './isdestymas.js';
-import { evakuacija } from './tikrink.js';
+import { evakuacija, kelioRiba, neigaliujuReikia, salt, NORMOS } from './tikrink.js';
 
 const SIENA = 0.3, TARPAS = 0.15, ZIOTYS = 5.5;
 const dez = (k) => { const x = k.map((p) => p[0]), y = k.map((p) => p[1]); return R(Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)); };
@@ -32,7 +32,7 @@ function isdestyk({ kont, kliut, draud, a, w, L, B, d, kryptis, posl, vidOnly })
 }
 
 export function rusioParkingas(kontura, param = {}) {
-  const p = { lygiai: 1, z: 0, aukstis: 3.2, perdanga: 0.3, vietosPlotis: 2.5, vietosIlgis: 5.2, pravaziavimas: 6, nuolydis: 15, rampa: 'auto', kolonos: [], branduoliai: [], skyles: [], durys: null, sklypas: null, uzimtumas: 55, ev: 20, neigaliuju: 4, sienos: true, perdangos: true, pamatas: true, id: (nr) => `a${nr}`, ...param };
+  const p = { lygiai: 1, z: 0, aukstis: 3.2, perdanga: 0.3, vietosPlotis: 2.5, vietosIlgis: 5.2, pravaziavimas: 6, nuolydis: 15, rampa: 'auto', kolonos: [], branduoliai: [], skyles: [], durys: null, sklypas: null, uzimtumas: 55, ev: 20, neigaliuju: 3, sienos: true, perdangos: true, pamatas: true, id: (nr) => `a${nr}`, ...param };
   const radiniai = [], tuscia = (t) => ({ aukstai: [], elementai: [], zonos: [], vietos: [], vietu: 0, rampa: null, anga: null, isvaziavimas: null, kontura, radiniai: [...radiniai, { lygis: 'ispejimas', kodas: 'R-NETELPA', tekstas: t, vieta: null }] });
   const lyg = Math.max(0, Math.min(6, Math.round(+p.lygiai || 0))), h = Math.min(4.5, Math.max(2.7, +p.aukstis || 3.2)), plociaiV = +param.vietosPlotis ? [Math.min(3, Math.max(2.3, +param.vietosPlotis))] : [2.5, 2.4], L = Math.max(5, +p.vietosIlgis || 5.2), a = Math.max(5.5, +p.pravaziavimas || 6);
   if (!lyg) return { ...tuscia(''), radiniai: [] };
@@ -85,7 +85,7 @@ export function rusioParkingas(kontura, param = {}) {
   /* ── Vietų rūšys ── */
   const isej = p.durys ? p.durys.map(i_) : br.flatMap((r) => [[r.x0 - 0.7, (r.y0 + r.y1) / 2], [r.x1 + 0.7, (r.y0 + r.y1) / 2], [(r.x0 + r.x1) / 2, r.y0 - 0.7], [(r.x0 + r.x1) / 2, r.y1 + 0.7]]);
   const vt = ger.v.map((q) => ({ x: (q.r.x0 + q.r.x1) / 2, y: (q.r.y0 + q.r.y1) / 2, w, L, k: q.k, tipas: 'iprasta' })), ats = (v) => Math.min(...(isej.length ? isej : [ger.ap]).map((e) => Math.hypot(e[0] - v.x, e[1] - v.y)));
-  const N = vt.length, rn = Math.max(1, Math.ceil(N * Math.max(p.neigaliuju, 4) / 100)); let vn = vt.slice(), yraN = 0;
+  const N = vt.length, rn = Math.ceil(Math.max(neigaliujuReikia(N * lyg), N * lyg * p.neigaliuju / 100) / lyg); let vn = vt.slice(), yraN = 0;
   for (const v of vt.slice().sort((q, z) => ats(q) - ats(z))) { if (yraN >= rn) break; if (!vn.includes(v) || v.tipas !== 'iprasta') continue; // dvi gretimos vietos → viena 3,9 m pločio
     const g = vn.find((q) => q !== v && q.tipas === 'iprasta' && q.k[0] === v.k[0] && q.k[1] === v.k[1] && Math.abs((v.k[1] ? q.y - v.y : q.x - v.x)) < 1e-3 && Math.abs(Math.abs(v.k[1] ? q.x - v.x : q.y - v.y) - w) < 1e-3); if (!g) continue;
     const pw = Math.min(3.9, 2 * w); vn = vn.filter((q) => q !== g && q !== v); vn.push({ ...v, x: (v.x + g.x) / 2, y: (v.y + g.y) / 2, w: pw, tipas: 'neigaliuju' }); yraN++; }
@@ -101,6 +101,7 @@ export function rusioParkingas(kontura, param = {}) {
   // rampos juostos dangtis už pastato ribų
   if (V.isore) { const g = SIENA + V.W + 0.3, juo = { x0: R(V.D.x0, V.D.y0, V.D.x0 + g, V.D.y1), x1: R(V.D.x1 - g, V.D.y0, V.D.x1, V.D.y1), y0: R(V.D.x0, V.D.y0, V.D.x1, V.D.y0 + g), y1: R(V.D.x0, V.D.y1 - g, V.D.x1, V.D.y1) }[V.s], dal = V.ver ? [R(juo.x0, juo.y0, juo.x1, rk.y0 - 0.1), R(juo.x0, rk.y1 + 0.1, juo.x1, juo.y1)] : [R(juo.x0, juo.y0, rk.x0 - 0.1, juo.y1), R(rk.x1 + 0.1, juo.y0, juo.x1, juo.y1)];
     for (const q of dal) if (q.x1 - q.x0 > 0.3 && q.y1 - q.y0 > 0.3) S.deti('perdanga', 'konstrukcija', { aukstas: p.id(-1), kontura: staciakampis(...kr4(q)), storis: p.perdanga, pos: [0, 0, virs - p.perdanga - 0.02], medz: 'gelzbetonis-C35', meta: { dalis: 'rampos juostos dangtis' } }); }
+  if (V.isore) S.deze('iranga', 'iranga', [c2[0], c2[1], virs], V.ver ? [V.W + 0.8, Lr + 1, 2.8] : [Lr + 1, V.W + 0.8, 2.8], { aukstas: p.id(-1), medz: 'plienas-cinkuotas', modelis: 'rampos-stogelis', prie: 'rusio-rampa-1', meta: { pav: 'Įvažiavimo rampos stogelis' } });
   for (const A of aukstai) {
     const nr = A.nr, z = A.z, id = A.id; if (p.perdangos && nr > -lyg) S.deti('perdanga', 'konstrukcija', { aukstas: id, kontura: zk, skyles: A.skyles, storis: p.perdanga, pos: [0, 0, z - p.perdanga], medz: 'gelzbetonis-parkingas', meta: { dalis: 'perdanga' } });
     // rampa iš šio lygio aukštyn (−1 lygio – į paviršių)
@@ -114,7 +115,7 @@ export function rusioParkingas(kontura, param = {}) {
     const kS = suSkylemis(zk, [ang, ...br.filter((r) => telpa(r, zk)).map((r) => staciakampis(...kr4(r)))]).map((t) => t.map((q) => apv(q))); zonos.push({ id: `${id}-parkingas`, aukstas: id, paskirtis: 'parkingas', pav: `Stovėjimo aikštelė, ${vn.length} viet.`, kontura: kS, atvira: true, z: apv(z - 0.02) });
     const kt = kS.reduce((q, b) => (Math.hypot(b[0] - zc[0], b[1] - zc[1]) > Math.hypot(q[0] - zc[0], q[1] - zc[1]) ? b : q)), km = [zc[0] + (kt[0] - zc[0]) * 0.72, zc[1] + (kt[1] - zc[1]) * 0.72];
     vn.forEach((v, j) => { const n = j + (nr + 9) * 977, kam = v.k[1] ? (v.k[1] > 0 ? 0 : 180) : v.k[0] > 0 ? 270 : 90, g = [v.x - v.k[0] * (L / 2 - 0.2), v.y - v.k[1] * (L / 2 - 0.2)];
-      K.d('vieta', 'iranga', [v.x, v.y, z + 0.004], [v.w, L, 0.008], { aukstas: id, kampas: kam, medz: medzV[v.tipas], modelis: 'stovejimo-vieta', meta: { tipas: v.tipas } });
+      K.d('vieta', 'iranga', [v.x, v.y, z + 0.004], [v.w, L, 0.008], { aukstas: id, kampas: kam, medz: medzV[v.tipas], modelis: 'stovejimo-vieta', meta: { tipas: v.tipas, ev: v.tipas === 'ev' } });
       if (v.tipas === 'ev') K.d('iranga', 'iranga', [g[0] + v.k[1] * (w / 2 - 0.2), g[1] + v.k[0] * (w / 2 - 0.2), z], [0.28, 0.24, 1.35], { aukstas: id, kampas: kam, medz: 'irenginys-baltas', modelis: 'ikroviklis', meta: { pav: 'Įkrovimo stotelė 11–22 kW' } });
       if (v.tipas === 'neigaliuju') K.d('zenklas', 'iranga', [g[0], g[1], z], [0.5, 0.08, 1.9], { aukstas: id, kampas: kam, medz: 'zenklas-melynas', modelis: 'zenklas-neigaliuju', meta: { pav: 'Vieta žmonėms su negalia' } });
       if (Math.hypot(v.x - km[0], v.y - km[1]) > 5 && maisa(n, 5) * 100 < p.uzimtumas) { const rs = AUTO_RUSYS[Math.floor(maisa(n, 7) * AUTO_RUSYS.length)], m = MASINOS[rs].d; K.d('automobilis', 'iranga', [v.x, v.y, z + 0.005], m, { aukstas: id, kampas: (kam + (maisa(n, 11) < 0.2 ? 270 : 90)) % 360, medz: AUTO_SPALVOS[Math.floor(maisa(n, 17) * AUTO_SPALVOS.length)], modelis: rs }); } });
@@ -129,10 +130,11 @@ export function rusioParkingas(kontura, param = {}) {
   K.baik();
 
   /* ── Patikra vietinėje sistemoje ── */
-  if (isej.length) { const M = { aukstai, elementai: S.elementai, branduoliai: [], isvestis: { rampos, isejimai: aukstai.flatMap((A) => isej.map((t) => ({ aukstas: A.id, t }))) } }, ev = evakuacija(M), mx = Math.max(...ev.map((e) => e.max)), rb = lyg * h <= 3.5 ? 50 : 40; radiniai.push({ lygis: mx > rb ? 'ispejimas' : 'info', kodas: 'R-EVAKUACIJA', tekstas: `Požemyje toliausias kelias iki laiptinės ${String(mx).replace('.', ',')} m, riba ${rb} m (tikslinama pagal nuo 2027 m. galiosiantį STR 2.02.12:2026).${mx > rb ? ' Reikia dar vienos laiptinės.' : ''}`, vieta: null }); if (ev.some((e) => e.be)) radiniai.push({ lygis: 'ispejimas', kodas: 'R-UZDARYTA', tekstas: 'Iš dalies vietų pėsčiomis nepasiekiama laiptinė.', vieta: null }); }
+  if (isej.length) { const M = { aukstai, elementai: S.elementai, branduoliai: [], isvestis: { rampos, isejimai: aukstai.flatMap((A) => isej.map((t) => ({ aukstas: A.id, t }))) } }, ev = evakuacija(M), mx = Math.max(...ev.map((e) => e.max)), rb = kelioRiba(aukstai[0].z - p.z, false); radiniai.push({ lygis: mx > rb ? 'ispejimas' : 'info', kodas: 'R-EVAKUACIJA', tekstas: `Požemyje toliausias kelias iki laiptinės ${String(mx).replace('.', ',')} m, riba ${rb} m (${salt('parkingas_kelio_ilgis')}).${mx > rb ? ' Reikia dar vienos laiptinės.' : ''}`, vieta: null }); if (ev.some((e) => e.be)) radiniai.push({ lygis: 'ispejimas', kodas: 'R-UZDARYTA', tekstas: 'Iš dalies vietų pėsčiomis nepasiekiama laiptinė.', vieta: null }); }
   else radiniai.push({ lygis: 'ispejimas', kodas: 'R-LAIPTINES', tekstas: 'Rūsiui nenurodytos laiptinės – evakuacija netikrinta.', vieta: null });
   if (!kol.length && Math.min(V.D.x1 - V.D.x0, V.D.y1 - V.D.y0) > 14) radiniai.push({ lygis: 'ispejimas', kodas: 'R-KOLONOS', tekstas: 'Rūsiui nenurodytos kolonos – perdangos tarpatramis netikrintas.', vieta: null });
-  const viso = vn.length * lyg; if (V.W < 5 && viso > 100) radiniai.push({ lygis: 'ispejimas', kodas: 'R-RAMPA', tekstas: `Telpa tik vienos juostos rampa, o vietų ${viso} – reikia dviejų juostų (tikslinama).`, vieta: null });
+  if (lyg * h > NORMOS.gylis) radiniai.push({ lygis: 'ispejimas', kodas: 'R-GYLIS', tekstas: `Rūsio grindys ${String(apv(lyg * h, 1)).replace('.', ',')} m gylyje, riba ${NORMOS.gylis} m (${salt('parkingas_pozeminis_gylis')}).`, vieta: null });
+  const viso = vn.length * lyg; if (V.W < 5 && viso > 100) radiniai.push({ lygis: 'ispejimas', kodas: 'R-RAMPA', tekstas: `Telpa tik vienos juostos rampa, o vietų ${viso} – reikia dvipusės rampos (${salt('parkingas_rampu_skaicius')}).`, vieta: null });
   radiniai.push({ lygis: 'info', kodas: 'R-RAMPA', tekstas: `Rūsio rampa ${p.nuolydis} %, ${String(V.W).replace('.', ',')} m pločio, ${V.isore ? 'už pastato kontūro' : 'pastato viduje – 1 aukšto grindyse reikia angos'}.`, vieta: null });
 
   /* ── Atgal į pastato koordinates ── */
