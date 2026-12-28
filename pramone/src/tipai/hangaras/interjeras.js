@@ -20,7 +20,7 @@ export function interjeras(C) {
       const t = []; C.dokai.forEach((d, i) => { for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) if (maisa(i * 7 + a * 3 + b, 5) < 0.55) t.push([V.x0 + 4.2 + a * 1.5, d.y - 0.55 + b * 1.1, g + 0.01]); });
       kart('iranga', 'palete-krovinys', t, [1.2, 0.8, 1.5], { medz: 'kartonas' }); for (const q of t) klz(q[0] - 0.6, q[1] - 0.4, q[0] + 0.6, q[1] + 0.4);
       const ln = C.dokai.flatMap((d) => [-1.35, 1.35].map((q) => [V.x0 + 4.4, d.y + q, g + 0.006])); kart('zenklas', undefined, ln, [6, 0.1, 0.004], { medz: 'dazai-geltoni', sl: 'vidus' });
-      kart('automobilis', 'krautuvas', C.dokai.filter((_, i) => i % 5 === 2).map((d, i) => [V.x0 + Math.min(9.6, zd - 1.6), d.y + 1.2, g, i % 2 ? 180 : 90]), MASINOS.krautuvas.d, { medz: 'dazai-geltoni' });
+      kart('automobilis', 'krautuvas', C.dokai.filter((_, i) => i % 5 === 2).map((d, i) => { const tk = C.stelazai?.takas ?? 1e3, y0 = d.y + 1.2, y = Math.abs(y0 - tk) < 3 ? (y0 < tk && tk - 3.4 > V.y0 + 2 ? tk - 3.4 : tk + 3.4 < V.y1 - 2 ? tk + 3.4 : tk - 3.4) : y0; return [V.x0 + Math.min(9.6, zd - 1.6), y, g, i % 2 ? 180 : 90]; }), MASINOS.krautuvas.d, { medz: 'dazai-geltoni' });
     } else kart('automobilis', 'krautuvas', [[0, V.y1 - 4, g, 90]], MASINOS.krautuvas.d, { medz: 'dazai-geltoni' });
   } else if (p.paskirtis === 'gamykla') gamykla(C, klz, zona, kx);
   else if (p.paskirtis === 'angaras') angaras(C, klz, zona, kx);
