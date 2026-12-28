@@ -74,25 +74,33 @@
  {
   "kodas": "PIRTIS-KAITINIMO-T",
   "tema": "pirtys/temperatūra",
-  "reiksme": null,
+  "reiksme": {
+   "sausa": "80–100",
+   "garine": "50–80"
+  },
   "vienetas": "°C",
-  "taikymas": "HN 39 (ištrauktame tekste) saunos ar garinės temperatūros nenustato",
-  "saltinis": "HN 39:2016 „Pirčių visuomenės sveikatos saugos reikalavimai“, suvestinė nuo 2025-03-11",
-  "url": "https://e-seimas.lrs.lt/rs/actualedition/TAIS.260223/RnMUxHVJWV/format/ISO_PDF/",
-  "punktas": "-",
-  "data": "2025-03-11",
+  "taikymas": "įprastinės reikšmės (mokymų medžiaga, sausoje drėgmė iki 30 %); ar tai galiojančios HN 39 punktas, nepatvirtinta – akto tekstas neatsivėrė",
+  "saltinis": "kursai24.lt mokymų medžiaga (antrinis šaltinis)",
+  "url": "https://kursai24.lt/temos/pirties-patalpos/",
+  "punktas": "",
+  "data": "2026-12-28",
   "patikrinta": "ne"
  },
  {
   "kodas": "PIRTIS-PERSIR-PLOTAS",
   "tema": "pirtys/plotas",
-  "reiksme": null,
-  "vienetas": "m2/žm.",
-  "taikymas": "HN 39 ploto vienam žmogui nenustato (tik sėdėjimo vietos ir spintelės)",
-  "saltinis": "HN 39:2016 „Pirčių visuomenės sveikatos saugos reikalavimai“, suvestinė nuo 2025-03-11",
-  "url": "https://e-seimas.lrs.lt/rs/actualedition/TAIS.260223/RnMUxHVJWV/format/ISO_PDF/",
-  "punktas": "16",
-  "data": "2025-03-11",
+  "reiksme": {
+   "persirengimas-poilsis": 1.5,
+   "prausykla": 2.0,
+   "dusine": 1.0,
+   "kaitinimasis": 1.0
+  },
+  "vienetas": "m2/žm. (mažiausiai)",
+  "taikymas": "senesnė rekomendacija, galiojančioje HN 39:2016 ploto reikalavimo neradau – naudoti tik kaip orientyrą",
+  "saltinis": "sos03.lt straipsnis „Pirtys turi būti saugios sveikatai“ (antrinis, sena redakcija)",
+  "url": "http://www.sos03.lt/Pirtys_turi_buti_saugios_sveikatai",
+  "punktas": "",
+  "data": "2026-12-28",
   "patikrinta": "ne"
  },
  {
