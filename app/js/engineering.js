@@ -1242,6 +1242,29 @@
     list.forEach((c) => (c.len = cLen(C.p, c, byId, panel)));
     return list;
   }
+  /** Kabelio trasa plane tarp dviejų taškų: stačiu kampu, visa po stogu (L ar U formos name – ne per kiemą); į lauko tašką išeinama tik per jo sieną. */
+  const cabC = { p: null, r: null, rev: -1, m: null, L: null };
+  function cabPath(p, a, b) {
+    if (cabC.p !== p || cabC.r !== p.rooms || cabC.rev !== (p._rev || 0)) Object.assign(cabC, { p, r: p.rooms, rev: p._rev || 0, m: new Map(), L: new Map() });
+    const A = [a.x, a.y], B = [b.x, b.y], key = [a.level, b.level, a.x, a.y, b.x, b.y].join('|'), had = cabC.m.get(key); if (had) return had;
+    const base = [A, [b.x, a.y], B];
+    const at = (li) => { let v = cabC.L.get(li); if (!v) { const R = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3).map((r) => r.pts), E = R.flatMap((q) => q.map((u, i) => [u, q[(i + 1) % q.length]])); v = { R, E, xs: [...new Set(R.flat().flatMap((q) => [q[0] - 20, q[0] + 20]))], ys: [...new Set(R.flat().flatMap((q) => [q[1] - 20, q[1] + 20]))] }; cabC.L.set(li, v); } return v; };
+    const solve = (li) => {
+      const V = at(li); if (!V.R.length) return null;
+      const inn = (q) => V.R.some((r) => G.inPoly(q, r)) || V.E.some((e) => G.proj(e[0], e[1], q).d < 3);
+      const seg = (u, v) => { const n = Math.max(1, Math.ceil(G.dist(u, v) / 12)); for (let i = 0; i <= n; i++) if (!inn(lerp(u, v, i / n))) return false; return true; };
+      const enter = (q) => { if (inn(q)) return q; let h = null; V.E.forEach((e) => { const pr = G.proj(e[0], e[1], q); if (h && pr.d >= h.d) return; const w = lerp(e[0], e[1], N.clamp(pr.t, 0, 1)), k = 20 / (G.dist(w, q) || 1); h = { d: pr.d, q: [w[0] + (w[0] - q[0]) * k, w[1] + (w[1] - q[1]) * k] }; }); return h && inn(h.q) ? h.q : null; };
+      const a1 = enter(A), b1 = enter(B); if (!a1 || !b1) return null;
+      let best = null;
+      const ok = (P) => { const L = polyLen(P); if ((!best || L < best.L - 0.5) && P.every((v, i) => !i || seg(P[i - 1], v))) best = { L, P }; };
+      ok([a1, [b1[0], a1[1]], b1]); ok([a1, [a1[0], b1[1]], b1]);
+      if (!best) { V.xs.forEach((x) => ok([a1, [x, a1[1]], [x, b1[1]], b1])); V.ys.forEach((y) => ok([a1, [a1[0], y], [b1[0], y], b1])); }
+      return best && (a1 === A ? [] : [A]).concat(best.P, b1 === B ? [] : [B]).filter((q, i, Q) => !i || i === Q.length - 1 || G.dist(q, Q[i - 1]) > 0.01);
+    };
+    const out = solve(b.level) || (a.level !== b.level && solve(a.level)) || base;
+    cabC.m.set(key, out); return out;
+  }
+  const cabMore = (p, a, b) => Math.max(0, polyLen(cabPath(p, a, b)) - Math.abs(a.x - b.x) - Math.abs(a.y - b.y)); // apėjimas aplink kiemą
   /** Kabelio ilgis: artimiausio kaimyno grandinė nuo skydo, kabeliai lubose, +15 % atsargai. */
   function cLen(p, c, byId, panel) {
     const lz = (li) => (N.getLevel(p, li) ? N.levelZ(p, li) : 0);
@@ -1251,7 +1274,7 @@
     const ch = cableChain(c, byId, panel, seg);
     if (!ch) return 0;
     let total = 150;
-    for (let i = 1; i < ch.length; i++) total += seg(ch[i - 1], ch[i]);
+    for (let i = 1; i < ch.length; i++) total += seg(ch[i - 1], ch[i]) + cabMore(p, ch[i - 1], ch[i]);
     return Math.round((total * 1.15) / 100);
   }
   /** Grandinės trasa planui ir schemoms: [{a, b, pts, len}] – ta pati taškų eilė ir tas pats kelias (lubomis, stačiu kampu) kaip kabelio ilgiui (cLen) ir 3D. */
@@ -1261,7 +1284,7 @@
     const zAbs = (q) => lz(q.level) + (CEILT.has(q.t) ? lvl(p, q.level).height : q.z != null ? q.z : q.t === 'light-out' || q.t === 'lwall' ? 200 : 30);
     const seg = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(zAbs(a) - ceilAbs(a.level)) + Math.abs(zAbs(b) - ceilAbs(b.level)) + Math.abs(ceilAbs(a.level) - ceilAbs(b.level));
     const ch = cableChain(c, byId, panel, seg) || [], out = [];
-    for (let i = 1; i < ch.length; i++) out.push({ a: ch[i - 1], b: ch[i], pts: [[ch[i - 1].x, ch[i - 1].y], [ch[i].x, ch[i - 1].y], [ch[i].x, ch[i].y]], len: seg(ch[i - 1], ch[i]) });
+    for (let i = 1; i < ch.length; i++) out.push({ a: ch[i - 1], b: ch[i], pts: cabPath(p, ch[i - 1], ch[i]), len: seg(ch[i - 1], ch[i]) + cabMore(p, ch[i - 1], ch[i]) });
     return out;
   };
   /** Kabelio taškų eilė: nuo skydo kaskart prie artimiausio dar nepajungto taško (ta pati eilė – ilgiui ir 3D trasai). */
@@ -2055,9 +2078,10 @@
       const lo = Math.min(unit.li, ...lv), hi = Math.max(unit.li, ...lv);
       const span = C.levels.filter((li) => li >= lo && li <= hi);
       const inside = (li, q) => insideStrict(C, li, q);
+      const bedPen = (q) => (span.some((li) => inBlocker(C, li, q, 10)) ? 700 : 0); // šachta (≈ 40 cm) lovos ar spintos vietoje – tik jei kitur nėra
       let best = null;
       // per pastogę šachta turi išeiti virš sąvarų lubų (ten eina ortakiai), todėl kampai po šlaitu – tik jei kitų nėra
-      cand.forEach((q) => { if (!span.every((li) => inside(li, q)) || !farPipe(q, 45) || !farLine(q, 35)) return; const d = G.dist(q, unit.pt) + spotPen(C, span, q, 21) + (span.includes(AL) && atticVoid(p, AI, q) < ATT_NEED + 10 ? 5000 : 0); if (!best || d < best.d) best = { q, d }; });
+      cand.forEach((q) => { if (!span.every((li) => inside(li, q)) || !farPipe(q, 45) || !farLine(q, 35)) return; const d = G.dist(q, unit.pt) + spotPen(C, span, q, 21) + bedPen(q) + (span.includes(AL) && atticVoid(p, AI, q) < ATT_NEED + 10 ? 5000 : 0); if (!best || d < best.d) best = { q, d }; });
       if (span.includes(AL) && (!best || best.d >= 5000)) {
         // pastogėje nėra tinkamo kampo – šachta prie vidinės sienos ten, kur virš lubų yra tarpas
         L[AL].rooms.forEach((R) => R.edges.filter((e) => !e.ext).forEach((e) => { for (let s2 = 25; s2 <= e.len - 25; s2 += 20) { const q = ePt(e, s2, 15); if (!span.every((li) => inside(li, q)) || !farPipe(q, 45) || !farLine(q, 35) || atticVoid(p, AI, q) < ATT_NEED + 10) continue; const d = G.dist(q, unit.pt) + 1000; if (!best || d < best.d) best = { q, d }; } }));
@@ -2067,7 +2091,7 @@
       if (!best || best.d >= 3000 || busy()) [[35, 45], [18, 30], [0, 0]].some(([fl, fp], k) => {
         lv.concat([unit.li]).forEach((li) => L[li].rooms.filter((R) => R.type !== 'garage').forEach((R) => { const sv = ['storage', 'wardrobe', 'tech', 'wc', 'bath', 'laundry', 'corridor', 'hall'].includes(R.type); corners(R, 15).concat(alongWalls(R, 15)).forEach((q) => {
           if (!span.every((x) => inside(x, q)) || !farPipe(q, fp) || !farLine(q, fl)) return;
-          const d = G.dist(q, unit.pt) + spotPen(C, span, q, 21) + (sv ? 100 : 400) + k * 200 + (span.includes(AL) && atticVoid(p, AI, q) < ATT_NEED + 10 ? 5000 : 0); if (!best || d < best.d) best = { q, d }; }); }));
+          const d = G.dist(q, unit.pt) + spotPen(C, span, q, 21) + bedPen(q) + (sv ? 100 : 400) + k * 200 + (span.includes(AL) && atticVoid(p, AI, q) < ATT_NEED + 10 ? 5000 : 0); if (!best || d < best.d) best = { q, d }; }); }));
         return best && best.d < 3000; // kitų baldų vieta – ne priežastis eiti arčiau vamzdžių
       });
       if (!best) notes.push('Ortakių šachtai tarp aukštų vietos nerasta – kitas aukštas liko be ortakių, reikia sprendimo.');
@@ -4195,7 +4219,7 @@
         const za = zc(a), zb = zc(b);
         const P = [[a.x, a.y, zOf(a)], [a.x, a.y, za]];
         if (Math.abs(za - zb) > 1) P.push([a.x, a.y, zb]);
-        P.push([b.x, a.y, zb], [b.x, b.y, zb], [b.x, b.y, zOf(b)]);
+        cabPath(p, a, b).slice(1).forEach((q) => P.push([q[0], q[1], zb])); P.push([b.x, b.y, zOf(b)]);
         for (let k = 1; k < P.length; k++) S('cable', P[k - 1], P[k], r, { id: c.id, li: a.level, g, c: c.n });
       }
     });

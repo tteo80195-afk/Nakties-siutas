@@ -364,14 +364,14 @@
     if (kind === 'mep-el1' || kind === 'mep-el2') {
       const L1 = kind === 'mep-el1', all = on('elec'), byC = (d.circuits || []).filter((c) => (c.kind === 'light') === L1);
       const rows = [], kris = new Map(), inL = (q, l) => p.rooms.some((r) => r.level === l && !N.isOutdoor(r) && r.pts.length >= 3 && N.G.inPoly(q, r.pts));
-      const crossLv = (s) => { const all = (l) => s.pts.every((q, i) => i === 2 || inL(q, l)); return all(s.b.level) || !all(s.a.level) ? s.b.level : s.a.level; };
+      const crossLv = (s) => { const all = (l) => s.pts.every((q, i) => i === s.pts.length - 1 || inL(q, l)); return all(s.b.level) || !all(s.a.level) ? s.b.level : s.a.level; };
       byC.forEach((c) => {
         const R = E.circuitRoute(p, d, c), here = R.filter((s) => (s.a.level === s.b.level ? s.a.level === li : crossLv(s) === li)); // į kitą aukštą – brėžiama tame aukšte, kuriame visa trasa yra name; kitame – tik stovo ženklas
         R.filter((s) => s.a.level !== s.b.level && (s.a.level === li || s.b.level === li)).forEach((s) => { const q = crossLv(s) === s.b.level ? s.a : s.b, k = Math.round(q.x / 30) + '|' + Math.round(q.y / 30), g = kris.get(k) || { x: q.x, y: q.y, c: [], to: s.a.level === li ? s.b.level : s.a.level, via: crossLv(s) !== li }; g.c.push(c.n); kris.set(k, g); });
         if (!here.length) return;
         const col = L1 ? C.light : c.kind === 'ded' ? C.ded : C.sock, off = (((c.n * 3) % 7) - 3) * u(0.35);
         here.forEach((s) => { // trasa – stačiu kampu lubomis, kaip skaičiuojamas kabelio ilgis; gretimos grandinės pastumtos iki 1 mm popieriuje, kad nesusilietų
-          const P = s.pts.map((q, i) => (i === 0 ? [q[0], q[1] + off] : i === 1 ? [q[0] + off, q[1] + off] : [q[0] + off, q[1]])); P.unshift(s.pts[0]); P.push(s.pts[2]);
+          const T = s.pts, H = (i) => i > 0 && i < T.length && Math.abs(T[i][1] - T[i - 1][1]) < 0.01, W = (i) => i > 0 && i < T.length && !H(i), P = T.map((q, i) => [q[0] + (W(i) || W(i + 1) ? off : 0), q[1] + (H(i) || H(i + 1) ? off : 0)]); P.unshift(T[0]); P.push(T[T.length - 1]);
           poly(P, col, 0.18, s.a.level !== s.b.level ? [1.5, 1] : null); });
         const ids = new Set(c.pts), pts = all.filter((q) => ids.has(q.id)), ex = (c.extra || []).filter((q) => q.level === li);
         const B = Bcache(p, d), it = B && B.list.find((x) => x.c.n === c.n);
