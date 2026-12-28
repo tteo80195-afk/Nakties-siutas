@@ -5,6 +5,11 @@ import { dalys, isorine } from './sienos.js';
 const ikiAtk = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t); };
 const laisva = (s, t, r) => t > r && t < s.L - r + 1e-6 && !s.angos.some((o) => Math.abs(o.t - t) < o.w / 2 + r);
 const vt = (s, t) => [s.p0[0] + s.u[0] * t, s.p0[1] + s.u[1] * t], laikancios = (s) => dalys(s).filter(([a, b]) => b - a >= 0.46).map(([a, b]) => ({ p0: vt(s, a), p1: vt(s, b), s, L: b - a, vid: (a + b) / 2 }));
+// Rūsio kontūras [x0,y0,x1,y1] ir laiptinės vidinis kampas; vieta kolonai: 'viduje' | 'ant' (stovi ant rūsio sienos) | 'lauke'
+export const rusioKampai = (pl) => { const R = pl.patalpos.filter((q) => q.aukstas === -1 && q.st); if (!R.length) return null; const l = R.find((q) => q.r === 'laiptine').st; return { st: [0, 1, 2, 3].map((i) => Math[i < 2 ? 'min' : 'max'](...R.map((q) => q.st[i]))), l }; };
+export function rusyje(K, x, y) { if (!K) return 'lauke'; const [a, b, c, d] = K.st, m = Math.min(x - a, y - b, c - x, d - y); return m > 0.35 ? 'viduje' : m > -0.35 ? 'ant' : 'lauke'; }
+// Kolona netinka ant rūsio vidinių pertvarų, laiptinėje ir taip arti rūsio sienos iš lauko, kad pėda kirstų rūsį
+const blogaiRusyje = (K, x, y) => { if (!K) return false; const v = rusyje(K, x, y), [a, b, c, d] = K.st; if (v === 'viduje') return x < K.l[2] + 0.5; return v === 'lauke' && Math.max(a - x, b - y, x - c, y - d) < 1.6; };
 /** → [{ x, y, k, aukstai:[nr…], n }] : k – kampas palei sieną, n – laikomų plokščių skaičius */
 export function kolonuVietos(pl, at, tankis = 3.5) {
   const isv = []; isv.liko = {};
@@ -12,16 +17,16 @@ export function kolonuVietos(pl, at, tankis = 3.5) {
     if (!t.st || t.sale || t.paviljonas || t.id === 'namas' || t.kupolai) continue;
     const auk = Array.from({ length: t.aukstu || 1 }, (_, i) => i), savo = at.filter((s) => s.a.turis === t.id || s.b?.turis === t.id);
     const vid = auk.map((a) => savo.filter((s) => s.a.aukstas === a && !isorine(s) && s.t < 0.2 && s.b && !s.b.lauke)), sien = savo.filter((s) => s.a.aukstas === 0 && s.t >= 0.2).flatMap((s) => laikancios(s));
-    if (at.some((s) => s.a.aukstas === -1) && t.id === 'priekis') vid.push(at.filter((s) => s.a.aukstas === -1 && !isorine(s)));
+    const rusK = t.id === 'priekis' ? rusioKampai(pl) : null;
     const kand = [];
     for (const s of vid[0]) for (let q = 0.2; q <= s.L - 0.2; q += 0.5) {
-      if (!laisva(s, q, 0.2)) continue; const x = s.p0[0] + s.u[0] * q, y = s.p0[1] + s.u[1] * q; let ok = true;
+      if (!laisva(s, q, 0.2)) continue; const x = s.p0[0] + s.u[0] * q, y = s.p0[1] + s.u[1] * q; let ok = !blogaiRusyje(rusK, x, y);
       for (let a = 1; a < vid.length && ok; a++) for (const v of vid[a]) { if (ikiAtk(x, y, v.p0, v.p1) > 0.35) continue; const l = (x - v.p0[0]) * v.u[0] + (y - v.p0[1]) * v.u[1]; if (v.angos.some((o) => Math.abs(o.t - l) < o.w / 2 + 0.25)) ok = false; }
       if (!ok) continue; const ant = vid.slice(1, auk.length).every((V) => V.some((v) => ikiAtk(x, y, v.p0, v.p1) < 0.12)); kand.push({ x, y, k: s.k, bauda: ant ? 0 : 1.6 });
     }
     // Didelėje patalpoje be pertvarų – laisvai stovinčios kolonos tinklelyje, toliau nuo sienų ir durų
     for (const r of pl.patalpos) { if (r.turis !== t.id || !r.st || r.aukstas || r.lauke) continue; const [a, b, c, d] = r.st; if (Math.min(c - a, d - b) < 2 * tankis - 0.5) continue;
-      for (let x = a + 2.4; x <= c - 2.4; x += 0.6) for (let y = b + 2.4; y <= d - 2.4; y += 0.6) { let ok = true; for (let q = 1; q < vid.length && ok; q++) for (const v of vid[q]) if (ikiAtk(x, y, v.p0, v.p1) < 0.9 && ikiAtk(x, y, v.p0, v.p1) > 0.12) { ok = false; break; } if (ok) kand.push({ x, y, k: 0, bauda: 3, laisva: true }); } }
+      for (let x = a + 2.4; x <= c - 2.4; x += 0.6) for (let y = b + 2.4; y <= d - 2.4; y += 0.6) { let ok = !blogaiRusyje(rusK, x, y); for (let q = 1; q < vid.length && ok; q++) for (const v of vid[q]) if (ikiAtk(x, y, v.p0, v.p1) < 0.9 && ikiAtk(x, y, v.p0, v.p1) > 0.12) { ok = false; break; } if (ok) kand.push({ x, y, k: 0, bauda: 3, laisva: true }); } }
     const [x0, y0, x1, y1] = t.st, st = Math.max(0.5, Math.sqrt((x1 - x0) * (y1 - y0) / 450)), T = [];
     for (let x = x0 + st / 2; x < x1; x += st) for (let y = y0 + st / 2; y < y1; y += st) T.push([x, y, Math.min(1e9, ...sien.map((s) => ikiAtk(x, y, s.p0, s.p1)))]);
     for (let i = 0; i < 60; i++) {
