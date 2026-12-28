@@ -2,7 +2,7 @@
 // kartojami – InstancedMesh, pavieniai – sulieti į vieną geometriją pagal sluoksnį ir medžiagą.
 import * as THREE from 'three';
 
-const RIBA = 4; // tiek ir daugiau kartų ta pati geometrija → InstancedMesh
+const RIBA = 4, MAZAI = 1800; // nuo 4 kopijų – InstancedMesh, bet smulkmena iki 1800 trikampių pigiau sulieti (mažiau piešimo kvietimų)
 const v = new THREE.Vector3(), nm = new THREE.Matrix3();
 
 export class Surinktuvas {
@@ -27,7 +27,7 @@ export class Surinktuvas {
     for (const b of this.k.values()) {
       const nT = (b.geom.index ? b.geom.index.count : b.geom.attributes.position.count) / 3;
       stat.trikampiu += nT * b.m.length; stat.instancu += b.m.length;
-      if (b.m.length < RIBA && nT * b.m.length < 60000) {
+      if (nT * b.m.length < (b.m.length < RIBA ? 60000 : MAZAI)) {
         const r = `${b.sluoksnis}|${b.medz.uuid}`;
         if (!lieti.has(r)) lieti.set(r, { sluoksnis: b.sluoksnis, medz: b.medz, d: [] });
         lieti.get(r).d.push(b); continue;

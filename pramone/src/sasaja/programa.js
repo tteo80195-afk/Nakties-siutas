@@ -43,8 +43,10 @@ export function paleisk(app) {
   // ————— būsena —————
   function atidaryk(pr) { P = pr; ist = istorija(P); modeliai.clear(); redaktorius(); }
   function modelis(b) {
-    const r = JSON.stringify([b.tipas, b.param, b.vartotojo]); let x = modeliai.get(b.id);
-    if (!x || x.r !== r) { const t0 = performance.now(), m = sukurkModeli(b.tipas, b.param, b.vartotojo && Object.keys(b.vartotojo).length ? b.vartotojo : null); x = { r, m, D: isvesk(m, { patikra: false }), ms: performance.now() - t0, tikrinta: false }; modeliai.set(b.id, x); }
+    // kainos lygis geometrijos nekeičia: tik perskaičiuojama išvestis, 3D (x.g) lieka tas pats
+    const { kainosLygis, ...vr } = b.vartotojo || {}, r = JSON.stringify([b.tipas, b.param, vr]); let x = modeliai.get(b.id);
+    if (x && x.r === r && x.lygis !== kainosLygis) { const m = { ...x.g, vartotojo: b.vartotojo }; x = { ...x, m, lygis: kainosLygis, D: isvesk(m, { patikra: false }), tikrinta: false }; modeliai.set(b.id, x); }
+    if (!x || x.r !== r) { const t0 = performance.now(), m = sukurkModeli(b.tipas, b.param, b.vartotojo && Object.keys(b.vartotojo).length ? b.vartotojo : null); x = { r, m, g: m, lygis: kainosLygis, D: isvesk(m, { patikra: false }), ms: performance.now() - t0, tikrinta: false }; modeliai.set(b.id, x); }
     return x;
   }
   let eile = 0, laukia = null;
@@ -141,7 +143,7 @@ export function paleisk(app) {
     function atnaujinkVaizda(kamera = false) {
       const b = aktyvus(P), x = modelis(b), m = x.m, a3 = S.rodinys === '3d' && V; if (!m.aukstai.some((a) => a.id === S.aukstas)) S.aukstas = null;
       kur3d.hidden = !a3; kurPl.hidden = !!a3; rodinys.rasyk(S.rodinys); rezS.rasyk(S.rez); rezS.el.hidden = !a3; eit.hidden = !(a3 && S.rez === 'vidus');
-      if (a3) { if (V.laikas !== P.laikas) V.nustatykLaika(P.laikas); V.aplinka = aplinkosId(); const t0 = performance.now(); V.nustatyk(P.pastatai.map((q) => ({ id: q.id, modelis: modelis(q).m, pos: q.pos, kampas: q.kampas })), b.id); x.ms3d = performance.now() - t0; V.rezimas(S.rez, S.rez === 'pjuvis' ? S.pjuvis : { aukstas: S.aukstas, zona: S.zona }, kamera); if (S.rez === 'vidus' && V.zonaId) S.zona = V.zonaId; V.pazymek(S.pazymeti || (S.pasirinkta ? [S.pasirinkta] : null)); }
+      if (a3) { if (V.laikas !== P.laikas) V.nustatykLaika(P.laikas); V.aplinka = aplinkosId(); const t0 = performance.now(); V.nustatyk(P.pastatai.map((q) => ({ id: q.id, modelis: modelis(q).g, pos: q.pos, kampas: q.kampas })), b.id); x.ms3d = performance.now() - t0; V.rezimas(S.rez, S.rez === 'pjuvis' ? S.pjuvis : { aukstas: S.aukstas, zona: S.zona }, kamera); if (S.rez === 'vidus' && V.zonaId) S.zona = V.zonaId; V.pazymek(S.pazymeti || (S.pasirinkta ? [S.pasirinkta] : null)); }
       laikas.innerHTML = P.laikas === 'vakaras' ? IK.saule : IK.menulis; laikas.setAttribute('aria-label', P.laikas === 'vakaras' ? 'Rodyti dieną' : 'Rodyti vakarą'); laikas.title = laikas.getAttribute('aria-label');
       const auk = !a3 || S.rez === 'aukstas' || S.rez === 'vidus'; if (auk) S.aukstas ??= pirmas(); valdikliai.hidden = !(auk || S.rez === 'pjuvis');
       if (auk) {

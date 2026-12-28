@@ -22,6 +22,7 @@ export const MEDZIAGOS = {
   'betonas-baltas': m('Baltas betonas', 'betonas', '#ebe9e3', 0.8, 0, { rastas: 'betonas' }),
   'plienas-S355': m('Konstrukcinis plienas S355', 'metalas', '#8b9299', 0.45, 0.7),
   'plienas-baltas': m('Plienas, dažytas baltai', 'metalas', '#eef0f0', 0.42, 0.1),
+  'plienas-baltas-apsviestas': m('Plienas, dažytas baltai, vakare apšviestas', 'metalas', '#eef0f0', 0.42, 0.1, { rastas: 'apsviesta' }),
   'plienas-tamsus': m('Plienas, dažytas tamsiai', 'metalas', '#33383d', 0.5, 0.35),
   'plienas-cinkuotas': m('Cinkuotas plienas', 'metalas', '#aab1b5', 0.42, 0.85),
   'nerudijantis': m('Nerūdijantis plienas', 'metalas', '#c9cdd0', 0.24, 1),
@@ -61,6 +62,7 @@ export const MEDZIAGOS = {
   'medis-maumedis': m('Maumedis', 'medis', '#ab8a6b', 0.7, 0, { rastas: 'medis' }),
   'medis-termo': m('Termomediena', 'medis', '#75594a', 0.7, 0, { rastas: 'medis' }),
   'medis-pilkas': m('Pilkėjęs medis', 'medis', '#9c958b', 0.8, 0, { rastas: 'medis' }),
+  'medis-lameles': m('Ąžuolo lamelės', 'medis', '#c9a67c', 0.6, 0, { rastas: 'lameles' }),
   'medis-azuolas': m('Ąžuolas', 'medis', '#c2a685', 0.55, 0, { rastas: 'medis' }),
   // ── stiklas: „langas“ – iš toli kambariai su gyliu ir atspindžiu, iš arti skaidrėja
   'stiklas-neutralus': stiklas('Neutralus stiklas', '#e2ecee', 0.2, 0.34),
@@ -90,6 +92,7 @@ export const MEDZIAGOS = {
   // ── grindys ir danga
   'terrazzo': m('Teraco grindys', 'grindys', '#e6e4de', 0.22, 0, { rastas: 'terrazzo' }),
   'grindys-baltos': m('Baltos poliruotos grindys', 'grindys', '#f0f0ed', 0.16, 0, { rastas: 'plyteles' }),
+  'kilimas-smelio': m('Kiliminė danga, smėlio', 'grindys', '#d9cebc', 0.98, 0, { rastas: 'kilimas' }),
   'kilimas': m('Kiliminė danga', 'grindys', '#8d959a', 0.98, 0, { rastas: 'kilimas' }),
   'asfaltas': m('Asfaltas', 'danga', '#4d5054', 0.93, 0, { rastas: 'asfaltas' }),
   'trinkeles': m('Betono trinkelės', 'danga', '#b9b6af', 0.88, 0, { rastas: 'trinkeles' }),
@@ -99,7 +102,7 @@ export const MEDZIAGOS = {
   'vanduo': m('Vanduo', 'danga', '#3f7f8c', 0.04, 0, { rastas: 'vanduo', f0: 0.05 }),
   // ── kita
   'figuros': m('Žmonės ir automobiliai', 'aplinka', '#ffffff', 0.55, 0, { rastas: 'figura' }),
-  'balta': m('Balta matinė', 'vidus', '#f3f3f0', 0.55),
+  'balta': m('Balta matinė', 'vidus', '#f3f3f0', 0.55, 0, { rastas: 'baltas' }),
   'pilka': m('Pilka matinė', 'vidus', '#9ea3a6', 0.6),
   'juoda': m('Juoda matinė', 'vidus', '#23262a', 0.6),
   'guma': m('Sandarinimo tarpas', 'vidus', '#15181b', 0.8),

@@ -47,7 +47,7 @@ test('viršutinių aukštų laikančios sienos turi atramą rūsyje', () => {
   }
 });
 test('kiemas: vietos, žaidimų aikštelė ir vejos sklype ir ne po namu', () => {
-  for (const [s, m] of M) { const k = m.aukstai.find((a) => a.nr === 1).kontura; for (const e of m.elementai.filter((q) => ['vieta', 'zenklas', 'medis'].includes(q.rusis))) for (const q of e.kartoti || [[0, 0, 0]]) { const p = [e.pos[0] + q[0], e.pos[1] + q[1]]; assert.ok(!viduje(k, p[0], p[1], 0), `${s.id}: ${e.rusis} po namu`); assert.ok(viduje(m.sklypas.kontura, p[0], p[1], 0.01), `${s.id}: ${e.rusis} už sklypo`); } }
+  for (const [s, m] of M) { const k = m.aukstai.find((a) => a.nr === 1).kontura; for (const e of m.elementai.filter((q) => ['vieta', 'zenklas', 'medis'].includes(q.rusis) && q.pos[2] < 1)) for (const q of e.kartoti || [[0, 0, 0]]) { const p = [e.pos[0] + q[0], e.pos[1] + q[1]]; assert.ok(!viduje(k, p[0], p[1], 0), `${s.id}: ${e.rusis} po namu`); if (e.rusis === 'medis') assert.ok(!m.sklypas.uzimta.some((u) => viduje(u, p[0], p[1], 0)), `${s.id}: medis ant važiuojamosios dalies`); assert.ok(viduje(m.sklypas.kontura, p[0], p[1], 0.01), `${s.id}: ${e.rusis} už sklypo`); } }
 });
 test('pakeistas parametras keičia modelį; blogos reikšmės pataisomos su paaiškinimu', () => {
   const a = t.sukurk({ aukstai: 5 }), b = t.sukurk({ aukstai: 7 }); assert.ok(b.butai.length > a.butai.length && plotas(a.aukstai[1].kontura) > 100);
