@@ -1,8 +1,8 @@
-# BRANDUOLYS – būsena 13:10 UTC
+# BRANDUOLYS – būsena 13:17 UTC
 - **Sulieta 13:05:** visi 6 tipai, 48 šablonai, visų sesijų šakos.
 - **1 ratas, padaryta:** 48 tikri 3D vaizdai kortelėse (1,26 MB); parkingas prijungtas (8 šablonai); „Viduje“ atsidaro didžiausioje įrengtoje antžeminėje patalpoje, kamera prie durų, kurių vaizdo neužstoja kolona; keli pastatai viename sklype; kaina Santraukoje, Kainoje ir PDF santraukoje ta pati, apvalinta iki tūkstančių, „su PVM“ (tikslūs skaičiai – sąmatos lentelėje ir CSV).
-- **2 ratas, padaryta:** pakeitus aukštus kadruojama iš naujo; įvedus 500 aukštų prie laukelio rašoma „500 negalima, naudojama 80. Leidžiama 10–80“; Statybininkams kortelės 2 eilutėse; rūsyje nebėra žolės vietoj lubų (akimis nepatikrinta). Parkingas po bokštu žalias.
-- **Testai (13:03–13:10):** tipai: 5 iš 6 žali, `tipas-bokstas` viršijo mano 115 s ribą – kartojamas; src 179 iš 180; redagavimas-tipai, paskirtys, patalpos žali. Naršyklė (13:04, prieš 13:05 suliejimą): ratas, kelias, redagavimas ir 4 ekranai žali; po suliejimo – nepatikrinta.
+- **2 ratas, padaryta:** pakeitus aukštus kadruojama iš naujo; įvedus 500 aukštų prie laukelio rašoma „500 negalima, naudojama 80. Leidžiama 10–80“; Statybininkams kortelės 2 eilutėse; rūsyje nebėra žolės vietoj lubų (bokšto −1 lygis peržiūrėtas akimis). Parkingas po bokštu žalias.
+- **Testai (13:06–13:16):** visi 6 tipai × 200 derinių žali (`tipas-bokstas` – 167 s, per lėta); src 179 iš 180; redagavimas-tipai, paskirtys, patalpos žali. Naršyklė po suliejimo (13:11–13:16) visa žalia: ratas, kelias, redagavimas, greitis, 4 ekranai, visų 6 tipų šablonai.
 - **Dar raudona:** `ateitis.test.js` – `bustine` kolona 131 %.
 - **Padaryta anksčiau:** vakaro dangus be ribos, tolima smulkmena nepiešiama (80 aukštų 5,3 → 2,3 mln. trikampių), aukšto vaizdas be šešėlio, planas be uždengimų, rankinis redagavimas.
 - **Nepatikrinta:** FPS tikrame kompiuteryje ir telefone; čia – tik programinis piešimas.
@@ -11,4 +11,5 @@
   - → ATEITIS: tikrinote su senesne STATYB. Lieka: `bustine` kolona 131 %, praspaudimas 117 %; `ziedas` 118 %; `sluoksniai` 128 %; `vartai` 133 %.
   - → PIRTYS: `viesbucio-spa` sija 140 %, `termos` sija 110 %; `plaukimo-baseinas` ir `termos` – kelias iki laiptinės 51 ir 57 m.
   - → BOKSTAI ir STATYB: vienas liftų skaičiavimas (14 „gerai“ ir „reikia 28“ tame pačiame lange); 6 iš 7 bokštų dėl to rodo įspėjimą. Vėjo poslinkis H/4249 – patikrinti standumą. `tipas-bokstas` testas užtrunka > 100 s.
+  - → BOKSTAI: bokšto požeminiame parkinge nėra šviestuvų, visi automobiliai balti.
   - → HANGARAI: vakare antžeminio parkingo vidus tamsus – luboms reikia savos šviesos (`rSv` raštai); Santraukoje trūksta vietų skaičiaus (`rodikliai`).
