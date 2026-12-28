@@ -1200,6 +1200,16 @@
     for (let i = 1; i < ch.length; i++) total += seg(ch[i - 1], ch[i]);
     return Math.round((total * 1.15) / 100);
   }
+  /** Grandinės trasa planui ir schemoms: [{a, b, pts, len}] – ta pati taškų eilė ir tas pats kelias (lubomis, stačiu kampu) kaip kabelio ilgiui (cLen) ir 3D. */
+  Eng.circuitRoute = (p, d, c) => {
+    const byId = new Map((d.elec || []).map((q) => [q.id, q])), panel = (d.elec || []).find((q) => q.t === 'panel');
+    const lz = (li) => (N.getLevel(p, li) ? N.levelZ(p, li) : 0), ceilAbs = (li) => lz(li) + lvl(p, li).height;
+    const zAbs = (q) => lz(q.level) + (CEILT.has(q.t) ? lvl(p, q.level).height : q.z != null ? q.z : q.t === 'light-out' || q.t === 'lwall' ? 200 : 30);
+    const seg = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(zAbs(a) - ceilAbs(a.level)) + Math.abs(zAbs(b) - ceilAbs(b.level)) + Math.abs(ceilAbs(a.level) - ceilAbs(b.level));
+    const ch = cableChain(c, byId, panel, seg) || [], out = [];
+    for (let i = 1; i < ch.length; i++) out.push({ a: ch[i - 1], b: ch[i], pts: [[ch[i - 1].x, ch[i - 1].y], [ch[i].x, ch[i - 1].y], [ch[i].x, ch[i].y]], len: seg(ch[i - 1], ch[i]) });
+    return out;
+  };
   /** Kabelio taškų eilė: nuo skydo kaskart prie artimiausio dar nepajungto taško (ta pati eilė – ilgiui ir 3D trasai). */
   function cableChain(c, byId, panel, seg) {
     let cur = panel || byId.get(c.pts[0]);
@@ -1518,7 +1528,7 @@
     let riserV = 0;
     if (up) riserV += (L[Math.max(...upL)].z - L[src.li].z + 60) * (fx.some((f) => f.level > src.li && f.hot) ? 2 : 1);
     if (dn) riserV += (L[src.li].z - L[Math.min(...dnL)].z + 60) * (fx.some((f) => f.level < src.li && f.hot) ? 2 : 1);
-    notes.push('Nuotekų vamzdžių nuolydis: Ø50 – ne mažiau 2 %, Ø110 – 1–2 %. Stovas Ø110 vėdinamas per stogą.');
+    notes.push('Nuotekų vamzdžių nuolydis: Ø50 – ne mažiau 2 %, Ø110 – perdangoje 1 %, grunte (po grindimis) 2 % (STR 2.07.01:2003 281 p.). Stovas Ø110 vėdinamas per stogą.');
     if (dnL.length) notes.push('Rūsio nuotekoms numatyta perpumpavimo stotelė (NS), nes jos yra žemiau lauko tinklų.');
     if (fx.some((f) => f.ft === 'wc' && f.level > g0) && !up) notes.push('Viršutinio aukšto unitazui reikalingas atskiras stovas.');
     const sum = {
@@ -3401,9 +3411,12 @@
      Eng.clashes – susikirtimų patikra (BIM principu): vamzdis × ortakis, ortakis × ortakis, ortakis / stovas × gegnė,
      stogo šlaitas ir medinės sijos, nuotekų nuolydis ir atšakų ilgis, ortakis per laikančią sieną.
      Koordinatės – cm: [x, y plane, z aukštis nuo 1 aukšto grindų]. 3D vaizdas (parts3d/h-mep.js) tik piešia šiuos duomenis. */
+  /** Nuotekų vamzdžio nuolydis (dalimis): dd – skersmuo, ground – guli grunte (žemiausias aukštas). Tas pats 3D trasai, planams ir schemoms. */
+  Eng.sewerSlope = (dd, ground) => { const M = Eng.MEP3D, v = M.slope[dd >= 110 ? 110 : 50]; return ground ? Math.max(v, M.slopeGround) : v; };
   Eng.MEP3D = {
     src: 'Aukščiai – tipiniai individualaus namo sprendimai (prielaida – tikslinama su projektuotoju). Nuotekų nuolydžiai: Ø50 ≥ 2 %, Ø110 1–2 % (imta 1 %; Ø50 atšakos – iki 3,5 m, toliau Ø110). Nevėdinamos atšakos ilgis ≤ 4 m – LST EN 12056-2, 5 lentelė (I sistema; prielaida – tikslinama pagal standarto tekstą). Kiaurymė medinėje sijoje ≤ 0,25·h – supaprastinta taisyklė (prielaida – tikslinama pagal LST EN 1995-1-1 ir sijų gamintoją).',
     slope: { 50: 0.02, 110: 0.01 },
+    slopeGround: 0.02, // grunte ir po žemiausio aukšto grindimis – ne mažiau 0,02 (STR 2.07.01:2003 281 p.; e1228 – anksčiau ir čia buvo 1 %)
     branchMax: 400,
     voidMax: 25,
     clear: 1,
@@ -3753,7 +3766,7 @@
       const outs = (d.plumb || []).filter((q) => q.level === li && q.t === 'sewer-out');
       const stacks = (d.plumb || []).filter((q) => q.level === li && q.t === 'stack');
       const rootPts = (outs.length ? outs : stacks).map((q) => [q.x, q.y]);
-      const { parts, nodes, rise, pre, dist } = sewNet(raw, rootPts, (dd) => MZ.slope[dd >= 110 ? 110 : 50]);
+      const { parts, nodes, rise, pre, dist } = sewNet(raw, rootPts, (dd) => Eng.sewerSlope(dd, L.ground));
       const rMax = Math.max(...rise), dMax = Math.max(...parts.map((s) => s.dd)) / 10;
       const zc = (i, dd) => L.sewTop - dd / 20 - (rMax - rise[i]);
       parts.forEach((s) => S('sewer', [s.a[0], s.a[1], zc(s.i, s.dd)], [s.b[0], s.b[1], zc(s.j, s.dd)], s.dd / 20, { id: s.id, li }));
@@ -4942,7 +4955,10 @@
       });
       return y;
     };
-    for (const li of levels) {
+    // statybininko versijoje (e1228) – vektoriniai tikslaus mastelio lapai su trasomis, ženklais, žiniaraščiais ir schemomis (statyb-inzinerija.js); paprastoje – schemos kaip iki šiol
+    const MS = N.Statyb && N.Statyb.sheetPages && N.Statyb.mepSheets(p).length ? N.Statyb.sheetPages(doc, p, lt0, { a4: true }) : null;
+    Eng.pdfPages.sheets = MS;
+    if (!MS || !MS.length) for (const li of levels) {
       for (const sh of sheets) {
         if (sh.layers.vent && !sh.layers.heat) continue;
         doc.addPage();
@@ -5144,7 +5160,7 @@
           [(CR.list.length ? `Iš viso ${CR.list.length} ${pl(CR.list.length, 'kolizija', 'kolizijos', 'kolizijų')}: ` + Object.entries(cnt).filter(([, n]) => n).map(([k, n]) => `${KIND[k].toLowerCase()} ${n}`).join(', ') + '.' : 'Kolizijų nerasta.')
             + ` Trasų derinimas: ${RT.dips || 0} ${pl(RT.dips || 0, 'apvadas', 'apvadai', 'apvadų')} po kliūtimis, ${RT.jogs || 0} ${pl(RT.jogs || 0, 'apėjimas', 'apėjimai', 'apėjimų')} aplink stovus, ${pens.length} ${pl(pens.length, 'anga', 'angos', 'angų')} laikančiose sienose${trims.length ? `, ${trims.length} ${pl(trims.length, 'anga', 'angos', 'angų')} su pakaitais medinėje perdangoje` : ''}${RT.deep ? `; ${RT.deep} ${pl(RT.deep, 'trasoje', 'trasose', 'trasų')} apvadas žemiau ${MZ.voidMax} cm lubų tarpo, ten reikės nuleistų lubų ruožo` : ''}.`],
           [`Aukščiai: ortakiai – po lubomis (viršus lubų lygyje), viršutinio aukšto nuotekos – pakabinamose lubose po perdanga (iki ${MZ.voidMax} cm; medinėje perdangoje – po sijomis, ne per jas), pirmo aukšto nuotekos – po grindų plokšte, vandentiekis – grindų šiltinimo sluoksnyje, grindinis šildymas – išlyginamajame sluoksnyje, kabeliai – lubose.`,
-            `Nuolydžiai: Ø50 – ${MZ.slope[50] * 100} %, Ø110 – ${N.fmtN(MZ.slope[110] * 100, 1)} %. Nevėdinama Ø50 atšaka – ne ilgesnė kaip ${MZ.branchMax / 100} m. Laikančios sienos – išorinės, ne plonesnės kaip ${MZ.bearingT} cm ir vidinės, ant kurių remiasi viršutinio aukšto išorinė siena. Medinės sijos ${MZ.joist.b * 10}×${MZ.joist.h * 10} kas ${MZ.joist.step} cm (numanomas išdėstymas).`,
+            `Nuolydžiai: Ø50 – ${MZ.slope[50] * 100} %, Ø110 – ${N.fmtN(MZ.slope[110] * 100, 1)} % (grunte – ${N.fmtN(MZ.slopeGround * 100, 1)} %, STR 2.07.01:2003 281 p.). Nevėdinama Ø50 atšaka – ne ilgesnė kaip ${MZ.branchMax / 100} m. Laikančios sienos – išorinės, ne plonesnės kaip ${MZ.bearingT} cm ir vidinės, ant kurių remiasi viršutinio aukšto išorinė siena. Medinės sijos ${MZ.joist.b * 10}×${MZ.joist.h * 10} kas ${MZ.joist.step} cm (numanomas išdėstymas).`,
             MZ.src]);
       }
     }

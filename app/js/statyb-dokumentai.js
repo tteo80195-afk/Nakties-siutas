@@ -228,6 +228,7 @@
     return `<p class="mu">Statybininko versijoje į bendrą PDF („Atsisiųsti PDF“) automatiškai pridedami lapai „Konstrukcijų sluoksniai“ ir „Inžinerinių sistemų kiekiai“ (inžinerijos schemų lapai – skiltis „Inžinerinės sistemos“), o į statybos leidimo ZIP paketą – trys failai žemiau.</p>
       <div class="st-pre"><b>Preliminarūs dokumentai.</b> Sluoksnių lentelė ir schemos – projektavimo pasiūlymas, ne darbo projektas.</div>
       <table data-docs><thead><tr><th>Dokumentas</th><th>Turinys</th><th></th></tr></thead><tbody>
+      ${S.mepSheets ? `<tr><td>Inžinerijos lapai (PDF)</td><td class="mu">${S.mepSheets(p).length} lapų: apšvietimas, rozetės ir galia, vandentiekis ir nuotekos, šildymas, vėdinimas; skydo ir stovų schemos. Tikslus mastelis 1:50, A3 / A2 / A1</td><td><button type="button" class="btn sm" data-sx="lapai">Atsisiųsti</button></td></tr>` : ''}
       <tr><td>Konstrukcijų sluoksniai (CSV)</td><td class="mu">${K.length} konstrukcijos: sluoksnis, storis, λ, R, U</td><td><button type="button" class="btn sm" data-sx="csvL">Atsisiųsti</button></td></tr>
       <tr><td>Inžinerijos kiekiai (CSV)</td><td class="mu">4 sistemos ir suvestinė pagal patalpas</td><td><button type="button" class="btn sm" data-sx="csvM">Atsisiųsti</button></td></tr>
       <tr><td>Inžinerijos schemos ir sluoksniai (DXF)</td><td class="mu">schemos pagal aukštus atskirais sluoksniais (INZ_…) ir konstrukcijų pjūviai (KONSTR_…)</td><td><button type="button" class="btn sm" data-sx="dxf">Atsisiųsti</button></td></tr>
@@ -235,6 +236,7 @@
       <h3>Sluoksnių lentelė (peržiūra)</h3><table data-docs-prev><thead><tr><th>Konstrukcija</th><th>Sluoksniai (iš vidaus į išorę)</th><th class="n">Storis, cm</th><th class="n">U, W/(m²·K)</th></tr></thead><tbody>${K.map((k) => `<tr><td>${esc(k.name)}<br><span class="mu">${esc(k.presetName)}</span></td><td class="mu">${k.rows.map((r) => esc(r.name) + (r.kind === 'mem' ? '' : ' ' + fn(r.t, r.t % 1 ? 1 : 0) + ' mm')).join(' · ')}</td><td class="n">${fn(k.t / 10, 1)}</td><td class="n">${fn(k.U, 3)}</td></tr>`).join('')}</tbody></table>`;
   }, act(el, app) {
     const a = el.dataset.sx, p = app.p, base = (app.fileBase ? app.fileBase() : (p.name || 'namas')).replace(/\s+/g, ' ');
+    if (a === 'lapai') S.savePdf(el, app, S.mepPdf(p), 'inžinerijos lapai.pdf');
     if (a === 'csvL') download(base + ' – ' + S.tr('konstrukcijų sluoksniai.csv'), layersCSV(p), 'text/csv;charset=utf-8');
     if (a === 'csvM') download(base + ' – ' + S.tr('inžinerijos kiekiai.csv'), mepCSV(p), 'text/csv;charset=utf-8');
     if (a === 'dxf') download(base + ' – ' + S.tr('inžinerijos schemos ir sluoksniai.dxf'), N.DXF && N.DXF.toBytes ? N.DXF.toBytes(dxf(p)) : dxf(p), 'application/dxf');
