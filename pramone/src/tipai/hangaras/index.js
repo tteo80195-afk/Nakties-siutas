@@ -52,6 +52,7 @@ export function sutvarkyk(param) {
     const kar = arka ? aukstisTies(rema({ karkasas: 'arkinis', medziaga: p.medziaga, tarpatramis: p.tarpatramis, navos: 1, aukstis: p.aukstis, zingsnis: st, sniegas: p.sniegas, vejas: p.vejas }).asis, p.priestatoIlgis / 2 + 0.5) : p.aukstis + 0.6;
     const ra = Math.max(arka ? 0 : 1, Math.floor((kar - 0.3) / AUKSTAS_BIURO));
     if (p.priestatas > ra) keisk('priestatas', ra, 'Priestatas neturi būti aukštesnis už salės karnizą');
+    if (p.priestatas > 2 && p.priestatoGylis < 9.5) keisk('priestatoGylis', 9.5, 'Trijų ir daugiau aukštų priestatui reikia lifto, o siauresniame jis netelpa');
   }
   // vartai
   if (p.vartai !== 'nera') {

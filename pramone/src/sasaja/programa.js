@@ -132,7 +132,7 @@ export function paleisk(app) {
       if (!d.some((s) => s.id === S.dSk)) S.dSk = 'santrauka';
       const eK = (id) => { S.kSk = id; S.puse = 'k'; skydeliuAtn(); }, eD = (id) => { S.dSk = id; S.puse = 'd'; skydeliuAtn(); };
       kT.replaceChildren(...mk(kairej, S.kSk, eK)); dT.replaceChildren(...mk(d, S.dSk, eD));
-      const x = mT.scrollLeft; mT.replaceChildren(...mk(kairej, S.puse === 'k' ? S.kSk : '', eK), ...mk(d, S.puse === 'd' ? S.dSk : '', eD)); mT.scrollLeft = x; mT.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      const x = mT.scrollLeft; mT.replaceChildren(...mk(kairej, S.puse === 'k' ? S.kSk : '', eK), ...mk(d, S.puse === 'd' ? S.dSk : '', eD)); mT.scrollLeft = x; mT.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
       root.dataset.puse = S.puse;
     }
     function skydeliuAtn() { skirtukai(); piesSkydeli('k', kS, kairej, S.kSk); piesSkydeli('d', dS, desinej(), S.dSk); }
