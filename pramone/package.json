@@ -1,0 +1,15 @@
+{
+  "name": "pramone",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Pramoninių pastatų konfigūratorius – atskiras puslapis pramone.html",
+  "scripts": {
+    "build": "node scripts/surink.mjs",
+    "test": "node --test",
+    "kadrai": "node scripts/kadrai.mjs",
+    "patikra": "node scripts/patikra.mjs"
+  },
+  "dependencies": { "three": "0.180.0" },
+  "devDependencies": { "esbuild": "0.25.10" }
+}

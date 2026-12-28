@@ -81,3 +81,51 @@ D = { plotai:{ bendras, naudingas, nuomojamas, uzstatymas, turis, pagalPaskirti:
 ## Pakeitimai
 
 - v1 – 2026-12-28 11:20 UTC, koordinatorius.
+- v1.1 – 2026-12-28 11:20 UTC, BRANDUOLYS: patikslinimai žemiau (nieko nepervadinta, tik apibrėžta).
+
+# v1.1 patikslinimai (BRANDUOLYS) – PRIVALOMA PERSKAITYTI
+
+## Koordinatės ir formos
+- `kampas`, `pasukta`, `nuolydis` – **laipsniais**. Plane kampas auga nuo +x link +y (plano y rodoma žemyn, kaip žiūrint iš viršaus).
+- `pos` – **plano centras ir APAČIA**: `[x centras, y centras, z apačios]`, absoliutūs metrai (z ne nuo aukšto, o nuo ±0,00). `dydis` = `[ilgis x, gylis y, aukštis z]` prieš pasukimą.
+- `kontura` (plokštė) – absoliutūs plano taškai; nuo `pos[2]` **aukštyn** `storis`. Angos – `skyles:[[…]]` (leidžiama ir elementui). `pos[0..1]` tik pasukimo centras.
+- `kelias` (strypas, vamzdis, rampa) – absoliutūs taškai, `pos` nereikalingas. Su `profilis` – ašis eina per skerspjūvio centrą. Be profilio – `dydis:[plotis, storis]`: juosta, kurios VIRŠUS eina keliu (rampa).
+- `kartoti:[[dx,dy,dz,kampas?]]` – poslinkiai nuo paties elemento; **pats elementas (0,0,0) irgi piešiamas tik tada, kai `kartoti` yra `[0,0,0]`** (t. y. `kartoti` – visas sąrašas). Elementų kiekis = `kartoti.length`.
+- `aukstas` zonoje ir elemente – aukšto `id` (branduolys supranta ir `nr`).
+- Aukšto `kontura` – jau pasukta, tikroji (`pasukta` tik informacija). `z` – grindų viršus, `h` – nuo grindų iki kito aukšto grindų. `skyles` – atriumai, šachtos.
+- Profiliai: `HEA/HEB/IPE/UPE…`, `SHS200x10`, `RHS300x200x10`, `CHS168x8`, `D20` (strypas), `L100x10`, betonui `400x400`, `R500` (apvali, skersmuo mm). Vertikaliai kolonai patogiau `kelias` iš 2 taškų arba `dydis`; apvaliai kolonai – `profilis:'R500'`.
+- `prie:'zeme'|'<elemento id>'` elemente – neprivaloma nuoroda, į ką remiasi (kabančių dalių patikrai). Be jos patikra ieško lietimosi (tarpas ≤ 5 cm). `kabo:true` – sąmoningai kabo (šviestuvas, kranas) ir turi būti po kuo nors.
+
+## Failai, kuriuos branduolys pasiima pats (tik įdėk failą, nieko nereikia prašyti)
+| Failas | Kas | Kada |
+|---|---|---|
+| `src/tipai/<id>/index.js` | tipas (logika, be DOM ir three) | visada |
+| `src/tipai/<id>/vaizdas.js` | `export default (B) => {…}` – to tipo 3D modeliai | naršyklėje |
+| `src/<sritis>/index.js` | `export default (B) => {…}` – logika: `B.registruokIsvesti(…)` | visada |
+| `src/<sritis>/vaizdas.js` | `export default (B) => {…}` – modeliai, medžiagos, fasadai, aplinka | naršyklėje |
+| `src/<sritis>/sasaja.js` | `export default (B) => {…}` – `B.registruokSkydeli(…)` | naršyklėje |
+
+`<sritis>` ∈ `vidus fasadai medziagos aplinka statybininkas kainos normos dokumentai`. Three imti iš `B.THREE` arba `import * as THREE from 'three'` (ta pati kopija).
+
+```js
+B.registruokModeli('sauna-suolas', (el, M) => Object3D | BufferGeometry)
+  // vietinės koordinatės: centras plane (0,0), apačia y=0; x – ilgis, y – aukštyn, z – plano y. Dydis – el.dydis.
+  // Kviečiama VIENĄ kartą kiekvienam (modelis, dydis, medz, JSON(meta.vaizdui)) – rezultatas kartojamas InstancedMesh.
+B.registruokFasada('stiklo-siena', { pav, sukurk(krastas, fas, M) → Object3D | dalys[], kaina, U, param })
+  // krastas = { ilgis, h, i, aukstas:{nr,h,paskirtis}, pirmas, paskutinis }; vietinės: x 0…ilgis iš kairės į dešinę žiūrint iš lauko, y 0…h, z – į lauką
+  // dalis = { dydis:[x,y,z], pos:[x centras, y apačia, z centras], medz, geom?, kampas? }. Kviečiama kiekvienam aukšto kraštui; vienodi (ilgis, h, paskirtis) kartojami.
+B.registruokMedziaga('stiklas-pilkas', { spalva:'#…', siurkstumas, metalas, skaidrumas(0…1 pralaidumas), …MeshPhysical, sviecia? })
+B.registruokAplinka('miestas', { pav, sukurk(sklypas, {kontura, dydis, laikas}, M) → Object3D })
+B.registruokIsvesti('kiekiai'|'kaina'|'trukme'|'konstrukcija'|'inzinerija'|…, (modelis, D) => reikšmė)   // eile: kiekiai → konstrukcija → inzinerija → kaina → trukme → kita
+B.registruokPatikra((modelis, D) => radiniai[])          // normos visiems tipams
+B.registruokSkydeli({ id, pav, versija:'visi'|'statybininkams', eile, piesk(el, k) → atnaujink?(k) })
+  // k = { modelis, D, projektas, pastatas, keisk(param), rodyk({vaizdas, aukstas, elementai:[id]}), formatas }
+```
+M – medžiagų funkcija: `M('stiklas-pilkas')` → bendra `THREE.Material` (nekurk naujų medžiagų per elementą – tai naujas piešimo kvietimas). Vakare branduolys pats uždega medžiagas su `sviecia`.
+
+## Tikrinimas ir kadrai (nuo 12:15)
+```bash
+cd pramone && npm install && npm run build          # dist/pramone.html
+node scripts/patikra.mjs bokstas 200                 # logika: visi šablonai + 200 atsitiktinių
+node scripts/kadrai.mjs bokstas sablonas-id is-lauko # kadrai → kadrai/laikini/*.png
+```
