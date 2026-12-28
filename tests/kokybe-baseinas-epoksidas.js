@@ -98,16 +98,21 @@ const R = L.checker('kokybe-baseinas-epoksidas');
       }
       const mat = m ? { type: m.type, rough: m.roughness, roughMap: !!m.roughnessMap, clearcoat: m.clearcoat || 0, probe: !!(m.userData && (m.userData.gvBox || m.userData.atspindys)), env: !!(m.envMap || v.scene.environment), lvl: v.gfxLevel } : null;
       const shot = async () => { v.dirty = true; for (let i = 0; i < 3; i++) await new Promise((res) => requestAnimationFrame(res)); if (v._renderMain) v._renderMain(); else v.renderer.render(v.scene, v.cam); const W = 400, H = 225, cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').drawImage(v.renderer.domElement, 0, 0, W, H); return cv.getContext('2d').getImageData(0, Math.round(H * 0.5), W, Math.round(H * 0.5)).data; };
+      /* pirma vaizdas turi nusistovėti NEJUDINANT kameros (kraunantis kadrai skiriasi 14–54, tai ne mirgėjimas): 3 kadrai iš eilės ≤ 0,5, ne ilgiau kaip 60 s */
+      const df = (p, q) => { let t = 0; for (let i = 0; i < p.length; i += 4) t += Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]); return t / (p.length / 4) / 3; };
+      let prev = await shot(), ramu = 0; const t0 = performance.now();
+      while (ramu < 3 && performance.now() - t0 < 60000) { await new Promise((res) => setTimeout(res, 500)); const cur = await shot(); ramu = !v._busy && df(prev, cur) <= 0.5 ? ramu + 1 : 0; prev = cur; }
+      const nusistovejo = ramu >= 3;
       const a = await shot(); v.cam.position.x += 0.002; v.cam.updateMatrixWorld(); const b = await shot();
       let sd = 0; for (let i = 0; i < a.length; i += 4) sd += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); const flick = +(sd / (a.length / 4) / 3).toFixed(2);
       const D = N.Core.derive(N.App.p); const line = ((D.takeoff && D.takeoff.lines) || []).find((l) => /epoks|epoxy/i.test((l.name || '') + ' ' + (l.code || '') + ' ' + (l.mat || '')));
-      return { mid, name: (N.MAT[mid] || {}).name, mat, flick, area: +(G.absArea(r.pts) / 1e4).toFixed(1), line: line ? { name: String(line.name).slice(0, 60), unit: line.unit || line.u || '', q: line.q || line.qty } : null };
+      return { nusistovejo, mid, name: (N.MAT[mid] || {}).name, mat, flick, area: +(G.absArea(r.pts) / 1e4).toFixed(1), line: line ? { name: String(line.name).slice(0, 60), unit: line.unit || line.u || '', q: line.q || line.qty } : null };
     }, mid);
     console.log('epoksidas:', JSON.stringify(ep));
     const tag = `${ep.mid} („${ep.name}“)`;
     if (ep.mid === 'fl-epoxy-grey') { console.log(`(informacija) senas ${tag}: šiurkštumas ${ep.mat && ep.mat.rough}, clearcoat ${ep.mat && ep.mat.clearcoat} – BAIGTA tikrina FABLE epoksidą`); continue; }
     R.chk(ep.mat && (ep.mat.rough <= 0.3 || ep.mat.clearcoat > 0) && (ep.mat.probe || ep.mat.env), `(E1) ${tag}: atspindžiai „high“ lygyje – šiurkštumas ${ep.mat && ep.mat.rough}, clearcoat ${ep.mat && ep.mat.clearcoat}, zondas ${ep.mat && ep.mat.probe}`, 'GRAFIKA VIDUS', ep.mat);
-    R.chk(ep.flick <= 3, `(E2) ${tag}: dribsniai nemirga (${ep.flick} ≤ 3)`, 'GRAFIKA VIDUS', ep);
+    R.chk(ep.nusistovejo && ep.flick <= 3, `(E2) ${tag}: dribsniai nemirga (${ep.flick} ≤ 3${ep.nusistovejo ? '' : '; vaizdas nenusistovėjo per 60 s'})`, 'GRAFIKA VIDUS', ep);
     R.chk(ep.line && (/m²|m2/.test(ep.line.unit || '') || (ep.line.q && Math.abs(ep.line.q - ep.area) / ep.area < 0.15)), `(E3) ${tag}: kaina m² (kiekis ${ep.line && ep.line.q} ≈ ${ep.area} m²)`, 'K', ep.line);
   }
   R.summary();
