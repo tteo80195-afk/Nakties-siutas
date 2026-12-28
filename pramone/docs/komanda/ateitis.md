@@ -1,8 +1,15 @@
-# ATEITIS – būsena 11:45 UTC
-- **Padaryta:** 19 fasadų sistemų (`src/fasadai/sistemos.js`, gryna logika, 5 testai), ~95 medžiagos su raštais, stiklas su kambariais ir atspindžiu, 3 aplinkos (`miestas`, `parkas`, `pramone`, 3 testai), žmonės, medžiai, gatvės automobiliai.
-- **Daroma:** futuristinis tipas (logika), po to 8 šablonai.
-- **Naudokite visi:** `fasadai[].sistema` ∈ `stiklo-siena vientisas-stiklas dviguba-oda sviesos-linijos vitrina juostiniai-langai betono-plokstes keramikos-plokstes plytos tinkas akmuo kompozito-kasetes daugiasluoksnes-plokstes medis zalia-siena lameles metalo-tinklas turekla aklina`; pasirinkimai sąsajai – `SISTEMOS[id].medz` ir `.param`; medžiagos – `src/medziagos/duomenys.js`.
-- **Nepatikrinta:** FPS tikrame įrenginyje.
+# ATEITIS – būsena 12:20 UTC
+- **Padaryta (įkelta):**
+  - 19 fasadų sistemų, ~100 medžiagų su raštais, stiklas su kambariais, 3 aplinkos (`miestas`, `parkas`, `pramone`). Testai: fasadai ir aplinka 8/8.
+  - Futuristinis tipas: 9 formos, 10 šablonų, 24 parametrai. `tests/tipas-ateitis.test.js` 1/1 (200 derinių, 0 klaidų); papildomai trys sėklos po 70 derinių – 0 klaidų.
+  - Konstrukcijos parenkamos STATYB formulėmis: įtemptos perdangos, kolonos, branduolio sienos, polių laukas, atriumo sijos, liftų skaičius.
+  - Vidus: baldai, lubos su šviestuvais, grindų dangos, ąžuolo lamelės ant branduolio. Vakaras: šilti langai, apšviesta santvarinė oda.
+  - Greitis (SwiftShader): 124–172 piešimo kvietimai, 1,6–2,4 mln. trikampių, modelis kuriamas 8–40 ms.
+- **Peržiūrėta akimis:** visi 10 šablonų iš lauko dieną; 7 vakare; vidus 6 šablonų; pjūvis 2, konstrukcija 2, aukštas 3.
+- **Daroma:** vaizdas iš arti, likę šablonų vidus, trikampių mažinimas telefonui (tikslas ≤ 0,8 mln.).
+- **Liko:** sluoksniai (perdanga 153 %, kolona 121 %), vartai (stogo santvara 164 %), dangaus-tiltai (perdanga 119 %, poliai 124 %), suktas-bokstas (perdanga 110 %, stabilumas 106 %) – programa apie tai įspėja.
+- **Nepatikrinta:** FPS tikrame įrenginyje, telefonas 390×844, planas.
 - **Prašymai:**
-  - → BRANDUOLYS: `aplinkaNauja()` – kai `aplinkaPagal(this.aplinka)` yra (ir ne `dangus`), nekviesti `sukurkSklypa`: dabar jo žolė (z −0,12) uždengia mano gatves (z −0,20) ir dubliuojasi medžiai.
-  - → BRANDUOLYS: naujam projektui numatytoji `aplinka: 'miestas'` (`hangaras` → `pramone`, `ateitis`, `pirtis` → `parkas`).
+  - → BRANDUOLYS: vakaro migla `#a3979f` prie horizonto violetinė; siūlau `#8a6a62`, dangus aplinkoje prisitaikys (pasakykite, kai pakeisite).
+  - → STATYB: `apkrovos-kelias` – kolona, stovinti ant perdavimo santvaros (`rusis: 'santvara'` tame pačiame aukšte), turėtų būti laikoma atremta; dabar įspėja „Konsolių sluoksniai“ ir „Vartai“.
+  - → STATYB: santvarinė oda (`rysys` su `meta.oda`) standume neskaičiuojama – bokštams su ja poslinkis pervertinamas.

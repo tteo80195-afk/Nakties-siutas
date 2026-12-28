@@ -29,6 +29,15 @@ export function baigtiBaldus(K) {
 /** Lubų šviesos linija palei uždarą ar atvirą liniją. */
 export function lubuSviesa(K, linija, z, aukstas, medz = 'sviesa-balta', plotis = 0.12) { if (linija.length > 1) K.el('sviestuvas', 'iranga', medz, { kelias: linija.map((q) => [ap(q[0]), ap(q[1]), ap(z)]), dydis: [plotis, 0.05], aukstas }); }
 
+const GRINDYS = { biurai: 'kilimas-smelio', viesbutis: 'kilimas-smelio', apzvalga: 'medis-azuolas', laboratorijos: 'terrazzo' };
+const viduj = ([x, y], k) => { let r = false; for (let i = 0, j = k.length - 1; i < k.length; j = i++) if (k[i][1] > y !== k[j][1] > y && x < (k[j][0] - k[i][0]) * (y - k[i][1]) / (k[j][1] - k[i][1]) + k[i][0]) r = !r; return r; };
+/** Antro ir aukštesnių aukštų grindų danga: 20 mm, su angomis atriumui ir branduoliams; vienodi aukštai – vienas elementas. */
+export function grindys(K) {
+  const g = new Map(), T = (k) => (plotas(k) > 0 ? k : [...k].reverse());
+  for (const a of K.aukstai) { if (a.nr < 2) continue; const kont = praplesk(T(a.kontura), -0.3).map((q) => q.map(ap)), sk = [...(a.skyles || []).map((s) => praplesk(T(s), 0.12).map((q) => q.map(ap))), ...K.branduoliai.filter((b) => viduj([(b.kontura[0][0] + b.kontura[2][0]) / 2, (b.kontura[0][1] + b.kontura[2][1]) / 2], a.kontura)).map((b) => T(b.kontura))], md = GRINDYS[a.paskirtis] || 'terrazzo', r = md + JSON.stringify([kont, sk]); if (!g.has(r)) g.set(r, { a, kont, sk, md, z: [] }); g.get(r).z.push(a.z); }
+  for (const { a, kont, sk, md, z } of g.values()) K.el('perdanga', 'vidus', md, { kontura: kont, ...(sk.length ? { skyles: sk } : {}), pos: [kont[0][0], kont[0][1], z[0]], storis: 0.02, aukstas: a.id, kartoti: z.map((q) => [0, 0, ap(q - z[0])]), meta: { grindys: true } });
+}
+
 /** Pirmo aukšto grindys ant grunto, pamatų plokštė ir gręžtiniai poliai. apk – vidutinė skaičiuotinė apkrova aukštui, kN/m². */
 export function pamatai(K, { apk = 20.5 } = {}) {
   const zemi = K.aukstai.filter((a) => a.nr === 1), viso = new Map(); for (const a of K.aukstai) { const S = Math.abs(plotas(a.kontura)) - (a.skyles || []).reduce((s, k) => s + Math.abs(plotas(k)), 0); viso.set('S', (viso.get('S') || 0) + S); }

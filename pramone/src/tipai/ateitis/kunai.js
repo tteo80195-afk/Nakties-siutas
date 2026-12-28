@@ -66,6 +66,8 @@ export function branduolys(K, { x = 0, y = 0, ca, cb, liftai, gilus = false, suk
   for (const s of [-1, 1]) { for (const [h, zz] of pagalH(Z.slice(0, -1), H)) { const c = R((xl + ca - t) / 2 + 0.1, s * ((CB - tw) / 2 + 0.05)); K.el('laiptai', 'iranga', 'betonas-sviesus', { modelis: 'ateitis-laiptai', pos: [c[0], c[1], ap(zz[0])], dydis: [ap(5.8 - t - 0.6), ap(CB - tw - 0.35), h], kampas: sukta ? 90 : 0, kartoti: kartok(zz, zz[0]), meta: { evakuacija: true, plotis: 1.35 } }); }
     // laiptinių durys: į koridorių; giliame branduolyje – į liftų holo galą
     if (gilus) durys(xl - 0.32, s * 0.72, 0.9, 'pilka', 0.07, 2.1, { evakuacija: true, ugnis: true }); else durys(xl + 0.95, s * (cb + 0.03), 0.07, 'pilka', 1.1, 2.1, { evakuacija: true, ugnis: true }); }
+  // ąžuolo lamelės ant branduolio išorės: 25 mm, iki perdangos; durys pro jas išsikiša
+  for (const [h, zz] of pagalH(Z.slice(0, -1), H)) for (const [q, w2, d2] of [[[0, cb + 0.0125], 2 * ca + 0.05, 0.025], [[0, -cb - 0.0125], 2 * ca + 0.05, 0.025], [[ca + 0.0125, 0], 0.025, 2 * cb]]) { const c = R(...q); K.deze('pertvara', 'vidus', 'medis-lameles', c[0], c[1], ap(zz[0] + 0.02), sukta ? d2 : w2, sukta ? w2 : d2, ap(h - 0.52), { kartoti: kartok(zz, zz[0]), meta: { apdaila: true } }); }
   if (suZon) for (const a of aukId) for (const [p, v, k, o] of branduolioZonos({ ca, cb, gilus })) K.zona(a, p, v, k.map((q) => R(...q)), o);
   return { kontura: pl, id: kid, centras: [x, y], pusplociai: sukta ? [cb, ca] : [ca, cb] };
 }
@@ -121,7 +123,7 @@ export function kilpa(K, o) {
 }
 
 /** Santvarinė oda: mazgai kas `m` aukštų, strypai rombais prieš fasadą. */
-export function santvarineOda(K, B, { m = 3, q = 4, apkrova, isor = -0.45, medz = 'plienas-baltas' }) {
+export function santvarineOda(K, B, { m = 3, q = 4, apkrova, isor = -0.45, medz = 'plienas-baltas-apsviestas' }) {
   const { lyg, Z, N, n } = B, eil = []; for (let k = 0; k < n; k += m) eil.push(k); if (n - eil.at(-1) < m * 0.6 && eil.length > 1) eil.pop(); eil.push(n);
   // mazgai nesisuka kartu su aukštais: kitaip visi strypai pasvirtų į vieną pusę ir oda nebūtų santvara
   const T = (k, i) => { const u = i - (lyg[k].T.fi - lyg[0].T.fi) / 360 * N, j = Math.floor(u + 1e-6), w = u - j, a = lyg[k].f(j, isor), b = lyg[k].f(j + 1, isor); return w < 1e-3 ? a : [ap(a[0] + (b[0] - a[0]) * w), ap(a[1] + (b[1] - a[1]) * w)]; }, V = (k, i) => { const u = i - (lyg[k].T.fi - lyg[0].T.fi) / 360 * N, j = Math.floor(u + 1e-6), w = u - j, a = lyg[k].f(j, 0.3), b = lyg[k].f(j + 1, 0.3); return [ap(a[0] + (b[0] - a[0]) * w), ap(a[1] + (b[1] - a[1]) * w)]; };
