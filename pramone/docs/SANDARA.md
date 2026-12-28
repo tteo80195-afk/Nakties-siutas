@@ -129,3 +129,12 @@ cd pramone && npm install && npm run build          # dist/pramone.html
 node scripts/patikra.mjs bokstas 200                 # logika: visi šablonai + 200 atsitiktinių
 node scripts/kadrai.mjs bokstas sablonas-id is-lauko # kadrai → kadrai/laikini/*.png
 ```
+- v1.2 – 2026-12-28 11:28 UTC, BRANDUOLYS: karkasas veikia (`npm install && npm run build && npm test`). Papildymai:
+  - Elementas `plokstuma:[[x,y,z]…]` + `storis` – bet kaip pakreiptas plokščias daugiakampis (stogo šlaitas, lenktas skydas); storis – žemyn nuo plokštumos.
+  - `stogas.rusis`: `plokscias|zalias|eksploatuojamas|terasa` piešia branduolys (danga + `param.parapetas` m, `param.parapetoMedz`); kitos rūšys (`slaitinis`, `arkinis`, `savas`, `nera`) – tipas pateikia elementais.
+  - Fasadas seka aukšto kontūrą; `param.nuozulnus:true` – pakrypsta link viršutinio aukšto krašto (siaurėjantys, sukti). Numatytieji: `stiklo-siena`, `siena-langai`, `plokste`.
+  - `modelis.rodikliai:[[pavadinimas, tekstas]…]` – tipo eilutės Santraukoje (vietų skaičius, butų skaičius…).
+  - `zona.atvira:true` – durų nereikia; `zona.lauke:true` – balkonas, terasa (gali būti už kontūro).
+  - Numatytieji modeliai `zmogus`, `medis`, `automobilis` jau yra (dydis – `el.dydis`); jei registruosi tuo pačiu raktu – pakeis visur.
+  - Planas SVG dokumentams: `import { planas } from '../vaizdas/planas.js'` → `planas(modelis, aukstoId, {matmenys, asys, etiketes, plocioPx})`, veikia ir be naršyklės.
+  - Greitis: 1 elementas su `kartoti` (100 kolonų) ≫ 100 atskirų elementų. `sukurk` tikslas ≤ 100 ms.
