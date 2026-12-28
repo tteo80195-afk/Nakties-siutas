@@ -113,10 +113,10 @@
     ['sr-3d-rombai', '3D sienų plokštės – rombai 500×500', '3D rombai', 'plaster', 'SAP-05', 1.0, WARM, null, { group: 'wall', pat: 'diamond', patW: 62.5 }],
     ['sr-3d-bangos', '3D sienų plokštės – bangos 500×500', '3D bangos', 'plaster', 'SAP-05', 1.0, WARM, null, { group: 'wall', pat: 'waves', patW: 125 }],
     // Natūralus akmuo (GRI-15) – 4
-    ['ak-skalunas', 'Skalūno plokštės', 'Skalūnas', 'stone', 'GRI-15', 1.1, STONE, [60, 60]],
-    ['ak-travertinas', 'Travertino plokštės', 'Travertinas', 'stone', 'GRI-15', 1.4, STONE, [60, 60]],
-    ['ak-granitas', 'Granito plokštės', 'Granitas', 'stone', 'GRI-15', 1.3, STONE, [60, 60]],
-    ['ak-kalkakmenis', 'Kalkakmenio plokštės', 'Kalkakmenis', 'stone', 'GRI-15', 1.25, STONE, [60, 60]],
+    ['ak-skalunas', 'Skalūno plokštės', 'Skalūnas', 'tile', 'GRI-15', 1.1, STONE, [60, 60], { look: 'slate' }],
+    ['ak-travertinas', 'Travertino plokštės', 'Travertinas', 'tile', 'GRI-15', 1.4, STONE, [60, 60], { look: 'travertine' }],
+    ['ak-granitas', 'Granito plokštės', 'Granitas', 'tile', 'GRI-15', 1.3, STONE, [60, 60], { look: 'granite' }],
+    ['ak-kalkakmenis', 'Kalkakmenio plokštės', 'Kalkakmenis', 'tile', 'GRI-15', 1.25, STONE, [60, 60], { look: 'limestone' }],
     // Kita – 4
     ['mk-mikrocementas', 'Mikrocementas', 'Mikrocementas', 'concrete', 'GRI-08', 1.0, CONC],
     ['ep-epoksidas', 'Epoksidinės grindys', 'Epoksidas', 'concrete', 'GRI-17', 1.0, CONC],

@@ -77,6 +77,8 @@
     ['fl-tile-hex', 'Šešiakampės plytelės', '#dcd8d0', 25, 1.5],
     ['fl-tile-wood', 'Medžio imitacijos plytelės', '#b48e6a', 120, 1.2, 'wood'],
   ].forEach(([id, name, color, tile, mult, tex]) => add('floor', id, { name, short: name, tex: tex || 'tile', color, tile, price: 'GRI-07', mult }));
+  // teraco plytelės – plytelių piešinys su siūle (anksčiau 'stone' be medžiagos rašto 3D piešė lauko akmenų mūrą)
+  Object.assign(N.MAT['fl-tile-terrazzo'], { tex: 'tile', look: 'terrazzo', tileJoint: 2 });
   add('floor', 'fl-micro-light', { name: 'Mikrocementas šviesus', short: 'Mikrocementas šviesus', tex: 'concrete', color: '#d6d2cc', price: 'GRI-08', mult: 1 });
   add('floor', 'fl-micro-grey', { name: 'Mikrocementas pilkas', short: 'Mikrocementas pilkas', tex: 'concrete', color: '#9d9a95', price: 'GRI-08', mult: 1 });
   // Variantai iš kainų katalogo (2 užduotis)
@@ -147,6 +149,10 @@
     ['tile-terrazzo', 'Teraco 60×60', '#e3ddd4', 'stone', 1.4],
     ['tile-mosaic', 'Mozaika', '#c8d6d9', 'tile', 1.8],
   ].forEach(([id, name, color, tex, mult]) => add('tile', id, { name, short: name, tex, color, price: 'SAP-04', mult, tile: tex === 'brick' ? 30 : 40 }));
+  // „metro“ ir teraco – plytelės (tex 'tile'), dydis kaip pavadinime; look parenka raštą (parts3d/a-pbr.js)
+  Object.assign(N.MAT['tile-white-metro'], { tex: 'tile', look: 'metro', tile: 30, tileWH: [30, 10], lay: 'offset', tileJoint: 2.5 });
+  Object.assign(N.MAT['tile-green'], { tex: 'tile', look: 'metro', tile: 30, tileWH: [30, 7.5], lay: 'offset', tileJoint: 2.5 });
+  Object.assign(N.MAT['tile-terrazzo'], { tex: 'tile', look: 'terrazzo', tile: 60, tileJoint: 2.5 });
 
   // Fasadai
   [
