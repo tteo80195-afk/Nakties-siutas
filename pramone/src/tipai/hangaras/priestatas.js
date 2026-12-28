@@ -51,12 +51,13 @@ export function priestatas(C) {
     // salės pusė
     if (sd) {
       let x = a0; const tr = k === 0 ? TARNYBINES1 : TARNYBINES2, viso2 = []; if (k === 0) { x += 0; }
-      let liko = a1 - x, i = 0; const sar = []; const kr = sar; if (nA > 1) kr.push(['Liftas', 2.2, 0]); liko -= nA > 1 ? 2.2 : 0;
+      let liko = a1 - x, i = 0; const sar = []; const kr = sar; const nL = nA < 2 ? 0 : nA > 2 && a1 - a0 > 10 && (p.paskirtis === 'sportas' || PL * G * nA >= 1800) ? 2 : 1;   // nuo 3 aukštų sporto pastate ir dideliame biurų priestate – du liftai
+      for (let i = 0; i < nL; i++) kr.push([nL > 1 ? 'Liftas ' + (i + 1) : 'Liftas', 2.2, 0]); liko -= nL * 2.2;
       if (k === 0) { kr.push(['Perėjimas į salę', 2, 0]); liko -= 2; }
       while (i < tr.length && liko - tr[i][1] >= 0) { kr.push(tr[i]); liko -= tr[i][1]; i++; }
       const daug = 1 + Math.max(0, liko) / Math.max(1, kr.filter((q) => !/Lift|Perėj/.test(q[0])).reduce((q, v) => q + v[1], 0)); void viso2;
       kr.forEach(([pv, l0, sl], j) => { const l = /Lift|Perėj/.test(pv) ? l0 : l0 * Math.min(daug, 9), x1 = j === kr.length - 1 ? a1 : x + l; const ps = /WC/.test(pv) ? 'wc' : /Lift/.test(pv) ? 'liftas' : /Perėj/.test(pv) ? 'koridorius' : /persir|Duš/i.test(pv) ? 'persirengimo' : 'technine';
-        zona(pv, ps, x, x1, 0, dk0, !!sl); vd.push([/Lift/.test(pv) ? (x + x1) / 2 : x + Math.min(0.75, (x1 - x) / 2), dk0, z]); if (/Lift/.test(pv)) { const q = kont(x, x1, 0, dk0); if (!k) C.branduoliai.push({ id: 'liftas-1', kontura: q, nuo: 1, iki: nA, liftai: 1, laiptines: 0 }); if (!k) S.deze('liftas', 'vidus', T((x + x1) / 2, dk0 / 2, g), [x1 - x - 0.3, Math.min(2, dk0 - 0.2), nA * H - 0.3], { kampas: w.kampas, modelis: 'lifto-sachta-stiklas', medz: 'stiklas-skaidrus', prie: 'zeme', meta: { pav: 'Liftas (pritaikytas ŽN)', sustojimai: nA } }); }
+        zona(pv, ps, x, x1, 0, dk0, !!sl); vd.push([/Lift/.test(pv) ? (x + x1) / 2 : x + Math.min(0.75, (x1 - x) / 2), dk0, z]); if (/Lift/.test(pv)) { const q = kont(x, x1, 0, dk0); if (!k) C.branduoliai.push({ id: 'liftas-' + (j + 1), kontura: q, nuo: 1, iki: nA, liftai: 1, laiptines: 0 }); if (!k) S.deze('liftas', 'vidus', T((x + x1) / 2, dk0 / 2, g), [x1 - x - 0.3, Math.min(2, dk0 - 0.2), nA * H - 0.3], { kampas: w.kampas, modelis: 'lifto-sachta-stiklas', medz: 'stiklas-skaidrus', prie: 'zeme', meta: { pav: 'Liftas (pritaikytas ŽN)', sustojimai: nA } }); }
         if (/Perėj/.test(pv)) C.perejimas = (x + x1) / 2;
         baldukai(ps, x, x1, 0, dk0, z, pv, dbald, T, w); if (j < kr.length - 1) cr.push([x1, dk0 / 2, z, dk0]); x = x1; });
     } else if (k === 0) C.perejimas = a0 + (a1 - a0) * 0.35;
