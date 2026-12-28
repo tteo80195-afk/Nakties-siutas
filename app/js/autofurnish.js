@@ -1090,6 +1090,8 @@
       const dmOld = N.itemDims(it), a = (it.rot || 0) * RAD, f = [-Math.sin(a), Math.cos(a)], nd = DEF(nc).d || 45;
       it.cat = nc; delete it.size; delete it.h; it.w = Math.round(dmOld.w); it.d = nd; delete it.color;
       it.x = Math.round((it.x + f[0] * (nd - dmOld.d) / 2) * 10) / 10; it.y = Math.round((it.y + f[1] * (nd - dmOld.d) / 2) * 10) / 10;
+      // mansardoje: naujoji (200 cm) lentyna ne aukštesnė už šlaitą virš jos (g-15-1-4-3: +4 cm per stogą)
+      if (N.Attic && N.Attic.info) { const A = N.Attic.info(p); if (A && A.li === it.level) { const c = Math.min(...G.itemPts(it, it.w, it.d).concat([[it.x, it.y]]).map((q) => N.Attic.ceilAt(p, q[0], q[1])).filter((v) => isFinite(v))); if (isFinite(c) && c < N.itemDims(it).h + 5) it.h = Math.max(90, Math.floor((c - 5) / 5) * 5); } }
       n++;
     }
     // (3) fotelis nugara į kambarį (žiūri į sieną iš < 90 cm, o už nugaros ≥ 160 cm laisvos vietos) – pasukamas 180°
