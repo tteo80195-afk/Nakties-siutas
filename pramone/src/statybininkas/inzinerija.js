@@ -23,7 +23,7 @@ export function inzinerija(m, ap) {
   const Q = (kodas, pav, kiekis, vnt, formule, prielaida = true, is = []) => { if (kiekis > 0) kiekiai.push({ kodas, pav, kiekis, vnt, saltinis: 'inžinerija', formule, prielaida, is }); };
   const Z = Object.entries(ap.zKat).map(([k, v]) => ({ k, ...KATEGORIJOS[k], S: v.S, n: v.n, is: v.is }));
   const zm = (z) => (z.zm > 0 ? z.S / z.zm : 0), zmones = Z.reduce((s, z) => s + (z.gyv ? 0 : zm(z)), 0), gyv = Z.filter((z) => z.gyv).reduce((s, z) => s + zm(z), 0), visi = zmones + gyv;
-  const butai = ap.zonos.filter((z) => z.k === 'butas'), butoIds = new Set(butai.map((z) => (z.pav.match(/\d+[-/.]\d+|\d+/) || [z.id])[0])), nButu = butai.length ? Math.max(1, m.meta?.butu || butoIds.size) : 0;
+  const butai = ap.zonos.filter((z) => z.k === 'butas'), butoIds = new Set(butai.map((z) => (z.pav.match(/\d+[-/.]\d+|\d+/) || [z.id])[0])), butuId = new Set(ap.zonos.map((z) => z.z?.butas).filter(Boolean)), nButu = butuId.size || (butai.length ? Math.max(1, m.meta?.butu || butoIds.size) : 0);
   const el = m.elementai || [], kiek = (t) => el.filter(t).reduce((s, e) => s + matuok(e).n, 0), ids = (t) => el.filter(t).map((e) => e.id);
   const arEV = (e) => e.rusis === 'vieta' && !!(e.meta?.ev || /(^|[^a-z])ev([^a-z]|$)|ikrov|elektromob/.test(raktas(`${e.meta?.tipas || ''} ${e.meta?.rusis || ''} ${e.modelis || ''}`)));
   const vietos = kiek((e) => e.rusis === 'vieta'), ev = kiek(arEV), sildoma = Z.filter((z) => z.ti != null && z.ti >= 10).reduce((s, z) => s + z.S, 0);
@@ -78,7 +78,7 @@ export function inzinerija(m, ap) {
   }
   const laipt = (m.branduoliai || []).reduce((s, b) => s + (b.laiptines || 0) * (Math.max(1, (b.iki ?? ap.nVirs - 1) - (b.nuo ?? 0) + 1)), 0);
   if (aukstybinis) { const nL = (m.branduoliai || []).reduce((s, b) => s + (b.laiptines || 0), 0) || 1; E(s3, 'laiptiniu-slegis', 'Laiptinių viršslėgio sistemos', nL, 'vnt.', 'n = laiptinių skaičius', [['laiptinės', String(nL)]], 'LST EN 12101-6/-13 principas; būtinybė – „Gaisrinės saugos pagrindiniai reikalavimai“, tikslinama', 'prielaida'); Q('GAI-VIR', 'Laiptinių ir gaisrinių liftų šachtų viršslėgio sistema', nL, 'vnt', 'laiptinių skaičius'); }
-  if (ap.bendras > 300 || spr.length) Q('GAI-SIG', 'Gaisro aptikimas, signalizavimas ir evakuacinis įspėjimas', ap.bendras, 'm2', 'bendras plotas');
+  if (!ap.aikstele && ap.bendras > 300 || spr.length) Q('GAI-SIG', 'Gaisro aptikimas, signalizavimas ir evakuacinis įspėjimas', ap.bendras, 'm2', 'bendras plotas');
   if (pramS > 0) { const Ad = E(s3, 'dumu-liukai', 'Dūmų ir šilumos šalinimo liukai stoge', pramS * 0.015, 'm²', 'Av = 0,015·A', [['A', f(pramS) + ' m²']], 'prielaida 1,5 % ploto – tikslinama pagal LST EN 12101-2 skaičiavimą', 'prielaida'); Q('GAI-DUM', 'Dūmų šalinimo liukai', Ad, 'm2', 'iš inžinerijos: 1,5 % ploto'); }
   if (ap.zKat.atriumas) { const V = ap.zKat.atriumas.S * 6; E(s3, 'atriumo-dumai', 'Atriumo dūmų šalinimas', V * 8, 'm³/h', 'V = 8·A·6 m', [['A', f(ap.zKat.atriumas.S) + ' m²'], ['8', 'oro kaitos per valandą']], 'prielaida – būtinas dūmų modeliavimas', 'prielaida'); Q('GAI-ATR', 'Atriumo dūmų šalinimo ventiliatoriai', V * 8, 'm3/h', 'iš inžinerijos'); }
 
