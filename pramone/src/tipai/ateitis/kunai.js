@@ -12,7 +12,7 @@ export class Kaupas {
   deze(rusis, sluoksnis, medz, x, y, z, dx, dy, dz, kita) { return this.el(rusis, sluoksnis, medz, { pos: [ap(x), ap(y), ap(z)], dydis: [ap(dx), ap(dy), ap(dz)], ...kita }); }
   /** Stačiakampis gretasienis tarp dviejų plano taškų: siena, pertvara, turėklas. */
   siena(rusis, sluoksnis, medz, a, b, z, storis, h, kita) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) return null; return this.deze(rusis, sluoksnis, medz, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z, L, storis, h, { kampas: ap(Math.atan2(b[1] - a[1], b[0] - a[0]) * DEG), ...kita }); }
-  zona(aukstas, paskirtis, pav, kontura, kita) { const k = kontura.map((p) => [ap(p[0]), ap(p[1])]); if (Math.abs(plotas(k)) < 1.5) return null; const z = { id: this.id('z'), aukstas, paskirtis, pav, kontura: plotas(k) < 0 ? k.reverse() : k, ...kita }; this.zonos.push(z); return z; }
+  zona(aukstas, paskirtis, pav, kontura, kita) { let k = kontura.map((p) => [ap(p[0]), ap(p[1])]); k = k.filter((p, i) => { const q = k[(i + k.length - 1) % k.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.02; }); /* mažo spindulio kampe vidinės linijos taškai sulimpa ir kontūras kirstų pats save */ if (Math.abs(plotas(k)) < 1.5) return null; const z = { id: this.id('z'), aukstas, paskirtis, pav, kontura: plotas(k) < 0 ? k.reverse() : k, ...kita }; this.zonos.push(z); return z; }
 }
 const kartok = (zz, z0) => zz.map((z) => [0, 0, ap(z - z0)]);
 /** Lygiai pagal aukštų aukščius: tie patys h – vienas elementas su `kartoti`. */

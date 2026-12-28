@@ -8,14 +8,13 @@ const TARNYB = /techn|wc|tualet|san\.? ?mazg|laiptin|lift|sand[eė]liuk|[sš]ach
 const DAIKTAI = new Set(['baldas', 'iranga', 'suolas', 'baseinas', 'automobilis', 'krosnis', 'zmogus', 'medis', 'vieta']);
 const vieta = (e) => e.pos || e.kelias?.[0] || (e.kontura ? centras(e.kontura) : null);
 
-function irengta(m, z, a) {
-  let n = 0;
-  for (const e of m.elementai) {
-    if (!DAIKTAI.has(e.rusis)) continue; const p = vieta(e); if (!p) continue;
-    for (const [, [dx = 0, dy = 0]] of kopijosAukste(m, e, a)) if (viduje([p[0] + dx, p[1] + dy], z.kontura) && ++n >= 3) return true;
-  }
-  return false;
+const vietuKes = new WeakMap(); // modelis → aukštas → visų jo daiktų vietos (kiekvienas aukštas perrenkamas tik kartą)
+function daiktuVietos(m, a) {
+  let k = vietuKes.get(m); if (!k) vietuKes.set(m, (k = new Map())); let v = k.get(a.id); if (v) return v; k.set(a.id, (v = []));
+  for (const e of m.elementai) { if (!DAIKTAI.has(e.rusis)) continue; const p = vieta(e); if (p) for (const [, [dx = 0, dy = 0]] of kopijosAukste(m, e, a)) v.push([p[0] + dx, p[1] + dy]); }
+  return v;
 }
+function irengta(m, z, a) { let n = 0; for (const p of daiktuVietos(m, a)) if (viduje(p, z.kontura) && ++n >= 3) return true; return false; }
 /** Didžiausia verta parodyti patalpa: antžeminė, ne techninė, su baldais ar įranga. aukstas – ieškoti tik jame. */
 export function didziausiaPatalpa(m, aukstas = null) {
   const f = aukstas == null ? null : aukstoRaktas(m, aukstas), eil = [], vidus = m.zonos.some((z) => !z.lauke && z.kontura); // atviroje aikštelėje – lauko zona
@@ -27,6 +26,15 @@ export function didziausiaPatalpa(m, aukstas = null) {
   const maza = k[0].A * 0.25, matyta = new Map(); // vienodi aukštai tikrinami kartą
   for (const q of k) { if (q.A < maza) break; const id = `${q.z.paskirtis}|${Math.round(q.A)}`; if ((matyta.get(id) || 0) >= 2) continue; matyta.set(id, (matyta.get(id) || 0) + 1); if (irengta(m, q.z, q.a)) return q.z; }
   return k[0].z;
+}
+const GRAZU = /apžvalg|penthaus|žiemos sod|dangaus sod|teras|atrium|vestibiul|priimam|baseinų sal|poilsio|restoran|kavin|viešbučio|svetain|sporto|orlaiv|gamyb|remonto|skaitykl|biuras|garin|saun/i;
+/** Kelios gražiausios pastato vietos „Viduje“ sąrašo viršui: tipo nurodytos (`m.vaizdoTaskai`) arba skirtingos patalpos, kuriose yra ką pamatyti. → [{ pav, zona, aukstas }] */
+export function graziausiVaizdai(m, kiek = 4) {
+  const yra = new Map(m.zonos.map((z) => [z.id, z])); if (m.vaizdoTaskai?.length) return m.vaizdoTaskai.filter((t) => yra.has(t.zona)).slice(0, kiek);
+  const d = didziausiaPatalpa(m); if (!d) return []; const raktas = (z) => String(z.pav || z.paskirtis).replace(/[\d.()]+.*$/, '').trim().toLowerCase(), v = [d], buvo = new Set([raktas(d)]), eil = new Map();
+  for (const z of m.zonos) { const k = raktas(z); if (z.lauke || !z.kontura || buvo.has(k) || TARNYB.test(`${z.paskirtis} ${z.pav || ''}`)) continue; const a = aukstoRaktas(m, z.aukstas); if (!a || a.stogas || a.nr < 0) continue; const b = (GRAZU.test(z.pav || '') ? 1000 : 0) + Math.min(250, plotas(z.kontura)) + a.nr * 0.5; if (!(eil.get(k)?.b >= b)) eil.set(k, { z, a, b }); }
+  for (const q of [...eil.values()].sort((p, q) => q.b - p.b)) { if (v.length >= kiek) break; if (q.b >= 1000 && irengta(m, q.z, q.a)) v.push(q.z); }
+  return v.length < 2 ? [{ pav: d.pav || null, zona: d.id, aukstas: d.aukstas, paskirtis: d.paskirtis }] : v.map((z) => ({ pav: z.pav || null, zona: z.id, aukstas: z.aukstas, paskirtis: z.paskirtis }));
 }
 const UZSTOJA = new Set(['kolona', 'siena', 'pertvara', 'baldas', 'iranga', 'automobilis', 'krosnis', 'medis', 'liftas', 'laiptai', 'durys', 'zmogus']);
 const RODYTI = new Set(['baldas', 'iranga', 'automobilis', 'krosnis', 'baseinas', 'medis', 'langas']);
@@ -88,10 +96,21 @@ export function ziurosTaskas(m, a, z) {
   // žvilgsnis kiek žemyn: mažame kambaryje kitaip pusę kadro užima lubos, o baldai lieka po valdymo juosta
   return ger && { is: ger.is, i: ger.i, laisva: ger.laisva, zemyn: -Math.min(0.2, Math.max(0.05, 0.85 / Math.max(3, ger.laisva))) };
 }
-/** Kur pradėti pjūvį (0–1 pagal ašį): per vidurį, o jei ten tarpas tarp bokštų – per didžiausio bokšto centrą. */
-export function pjuvioVieta(m, asis) {
+/** Per vidurį, o jei ten tarpas tarp bokštų – per didžiausio bokšto centrą. */
+function perVidury(m, asis) {
   const i = asis === 'x' ? 0 : 1, virs = m.aukstai.filter((a) => a.nr >= 0 && !a.stogas), K = (virs.length ? virs : m.aukstai).map((a) => a.kontura), D = m.aukstai.map((a) => dezute(a.kontura));
   const n = Math.min(...D.map((d) => (i ? d.y0 : d.x0))), x = Math.max(...D.map((d) => (i ? d.y1 : d.x1))), v = (n + x) / 2, kerta = (k) => { const q = dezute(k); return i ? q.y0 + 1 < v && q.y1 - 1 > v : q.x0 + 1 < v && q.x1 - 1 > v; };
   if (!(x > n) || K.filter(kerta).length >= K.length / 2) return 0.5; const d = dezute(K.slice().sort((a, b) => plotas(b) - plotas(a))[0]);
   return Math.min(0.95, Math.max(0.05, ((i ? d.cy : d.cx) - n) / (x - n)));
+}
+/** Kur pradėti pjūvį (0–1 pagal ašį): ten, kur perpjaunama daugiausia įdomių patalpų ir už pjūvio jos dar gilios, o ne išilgai sienos ar koridoriaus. */
+export function pjuvioVieta(m, asis) {
+  if (m.pjuvis?.[asis]) return m.pjuvis[asis]; // tipas pats žino geriausią vietą (angare – prieš orlaivių nosis)
+  if (m.tipas !== 'daugiabutis' && m.tipas !== 'pirtis' && m.tipas !== 'hangaras') return perVidury(m, asis); // bokšte įdomiausia šerdis su liftais, parkinge – vidurys
+  const i = asis === 'x' ? 0 : 1, D = m.aukstai.map((a) => dezute(a.kontura)), n = Math.min(...D.map((d) => (i ? d.y0 : d.x0))), x = Math.max(...D.map((d) => (i ? d.y1 : d.x1))); if (!(x > n)) return 0.5;
+  const virs = m.aukstai.filter((a) => a.nr >= 0 && !a.stogas).sort((a, b) => a.z - b.z), kurie = new Set((virs.length ? [virs[0], virs[Math.min(1, virs.length - 1)], virs[virs.length >> 1]] : m.aukstai).map((a) => a.id)), P = [];
+  for (const z of m.zonos) { if (z.lauke || !z.kontura) continue; const a = aukstoRaktas(m, z.aukstas); if (!a || !kurie.has(a.id)) continue; const q = dezute(z.kontura), t = TARNYB.test(`${z.paskirtis} ${z.pav || ''}`); P.push(i ? [q.y0, q.y1, q.w, t] : [q.x0, q.x1, q.h, t]); }
+  let ger = [0.5, -Infinity];
+  for (let k = 0; k <= 22; k++) { const f = 0.5 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 0.02, v = n + (x - n) * f; let s = 0; for (const [lo, hi, w, t] of P) if (v > lo + 0.8 && v < hi - 0.15) s += w * Math.min(1, (v - lo) / 3) * (t ? 0.15 : 1); s *= 1 - Math.abs(f - 0.5) * 0.5; if (s > ger[1] * 1.03 + 1e-6 || ger[1] === -Infinity) ger = [f, s]; }
+  return ger[0];
 }

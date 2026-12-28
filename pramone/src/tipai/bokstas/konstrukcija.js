@@ -26,9 +26,9 @@ export function perdanga(medziaga, L) {
   return { rusis: ip ? 'Įtempta monolitinė plokštė' : 'Monolitinė plokštė', t, vid: t, sija: false };
 }
 const IPE_I = { IPE300: 8356, IPE360: 16270, IPE400: 23130, IPE450: 33740, IPE500: 48200, IPE550: 67120, IPE600: 92080, HEB600: 171000, HEB700: 256900, HEB800: 359100, HEB900: 494100, HEB1000: 644700 };   // cm⁴
-/** Plienbetonio sija: lenkimas (bendras darbas su plokšte ×1,6) ir įlinkis L/250 (standumas ×2,15). q – skaičiuotinė apkrova kN/m². */
+/** Plienbetonio sija: lenkimas (bendras darbas su plokšte ×1,6) ir įlinkis L/250 (standumas ×1,9). q – skaičiuotinė apkrova kN/m². */
 export function sija(L, zings, q) {
-  const w = q * zings, M = (w * L * L) / 8, W = (M / (355e3 * 1.6)) * 1e6, I = ((5 * (w / 1.35) * L ** 3 * 250) / (384 * 210e6) / 2.15) * 1e8;
+  const w = q * zings, M = (w * L * L) / 8, W = (M / (355e3 * 1.6)) * 1e6, I = ((5 * (w / 1.35) * L ** 3 * 250) / (384 * 210e6) / 1.9) * 1e8;
   const e = IPE.find((i) => i[1] >= W && IPE_I[i[0]] >= I) || IPE.at(-1);
   return { profilis: e[0], W: e[1], h: e[2], pakanka: W <= e[1] && I <= IPE_I[e[0]], M: Math.round(M) };
 }
@@ -80,11 +80,22 @@ export function branduolioInercija(br, t) {
 /**
  * Bendras skaičiavimas. d = { aukstai:[{nr,z,h,B:{x,y},plotas,paskirtis}], br, kolonos:[{x,y,…}], medziaga, sistema, vb, vietove, svoris:N kN }
  */
+/**
+ * Bendras stabilumas FV,Ed / FV,B, padalytas iš 0,33 (LST EN 1992-1-1 5.8.3.3 principas), kryptims [y, x]: ≤ 1 – pakanka.
+ * I – išorinės branduolio sienos ir vidinės sienos (jų dalis ∝ W·G³, suderinta su sudėtų sienų skaičiavimu ±10 %); gelžbetonio perimetro rėmas prideda standumo ∝ gylis·H².
+ * Svoris × 1,47 (1,27 – plieno karkasas iki 60 aukštų): tikrasis svoris su kolonomis ir branduolio sienomis, palyginti su preliminariu.
+ */
+function stabilumoSantykis(d, H, t) {
+  const n = d.aukstai.length, W = d.br.w, G = d.br.g, O = (b, h) => (b * h ** 3 - (b - 2 * t) * (h - 2 * t) ** 3) / 12, c = n > 50 ? 0.0115 : 0.0055, a = d.aukstai[Math.floor(n * 0.25)];
+  const rem = (D) => (d.sistema === 'vamzdis' && d.medziaga !== 'plienas' ? REMO * D * H * H : 0), F = d.svoris * (d.medziaga === 'plienas' && n <= 60 ? 1.27 : 1.47) * 1.33;
+  return [[O(W, G) + c * G ** 3 * W, a.By], [O(G, W) + c * W ** 3 * G, a.Bx]].map(([I, D]) => r3((F * H * H) / (0.33 * 3.1 * (n / (n + 1.6)) * 30e6 * (I + rem(D)))));
+}
+const REMO = 0.0013, STAB_RIBA = 0.87;   // 13 % atsarga įverčio netikslumui
 export function stabilumas(d) {
   const H = d.aukstai.at(-1).z + d.aukstai.at(-1).h, E = 18.5e6;    // supleišėjusio C50 branduolio modulis 0,5·Ecm, kN/m² (Ecm – LST EN 1992-1-1 3.1 lentelė; 0,5 – projektavimo praktika)
   const Ax = vejas(d.aukstai.map((a) => ({ ...a, B: a.Bx })), d), Ay = vejas(d.aukstai.map((a) => ({ ...a, B: a.By })), d);
   // Ax: vėjas išilgai y (plotis x) – lenkia apie x ašį; Ay: vėjas išilgai x
-  const fas = (kr) => d.krastoKolonos.reduce((s, k) => s + k.A * k[kr] ** 2, 0) * (d.medziaga === 'plienas' ? 210e6 : 26e6) * FASADO_DALIS[d.sistema];
+  const fas = (kr) => d.krastoKolonos.reduce((s, k) => s + k.A * k[kr] ** 2, 0) * (d.medziaga === 'plienas' ? 210e6 * 0.3 : 26e6) * FASADO_DALIS[d.sistema];
   const n = d.aukstai.length; let t = 0.3, rez;
   for (; t <= 1.2001; t += 0.05) {
     const I = branduolioInercija(d.br, t), Iv = branduolioInercija(d.br, Math.max(0.3, t * 0.5));
@@ -96,14 +107,13 @@ export function stabilumas(d) {
     const Nbr = d.svoris * 0.45, sig = (Nbr * 1.35) / I.A / 1000;   // MPa
     const daliaB = (E * I.x) / (E * I.x + fas('y')), e = (Ax.M * daliaB) / Nbr, ribaE = I.x / (I.A * ((d.br.g + t) / 2));
     rez = { t: r3(t), tVirs: r3(Math.max(0.3, Math.ceil(t * 10) / 20)), posl: { y: px.virsuje, x: py.virsuje }, posA: Math.max(px.aukste, py.aukste), k2: Math.max(px.k2, py.k2), sig, e, ribaE, I };
-    // bendras stabilumas: FV,Ed / FV,B ≤ 0,33 (LST EN 1992-1-1 5.8.3.3 principas); FV,B = 10·0,31·ns/(ns + 1,6)·ΣEI/H², ΣEI – ketvirtadalio aukščio pjūvyje
-    rez.stab = [EIx, EIy].map((EI) => (d.svoris * 1.33 * H * H) / (0.33 * 3.1 * (n / (n + 1.6)) * EI(n * 0.25)));
-    if (Math.max(px.virsuje, py.virsuje) <= H / 500 && rez.posA <= 1 / 400 && sig <= 0.45 * (50 / 1.5) + 4) break;
+    rez.stab = stabilumoSantykis(d, H, t);
+    if (Math.max(px.virsuje, py.virsuje) <= H / 500 && rez.posA <= 1 / 400 && sig <= 0.45 * (50 / 1.5) + 4 && Math.max(...rez.stab) <= STAB_RIBA) break;
   }
   const dmax = Math.max(rez.posl.x, rez.posl.y), f1 = 46 / H;      // EN 1991-1-4 F priedo apytikslė formulė
   const slankumas = H / Math.min(Math.min(...d.aukstai.slice(0, Math.ceil(n / 2)).map((a) => Math.min(a.Bx, a.By))), 1e9);
   return { ...rez, t: Math.min(rez.t, 1.2), H: r3(H), sistema: d.sistema, vejas: { Vx: Math.round(Ax.V), Mx: Math.round(Ax.M), Vy: Math.round(Ay.V), My: Math.round(Ay.M), qpVirs: r3(qp(H, d.vb, d.vietove)) },
-    poslinkis: r3(dmax), riba: r3(H / 500), santykis: Math.round(H / dmax), pakanka: dmax <= H / 500 && rez.posA <= 1 / 400, kilnojimas: rez.e > rez.ribaE * 1.6, f1: r3(f1), slankumas: r3(slankumas) };
+    poslinkis: r3(dmax), riba: r3(H / 500), santykis: Math.round(H / dmax), pakanka: dmax <= H / 500 && rez.posA <= 1 / 400, stabilu: Math.max(...rez.stab) <= STAB_RIBA, kilnojimas: rez.e > rez.ribaE * 1.6, f1: r3(f1), slankumas: r3(slankumas) };
 }
 export function parinkSistema(p, aukstu) {
   if (p.sistema && p.sistema !== 'auto') return p.sistema;
@@ -112,7 +122,8 @@ export function parinkSistema(p, aukstu) {
 
 // Gręžtinių polių laikomosios galios prielaidos (kPa); tikslias duoda geologiniai tyrimai.
 export const GRUNTAI = { silpnas: { qb: 1800, qs: 45, pav: 'Silpnas (dumblas, purus smėlis)' }, vidutinis: { qb: 3500, qs: 75, pav: 'Vidutinis (smėlis, priemolis)' }, stiprus: { qb: 6000, qs: 110, pav: 'Stiprus (tankus smėlis, moreninis priemolis)' } };
-const ATSARGUS = { qb: 2500, qs: 70 };
+/** Atsargios prielaidos, kol nėra geologinių tyrimų (kPa). */
+export const ATSARGUS = { qb: 2500, qs: 70 };
 /** Poliai: N kN (charakteristinė), plotas – rostverko stačiakampis. NEd kN – skaičiuotinė apkrova pagal tikrą konstrukcijų svorį. Grąžina skersmenį, ilgį, tinklelį. */
 export function poliai(N, bounds, grunt, M = 0, NEd = 0) {
   const g = GRUNTAI[grunt] || GRUNTAI.vidutinis; let ger = null;

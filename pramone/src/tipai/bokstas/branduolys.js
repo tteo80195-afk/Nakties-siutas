@@ -8,13 +8,13 @@ const VS = 0.25;                                                 // vidinė bran
  * @returns {{x0,y0,x1,y1, koridorius, moduliai:[{rusis, x0,x1,y0,y1, siaure, patalpos:[…], grupe?}], eiles}}
  *  Matmenys – vidinių sienų ašys; išorinė siena storio t pridedama aplink.
  */
-export function isdestykBranduoli({ grupes, laiptines, laiptuPlotis, h, zmonesAukste, eiles = 2, gaisriniu = 1, centras = [0, 0] }) {
+export function isdestykBranduoli({ grupes, laiptines, laiptuPlotis, h, zmonesAukste, eiles = 2, gaisriniu = 1, centras = [0, 0], gilinti = 0 }) {
   const lp = laiptine(h, { plotis: laiptuPlotis }), kor = 2.4, tamb = 1.9;
   const m = [];
   const liftuEile = grupes.reduce((s, g) => s + g.liftu, 0) <= 4 && grupes.length === 1;
   let eilG = lp.dydis[1] + VS + tamb;                            // laiptinė + tambūras
   for (const g of grupes) if (!liftuEile) eilG = Math.max(eilG, Math.ceil(g.liftu / 2) * (g.kabina.sachta[0] + 0.15) + 0.1);
-  eilG = r3(eilG + VS);
+  eilG = r3(eilG + VS + gilinti);                                // gilinti – papildomas eilės gylis standumui (labai aukštiems bokštams)
   for (let i = 0; i < laiptines; i++) m.push({ rusis: 'laiptine', w: lp.dydis[0] + VS, nr: i + 1 });
   if (liftuEile) { const g = grupes[0]; m.push({ rusis: 'liftai-eile', w: g.liftu * (g.kabina.sachta[0] + 0.15) + VS, grupe: g }); }
   else for (const g of grupes) m.push({ rusis: 'liftai', w: 2 * g.kabina.sachta[1] + (g.liftu > 5 ? 3.2 : 2.8) + 2 * 0.2 + VS, grupe: g });
