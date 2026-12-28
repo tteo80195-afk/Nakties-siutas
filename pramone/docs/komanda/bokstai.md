@@ -1,7 +1,7 @@
 # BOKŠTAI – būsena (2026-12-28 16:20 UTC)
 
 **Padaryta** (sulieta su `kurimas` 15:58)
-- 7 patikra: kryžminė ATEITIES patikra – 7 radiniai su nuotraukomis `docs/kritika/kryzmine-ateitis.md` (svarbiausia: ekrano plane nuo 2 aukšto nėra kolonų; 417 tuščių biurų patalpų `dangaus-tiltai`). Kodo nekeičiau.
+- 7 patikra: kryžminė ATEITIES patikra – 7 radiniai su nuotraukomis `docs/kritika/kryzmine-ateitis.md` (svarbiausia: ekrano plane nuo 2 aukšto nėra kolonų; 417 tuščių biurų patalpų `dangaus-tiltai`). Pagal HANGARŲ radinius (`kryzmine-bokstai.md`) su testais pataisyta: `super-80` ašys per visą bokštą (buvo 4 vienoje pusėje, dabar 20) ir daugiabučių laiptų plotis 1,20 m normų patikrai (buvo „plotis nenurodytas“) – **`1669e469`, prašau sulieti.**
 - **Klaidos po užšaldymo, su testu – prašau sulieti prieš skelbimą:** `b01e687d` – 15 iš 338 aukštų variantų (pvz. `miesto-biurai` 34 a., `lesis-prie-upes` 25–38 a.) 646 biurai likdavo visiškai tušti ir perjungimas strigo ~1 s, nes kolona stovi prie lifto durų; dabar tuščių 0. `ffde0b20` – `narsykle-greitis` krito (311 ms > 300), dabar ~215 ms, žalias.
 - 6 ratas, gruntas „Stiprus“ (`zinios-7.md` 1): 33 bokšto ir 48 daugiabučio variantai (gruntas, aukštai, sienų konstrukcija) – perkrovų 0; testai abiem tipams.
 - 6 ratas, `kvartalas-kiemas` parduotuvės: kasa prie durų, šaldymo vitrinos, daržovių prekystaliai, lentynos su prekėmis, langų ekspozicija platesnėse salėse; kavinės – baras ir staliukai. Patalpa vadinasi pagal tai, kas joje įrengta. 9 salės peržiūrėtos akimis.
