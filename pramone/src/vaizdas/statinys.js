@@ -8,8 +8,8 @@ import { dekElementa, DEZE, matrica, modelioDalys, plokstesGeom } from './geomet
 import { fasadasPagal } from './registrai.js';
 
 export const PASKIRTIES_SPALVA = [
-  [/vestib|holas|atrium|lobby|registrat|laukiam/, '#e4dccb'], [/korid|pravaz|eism|kelias/, '#dcdcd8'], [/laiptin/, '#c9cfd4'], [/lift|sacht|šacht/, '#b9c0c6'], [/wc|tualet|san|dus|vonia|persireng/, '#c3dbe2'],
-  [/basein|spa|hamam|garin/, '#a9d3dc'], [/saun|pirt/, '#d8b48a'], [/poils|terasa|balkon|lodz/, '#d5e0c2'], [/miegam/, '#d9d3e6'], [/svet|gyven|butas|virtuv/, '#ecdcc0'], [/biur|konfer|susirink/, '#d7e2ea'],
+  [/vestib|holas|atrium|lobby|registrat|laukiam/, '#e4dccb'], [/korid|pravaz|eism|kelias/, '#dcdcd8'], [/laiptin/, '#c9cfd4'], [/lift|sacht|šacht/, '#b9c0c6'], [/wc|tualet|san|dus|vonia|persireng/, '#cfdadb'],
+  [/basein|spa|hamam|garin/, '#a9d3dc'], [/saun|pirt/, '#d8b48a'], [/poils|terasa|balkon|lodz/, '#d5e0c2'], [/miegam/, '#d9d3e6'], [/svet|gyven|butas|virtuv/, '#ecdcc0'], [/biur|konfer|susirink/, '#d2d3cf'],
   [/techn|serv|elektr|vedin/, '#cfc8bd'], [/sandel|gamyb|cech|angar/, '#d9d6cd'], [/park|viet/, '#d2d4d6'], [/kavin|restor|preky/, '#eed3c0'],
 ];
 export const paskirtiesSpalva = (p) => PASKIRTIES_SPALVA.find(([re]) => re.test(String(p || '').toLowerCase()))?.[1] || '#e2e0da';
