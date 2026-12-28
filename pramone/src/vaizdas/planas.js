@@ -1,0 +1,100 @@
+// 2D aukšto planas – gryna funkcija modelis → SVG tekstas (tinka ir ekranui, ir dokumentams, ir Node testams).
+import { dezute, plotas, centras, sukimas, krastai, viduje } from '../branduolys/geom.js';
+import { profilis } from '../branduolys/profiliai.js';
+import { aukstoRaktas } from '../branduolys/modelis.js';
+
+const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const f2 = (v) => +v.toFixed(3), sk = (v, d = 1) => v.toFixed(d).replace('.', ',');
+const SP = [[/vestib|holas|atrium|registrat/, '#f3ecdc'], [/korid|pravaz|eism/, '#f1f1ee'], [/laiptin|lift|sacht|šacht/, '#e3e7ea'], [/wc|tualet|san|dus|vonia|persireng/, '#e2eff3'], [/basein|spa|hamam|garin/, '#cfe8ee'], [/saun|pirt/, '#f0dfc6'], [/poils|terasa|balkon|lodz/, '#e9f0de'], [/biur|konfer|susirink/, '#e9f0f5'], [/miegam|gyven|svet|butas|virtuv/, '#f7efde'], [/techn|serv|elektr/, '#ebe7df']];
+export const zonosSpalva = (p) => SP.find(([r]) => r.test(String(p || '').toLowerCase()))?.[1] || '#f4f3ef';
+
+// Taškas gilumoje – etiketei netaisyklingoje patalpoje
+function etiketesVieta(k) {
+  const c = centras(k); if (viduje(c, k)) return c;
+  const d = dezute(k); let g = c, b = -1;
+  for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) {
+    const p = [d.x0 + (d.w * i) / 8, d.y0 + (d.h * j) / 8]; if (!viduje(p, k)) continue;
+    const m = Math.min(...k.map((a, q) => { const e = k[(q + 1) % k.length], L = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1; return Math.abs((e[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (e[1] - a[1])) / L; }));
+    if (m > b) { b = m; g = p; }
+  }
+  return g;
+}
+
+export function planas(m, aukstas, { matmenys = true, asys = true, etiketes = true, baldai = true, pazymeti = [], plocioPx = 0, redaguoti = false } = {}) {
+  const a = aukstoRaktas(m, aukstas) || m.aukstai[0], d = dezute(a.kontura), zz = m.zonos.filter((z) => aukstoRaktas(m, z.aukstas) === a), pz = new Set(pazymeti);
+  const lauke = zz.filter((z) => z.lauke).map((z) => dezute(z.kontura));
+  const dx0 = Math.min(d.x0, ...lauke.map((q) => q.x0)), dy0 = Math.min(d.y0, ...lauke.map((q) => q.y0)), dx1 = Math.max(d.x1, ...lauke.map((q) => q.x1)), dy1 = Math.max(d.y1, ...lauke.map((q) => q.y1));
+  const dyd = Math.max(dx1 - dx0, dy1 - dy0), u = Math.max(0.16, dyd / 62), pk = (matmenys || asys ? 5.2 : 1) * u; // u – teksto vienetas metrais
+  const vb = [dx0 - pk, dy0 - pk, dx1 - dx0 + 2 * pk, dy1 - dy0 + 2 * pk];
+  const o = [], pts = (k) => k.map((p) => `${f2(p[0])},${f2(p[1])}`).join(' '), kelias = (k) => `M${k.map((p) => `${f2(p[0])} ${f2(p[1])}`).join('L')}Z`;
+  o.push(`<path d="${kelias(a.kontura)}${(a.skyles || []).map(kelias).join('')}" fill="#fff" fill-rule="evenodd" stroke="#23282c" stroke-width="${f2(u * 0.22)}" stroke-linejoin="round" data-aukstas="${esc(a.id)}"/>`);
+  for (const h of a.skyles || []) { const q = dezute(h); o.push(`<path d="${kelias(h)}" fill="none" stroke="#8b949a" stroke-width="${f2(u * 0.08)}"/><path d="M${f2(q.x0)} ${f2(q.y0)}L${f2(q.x1)} ${f2(q.y1)}M${f2(q.x1)} ${f2(q.y0)}L${f2(q.x0)} ${f2(q.y1)}" stroke="#c3c9cd" stroke-width="${f2(u * 0.05)}"/>`); }
+  for (const z of zz) o.push(`<polygon points="${pts(z.kontura)}" fill="${zonosSpalva(z.paskirtis)}" stroke="${pz.has(z.id) ? '#0f6b5c' : '#b4babd'}" stroke-width="${f2(u * (pz.has(z.id) ? 0.2 : 0.06))}" data-zona="${esc(z.id)}"/>`);
+
+  // elementai: baldai, laiptai, tada sienos, durys, kolonos
+  const lygis = { zenklas: 0, vieta: 0, baseinas: 0, rampa: 1, laiptai: 1, liftas: 1, iranga: 2, suolas: 2, krosnis: 2, baldas: 2, automobilis: 2, pertvara: 3, siena: 3, durys: 4, vartai: 4, langas: 4, kolona: 5 };
+  const el = m.elementai.filter((e) => e.rusis in lygis && aukstoRaktas(m, e.aukstas) === a && (baldai || lygis[e.rusis] !== 2)).sort((p, q) => lygis[p.rusis] - lygis[q.rusis]);
+  const plona = f2(Math.max(0.02, u * 0.05));
+  let n = 0;
+  for (const e of el) {
+    const kart = e.kartoti || [[0, 0, 0, 0]], id = `data-el="${esc(e.id)}"`, ryski = pz.has(e.id);
+    for (let q = 0; q < kart.length && n < 6000; q++, n++) {
+      const [kx = 0, ky = 0, , kk = 0] = kart[q];
+      if (e.kelias) {
+        if (e.rusis === 'kolona') {
+          const p = profilis(e.profilis) || { h: 0.3, b: 0.3 }, [x, y] = [e.kelias[0][0] + kx, e.kelias[0][1] + ky], t = `transform="translate(${f2(x)} ${f2(y)}) rotate(${e.kampas || 0})"`, h = Math.max(p.h, u * 0.16), b = Math.max(p.b, u * 0.16);
+          o.push(p.forma === 'apvalus' || p.forma === 'vamzdis' ? `<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(h / 2)}" fill="${ryski ? '#0f6b5c' : '#23282c'}" ${id}/>` : `<rect x="${f2(-h / 2)}" y="${f2(-b / 2)}" width="${f2(h)}" height="${f2(b)}" fill="${ryski ? '#0f6b5c' : '#23282c'}" ${t} ${id}/>`);
+        } else if (e.rusis === 'rampa') {
+          const L = e.kelias.map((p) => [p[0] + kx, p[1] + ky]); const g = e.kelias[0][2] <= e.kelias[e.kelias.length - 1][2] ? L : L.slice().reverse();
+          o.push(`<polyline points="${pts(L)}" fill="none" stroke="#dfe2e4" stroke-width="${f2(e.dydis?.[0] || 3)}" ${id}/><polyline points="${pts(g)}" fill="none" stroke="#6b757b" stroke-width="${f2(u * 0.09)}" marker-end="url(#rod)"/>`);
+        } else o.push(`<polyline points="${pts(e.kelias.map((p) => [p[0] + kx, p[1] + ky]))}" fill="none" stroke="#7a848a" stroke-width="${plona}" ${id}/>`);
+        continue;
+      }
+      if (e.kontura) { const k = e.kontura.map((p) => { const r = kk || e.kampas ? sukimas(p, e.pos, (e.kampas || 0) + kk) : p; return [r[0] + kx, r[1] + ky]; }); o.push(`<polygon points="${pts(k)}" fill="${e.rusis === 'baseinas' ? '#a9d8e4' : e.rusis === 'siena' ? '#3a4146' : '#eceeef'}" stroke="#7a848a" stroke-width="${plona}" ${id}/>`); continue; }
+      if (!e.pos || !e.dydis) continue;
+      const [w, h] = e.dydis, t = `transform="translate(${f2(e.pos[0] + kx)} ${f2(e.pos[1] + ky)}) rotate(${f2((e.kampas || 0) + kk)})"`, st = (fl, s, sw = plona) => `<rect x="${f2(-w / 2)}" y="${f2(-h / 2)}" width="${f2(w)}" height="${f2(h)}" fill="${fl}" stroke="${ryski ? '#0f6b5c' : s}" stroke-width="${ryski ? f2(u * 0.18) : sw}"/>`;
+      let v;
+      switch (e.rusis) {
+        case 'siena': v = st('#3a4146', '#3a4146'); break;
+        case 'pertvara': v = st('#6d767c', '#6d767c'); break;
+        case 'kolona': v = st('#23282c', '#23282c'); break;
+        case 'durys': case 'vartai': { const il = Math.max(w, h), gul = w >= h, s = Math.min(il, 1.4); v = `${st('#fff', '#fff', f2(plona * 2))}<path d="${gul ? `M${f2(-il / 2)} 0L${f2(-il / 2)} ${f2(-s)}A${f2(s)} ${f2(s)} 0 0 1 ${f2(-il / 2 + s)} 0` : `M0 ${f2(-il / 2)}L${f2(s)} ${f2(-il / 2)}A${f2(s)} ${f2(s)} 0 0 1 0 ${f2(-il / 2 + s)}`}" fill="none" stroke="#7b5a32" stroke-width="${plona}"/>`; break; }
+        case 'langas': v = st('#bfe0ec', '#4b88a0'); break;
+        case 'laiptai': { const gul = w >= h, nn = Math.max(3, Math.min(30, Math.round((gul ? w : h) / 0.28))), l = []; for (let i = 1; i < nn; i++) { const c = -((gul ? w : h) / 2) + ((gul ? w : h) * i) / nn; l.push(gul ? `M${f2(c)} ${f2(-h / 2)}V${f2(h / 2)}` : `M${f2(-w / 2)} ${f2(c)}H${f2(w / 2)}`); } v = `${st('#fff', '#5b656b')}<path d="${l.join('')}" stroke="#9aa3a8" stroke-width="${plona}"/>`; break; }
+        case 'liftas': v = `${st('#fff', '#3a4146')}<path d="M${f2(-w / 2)} ${f2(-h / 2)}L${f2(w / 2)} ${f2(h / 2)}M${f2(w / 2)} ${f2(-h / 2)}L${f2(-w / 2)} ${f2(h / 2)}" stroke="#7a848a" stroke-width="${plona}"/>`; break;
+        case 'vieta': v = `${st(e.meta?.tipas === 'neigaliuju' ? '#d7e6f5' : e.meta?.tipas === 'ev' ? '#dff0dc' : '#fff', '#8b949a')}${e.meta?.nr != null && !e.kartoti ? `<text font-size="${f2(Math.min(w, h) * 0.34)}" text-anchor="middle" dominant-baseline="central" fill="#6b757b">${esc(e.meta.nr)}</text>` : ''}`; break;
+        case 'baseinas': v = st('#a9d8e4', '#4b88a0'); break;
+        case 'zenklas': v = st('#e8eaeb', '#c9ced1'); break;
+        default: v = st('#fff', '#8b949a');
+      }
+      o.push(`<g ${t} ${id}>${v}</g>`);
+    }
+  }
+  if (etiketes) {
+    const maz = u * 0.95; // mažoms patalpoms – mažesnis, bet ne nykštukinis tekstas; netelpančioms nerašom (sąrašas šone)
+    for (const z of zz) {
+      const q = dezute(z.kontura), p = plotas(z.kontura), vardas = String(z.pav || z.paskirtis || ''), e = Math.min(u * 1.15, (q.w * 0.92) / Math.max(3, vardas.length * 0.56), q.h * 0.36);
+      if (e < maz * 0.55) continue;
+      const c = etiketesVieta(z.kontura);
+      o.push(`<g text-anchor="middle" pointer-events="none"><text x="${f2(c[0])}" y="${f2(c[1])}" font-size="${f2(e)}" fill="#23282c" paint-order="stroke" stroke="#fff" stroke-opacity=".75" stroke-width="${f2(e * 0.22)}">${esc(vardas)}</text><text x="${f2(c[0])}" y="${f2(c[1] + e * 1.15)}" font-size="${f2(e * 0.85)}" fill="#59636a" paint-order="stroke" stroke="#fff" stroke-opacity=".75" stroke-width="${f2(e * 0.2)}">${sk(p)} m²</text></g>`);
+    }
+  }
+  if (asys && m.asys) {
+    const r = u * 0.85, ret = (v) => { const s = []; let pr = -Infinity; for (const [i, x] of v.entries()) if (x - pr >= r * 2.1) { s.push([i, x]); pr = x; } return s; };
+    const raide = (i) => (i >= 24 ? 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(i / 24) - 1] : '') + 'ABCDEFGHJKLMNPQRSTUVWXYZ'[i % 24];
+    for (const [i, x] of ret(m.asys.x || [])) o.push(`<path d="M${f2(x)} ${f2(d.y0 - u * 2.6)}V${f2(d.y1 + u * 0.8)}" stroke="#b06a3b" stroke-opacity=".5" stroke-width="${f2(u * 0.05)}" stroke-dasharray="${f2(u)} ${f2(u * 0.3)} ${f2(u * 0.2)} ${f2(u * 0.3)}"/><circle cx="${f2(x)}" cy="${f2(d.y0 - u * 3.5)}" r="${f2(r)}" fill="#fff" stroke="#b06a3b" stroke-width="${f2(u * 0.07)}"/><text x="${f2(x)}" y="${f2(d.y0 - u * 3.5)}" font-size="${f2(u * 0.9)}" text-anchor="middle" dominant-baseline="central" fill="#8a4d24">${i + 1}</text>`);
+    for (const [i, y] of ret(m.asys.y || [])) o.push(`<path d="M${f2(d.x0 - u * 2.6)} ${f2(y)}H${f2(d.x1 + u * 0.8)}" stroke="#b06a3b" stroke-opacity=".5" stroke-width="${f2(u * 0.05)}" stroke-dasharray="${f2(u)} ${f2(u * 0.3)} ${f2(u * 0.2)} ${f2(u * 0.3)}"/><circle cx="${f2(d.x0 - u * 3.5)}" cy="${f2(y)}" r="${f2(r)}" fill="#fff" stroke="#b06a3b" stroke-width="${f2(u * 0.07)}"/><text x="${f2(d.x0 - u * 3.5)}" y="${f2(y)}" font-size="${f2(u * 0.9)}" text-anchor="middle" dominant-baseline="central" fill="#8a4d24">${raide(i)}</text>`);
+  }
+  if (matmenys) {
+    const y = d.y1 + u * 2.6, x = d.x1 + u * 2.6, s = `stroke="#59636a" stroke-width="${f2(u * 0.07)}"`, t = u * 0.35;
+    o.push(`<path d="M${f2(d.x0)} ${f2(y)}H${f2(d.x1)}M${f2(d.x0 - t)} ${f2(y + t)}L${f2(d.x0 + t)} ${f2(y - t)}M${f2(d.x1 - t)} ${f2(y + t)}L${f2(d.x1 + t)} ${f2(y - t)}M${f2(d.x0)} ${f2(d.y1 + u * 0.6)}V${f2(y + t)}M${f2(d.x1)} ${f2(d.y1 + u * 0.6)}V${f2(y + t)}" ${s}/><text x="${f2(d.cx)}" y="${f2(y - u * 0.4)}" text-anchor="middle" font-size="${f2(u * 1.1)}" fill="#23282c">${sk(d.w, 2)} m</text>`);
+    o.push(`<path d="M${f2(x)} ${f2(d.y0)}V${f2(d.y1)}M${f2(x - t)} ${f2(d.y0 + t)}L${f2(x + t)} ${f2(d.y0 - t)}M${f2(x - t)} ${f2(d.y1 + t)}L${f2(x + t)} ${f2(d.y1 - t)}M${f2(d.x1 + u * 0.6)} ${f2(d.y0)}H${f2(x + t)}M${f2(d.x1 + u * 0.6)} ${f2(d.y1)}H${f2(x + t)}" ${s}/><text transform="translate(${f2(x - u * 0.4)} ${f2(d.cy)}) rotate(-90)" text-anchor="middle" font-size="${f2(u * 1.1)}" fill="#23282c">${sk(d.h, 2)} m</text>`);
+  }
+  if (redaguoti) for (const [i, p] of a.kontura.entries()) {
+    const q = a.kontura[(i + 1) % a.kontura.length];
+    o.push(`<circle cx="${f2((p[0] + q[0]) / 2)}" cy="${f2((p[1] + q[1]) / 2)}" r="${f2(u * 0.55)}" fill="#fff" stroke="#0f6b5c" stroke-width="${f2(u * 0.12)}" data-krastas="${i}"/><circle cx="${f2(p[0])}" cy="${f2(p[1])}" r="${f2(u * 0.75)}" fill="#0f6b5c" stroke="#fff" stroke-width="${f2(u * 0.12)}" data-taskas="${i}"/>`);
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.map(f2).join(' ')}"${plocioPx ? ` width="${plocioPx}"` : ''} role="img" aria-label="Planas: ${esc(aukstoPav(a))}" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"><defs><marker id="rod" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="${6}" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="#6b757b"/></marker></defs>${o.join('')}</svg>`;
+}
+export const aukstoPav = (a) => (a.pav ? a.pav : a.nr < 0 ? `Požeminis ${-a.nr}` : `${a.nr} aukštas`);
+export { krastai };
