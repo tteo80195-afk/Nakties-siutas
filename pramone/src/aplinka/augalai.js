@@ -44,7 +44,7 @@ export function kugis(R, a, b, ra, rb, n = 7, sp = undefined) {
  * Grąžina { kamienas, laja } – dvi geometrijos dviem medžiagoms.
  */
 export function medzioGeometrija(THREE, rusis = 'liepa', seed = 1, toli = false) {
-  const lk = toli ? 0.13 : 0.62, ld = toli ? 2.7 : 1.32; // kiekvienas rombas – šakelė su ~9 lapeliais (iškerpa šešėliuoklė); tolimiems – mažiau, bet didesnių
+  const lk = toli ? 0.13 : 0.40, ld = toli ? 2.7 : 1.62; // kiekvienas rombas – šakelė su ~9 lapeliais (iškerpa šešėliuoklė); tolimiems – mažiau, bet didesnių
   const f = rnd(seed * 977 + rusis.length), K = new Rinkinys(), L = new Rinkinys();
   const P = { liepa: { y0: 0.26, y1: 0.98, r: 0.31, n: 24, lapu: 62, d: 0.028, kup: 0.13 }, berzas: { y0: 0.24, y1: 1, r: 0.2, n: 22, lapu: 48, d: 0.022, kup: 0.1 }, pusis: { y0: 0.5, y1: 1, r: 0.27, n: 18, lapu: 64, d: 0.024, kup: 0.115 }, kolona: { y0: 0.12, y1: 1, r: 0.12, n: 22, lapu: 48, d: 0.022, kup: 0.09 }, krumas: { y0: 0.15, y1: 0.85, r: 0.5, n: 14, lapu: 46, d: 0.075, kup: 0.28 } }[rusis] || {};
   const virs = P.y0 + (P.y1 - P.y0) * 0.62, lenk = [(f() - 0.5) * 0.05, (f() - 0.5) * 0.05];
@@ -53,7 +53,7 @@ export function medzioGeometrija(THREE, rusis = 'liepa', seed = 1, toli = false)
     const t = (i + 0.5) / P.n, y = P.y0 + P.kup * 0.7 + (P.y1 - P.y0 - P.kup * 1.5) * t, a = i * 2.39996 + f() * 0.6;
     const forma = rusis === 'pusis' ? 0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, t * 1.1)) : Math.pow(Math.sin(Math.PI * (0.12 + 0.83 * t)), 0.75), q = P.r * forma * (0.35 + 0.65 * Math.sqrt(f())) * 0.82;
     const c = [Math.cos(a) * q + lenk[0] * 1.3, y, Math.sin(a) * q + lenk[1] * 1.3], kr = P.kup * (0.75 + 0.5 * f());
-    if (rusis !== 'krumas' && !toli) kugis(K, [lenk[0], Math.max(P.y0 * 0.95, y - 0.16 - q * 0.4), lenk[1]], c, 0.006, 0.002, 5);
+    if (rusis !== 'krumas' && !toli) kugis(K, [lenk[0], Math.max(P.y0 * 0.95, y - 0.16 - q * 0.4), lenk[1]], c, 0.006, 0.002, 3);
     for (let j = 0; j < P.lapu * lk; j++) { const o = vien([f() - 0.5, (f() - 0.42) * 0.9, f() - 0.5]), rr = kr * (0.55 + 0.5 * f()); const o2 = vien([o[0] * 0.75 + c[0] * 1.2, o[1] * 0.75 + (y - 0.62) * 0.6 + 0.18, o[2] * 0.75 + c[2] * 1.2]); lapas(L, [c[0] + o[0] * rr, c[1] + o[1] * rr * 0.72, c[2] + o[2] * rr], o2, P.d * ld * (0.7 + 0.6 * f()), f); }
   }
   return { kamienas: K.p.length ? K.geometrija(THREE) : null, laja: L.geometrija(THREE) };
