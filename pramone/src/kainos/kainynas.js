@@ -136,7 +136,7 @@ export const RINKA = 1.10;            // savininko taisyklė: rinkos kaina +10 %
 export const PVM = 0.21;
 export const RANGOVAS = 0.06;         // generalinio rangovo valdymas ir pelnas – prielaida (tai ne rezervas)
 /** Statybvietės išlaidos nuo tiesioginių darbų: 9 % ir po 0,15 % už aukštą virš 8-o (kranai, keltuvai, sauga) – prielaida. */
-export const statybvietesDalis = (n) => 0.09 + 0.0015 * Math.max(0, Math.min(60, n) - 8);
+export const statybvietesDalis = (n) => Math.min(0.15, 0.09 + 0.0015 * Math.max(0, n - 8));
 export const BETONO_PRIEDAS = 2.4;    // EUR/m³ už kiekvieną MPa virš C30 – prielaida
 /** Aukščio priedas: +0,5 % aukštui virš 8-o, ne daugiau 30 %. Riba – iš Australijos kainų santykio (20–40 a. 1,20; 40–80 a. 1,30). */
 export const aukscioK = (n) => 1 + Math.min(0.30, Math.max(0, n - 8) * 0.005);

@@ -11,12 +11,13 @@ const mKes = new Map();
 export function medziaga(m) {
   if (mKes.has(m)) return mKes.get(m);
   const s = raktas(m); let k = 'kita', klase = null, x;
-  if (/plienbeton|composite|kompozit/.test(s)) k = 'betonas';
+  if (/plienbeton|composite|kompozit.*c\d/.test(s)) k = 'betonas';
+  else if (/^kompozit/.test(s)) k = 'aliuminis'; // kompozito plokštės – fasado apkala
   else if (/stikl/.test(s) && !/vata|pluost/.test(s)) k = 'stiklas';
   else if (/beton|gelzb|^gb|mikropol/.test(s)) k = 'betonas';
   else if (/plien|metal|skard|s235|s275|s355|s420|s460/.test(s)) k = 'plienas';
   else if (/alium/.test(s)) k = 'aliuminis';
-  else if (/klij|gl\d|clt|klt|medi|egl|pus|drebul|kedr|termo|azuol/.test(s)) k = 'mediena';
+  else if (/klij|gl\d|clt|klt|medi|egl|pus|drebul|kedr|termo|azuol|rast|degint/.test(s)) k = 'mediena';
   else if (/mur|plyt|blok|silikat|keramz/.test(s)) k = 'muras';
   else if (/gips|gkp|gk/.test(s)) k = 'gipsas';
   if (k === 'betonas') { x = s.match(/c(\d\d)/); klase = x ? 'C' + x[1] : null; }
@@ -44,6 +45,9 @@ export function matuok(el) {
     if (pr) { V = pr.A * 1e-6 * L; P = pr.U / 1000; A = P * L; }
     else { V = dx * dy * dz; P = 2 * (dx + dy); A = ['kolona', 'polis'].includes(el.rusis) ? P * dz : ['siena', 'pertvara', 'langas', 'durys', 'vartai'].includes(el.rusis) ? Math.max(dx, dy) * dz : dx * dy; }
   }
+  if (el.rusis === 'laiptai' && !el.kontura && !el.kelias && dz > 0) { // dydis – laiptinės gabaritas, ne betono tūris
+    const a = Math.max(1, Math.round(dz / 3.4)); A = dx * dy * a; V = A * 0.21; prielaida = 'laiptatakių ir aikštelių tūris – 0,21 m³ iš 1 m² laiptinės plano kiekvienam 3,4 m aukščiui';
+  }
   if (el.profilis && !pr) prielaida = `nežinomas profilis „${el.profilis}“`;
   if (md.rusis === 'plienas') {
     if (pr && pr.kgM) kg = pr.kgM * L;
@@ -51,7 +55,8 @@ export function matuok(el) {
     else if (el.meta?.kgM > 0) kg = el.meta.kgM * L;
     else { // plieninis elementas be profilio: tuščiaviduris stačiakampis, sienelė b/30, ne mažiau 6 mm
       const kr = el.kelias ? [dx, dy] : ['kolona'].includes(el.rusis) ? [dx, dy] : [Math.min(dx, dy), dz]; const b = Math.min(kr[0] || 0.1, kr[1] || 0.1), t = Math.max(0.006, b / 30);
-      if (el.kontura || el.plokstuma) kg = V * RO_PLIENO; else { kg = Math.min(V / Math.max(L, 1e-9), 2 * (kr[0] + kr[1]) * t) * L * RO_PLIENO; prielaida = prielaida || 'plieno profilis nenurodytas – imta tuščiavidurė dėžė, sienelė b/30 (≥ 6 mm)'; }
+      if (el.rusis === 'laiptai') { kg = dx * dy * Math.max(1, Math.round(dz / 3.4)) * 90; prielaida = 'plieniniai laiptai – 90 kg iš 1 m² plano'; }
+      else if (el.kontura || el.plokstuma) kg = V * RO_PLIENO; else { kg = Math.min(V / Math.max(L, 1e-9), 2 * (kr[0] + kr[1]) * t) * L * RO_PLIENO; prielaida = prielaida || 'plieno profilis nenurodytas – imta tuščiavidurė dėžė, sienelė b/30 (≥ 6 mm)'; }
     }
   }
   return { n, L: L * n, A: A * n, V: V * n, kg: kg == null ? null : kg * n, P, vieno: { L, A, V, kg }, md, pr, prielaida };
