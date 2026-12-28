@@ -19,9 +19,9 @@ export function praplesk(k, t) {
 
 /** kontura – pastato (visų aukštų) dėmė; kliutys – kiti daugiakampiai, kurių neužstatyti. */
 export function isdestyk(rusis, sklypas, kontura, seed = 1) {
-  const T = RUSYS[rusis] || RUSYS.miestas, f = rnd(seed * 7919 + 13), past = kontura && kontura.length > 2 ? [kontura] : [];
-  let S = sklypas?.kontura?.length > 2 ? rezis(sklypas.kontura) : null; if (!S) { const r = past.length ? rezis(kontura) : [0, 0, 40, 30]; S = [r[0] - 18, r[1] - 18, r[2] + 18, r[3] + 18]; }
-  if (past.length) { const r = rezis(kontura); S = [Math.min(S[0], r[0] - 3), Math.min(S[1], r[1] - 3), Math.max(S[2], r[2] + 3), Math.max(S[3], r[3] + 3)]; }
+  const T = RUSYS[rusis] || RUSYS.miestas, f = rnd(seed * 7919 + 13), past = !kontura?.length ? [] : Array.isArray(kontura[0][0]) ? kontura : [kontura];
+  let S = sklypas?.kontura?.length > 2 ? rezis(sklypas.kontura) : null; if (!S) { const r = past.length ? rezis(past.flat()) : [0, 0, 40, 30]; S = [r[0] - 18, r[1] - 18, r[2] + 18, r[3] + 18]; }
+  if (past.length) { const r = rezis(past.flat()); S = [Math.min(S[0], r[0] - 3), Math.min(S[1], r[1] - 3), Math.max(S[2], r[2] + 3), Math.max(S[3], r[3] + 3)]; }
   const sal = 4.5, G = T.gatve, Q = [S[0] - sal, S[1] - sal, S[2] + sal, S[3] + sal];     // sklypo kvartalas su šaligatviu
   // kvartalų tinklelis
   const juosta = (a, b, n) => { const o = [[a, b, 0]]; let k = a, d = b; for (let i = 1; i <= n; i++) { const p1 = 62 + f() * 34, p2 = 62 + f() * 34; o.push([k - G - p1, k - G, -i], [d + G, d + G + p2, i]); k -= G + p1; d += G + p2; } return o; };

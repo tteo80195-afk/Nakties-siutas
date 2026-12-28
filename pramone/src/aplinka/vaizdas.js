@@ -1,10 +1,18 @@
 import { medzioGeometrija } from './augalai.js';
 import { zmogausGeometrija, gatvesAutoGeometrija } from './figuros.js';
-import { isdestyk, RUSYS, praplesk, rezis } from './isdestymas.js';
+import { isdestyk, RUSYS, praplesk, rezis, viduj } from './isdestymas.js';
 import { BENDRAS } from '../medziagos/rastai.js';
-import { VAKARAS } from '../medziagos/vaizdas.js';
 
 const AUTO = ['hecbekas', 'sedanas', 'visureigis', 'furgonas'], DAZAI = ['#f2f2f0', '#1b1d20', '#7d858b', '#b9bec2', '#23405f', '#7a1f22', '#4a5a4c'], MEDZIAI = ['liepa', 'berzas', 'pusis', 'kolona', 'krumas'];
+
+/** Pastato dėmės plane: pirmas aukštas ir visi, kurie iš jo išsikiša (konsolės, tiltai). */
+function demes(p) {
+  const a = (p.modelis?.aukstai || []).filter((x) => x.nr >= 0 && x.kontura?.length > 2), o = p.kontura?.length > 2 ? [p.kontura] : [], c = p.kampas || 0;
+  if (!o.length || !a.length) return o; const d = [p.kontura[0][0] - a[0].kontura[0][0], p.kontura[0][1] - a[0].kontura[0][1]]; if (c) return o;
+  const ras = new Set([rezis(a[0].kontura).map(Math.round).join()]);
+  for (const x of a.slice(1)) { const r = rezis(x.kontura).map(Math.round).join(); if (ras.has(r)) continue; ras.add(r); if (x.kontura.some((q) => o.every((k) => !viduj([q[0] + d[0], q[1] + d[1]], k)))) o.push(x.kontura.map((q) => [q[0] + d[0], q[1] + d[1]])); if (o.length > 14) break; }
+  return o;
+}
 
 export default (B) => {
   const T = B.THREE, kes = {}, imk = (k, f) => (kes[k] ||= f()), Y = new T.Vector3(0, 1, 0), DEZ = imk('dez', () => new T.BoxGeometry(1, 1, 1).translate(0, 0.5, 0));
@@ -15,12 +23,13 @@ export default (B) => {
     const m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, uniforms: { v: { value: laikas === 'vakaras' ? 1 : 0 }, s: { value: new T.Vector3(-0.45, 0.62, 0.64).normalize() } },
       vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }',
       fragmentShader: 'uniform float v; uniform vec3 s; varying vec3 d;\n' + BENDRAS + 'void main(){ vec3 n=normalize(d); vec3 c=dangus(n,v,false); float k=max(dot(n,s),0.); c+=(1.-v)*(vec3(1.,.93,.8)*(pow(k,700.)*6.+pow(k,24.)*.16)); vec2 z=floor(n.xz/(n.y+.3)*260.); c+=v*step(.9985,hB(z))*smoothstep(.2,.7,n.y)*.5; gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
-    const o = new T.Mesh(imk('sf', () => new T.SphereGeometry(10, 48, 24)), m); o.renderOrder = -1000; o.frustumCulled = false; o.name = 'dangus'; o.raycast = () => {}; return o;
+    const o = new T.Mesh(imk('sf', () => new T.SphereGeometry(10, 48, 24)), m); o.renderOrder = -9; o.frustumCulled = false; o.name = 'dangus'; o.raycast = () => {}; return o;
   }
 
-  function sukurk(rusis, sklypas, { kontura, laikas } = {}, M) {
-    VAKARAS.value = laikas === 'vakaras' ? 1 : 0;
-    const D = isdestyk(rusis, sklypas, kontura), g = new T.Group(), G = new Map(); g.name = 'aplinka-' + rusis;
+  function sukurk(rusis, sklypas, { kontura, pastatai, laikas } = {}, M) {
+    // branduolys perduoda sklypą kaip kontūrą, pastatus – su modeliais; kliūtis – visų antžeminių aukštų dėmės
+    const pp = pastatai || [], sk = Array.isArray(sklypas) ? { kontura: sklypas, ivaziavimai: pp.flatMap((p) => p.ivaziavimai || []) } : sklypas, kont = pp.length ? pp.flatMap((p) => demes(p)) : kontura ? [kontura] : [];
+    kontura ||= kont[0]; const D = isdestyk(rusis, sk, kont), g = new T.Group(), G = new Map(); g.name = 'aplinka-' + rusis;
     const dek = (geom, medz, x, y, z, k, d, sp, sesel = true) => { const r = geom.uuid + medz; if (!G.has(r)) G.set(r, { geom, medz, l: [], sesel }); G.get(r).l.push([x, y, z, k, d, sp]); };
     const deze = (medz, x, y, z, dx, dy, dz, k = 0, sp, sesel) => dek(DEZ, medz, x, z, y, k, [dx, dz, dy], sp, sesel);
     const Q = D.kvartalas, S = D.sklypas, W = D.gatve;
@@ -51,7 +60,7 @@ export default (B) => {
     g.add(dangus(laikas)); g.userData = { isdestymas: D, bendriIstekliai: true }; return g;
   }
   for (const [id, r] of Object.entries(RUSYS)) B.registruokAplinka(id, { pav: r.pav, sukurk: (sk, info, M) => sukurk(id, sk, info, M) });
-  B.registruokAplinka('dangus', { pav: 'Tik dangus', sukurk: (sk, info = {}) => { VAKARAS.value = info.laikas === 'vakaras' ? 1 : 0; const g = new T.Group(); g.add(dangus(info.laikas)); return g; } });
+  B.registruokAplinka('dangus', { pav: 'Tik dangus', sukurk: (sk, info = {}) => { const g = new T.Group(); g.add(dangus(info.laikas)); return g; } });
   // bendri modeliai kitoms sritims
   const mod = (id, f, medz) => B.registruokModeli(id, (el, M) => { const o = new T.Group(); for (const [geom, md, s] of f(el)) { const m = new T.Mesh(geom, M(md || medz)); m.scale.setScalar(s); m.castShadow = true; o.add(m); } return o; });
   mod('zmogus', (el) => [[zmogus((el.meta?.vaizdui?.nr || 0) % 12), 'figuros', (el.dydis?.[2] || 1.75) / 1.75]]);

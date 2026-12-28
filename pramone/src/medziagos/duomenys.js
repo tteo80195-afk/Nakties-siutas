@@ -2,8 +2,8 @@
 // spalva, siurkstumas, metalas, skaidrumas – pagal SANDARA; rastas – procedūrinis raštas (raštai.js);
 // sviecia – vakare uždegama. grupe ir pav – sąsajos pasirinkimams.
 const m = (pav, grupe, spalva, siurkstumas = 0.7, metalas = 0, kita = {}) => ({ pav, grupe, spalva, siurkstumas, metalas, ...kita });
-const stiklas = (pav, spalva, f0, artiAlfa, kita = {}) => m(pav, 'stiklas', spalva, 0.05, 0, { rastas: 'langas', f0, artiAlfa, sviecia: { spalva: '#ffd9a0', stipris: 1 }, ...kita });
-const sviesa = (pav, spalva, stipris = 2.2, kita = {}) => m(pav, 'šviesa', spalva, 0.4, 0, { rastas: 'sviesa', sviecia: { spalva, stipris }, ...kita });
+const stiklas = (pav, spalva, f0, artiAlfa, kita = {}) => m(pav, 'stiklas', spalva, 0.05, 0, { rastas: 'langas', f0, artiAlfa, sviecia: { spalva: '#ffd9a0', stipris: 1, diena: 0 }, ...kita });
+const sviesa = (pav, spalva, stipris = 2.2, kita = {}) => m(pav, 'šviesa', spalva, 0.4, 0, { rastas: 'sviesa', sviecia: { spalva, stipris, diena: 0.25 }, ...kita });
 
 export const MEDZIAGOS = {
   // ── konstrukcijos
@@ -100,7 +100,7 @@ export const MEDZIAGOS = {
   'guma': m('Sandarinimo tarpas', 'vidus', '#15181b', 0.8),
   'audinys-pilkas': m('Pilkas audinys', 'vidus', '#7f878c', 0.95),
   'audinys-melynas': m('Mėlynas audinys', 'vidus', '#3f6c8f', 0.95),
-  'kaimynai': m('Kaimyninis pastatas', 'aplinka', '#cfcfca', 0.85, 0, { rastas: 'kaimynas', sviecia: { spalva: '#ffd092', stipris: 0.8 } }),
+  'kaimynai': m('Kaimyninis pastatas', 'aplinka', '#cfcfca', 0.85, 0, { rastas: 'kaimynas', sviecia: { spalva: '#ffd092', stipris: 0.8, diena: 0 } }),
 };
 
 export const medziaguSarasas = (grupe) => Object.entries(MEDZIAGOS)
