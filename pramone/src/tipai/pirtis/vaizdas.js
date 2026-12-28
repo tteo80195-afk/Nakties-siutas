@@ -4,9 +4,9 @@ import { med } from '../../vidus/vaizdas.js';
 
 const PI = Math.PI;
 export default (B) => {
-  const m = med(B), r = registras(B);
+  const m0 = med(B), r = registras(B), A = {}, m = (id, ...x) => { A[id] = x; m0(id, ...x); };
   m('p-drebule', '#cfc0a4', 0.62, 0, { rastas: 'medis' }); m('p-termo', '#7d6250', 0.62, 0, { rastas: 'medis' }); m('p-kedras', '#9c7a61', 0.6, 0, { rastas: 'medis' }); m('p-klt', '#cfc1a8', 0.68, 0, { rastas: 'medis' });
-  m('p-rastai', '#9a8068', 0.78, 0, { rastas: 'rastai' }); m('p-termo-lentos', '#796656', 0.74, 0, { rastas: 'lentos' }); m('p-degintas', '#2e2b2a', 0.8, 0, { rastas: 'lentos' }); m('p-terasa', '#94836f', 0.78, 0, { rastas: 'lentos' }); m('p-stogas-medis', '#6b6560', 0.85, 0, { rastas: 'lentos', side: 2 });
+  m('p-rastai', '#9a8068', 0.78, 0, { rastas: 'rastai' }); m('p-lentos-rudos', '#796656', 0.74, 0, { rastas: 'lentos' }); m('p-degintas', '#2e2b2a', 0.8, 0, { rastas: 'lentos' }); m('p-terasa', '#94836f', 0.78, 0, { rastas: 'lentos' }); m('p-stogas-medis', '#6b6560', 0.85, 0, { rastas: 'lentos', side: 2 });
   m('p-plyta', '#86665b', 0.9, 0, { rastas: 'plytos' }); m('p-klintis', '#cdc6b7', 0.85, 0, { rastas: 'akmuo' }); m('p-akmuo-tamsus', '#5a5a58', 0.8, 0, { rastas: 'akmuo' }); m('p-akmuo', '#cfc8ba', 0.6, 0, { rastas: 'plyteles' }); m('p-tinkas', '#e6e6e5', 0.92, 0, { rastas: 'tinkas' }); m('p-varis', '#8a6d5b', 0.42, 0.65, { rastas: 'siules' }); m('p-dazai', '#e9e8e5', 0.92, 0, { rastas: 'tinkas' });
   m('p-plytele-sviesi', '#e4e2da', 0.32, 0, { rastas: 'plyteles-15' }); m('p-plytele-neslidi', '#d8c8a8', 0.62, 0, { rastas: 'plyteles-30' }); m('p-plytele-zalsva', '#9fdcd6', 0.25, 0, { rastas: 'plyteles-15' }); m('p-plytele-melyna', '#6d9fb8', 0.25, 0, { rastas: 'plyteles-15' }); m('p-mozaika', '#86b3ae', 0.3, 0, { rastas: 'mozaika' }); m('p-marmuras', '#e2ddd3', 0.22, 0, { rastas: 'plyteles' });
   m('p-stogo-danga', '#b3b0a8', 0.95, 0, { rastas: 'zvyras' }); m('p-zalias-stogas', '#7f8f57', 0.95, 0, { rastas: 'sedum' }); m('p-stogas-skarda', '#4d5357', 0.45, 0.45, { rastas: 'siules', side: 2 }); m('p-kupolas', '#8c9496', 0.5, 0.35, { rastas: 'siules', side: 2 });
@@ -14,6 +14,9 @@ export default (B) => {
   m('p-akmenys', '#6c6864', 0.95); m('p-infra', '#5a2a1e', 0.6, 0, { sviecia: { spalva: '#ff4a1c', stipris: 1.6, diena: 0.8 } }); m('p-raudona', '#c23b32', 0.6); m('p-baltas-plast', '#f4f4f2', 0.5); m('p-ledas', '#e4f1f5', 0.2); m('p-lapeliai', '#6c7a45', 0.9, 0, { side: 2 }); m('p-povandenine', '#eafcff', 0.4, 0, { sviecia: { spalva: '#bff3ff', stipris: 3, diena: 0.8 } });
 
   m('p-tvenkinys', '#39535a', 0.04, 0, { envMapIntensity: 1.5, clearcoat: 1 }); m('p-krantas', '#a39b88', 0.95, 0, { rastas: 'zvyras' });
+  // Tas pats fasadas ant skirtingos laikančios sienos (sąmatai); piešia siena, todėl fasado sistema pati nieko nededa
+  for (const f of ['p-rastai', 'p-lentos-rudos', 'p-degintas', 'p-plyta', 'p-klintis', 'p-akmuo-tamsus', 'p-tinkas', 'p-varis']) for (const k of ['mediena', 'klt', 'muras', 'gelzbetonis']) m0(`${f}-${k}`, ...A[f]);
+  for (const [id, pav, medz] of [['pirtis-medis', 'Medžio lentos', 'p-lentos-rudos'], ['pirtis-medis-degintas', 'Degintas medis', 'p-degintas'], ['pirtis-klinkeris', 'Plytos', 'p-plyta'], ['pirtis-akmens', 'Klintis', 'p-klintis'], ['pirtis-akmens-skalda', 'Tamsus akmuo', 'p-akmuo-tamsus'], ['pirtis-tinkas', 'Tinkas', 'p-tinkas'], ['pirtis-skarda-varis', 'Varis', 'p-varis']]) B.registruokFasada(id, { pav, medz, param: [], tik: 'pirtis', sukurk: () => [] });
   r('p-sviestuvas', (k, w, d, h) => { k.c('v-balta', w / 2, w / 2, h, 0, 0, 0, 20).c('v-lempa', w * 0.38, w * 0.38, 0.008, 0, -0.004, 0, 18); });
   r('p-svieslangis', (k, w, d) => { for (const s of [-1, 1]) k.d('v-antracitas', w, 0.34, 0.08, 0, 0, s * (d / 2 - 0.04)).d('v-antracitas', 0.08, 0.34, d - 0.16, s * (w / 2 - 0.04)); const g = new THREE.SphereGeometry(1, 16, 6, 0, 2 * PI, 0, PI / 2); g.scale(w * 0.46, 0.16, d * 0.46); k.geom('v-stiklas-matinis', g, 0, 0.33, 0); });
   r('p-stogelis', (k, w, d, h, el) => { k.d(el.medz, w, h, d); const n = Math.round(w / 0.12); for (let i = 0; i < n; i++) k.d('p-termo', 0.09, 0.03, d - 0.1, -w / 2 + (w * (i + 0.5)) / n, -0.03); for (const x of [-w * 0.3, 0, w * 0.3]) k.c('v-lempa', 0.08, 0.08, 0.02, x, -0.045, 0.2, 14); });
