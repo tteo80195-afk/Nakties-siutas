@@ -47,33 +47,42 @@ export function sukurkModeli(tipoId, param, vartotojo) {
 
 export const aukstoRaktas = (m, r) => m.aukstai.find((a) => a.id === r) || m.aukstai.find((a) => a.nr === r);
 
-// Rankiniai pakeitimai: { aukstai:{id:{kontura,h…}}, zonos:{id:{…, salinti}}, elementai:{id:{poslinkis,kampas,medz,salinti}},
-//                        naujosZonos:[…], naujiElementai:[…] }
+// Rankiniai pakeitimai. Kiekvienas įrašas turi `a` (aukšto id) ir `is` (aukšto parašą, kai buvo pakeista): jei pakeitus
+// parametrus aukštas tapo kitoks, įrašas netaikomas ir apie tai pranešama – o grąžinus parametrus vėl galioja.
+// { aukstai:{id:{is,kontura}}, zonos:{id:{a,is,kontura,pav,paskirtis,salinti}}, elementai:{id:{a,is,poslinkis,kampas,medz,salinti,be:[kopijų nr]}},
+//   naujosZonos:[{…zona,a,is}], naujiElementai:[{…elementas,a,is}] }
+export const aukstoParasas = (f) => `${f.z.toFixed(2)}|${f.kontura.map((p) => `${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(' ')}`;
 export function pritaikykVartotojo(m, v) {
-  const a = v.aukstai || {}, z = v.zonos || {}, e = v.elementai || {};
+  const par = new Map(m.aukstai.map((f) => [f.id, aukstoParasas(f)])), netinka = new Set();
+  const gal = (x, id = x.a) => { if (id == null || x.is == null) return true; if (par.get(id) === x.is) return true; netinka.add(id); return false; };
+  const rink = (o, savasId) => Object.fromEntries(Object.entries(o || {}).filter(([k, x]) => gal(x, savasId ? k : x.a)));
+  const a = rink(v.aukstai, true), z = rink(v.zonos), e = rink(v.elementai), nz = (v.naujosZonos || []).filter((x) => gal(x)), ne = (v.naujiElementai || []).filter((x) => gal(x));
   if (Object.keys(a).length) {
     const seni = new Map();
     m.aukstai = m.aukstai.map((f) => {
-      if (!a[f.id]) return f;
+      if (!a[f.id]?.kontura) return f;
       seni.set(f.id, f); if (f.nr != null) seni.set(f.nr, f);
-      return { ...f, ...a[f.id], rankinis: true };
+      return { ...f, kontura: a[f.id].kontura, rankinis: true };
     });
     // perdangos, kurios sutapo su aukšto kontūru, seka paskui jį
     m.elementai = m.elementai.map((el) => {
       const f = seni.get(el.aukstas);
-      if (!f || !el.kontura || !a[f.id].kontura || el.kartoti) return el;
+      if (!f || !el.kontura || el.kartoti) return el;
       return Math.abs(plotas(el.kontura) - plotas(f.kontura)) < 0.02 * plotas(f.kontura) ? { ...el, kontura: a[f.id].kontura } : el;
     });
   }
-  if (Object.keys(z).length) m.zonos = m.zonos.filter((q) => !z[q.id]?.salinti).map((q) => (z[q.id] ? { ...q, ...z[q.id], rankinis: true } : q));
-  if (v.naujosZonos?.length) m.zonos = m.zonos.concat(v.naujosZonos.map((q) => ({ ...q, rankinis: true })));
-  if (Object.keys(e).length) m.elementai = m.elementai.filter((q) => !e[q.id]?.salinti).map((q) => (e[q.id] ? perkelk(q, e[q.id]) : q));
-  if (v.naujiElementai?.length) m.elementai = m.elementai.concat(v.naujiElementai.map((q) => ({ ...q, rankinis: true })));
+  const be = ({ a: x, is: y, ...k }) => k;
+  if (Object.keys(z).length) m.zonos = m.zonos.filter((q) => !z[q.id]?.salinti).map((q) => (z[q.id] ? { ...q, ...be(z[q.id]), rankinis: true } : q));
+  if (nz.length) m.zonos = m.zonos.concat(nz.map((q) => ({ ...be(q), rankinis: true })));
+  if (Object.keys(e).length) m.elementai = m.elementai.filter((q) => !e[q.id]?.salinti).map((q) => (e[q.id] ? perkelk(q, e[q.id]) : q)).filter((q) => !q.kartoti || q.kartoti.length);
+  if (ne.length) m.elementai = m.elementai.concat(ne.map((q) => ({ ...be(q), rankinis: true })));
+  if (netinka.size) m.netinkaRankiniai = [...netinka];
   return m;
 }
 function perkelk(el, k) {
   const [dx, dy, dz] = [...(k.poslinkis || [0, 0, 0]), 0, 0, 0].slice(0, 3), n = { ...el, rankinis: true };
   if (k.medz) n.medz = k.medz;
+  if (k.be && el.kartoti) n.kartoti = el.kartoti.filter((_, i) => !k.be.includes(i));
   if (el.pos) n.pos = [el.pos[0] + dx, el.pos[1] + dy, el.pos[2] + dz];
   if (el.kelias) n.kelias = el.kelias.map((p) => [p[0] + dx, p[1] + dy, p[2] + dz]);
   if (el.plokstuma) n.plokstuma = el.plokstuma.map((p) => [p[0] + dx, p[1] + dy, p[2] + dz]);
@@ -88,3 +97,12 @@ export const elementoCentras = (el) => {
   if (el.kelias) { const a = el.kelias[0], b = el.kelias[el.kelias.length - 1]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]; }
   return el.pos || [0, 0, 0];
 };
+
+// Kurios elemento kopijos stovi šiame aukšte (tipiniai aukštai dažnai kartojami per dz) → [[nr, [dx,dy,dz,kampas]]…]
+export function kopijosAukste(m, el, f) {
+  const k = el.kartoti;
+  if (!k || !k.some((q) => q[2])) return aukstoRaktas(m, el.aukstas) === f ? (k || [[0, 0, 0, 0]]).map((q, i) => [i, q]) : [];
+  const z = el.kelias ? Math.min(...el.kelias.map((p) => p[2])) : el.pos?.[2] ?? 0, out = [];
+  for (let i = 0; i < k.length; i++) { const zz = z + (k[i][2] || 0); if (zz >= f.z - 0.4 && zz < f.z + f.h - 0.4) out.push([i, k[i]]); }
+  return out;
+}

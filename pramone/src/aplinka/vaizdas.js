@@ -1,0 +1,61 @@
+import { medzioGeometrija } from './augalai.js';
+import { zmogausGeometrija, gatvesAutoGeometrija } from './figuros.js';
+import { isdestyk, RUSYS, praplesk, rezis } from './isdestymas.js';
+import { BENDRAS } from '../medziagos/rastai.js';
+import { VAKARAS } from '../medziagos/vaizdas.js';
+
+const AUTO = ['hecbekas', 'sedanas', 'visureigis', 'furgonas'], DAZAI = ['#f2f2f0', '#1b1d20', '#7d858b', '#b9bec2', '#23405f', '#7a1f22', '#4a5a4c'], MEDZIAI = ['liepa', 'berzas', 'pusis', 'kolona', 'krumas'];
+
+export default (B) => {
+  const T = B.THREE, kes = {}, imk = (k, f) => (kes[k] ||= f()), Y = new T.Vector3(0, 1, 0), DEZ = imk('dez', () => new T.BoxGeometry(1, 1, 1).translate(0, 0.5, 0));
+  const medis = (r, s, toli) => imk('m' + r + s + (toli ? 't' : ''), () => medzioGeometrija(T, r, s, toli)), zmogus = (n) => imk('z' + n, () => zmogausGeometrija(T, n, n >= 8 ? 'stovi' : 'eina')), autom = (r) => imk('a' + r, () => gatvesAutoGeometrija(T, r));
+
+  /** Dangaus kupolas: visada už visko, nepriklauso nuo kameros far. */
+  function dangus(laikas) {
+    const m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, uniforms: { v: { value: laikas === 'vakaras' ? 1 : 0 }, s: { value: new T.Vector3(-0.45, 0.62, 0.64).normalize() } },
+      vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }',
+      fragmentShader: 'uniform float v; uniform vec3 s; varying vec3 d;\n' + BENDRAS + 'void main(){ vec3 n=normalize(d); vec3 c=dangus(n,v,false); float k=max(dot(n,s),0.); c+=(1.-v)*(vec3(1.,.93,.8)*(pow(k,700.)*6.+pow(k,24.)*.16)); vec2 z=floor(n.xz/(n.y+.3)*260.); c+=v*step(.9985,hB(z))*smoothstep(.2,.7,n.y)*.5; gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
+    const o = new T.Mesh(imk('sf', () => new T.SphereGeometry(10, 48, 24)), m); o.renderOrder = -1000; o.frustumCulled = false; o.name = 'dangus'; o.raycast = () => {}; return o;
+  }
+
+  function sukurk(rusis, sklypas, { kontura, laikas } = {}, M) {
+    VAKARAS.value = laikas === 'vakaras' ? 1 : 0;
+    const D = isdestyk(rusis, sklypas, kontura), g = new T.Group(), G = new Map(); g.name = 'aplinka-' + rusis;
+    const dek = (geom, medz, x, y, z, k, d, sp, sesel = true) => { const r = geom.uuid + medz; if (!G.has(r)) G.set(r, { geom, medz, l: [], sesel }); G.get(r).l.push([x, y, z, k, d, sp]); };
+    const deze = (medz, x, y, z, dx, dy, dz, k = 0, sp, sesel) => dek(DEZ, medz, x, z, y, k, [dx, dz, dy], sp, sesel);
+    const Q = D.kvartalas, S = D.sklypas, W = D.gatve;
+    // pagrindas – asfaltas; kvartalai pakelti bortu 14 cm. Sklypo danga 6 cm žemiau ±0,00, kad pastatų plokštės su ja nesutaptų
+    deze('asfaltas', (Q[0] + Q[2]) / 2, (Q[1] + Q[3]) / 2, -0.7, 1500, 1500, 0.5, 0, null, false);
+    const kv = (r, medz, bortas = 0.25) => { const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2, w = r[2] - r[0], h = r[3] - r[1]; deze('bortas', cx, cy, -0.5, w, h, 0.41, 0, null, false); deze(medz, cx, cy, -0.4, w - 2 * bortas, h - 2 * bortas, 0.34, 0, null, false); };
+    kv(Q, 'trinkeles'); for (const k of D.kvartalai) kv(k.r, k.medz);
+    deze(D.danga, (S[0] + S[2]) / 2, (S[1] + S[3]) / 2, -0.4, S[2] - S[0], S[3] - S[1], 0.32, 0, null, false);
+    if (kontura?.length > 2) { const ap = praplesk(kontura, 4.5), sh = new T.Shape(ap.map((p) => new T.Vector2(p[0], -p[1]))), m = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 0.36, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, -0.4, 0), M('plokstes-lauko')); m.receiveShadow = true; m.name = 'nuogrinda'; g.add(m);
+      if (D.danga === 'zole') { const r = rezis(kontura), cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2; deze('plokstes-lauko', cx, (cy + S[3]) / 2, -0.4, 6, S[3] - cy, 0.345, 0, null, false); deze('plokstes-lauko', (cx + S[2]) / 2, cy, -0.4, S[2] - cx, 4, 0.345, 0, null, false); } }
+    for (const t of D.takai) deze('plokstes-lauko', (t[0][0] + t[1][0]) / 2, (t[0][1] + t[2][1]) / 2, -0.4, t[1][0] - t[0][0] - 0.5, t[2][1] - t[0][1], 0.37, 0, null, false);
+    // ženklinimas aplink sklypo kvartalą: ašis ir perėjos
+    const br = (x, y, dx, dy) => deze('zenklinimas', x, y, -0.2, dx, dy, 0.03, 0, null, false);
+    for (let x = Q[0] + 7; x < Q[2] - 7; x += 6) { br(x, Q[3] + W / 2, 3, 0.14); br(x, Q[1] - W / 2, 3, 0.14); } for (let y = Q[1] + 7; y < Q[3] - 7; y += 6) { br(Q[2] + W / 2, y, 0.14, 3); br(Q[0] - W / 2, y, 0.14, 3); }
+    for (let i = 0.6; i < W - 0.5; i += 1.1) for (const y of [Q[3], Q[1] - W]) for (const x of [Q[0] + 3, Q[2] - 3]) br(x, y + i, 3, 0.5);
+    for (const k of D.kaimynai) deze('kaimynai', k.x, k.y, -0.1, k.w, k.g, k.h + 0.1, 0, k.spalva, k.ziedas <= 2);
+    for (const k of D.vaga) deze('aliuminis', k.x, k.y, k.z, k.w, k.g, k.h, 0, null, false);
+    D.medziai.forEach((m, i) => { const q = medis(m.rusis, m.toli ? 1 : i % 2 + 1, m.toli), d = [m.h, m.h, m.h]; dek(q.laja, m.rusis === 'pusis' ? 'lapija-tamsi' : m.rusis === 'berzas' ? 'lapija-sviesi' : 'lapija', m.x, -0.06, m.y, m.kampas, d); if (q.kamienas) dek(q.kamienas, 'zieve', m.x, -0.06, m.y, m.kampas, d); });
+    for (const z of D.zmones) { const h = 0.94 + ((z.r * 37) % 11) / 90; dek(zmogus(z.r), 'figuros', z.x, -0.05, z.y, z.kampas, [h, h, h]); }
+    for (const a of D.auto) dek(autom(AUTO[a.r]), 'figuros', a.x, -0.2, a.y, a.kampas, [1, 1, 1], new T.Color(DAZAI[a.sp]).toArray());
+    for (const z of D.zibintai) { deze('aliuminis-tamsus', z.x, z.y, -0.05, 0.13, 0.13, 5.6); const c = Math.cos(z.kampas * Math.PI / 180), s = Math.sin(z.kampas * Math.PI / 180); deze('aliuminis-tamsus', z.x + c * 0.7, z.y + s * 0.7, 5.55, 1.6, 0.16, 0.09, z.kampas); deze('sviesa-silta', z.x + c * 1.0, z.y + s * 1.0, 5.51, 0.8, 0.12, 0.035, z.kampas, null, false); }
+    if (laikas === 'vakaras') { // šviesos dėmės po žibintais
+      const im = new T.InstancedMesh(imk('disk', () => new T.CircleGeometry(1, 28).rotateX(-Math.PI / 2)), imk('demes', () => new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexShader: 'varying vec2 u; void main(){ u=position.xz; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 u; void main(){ float k=max(0.,1.-length(u)); gl_FragColor=vec4(vec3(1.,.72,.42)*k*k*.5,1.); }' })), D.zibintai.length);
+      D.zibintai.forEach((z, i) => im.setMatrixAt(i, new T.Matrix4().makeScale(8.5, 1, 8.5).setPosition(z.x + Math.cos(z.kampas * Math.PI / 180), 0.02, z.y + Math.sin(z.kampas * Math.PI / 180)))); im.frustumCulled = false; im.name = 'sviesos-demes'; g.add(im); }
+    for (const z of D.suolai) { deze('medis-maumedis', z.x, z.y, 0.36, 2.2, 0.5, 0.07, z.kampas); deze('betonas-sviesus', z.x, z.y, -0.05, 1.7, 0.34, 0.41, z.kampas); }
+    const q = new T.Quaternion(), p = new T.Vector3(), d = new T.Vector3(), mt = new T.Matrix4(), c = new T.Color();
+    for (const { geom, medz, l, sesel } of G.values()) { const im = new T.InstancedMesh(geom, M(medz), l.length), sp = l.some((x) => x[5]); l.forEach((x, i) => { im.setMatrixAt(i, mt.compose(p.set(x[0], x[1], x[2]), q.setFromAxisAngle(Y, -x[3] * Math.PI / 180), d.set(...x[4]))); if (sp) im.setColorAt(i, c.fromArray(x[5] || [1, 1, 1])); }); im.castShadow = sesel; im.receiveShadow = true; im.frustumCulled = false; im.userData.aplinka = true; g.add(im); }
+    g.add(dangus(laikas)); g.userData = { isdestymas: D, bendriIstekliai: true }; return g;
+  }
+  for (const [id, r] of Object.entries(RUSYS)) B.registruokAplinka(id, { pav: r.pav, sukurk: (sk, info, M) => sukurk(id, sk, info, M) });
+  B.registruokAplinka('dangus', { pav: 'Tik dangus', sukurk: (sk, info = {}) => { VAKARAS.value = info.laikas === 'vakaras' ? 1 : 0; const g = new T.Group(); g.add(dangus(info.laikas)); return g; } });
+  // bendri modeliai kitoms sritims
+  const mod = (id, f, medz) => B.registruokModeli(id, (el, M) => { const o = new T.Group(); for (const [geom, md, s] of f(el)) { const m = new T.Mesh(geom, M(md || medz)); m.scale.setScalar(s); m.castShadow = true; o.add(m); } return o; });
+  mod('zmogus', (el) => [[zmogus((el.meta?.vaizdui?.nr || 0) % 12), 'figuros', (el.dydis?.[2] || 1.75) / 1.75]]);
+  mod('zmogus-sedi', (el) => [[imk('zs' + (el.meta?.vaizdui?.nr || 0) % 4, () => zmogausGeometrija(T, 20 + (el.meta?.vaizdui?.nr || 0) % 4, 'sedi')), 'figuros', 1]]);
+  for (const r of MEDZIAI) mod('medis-' + r, (el) => { const nr = (el.meta?.vaizdui?.nr || 0) % 3, m = medis(r, nr + 1), h = el.dydis?.[2] || 7; return [[m.laja, el.medz?.startsWith('lapija') ? el.medz : 'lapija', h], ...(m.kamienas ? [[m.kamienas, 'zieve', h]] : [])]; });
+  for (const r of AUTO) mod('gatves-' + r, () => [[autom(r), 'figuros', 1]]);
+};
