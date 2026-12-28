@@ -267,18 +267,18 @@ function surink(p, S, X, br, pataisyta, tikVejas = false) {
     const stoja = stStoja(a), sachta = stSachta(a.nr), t = tBr(a.nr), rk = `${a.raktas}|${a.paskirtis}|${[...stoja].join()}|${[...sachta].join()}`;
     let pn = planai.get(rk);
     if (!pn) {
-      const kbut = p.paskirtis === 'butai' ? 10 : 9.4; pn = aukstoPlanas(a.kont, br, a.paskirtis, { stoja, sachta }, { butoPlotis: kbut, papede, evJuosta, kolonos: stovai.filter((q) => a.nr <= q.iki).map((q) => { const m = a.nr < 1 || a.podiumas ? 1 : a.s; return [q.x * m, q.y * m, q.da[a.nr]]; }) });
+      const kbut = p.paskirtis === 'butai' ? 10 : 9.4; const kolonos = stovai.filter((q) => a.nr <= q.iki).map((q) => { const m = a.nr < 1 || a.podiumas ? 1 : a.s; return [q.x * m, q.y * m, q.da[a.nr]]; }); pn = aukstoPlanas(a.kont, br, a.paskirtis, { stoja, sachta }, { butoPlotis: kbut, papede, evJuosta, kolonos }); pn.kolonos = kolonos;
       pn.bruozai = pn.patalpos.map((q) => ({ ...q, grynas: q.iskirpk ? q.iskirpk(grynas(q.bazinis, ketv(a.kont, st.t))) : grynas(q.k, ketv(a.kont, st.t)) }));
       if (a.paskirtis === 'parkingas') pozem.evak.forEach((v, i) => {                 // laiptinės tiesiai į lauką
         const id = `ev${i + 1}`, k = staciakampis(v.r.x0, v.r.y0, v.r.x1, v.r.y1), z = pn.patalpos.filter((q) => q.paskirtis === 'parkingas').sort((x, y) => ikiKonturo(x.k, ...v.durys) - ikiKonturo(y.k, ...v.durys))[0], h = v.u[0] * 0.5, g = v.u[1] * 0.5;
         pn.patalpos.push({ id, paskirtis: 'laiptine', pav: `Laiptinė į lauką ${i + 1}`, k, lauke: true }); pn.bruozai.push({ id, paskirtis: 'laiptine', pav: `Laiptinė į lauką ${i + 1}`, k, grynas: grynas(k, 0.13) });
         pn.durys.push({ a: [r3(v.durys[0] - h), r3(v.durys[1] - g)], b: [r3(v.durys[0] + h), r3(v.durys[1] + g)], h: 2.1, is: z.id, i: id }); pn.laiptai.push({ nr: 10 + i, c: v.c, kampas: v.kampas, zona: id, plotis: 1.2 });
       });
-      if (a.paskirtis === 'butai') papuosk(pn.bruozai, pn.iranga, { uzimtaSiena: (p) => ikiKonturo(a.kont, ...p) < 0.9 || pn.durys.some((d) => hyp((d.a[0] + d.b[0]) / 2 - p[0], (d.a[1] + d.b[1]) / 2 - p[1]) < 0.8) });
+      if (GYV.has(a.paskirtis)) papuosk(pn.bruozai, pn.iranga, { uzimtaSiena: (p) => ikiKonturo(a.kont, ...p) < 0.9 || pn.durys.some((d) => hyp((d.a[0] + d.b[0]) / 2 - p[0], (d.a[1] + d.b[1]) / 2 - p[1]) < 0.8) });
       planai.set(rk, pn);
     }
     aukstai.push({ id: `a${a.nr}`, nr: a.nr, z: a.z, h: a.h, paskirtis: a.paskirtis, pav: a.pav || `${a.nr} aukštas`, aprasas: PAV[a.paskirtis], kontura: a.paskirtis === 'parkingas' ? pozem.kontV : a.kont, skyles: [], pasukta: 0, tipas: rk });
-    for (const q of pn.bruozai) zonos.push(suKamera({ id: `a${a.nr}-${q.id}`, aukstas: `a${a.nr}`, paskirtis: q.paskirtis, pav: q.pav, kontura: q.grynas, ...(q.slapia ? { slapia: true } : {}), ...(q.butas ? { butas: `a${a.nr}-${q.butas}` } : {}) }, q, pn.iranga));
+    for (const q of pn.bruozai) zonos.push(suKamera({ id: `a${a.nr}-${q.id}`, aukstas: `a${a.nr}`, paskirtis: q.paskirtis, pav: q.pav, kontura: q.grynas, ...(q.slapia ? { slapia: true } : {}), ...(q.butas ? { butas: `a${a.nr}-${q.butas}` } : {}) }, q, pn.iranga, pn.kolonos));
     a.plan = pn; a.t = t;
     if (a.paskirtis === 'butai') { butai += pn.butai.length; for (const b of pn.butai) butuSar.push({ id: `a${a.nr}-${b.id}`, aukstas: `a${a.nr}`, kambariai: b.n, plotas: b.plotas, pav: b.pav, puse: b.puse, kampinis: b.kamp, krastai: b.krastai, stovai: b.stovai }); }
     if (a.paskirtis === 'viesbutis') numeriai += pn.patalpos.filter((q) => q.paskirtis === 'viesbucio-kambarys').length;
