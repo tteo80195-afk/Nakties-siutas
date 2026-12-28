@@ -167,3 +167,9 @@ test('biurai niekada nelieka tušti: kolona prie lifto durų baldų neatima', as
     assert.ok(Z.length > 5, id); assert.deepEqual(tusti.map((z) => `${id} ${aukstai} a.: ${z.aukstas} ${z.pav}`), []);
   }
 });
+
+test('ašys eina per visą pastatą, ne tik per vieną jo pusę (pakopos gali trauktis iš vienos pusės)', () => {
+  for (const s of T.sablonai) { const m = T.sukurk(s.param); // lyginama su bokštu: papėdės (stilobato) kolonos ašių negauna
+    for (const [k, dydis] of [['x', m.param.plotis], ['y', m.param.gylis]]) { const A = m.asys[k]; assert.ok(dydis > 10, s.id);
+      assert.ok(A[0] + dydis / 2 < 4 && dydis / 2 - A.at(-1) < 4, `${s.id} ${k}: ašys ${A[0]}…${A.at(-1)}, bokštas ±${dydis / 2}`); assert.ok(A.every((v, j) => !j || v - A[j - 1] > 2.8), `${s.id} ${k}: per tankios`); } }
+});

@@ -373,7 +373,8 @@ function surink(p, S, X, br, pataisyta, tikVejas = false) {
   };
 }
 const atvira = (q) => q.id.startsWith('sal') && !q.id.includes('-p');
-const asys = (st, k) => { const o = []; for (const v of st.filter((s) => s.pakopa === 0 && s.rusis !== 'vidine').map((s) => s[k]).sort((a, b) => a - b)) if (!o.length || v - o.at(-1) > 2.9) o.push(v); return o; };
+/** Ašys: pirmiausia plačiausios pakopos kolonos, paskui siauresnių – ten, kur lieka tarpas (pakopos gali trauktis tik iš vienos pusės). */
+const asys = (st, k) => { const o = [], K = st.filter((s) => s.pakopa >= 0 && s.rusis !== 'vidine'); for (const t of [...new Set(K.map((s) => s.pakopa))].sort((a, b) => a - b)) for (const v of K.filter((s) => s.pakopa === t).map((s) => s[k]).sort((a, b) => a - b)) if (o.every((q) => Math.abs(q - v) > 2.9)) o.push(v); return o.sort((a, b) => a - b); };
 
 /** Sienų rinkėjas: vienodos dalys per aukštus – vienas elementas su kartoti. */
 function pertvaruVieta(E) {
