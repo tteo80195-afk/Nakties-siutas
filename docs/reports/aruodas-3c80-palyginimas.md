@@ -87,3 +87,18 @@ Vieninteliai naujame kode krentantys ir `3c80` nekritę žingsniai – „Naujas
 | 44-vila-bokstelis | 92.2 | 92.0 | 21 | 1 |
 
 **Pataisymas 20:27 UTC:** 43 namas, paleistas vienas ant `8bb7ba5c` (neapkrauta mašina) – 119 / 0 / 100,0 %; jo vienintelis blogas paspaudimas buvo 8 s laiko viršijimas. Vadinasi, žemiau lieka **25 namai, reikia 26 paspaudimų** (24 po 1, 33 namui 2). Kiti namai atskirai nepakartoti.
+
+## Matuoklio pataisa 20:57 UTC (abu PAGRINDINIO klausimai pasitvirtino)
+
+1. **Arka (28 namas).** Programa arką saugo kaip `opening` + `arch: true` (`app.js`, ir `3c80`, ir dabar), matuoklis laukė tipo `arka` – teisingai padėta arka negalėjo būti įskaityta.
+2. **Durys (36 namas, o6 ir o8).** `langai-probe.js` lauko pusę tikrino tik taške už 60 cm; už 55 cm pločio kambario taškas išeina už namo, todėl vidaus durys laikytos lauko durimis. Dabar kambarys tikrinamas ir už 20 cm.
+
+Patikrinta visose 44 specifikacijose: pataisos paliečia tik šias 3 angas, todėl kitų namų `3c80` skaičiai galioja. Abu namai permatuoti abiem versijomis tuo pačiu matuokliu (`3c80` = `40021f15`):
+
+| Namas | 3c80: geri / blogi / % | `8bb7ba5c`: geri / blogi / % |
+|---|---|---|
+| 28-tvartas-rekonstruotas | 210 / 0 / 100.0 | 205 / 0 / 100.0 |
+| 36-ribos-ilgi-siauri-smailus | 103 / 18 / 85.1 | 98 / 18 / 84.5 |
+
+**Dabar žemiau lieka 24 namai, reikia 25 paspaudimų** (23 po 1, 33 namui 2); 28 namas iš sąrašo išimtas. Arkos matomumo 3D zondas netikrina (kaip ir kitų angų be varčios) – nepatikrinta.
+
