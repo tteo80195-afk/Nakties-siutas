@@ -2,7 +2,7 @@
 import { planas, perk, supaprastink, plotas, vidinisR } from './formos.js';
 import { baldai, lubuSviesa, vidurys } from './vidus.js';
 import { liftoCiklas, LIFTO_GREICIAI } from '../../statybininkas/inzinerija.js';
-import { perdangosStoris, didziausiasNuotolis, kolona, branduolioSiena, strypas } from './konstrukcija.js';
+import { perdangosStoris, didziausiasNuotolis, kolona, branduolioSiena, strypas, vidineSiena } from './konstrukcija.js';
 
 const ap = (v) => Math.round(v * 1000) / 1000, DEG = 180 / Math.PI;
 export class Kaupas {
@@ -45,7 +45,7 @@ export const branduolioZonos = ({ ca, cb, gilus }, x = 0, y = 0) => { const xl =
 export function branduolys(K, { x = 0, y = 0, ca, cb, liftai, gilus = false, sukta = false }, { Z, H, aukId, nuo, iki, t, virsus = 3.2, medz, zonos: suZon = true }) {
   const R = (px, py) => (sukta ? [ap(x - py), ap(y + px)] : [ap(x + px), ap(y + py)]), z0 = Z[0], HH = Z.at(-1) - z0, kon = 'konstrukcija', S = (a, b, st, h = HH + virsus) => K.siena('siena', kon, medz, R(...a), R(...b), z0, st, h, { meta: { branduolys: true } }), P = (a, b, st) => K.siena('pertvara', kon, 'blokeliai', R(...a), R(...b), z0, st, HH + virsus - 0.25, { meta: { sachta: true } });
   // laikančios sienos storinamos į vidų, todėl angų ir patalpų vietos nesikeičia
-  const h2 = t / 2, tg = Math.min(t, 0.45), xl = ca - 5.8, kid = K.id('br'), tv = Math.min(t, 0.45), staciakampis = (x0, y0, x1, y1) => [R(x0, y0), R(x1, y0), R(x1, y1), R(x0, y1)], cv = CB - (gilus ? tv / 2 : h2), tw = gilus ? tv : t;
+  const h2 = t / 2, tg = vidineSiena(t), xl = ca - 5.8, kid = K.id('br'), tv = vidineSiena(t), staciakampis = (x0, y0, x1, y1) => [R(x0, y0), R(x1, y0), R(x1, y1), R(x0, y1)], cv = CB - (gilus ? tv / 2 : h2), tw = gilus ? tv : t;
   S([-ca, -cb + h2], [ca, -cb + h2], t); S([-ca, cb - h2], [ca, cb - h2], t); S([ca - h2, -cb + t], [ca - h2, cb - t], t); S([-ca + tg / 2, -cb + t], [-ca + tg / 2, -1.35], tg); S([-ca + tg / 2, 1.35], [-ca + tg / 2, cb - t], tg); S([xl, -CB + tw], [xl, CB - tw], Math.max(0.25, Math.min(0.6, t)));
   if (gilus) { for (const s of [-1, 1]) S([-ca + t, s * cv], [ca - t, s * cv], tv); for (const q of [-ca / 3, ca / 3]) P([q, -cb + t], [q, -CB], 0.15); P([xl, CB], [xl, cb - t], 0.15); }
   P([xl + 0.3, 0], [ca - t, 0], 0.2);

@@ -3,7 +3,10 @@ import { FORMOS, plotas } from './formos.js';
 import { Kaupas } from './kunai.js';
 import { bokstas, dvyniai, juostinis, atriumas, konsoles, vartai, kupolas } from './pastatai.js';
 import { baigtiBaldus, grindys, pamatai } from './vidus.js';
-import { vejas, ZYMA, PRIELAIDOS } from './konstrukcija.js';
+import { vejas, ZYMA, PRIELAIDOS, PRADINIAI, nustatykKF } from './konstrukcija.js';
+import { liftuGrupes } from './liftai.js';
+import { apimtys } from '../../statybininkas/apimtys.js';
+import { konstrukcija } from '../../statybininkas/konstrukcija.js';
 import { SABLONAI } from './sablonai.js';
 
 const TIPAI = { bokstas: 'Vientisas bokštas', dvyniai: 'Bokštai su oro tiltais', atriumas: 'Būstinė aplink atriumą', ziedas: 'Žiedas', lankas: 'Lankas', banga: 'Banga', konsoles: 'Konsolių sluoksniai', vartai: 'Vartai', kupolas: 'Stiklo kupolas' };
@@ -37,7 +40,7 @@ export function pritaikyk(q) {
   if (F === 'bokstas' || F === 'dvyniai') {
     nuo('plotis', 26, 'Mažesniame plane netelpa branduolys su liftais, dviem laiptinėmis ir patalpomis'); iki('plotis', 64, 'Per gilus planas: darbo vietos liktų be dienos šviesos'); iki('ilgis', Math.min(76, p.plotis * 1.8), 'Bokšto planas ne ilgesnis kaip 1,8 pločio, kad vėjas jo nesuktų'); nuo('ilgis', p.plotis, 'Ilgis negali būti mažesnis už plotį');
     if (p.planas === 'trikampis' || p.planas === 'trilapis') { nuo('plotis', p.planas === 'trilapis' ? 42 : 32, 'Trikampiame plane branduoliui reikia didesnio pločio'); nuo('ilgis', p.plotis, 'Ilgis negali būti mažesnis už plotį'); }
-    const maks = Math.max(6, Math.floor(p.plotis * 0.92 * 7.5 / p.aukstis)); iki('aukstai', maks, 'Pastatas per lieknas: aukščio ir pločio santykis ribojamas iki 7,5');
+    const maks = Math.max(6, Math.floor(p.plotis * 0.92 * 7.5 / p.aukstis)); iki('aukstai', maks, 'Pastatas per lieknas: aukščio ir pločio santykis ribojamas iki 7,5'); iki('aukstai', p.forma === 'dvyniai' ? 42 : 46, 'Vienas branduolys neša iki 46 aukštų, dvyniuose – iki 42; aukštesniam reikia kelių branduolių');
     iki('sukimas', tup(p.aukstai * 3, 5), 'Vienam aukštui – ne daugiau kaip 3° pasukimo, kitaip kolonos per daug pasvirtų');
     // mažiausias plane telpantis apskritimas viršuje turi apimti branduolį, koridorių ir bent 3 m patalpų
     const k = { apvalus: 1, elipse: 1, keturkampis: 1, trikampis: 0.8, trilapis: 0.6 }[p.planas], mr = 11.2 / (p.plotis / 2 * k); iki('smailejimas', Math.max(0, tup(1 - mr, 0.05)), 'Viršuje turi tilpti branduolys ir patalpos'); iki('liemuo', Math.max(0, tup(1 - mr / (1 - p.smailejimas), 0.05)), 'Siauriausioje vietoje turi tilpti branduolys ir patalpos');
@@ -45,9 +48,9 @@ export function pritaikyk(q) {
     if (p.aukstai > 40 && !p.santvara) { T.push({ param: 'santvara', buvo: false, tapo: true, kodel: 'Nuo 40 aukštų vien branduolio vėjui nepakanka' }); p.santvara = true; }
   } else if (F === 'ziedas' || F === 'lankas' || F === 'banga') {
     nuo('plotis', 15, 'Koridorius ir patalpos iš abiejų pusių telpa nuo 15 m'); iki('plotis', 26, 'Gilesnis korpusas liktų be dienos šviesos viduryje'); iki('aukstai', 14, 'Ilgas lenktas korpusas numatytas iki 14 aukštų');
-    nuo('ilgis', Math.ceil(F === 'ziedas' ? p.plotis * 3.4 : F === 'lankas' ? p.plotis * 3.2 : p.plotis * 4), F === 'ziedas' ? 'Žiedo kiemui reikia šviesos' : 'Trumpesnis korpusas nesilenktų'); if (F === 'banga') iki('banga', Math.floor(p.ilgis * p.ilgis / (62 * (p.plotis / 2 + 3))), 'Per staigus posūkis: vidinė pusė susikirstų'); iki('smailejimas', p.plotis < 19 ? 0.1 : 0.25, 'Viršutiniuose aukštuose turi likti patalpų gylis');
+    nuo('ilgis', Math.ceil(F === 'ziedas' ? p.plotis * 3.4 : F === 'lankas' ? p.plotis * 3.2 : p.plotis * 4), F === 'ziedas' ? 'Žiedo kiemui reikia šviesos' : 'Trumpesnis korpusas nesilenktų'); if (F === 'ziedas') iki('ilgis', 165, 'Didesnio nei 165 m žiedo perdangų patikra per stambi, kad rezultatu būtų galima pasikliauti'); if (F === 'banga') iki('banga', Math.floor(p.ilgis * p.ilgis / (62 * (p.plotis / 2 + 3))), 'Per staigus posūkis: vidinė pusė susikirstų'); iki('smailejimas', p.plotis < 19 ? 0.1 : 0.25, 'Viršutiniuose aukštuose turi likti patalpų gylis');
     if (F === 'lankas') iki('lankas', p.ilgis < 90 ? 220 : 280, 'Lanko galai priartėtų vienas prie kito'); if (p.plotis < 19) iki('bangavimas', 1.2, 'Siauram korpusui – mažesnės bangos');
-  } else if (F === 'atriumas') { nuo('ilgis', 72, 'Atriumui su dviem branduoliais reikia bent 72 m ilgio'); nuo('plotis', 40, 'Atriumui su galerijomis reikia bent 40 m pločio'); iki('plotis', p.ilgis, 'Plotis ne didesnis už ilgį'); iki('aukstai', 16, 'Virš 16 aukštų atriumas taptų tamsiu šuliniu'); } else if (F === 'konsoles') { nuo('ilgis', 48, 'Blokams su branduoliu reikia bent 48 m'); iki('ilgis', 96, 'Ilgesnius blokus reikėtų dalyti deformacine siūle'); nuo('plotis', 34, 'Blokams su branduoliu reikia bent 34 m pločio'); iki('plotis', Math.min(60, p.ilgis), 'Plotis ne didesnis už ilgį ir 60 m'); iki('aukstai', 20, 'Konsolių sluoksniai numatyti iki 20 aukštų'); nuo('aukstai', 4, 'Konsolei reikia bent dviejų blokų'); iki('konsole', Math.floor(p.ilgis * 0.2), 'Konsolė ne ilgesnė už penktadalį bloko, kad jį laikytų priešinga pusė'); } else if (F === 'vartai') { nuo('ilgis', 84, 'Tarp bokštų turi likti anga'); iki('ilgis', 130, 'Viršutinė sija neperdengtų didesnio tarpo'); nuo('plotis', 32, 'Bokštui su branduoliu reikia bent 32 m pločio'); iki('plotis', 44, 'Per gilus planas'); nuo('aukstai', 9, 'Vartams reikia bent 9 aukštų'); iki('aukstai', 32, 'Didesnius vartus reikia skaičiuoti atskirai'); } else { iki('aukstai', 6, 'Po kupolu telpa iki 6 terasų'); nuo('ilgis', Math.ceil((p.aukstis1 + (p.aukstai - 1) * p.aukstis + 9) * 2 / 0.95), 'Terasos turi tilpti po kupolu'); nuo('ilgis', 48, 'Mažesniame kupole netelpa sodas'); iki('ilgis', 120, 'Didesnio tarpatramio tinkliniam kupolui reikia atskiro skaičiavimo'); const h = Math.floor((p.ilgis / 2 * 0.95 - 8 - p.aukstis1) / p.aukstis) + 1; if (p.aukstai > h) keisk('aukstai', Math.max(3, h), 'Terasos turi tilpti po kupolu'); }
+  } else if (F === 'atriumas') { nuo('ilgis', 72, 'Atriumui su dviem branduoliais reikia bent 72 m ilgio'); nuo('plotis', 40, 'Atriumui su galerijomis reikia bent 40 m pločio'); iki('plotis', p.ilgis, 'Plotis ne didesnis už ilgį'); iki('aukstai', 16, 'Virš 16 aukštų atriumas taptų tamsiu šuliniu'); } else if (F === 'konsoles') { nuo('ilgis', 48, 'Blokams su branduoliu reikia bent 48 m'); iki('ilgis', 96, 'Ilgesnius blokus reikėtų dalyti deformacine siūle'); nuo('plotis', 34, 'Blokams su branduoliu reikia bent 34 m pločio'); iki('plotis', Math.min(60, p.ilgis), 'Plotis ne didesnis už ilgį ir 60 m'); iki('aukstai', 12, 'Aukščiau 12 aukštų konsolių santvaros taptų storesnės už aukštą'); nuo('aukstai', 4, 'Konsolei reikia bent dviejų blokų'); iki('konsole', Math.floor(p.ilgis * 0.2), 'Konsolė ne ilgesnė už penktadalį bloko, kad jį laikytų priešinga pusė'); } else if (F === 'vartai') { nuo('ilgis', 84, 'Tarp bokštų turi likti anga'); iki('ilgis', 130, 'Viršutinė sija neperdengtų didesnio tarpo'); nuo('plotis', 32, 'Bokštui su branduoliu reikia bent 32 m pločio'); iki('plotis', 44, 'Per gilus planas'); nuo('aukstai', 9, 'Vartams reikia bent 9 aukštų'); iki('aukstai', 32, 'Didesnius vartus reikia skaičiuoti atskirai'); } else { iki('aukstai', 6, 'Po kupolu telpa iki 6 terasų'); nuo('ilgis', Math.ceil((p.aukstis1 + (p.aukstai - 1) * p.aukstis + 9) * 2 / 0.95), 'Terasos turi tilpti po kupolu'); nuo('ilgis', 48, 'Mažesniame kupole netelpa sodas'); iki('ilgis', 120, 'Didesnio tarpatramio tinkliniam kupolui reikia atskiro skaičiavimo'); const h = Math.floor((p.ilgis / 2 * 0.95 - 8 - p.aukstis1) / p.aukstis) + 1; if (p.aukstai > h) keisk('aukstai', Math.max(3, h), 'Terasos turi tilpti po kupolu'); }
   return { p, pataisyta: T };
 }
 
@@ -57,15 +60,39 @@ function stogoPlotas(K, p) {
   if (p.forma !== 'dvyniai') return {};
   const v = new Map(); for (const a of K.aukstai) v.set(a.id[0], a); return { plotas: Math.round([...v.values()].reduce((s, a) => s + plotas(a.kontura), 0)) };
 }
+/** Naujas sustiprinimas pagal konstrukcijų patikrą arba null, kai niekas neperkrauta. */
+export function sustiprink(m, kf) {
+  const n = { ...kf }, did = (k, u, riba) => { n[k] = Math.min(riba, Math.max(n[k], kf[k] * Math.max(1.05, u * 1.05))); };
+  for (const e of konstrukcija(m, apimtys(m)).elementai) { const u = e.isnaudojimas; if (!(u > 1)) continue;
+    if (e.rusis === 'kolona') did(/CHS168/.test(e.pav) ? 'stogelis' : /CHS|SHS|HE/.test(e.pav) ? 'plienas' : 'kolona', u, 6); else if (e.rusis === 'praspaudimas') { did('kolona', Math.min(1.5, u * u), 6); did('perdanga', Math.min(1.15, u), 1.8); }
+    else if (e.rusis === 'perdanga') did('perdanga', u, 1.8); else if (e.rusis === 'siena' || e.rusis === 'stabilumas' || e.rusis === 'standumas') { did('siena', u, 3); n.vidSiena = Math.min(0.65, Math.max(n.vidSiena, kf.vidSiena * u * 1.03)); }
+    else if (e.rusis === 'santvara') did('santvara', u, 5); else if (e.rusis === 'sija') did('sija', u, 3); else if (e.rusis === 'polis') did('polis', u, 2); else if (e.rusis === 'pamatas') { if (/plokšt/.test(e.pav)) n.plokste = Math.min(7, kf.plokste + Math.max(1.5, (u - 1) * 14)); else n.stogelis = 1.1; } }
+  return Object.keys(n).some((k) => n[k] !== kf[k]) ? n : null;
+}
+const PARINKTA = new Map(); // parametrai → sustiprinimas: tas pats pastatas antrą kartą nebetikrinamas
+/** Pastatas parenkamas formulėmis, patikrinamas ta pačia konstrukcijų patikra, kurią mato naudotojas, ir silpnos dalys sustiprinamos (daugiausia keturis kartus). */
 function sukurk(q) {
-  const { p, pataisyta } = pritaikyk(q), K = Object.assign(new Kaupas(), { zmoniu: p.aukstai > 24 ? 4 : p.aukstai > 9 ? 2 : 1 }), F = { bokstas, dvyniai, atriumas, konsoles, vartai, kupolas }[p.forma], r = F ? F(K, p) : juostinis(K, p, p.forma); baigtiBaldus(K); grindys(K); pamatai(K, { apk: p.forma === 'dvyniai' ? 26 : 20.5 });
+  let { p, pataisyta } = pritaikyk(q); const prad = JSON.stringify(p), zin = PARINKTA.get(prad); let m;
+  const bandyk = (P, kf, daugiausia) => { for (let i = 0; ; i++) { nustatykKF(kf); m = statyk({ ...P }, pataisyta); const n = i < daugiausia ? sustiprink(m, kf) : null; if (!n) return kf; kf = n; } };
+  try {
+    if (zin) { if (zin.konsole !== p.konsole) pataisyta = mazink(pataisyta, p, zin.konsole); p = { ...p, konsole: zin.konsole }; bandyk(p, zin.kf, 0); return m; }
+    let kf = bandyk(p, p.aukstai > 34 ? { ...PRADINIAI, siena: 1.8, vidSiena: 0.65, polis: 1.12, plokste: 5 } : PRADINIAI, 4);
+    // konsolė, kurios neišlaiko nei storesnės santvaros, nei kolonos, trumpinama – pastatas negali kaboti
+    if (p.forma === 'konsoles') { const visos = pataisyta, P = p; for (let k = P.konsole; silpna(m) && k > 0;) { k = Math.max(0, k - 3); p = { ...P, konsole: k }; pataisyta = mazink(visos, P, k); kf = bandyk(p, PRADINIAI, 4); } }
+    if (PARINKTA.size > 200) PARINKTA.clear(); PARINKTA.set(prad, { kf, konsole: p.konsole }); return m;
+  } finally { nustatykKF(); }
+}
+const silpna = (m) => { const K = konstrukcija(m, apimtys(m)); return K.elementai.some((e) => e.isnaudojimas > 1) || K.ispejimai.some((e) => e.kodas === 'apkrovos-kelias'); };
+const mazink = (T, p, k) => [...T, { param: 'konsole', buvo: p.konsole, tapo: k, kodel: 'Ilgesnės konsolės perdavimo santvaros neišlaikytų' }];
+function statyk(p, pataisyta) {
+  const K = Object.assign(new Kaupas(), { zmoniu: p.aukstai > 24 ? 4 : p.aukstai > 9 ? 2 : 1 }), F = { bokstas, dvyniai, atriumas, konsoles, vartai, kupolas }[p.forma], r = F ? F(K, p) : juostinis(K, p, p.forma); baigtiBaldus(K); grindys(K); pamatai(K, { apk: p.forma === 'dvyniai' ? 26 : 20.5 });
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const a of K.aukstai) for (const [x, y] of a.kontura) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   const m = 22, sx = [Math.floor(x0 - m), Math.ceil(x1 + m)], sy = [Math.floor(y0 - m), Math.ceil(y1 + m + 6)], f = (v, d = 0) => v.toLocaleString('lt-LT', { maximumFractionDigits: d }), ob = (r.visi || [r]).map((w) => vejas({ H: w.H, plotis: Math.max(12, w.plotis), branduolys: [w.brd.ca * 2, w.brd.cb * 2], t: w.t, R: w.R, santvara: w.so ? { A: w.so.A, n: w.so.kiek / Math.max(1, Math.ceil(p.aukstai / 3)) } : null }));
   const v = ob.sort((a, b) => b.poslinkis / b.riba - a.poslinkis / a.riba)[0]; K.aukstai.sort((a, b) => a.nr - b.nr || (a.id < b.id ? -1 : 1));
   const kd = r.kd || r.B?.kd, rod = [['Aukštis', `${f(r.H, 1)} m`], ['Liftai', `${f(r.lf || 2)}`], ['Laikanti sistema', p.santvara && r.so ? 'Branduolys ir santvarinė oda' : p.forma === 'kupolas' ? 'Tinklinis plieno kupolas' : p.forma === 'vartai' || p.forma === 'konsoles' ? 'Branduoliai ir aukšto santvaros' : 'Branduoliai ir kolonos']];
   if (r.atriumas) rod.push(['Atriumas', `${f(r.atriumas.ilgis)} × ${f(r.atriumas.plotis)} m, aukštis ${f(r.atriumas.aukstis)} m`]); if (r.tiltai) rod.push(['Oro tiltai', `${r.tiltai}`]); if (r.konsole) rod.push(['Didžiausia konsolė', `${f(r.konsole, 1)} m`]); if (r.tarpatramis) rod.push(['Tarpatramis tarp bokštų', `${f(r.tarpatramis, 1)} m`]); if (p.sukimas && (p.forma === 'bokstas' || p.forma === 'dvyniai')) rod.push(['Pasukimas', `${f(p.sukimas)}°, ${f(p.sukimas / p.aukstai, 1)}° aukštui`]);
   return { v: 1, tipas: 'ateitis', param: p, pav: TIPAI[p.forma], pataisyta, sklypas: { kontura: [[sx[0], sy[0]], [sx[1], sy[0]], [sx[1], sy[1]], [sx[0], sy[1]]], ivaziavimai: [] }, asys: { x: [], y: [] },
-    aukstai: K.aukstai, branduoliai: K.branduoliai, zonos: K.zonos, elementai: K.elementai, fasadai: K.fasadai, stogas: { rusis: 'savas', nuolydis: 0, medz: p.zaluma ? 'zole' : 'plokstes-lauko', param: stogoPlotas(K, p) }, rodikliai: rod, vartotojo: {},
+    aukstai: K.aukstai, branduoliai: K.branduoliai, zonos: K.zonos, elementai: K.elementai, fasadai: K.fasadai, stogas: { rusis: 'savas', nuolydis: 0, medz: p.zaluma ? 'zole' : 'plokstes-lauko', param: stogoPlotas(K, p) }, rodikliai: rod, vartotojo: {}, ...(p.forma === 'kupolas' ? {} : { skaiciavimai: { liftai: liftuGrupes(K, p) } }),
     konstrukcija: { vejas: v, kolona: kd ? { skersmuo: kd.D, betonas: kd.betonas, N: kd.N, isnaudojimas: kd.isnaudojimas } : null, perdanga: r.st || r.B?.st || null, branduolioSiena: r.t, santvara: r.sv || r.so || null, konsole: r.konsole || 0, tarpatramis: r.tarpatramis || 0, kupolas: r.kupolas || null, prielaidos: PRIELAIDOS, zyma: ZYMA } };
 }
 
@@ -78,4 +105,4 @@ function tikrink(m) {
   if (m.param.forma === 'dvyniai') R('info', 'tiltai', 'Oro tiltui bent viename gale reikia slankios atramos, nes bokštai vėjyje juda skirtingai');
   return o;
 }
-export default { id: 'ateitis', pav: 'Futuristinis pastatas', aprasymas: 'Sukti, siaurėjantys ir lenkti tūriai, konsolės, oro tiltai, stiklo atriumai', parametrai: PARAMETRAI, sablonai: SABLONAI, sukurk, tikrink };
+export default { id: 'ateitis', pav: 'Futuristinis pastatas', aprasymas: 'Sukti, siaurėjantys ir lenkti tūriai, konsolės, oro tiltai, stiklo atriumai', parametrai: PARAMETRAI, sablonai: SABLONAI, sukurk, tikrink, _parinkta: PARINKTA };

@@ -1,4 +1,5 @@
 // Vidaus įranga, šviesa, grindys ir pamatai. Gryna logika: baldai dedami palei patalpos vidurio liniją, vienodi viename aukšte – vienas elementas su `kartoti`.
+import { KF } from './konstrukcija.js';
 import { praplesk } from '../../aplinka/isdestymas.js';
 import { plotas } from './formos.js';
 
@@ -26,6 +27,8 @@ export function baldai(K, aukstas, paskirtis, o, v, z) {
 export function baigtiBaldus(K) {
   // baldas ar žmogus kolonos vietoje nededamas
   const kol = []; for (const e of K.elementai) if (e.rusis === 'kolona' && e.kelias?.length > 1) { const r = (+(/\d+/.exec(e.profilis) || [500])[0]) / 2000; for (const d of e.kartoti || [[0, 0, 0]]) for (let i = 1; i < e.kelias.length; i++) { const a = e.kelias[i - 1], b = e.kelias[i]; kol.push([a[0] + d[0], a[1] + d[1], a[2] + d[2], b[0] + d[0], b[1] + d[1], b[2] + d[2], r]); } }
+  // santvarų aukšte baldai nestovi po įstrižainėmis
+  for (const e of K.elementai) if (e.meta?.radialine && Math.abs(e.kelias[0][2] - e.kelias[1][2]) > 1) { const [a, b] = e.kelias, n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.6)), z = Math.min(a[2], b[2]); for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n; if (a[2] + (b[2] - a[2]) * i / n - z < 2.3) kol.push([x, y, z, x, y, z + 3, 0.4]); } }
   const lent = new Map(), ties1 = (z) => { const r = ap(z); if (!lent.has(r)) lent.set(r, kol.filter((q) => q[2] <= z + 0.6 && q[5] > z + 0.6).map((q) => { const u = (z + 0.6 - q[2]) / (q[5] - q[2]); return [q[0] + (q[3] - q[0]) * u, q[1] + (q[4] - q[1]) * u, q[6]]; })); return lent.get(r); };
   const kliudo = (x, y, z, k, L, G) => { const c = Math.cos(k / DEG), s = Math.sin(k / DEG); return ties1(z).some(([a, b, r]) => { const dx = a - x, dy = b - y; return Math.max(Math.abs(dx * c + dy * s) - L / 2, Math.abs(-dx * s + dy * c) - G / 2) < r + 0.08; }); };
   // ir baldo viduje žmogus nestovi
@@ -70,13 +73,13 @@ export function grindys(K) {
 /** Pirmo aukšto grindys ant grunto, pamatų plokštė ir gręžtiniai poliai. apk – vidutinė skaičiuotinė apkrova aukštui, kN/m². */
 export function pamatai(K, { apk = 20.5 } = {}) {
   const zemi = K.aukstai.filter((a) => a.nr === 1), viso = new Map(); for (const a of K.aukstai) { const S = Math.abs(plotas(a.kontura)) - (a.skyles || []).reduce((s, k) => s + Math.abs(plotas(k)), 0); viso.set('S', (viso.get('S') || 0) + S); }
-  const S1 = zemi.reduce((s, a) => s + Math.abs(plotas(a.kontura)) - (a.skyles || []).reduce((q, k) => q + Math.abs(plotas(k)), 0), 0), aukstu = viso.get('S') / Math.max(1, S1), st = ap(Math.min(3, Math.max(0.6, Math.round((0.35 + aukstu * 0.055) * 10) / 10))), z0 = -0.3, D = aukstu > 22 ? 1.2 : aukstu > 9 ? 0.9 : 0.6, L = aukstu > 22 ? 28 : aukstu > 9 ? 20 : 12;
+  const S1 = zemi.reduce((s, a) => s + Math.abs(plotas(a.kontura)) - (a.skyles || []).reduce((q, k) => q + Math.abs(plotas(k)), 0), 0), aukstu = viso.get('S') / Math.max(1, S1), st = ap(Math.min(2.4, Math.max(0.6, Math.round((0.35 + aukstu * 0.055) * 10) / 10))), z0 = -0.3, D = aukstu > 22 ? 1.2 : aukstu > 9 ? 0.9 : 0.6, L = aukstu > 22 ? 28 : aukstu > 9 ? 20 : 12;
   for (const a of zemi) {
     const teig = plotas(a.kontura) > 0 ? a.kontura : [...a.kontura].reverse(), sk = (a.skyles || []).map((s) => (plotas(s) > 0 ? s : [...s].reverse())), A = Math.abs(plotas(teig)) - sk.reduce((s, k) => s + Math.abs(plotas(k)), 0), P = (k, t) => praplesk(k, t).map((q) => q.map(ap));
     K.el('perdanga', 'konstrukcija', 'terrazzo', { kontura: teig, ...(sk.length ? { skyles: sk } : {}), pos: [teig[0][0], teig[0][1], -0.3], storis: 0.33, aukstas: a.id, meta: { grindys: true } });
-    const kont = P(teig, 0.9), skP = sk.map((k) => P(k, -0.9)); K.el('pamatas', 'konstrukcija', 'gelzbetonis-C35', { kontura: kont, ...(sk.length ? { skyles: skP } : {}), pos: [kont[0][0], kont[0][1], ap(z0 - st)], storis: st, meta: { pamatuPlokste: true } });
+    const kont = P(teig, 0.9 + KF.plokste), skP = sk.map((k) => P(k, -0.9)); K.el('pamatas', 'konstrukcija', 'gelzbetonis-C35', { kontura: kont, ...(sk.length ? { skyles: skP } : {}), pos: [kont[0][0], kont[0][1], ap(z0 - st)], storis: st, meta: { pamatuPlokste: true } });
     // poliai: tinklelis plokštės ribose. Rd – ta pati prielaida kaip STATYB patikroje (qb 2,5 MPa, qs 70 kPa)
-    const Rd = (2500 * Math.PI * D * D / 4 + 70 * Math.PI * D * L) / 1.2, reikia = Math.max(8, Math.ceil(A * aukstu * apk * 0.93 / Rd)); let z = Math.sqrt(A / reikia), tsk = [];
+    const Rd = (2500 * Math.PI * D * D / 4 + 70 * Math.PI * D * L) / 1.2, reikia = Math.max(8, Math.ceil(KF.polis * A * aukstu * apk * 0.93 / Rd)); let z = Math.sqrt(A / reikia), tsk = [];
     const vid = ([x, y], k) => { let r = false; for (let i = 0, j = k.length - 1; i < k.length; j = i++) if (k[i][1] > y !== k[j][1] > y && x < (k[j][0] - k[i][0]) * (y - k[i][1]) / (k[j][1] - k[i][1]) + k[i][0]) r = !r; return r; };
     const xs = teig.map((q) => q[0]), ys = teig.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     for (let b = 0; b < 8; b++) { tsk = []; const nx = Math.ceil((x1 - x0) / z), ny = Math.ceil((y1 - y0) / z); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const q = [ap(x0 + (i + 0.5) * (x1 - x0) / nx), ap(y0 + (j + 0.5) * (y1 - y0) / ny)]; if (vid(q, teig) && !sk.some((k) => vid(q, k))) tsk.push(q); } if (tsk.length >= reikia) break; z *= 0.94; }
