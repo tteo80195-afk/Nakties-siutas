@@ -11,7 +11,8 @@ const L = require('./sablonai-lib');
 (async () => {
   const { b, pg, srv, errs } = await L.openApp();
   const ids = await pg.evaluate(() => N.TEMPLATES.map((t) => t.id).concat(N.TEMPLATES_PLUS.map((t) => t.id)));
-  const key = await pg.evaluate(() => N.TplPlus.pricesKey()); // prieš skaičiavimą – kuriant namus kainų sąrašas papildomas, o programa raktą ima ką tik įkelta (e1228: buvo keyOk false)
+  // raktas – kaip ką tik atidarytoje programoje (N.PRICES_REV 1): kainų maiša prieš skaičiavimą, nes kuriant namus sąrašas papildomas (e1228: buvo keyOk false)
+  const hash = (await pg.evaluate(() => N.TplPlus.pricesKey())).split('|')[1], key = '1|' + hash;
   const out = {};
   const t0 = Date.now();
   for (let i = 0; i < ids.length; i += 10) {
