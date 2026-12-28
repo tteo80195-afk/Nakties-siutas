@@ -6344,7 +6344,7 @@ function isoMetal(color, o) {
   function buildTrims(ctx) {
     const p = ctx.p, T0 = N.Core && N.Core.facade && N.Core.facade.trimOf ? N.Core.facade.trimOf(p) : (p.exterior || {}).winTrim;
     if (!T0 || !T0.style || T0.style === 'none' || !(N.Core && N.Core.facade && N.Core.facade.extOpenings)) return;
-    const tw = T0.w || 12, m = matOf(T0.mat || 'fac-paint-white'), b = ctx.batch, proj = 2.5;
+    const tw = T0.w || 12, m = matOf(T0.mat || 'fac-paint-white'), b = ctx.batch, proj = 2.1; // z-fighting: kampinės lentos išorė 2,6 cm – apvadas 5 mm giliau
     for (const x of N.Core.facade.extOpenings(p)) {
       const o = x.o;
       if (o.kind !== 'window') continue;
@@ -30232,7 +30232,7 @@ void main() {
       if (det) obox(A.metal, C0, u, n, W * 0.2 - 20, W * 0.2 + 20, -20, 20, y1 + 0.2, y1 + 0.8, 'nNuUt');
       // tamsios medinės apdailos intarpas priekiniame fasade (trečdalis pločio, per visą aukštį) ir galinėje sienoje
       const ab = at(0, h.face * Dd / 2), AN = [n[0] * h.face, n[1] * h.face], a0 = hs(8) < 0.5 ? -W / 2 : W / 6;
-      obox(A.wallOf('woodD'), ab, u, AN, a0, a0 + W / 3, 0, 3, y0 + 0.65, y1 + 0.45, 'nuUt');
+      obox(A.wallOf('woodD'), ab, u, AN, a0, a0 + W / 3, 0, 3, y0 + 0.65, y1 + 0.45, 'nuU'); // be viršaus: sutaptų su parapeto viršumi (z-fighting)
     } else if (!h.hip) {
       [-1, 1].forEach((sg) => {
         ra.quad(Pq(-Wx, sg * Dx, ye), Pq(Wx, sg * Dx, ye), Pq(Wx, 0, yr), Pq(-Wx, 0, yr), nUp(sg));

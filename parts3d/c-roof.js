@@ -1260,7 +1260,7 @@
   function buildTrims(ctx) {
     const p = ctx.p, T0 = N.Core && N.Core.facade && N.Core.facade.trimOf ? N.Core.facade.trimOf(p) : (p.exterior || {}).winTrim;
     if (!T0 || !T0.style || T0.style === 'none' || !(N.Core && N.Core.facade && N.Core.facade.extOpenings)) return;
-    const tw = T0.w || 12, m = matOf(T0.mat || 'fac-paint-white'), b = ctx.batch, proj = 2.5;
+    const tw = T0.w || 12, m = matOf(T0.mat || 'fac-paint-white'), b = ctx.batch, proj = 2.1; // z-fighting: kampinės lentos išorė 2,6 cm – apvadas 5 mm giliau
     for (const x of N.Core.facade.extOpenings(p)) {
       const o = x.o;
       if (o.kind !== 'window') continue;
