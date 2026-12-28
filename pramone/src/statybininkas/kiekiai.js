@@ -1,7 +1,7 @@
 // Kiekiai iš modelio elementų, zonų, fasadų, stogo ir inžinerijos. Kiekviena eilutė žino savo kilmę (saltinis, formule, is).
 import { irangosVieta, irangosPastabos } from './iranga.js';
 import { sienosUzFasado } from './fasadas.js';
-import { matuok, medziaga, raktas } from './matas.js'; import { vaidmuo, stogoPlotas, isorine } from './vaidmuo.js';
+import { matuok, medziaga, raktas } from './matas.js'; import { vaidmuo, stogoPlotas, isorine, durys } from './vaidmuo.js';
 import { KATEGORIJOS } from './paskirtys.js';
 import { kainynas } from '../kainos/kainynas.js';
 
@@ -65,7 +65,7 @@ export function kiekiai(m, ap, inz) {
         break;
       }
       case 'pertvara': pertvS += q.A; pertvara(e, q, mr, md); break;
-      case 'durys': { durysN += q.n; const lau = sl !== 'vidus' && (sl === 'iranga' || e.meta?.b === 'lauke' || /lauk|iejim|fasad|avarin|evakuac/.test(mr + ' ' + raktas(e.meta?.pav))), g = /gaisr|ei\d/.test(mr + md) || e.meta?.ei || e.meta?.priesgaisrines || e.meta?.gaisrinis; const [k, p] = lau ? ['DUR-LAU', 'Lauko ir įėjimo durys'] : g ? ['DUR-GAI', 'Priešgaisrinės durys'] : /but/.test(mr) ? ['DUR-BUT', 'Butų įėjimo durys'] : ['DUR-VID', 'Vidaus durys']; D(k, p, q.n, 'vnt', 'elementai', 'durų elementų skaičius', [e.id]); break; }
+      case 'durys': { durysN += q.n; const k = durys(e); if (k) D(k, { 'DUR-LAU': 'Lauko ir įėjimo durys', 'DUR-GAI': 'Priešgaisrinės durys', 'DUR-BUT': 'Butų įėjimo durys', 'DUR-VID': 'Vidaus durys' }[k], q.n, 'vnt', 'elementai', 'durų elementų skaičius', [e.id]); break; }
       case 'langas': if (e.meta?.sviesstogis || e.meta?.tinklinisKupolas) { D('STO-STI', kainynas['STO-STI'].pav, e.meta.plotas || q.A, 'm2', 'elementai', 'stiklinės dangos plotas', [e.id]); break; } if (e.meta?.sistema || e.meta?.santvarineOda) { const A = e.meta.plotas || q.A; tipoFas += A; D('FAS-STI', kainynas['FAS-STI'].pav, A, 'm2', 'elementai', 'stiklinio apvalkalo plotas', [e.id]); break; } langS += q.A; D('FAS-LAN', 'Langai ir vitrinos', q.A, 'm2', 'elementai', 'plotis × aukštis', [e.id]); break;
       case 'vartai': { const w = Math.max(e.dydis?.[0] || 3, e.dydis?.[1] || 0); const [k, p] = /lektuv|orlaiv|angar/.test(mr + ' ' + raktas(e.meta?.pav)) || w > 12 ? ['VAR-ORL', 'Orlaivių / didieji hangaro vartai'] : /slank|stumd/.test(mr) ? ['VAR-SLA', 'Slankūs vartai'] : ['VAR-SEK', 'Sekciniai pramoniniai vartai su automatika']; D(k, p, q.A, 'm2', 'elementai', 'plotis × aukštis × kiekis', [e.id]); break; }
       case 'kranas': D('IRA-KRA', 'Tiltinis kranas su bėgiais', (e.meta?.keliamoji || 5) * q.n, 't', 'elementai', 'keliamoji galia × kiekis', [e.id], e.meta?.keliamoji ? null : 'keliamoji galia nenurodyta – imta 5 t'); break;
@@ -83,7 +83,11 @@ export function kiekiai(m, ap, inz) {
   }
   function virsuje(e) { const z = (e.pos?.[2] ?? 0) + (e.storis || 0); return z > virsZ - 0.6; }
   function nep(e, q) { const v = irangosVieta(e); dek(v.kur, v.pav, q.n); }
-  function pertvara(e, q, mr, md) { const t = md + ' ' + mr; const [k, p] = /stikl/.test(t) ? ['PER-STI', 'Stiklinės pertvaros'] : q.md.rusis === 'betonas' ? ['PER-MUR', 'Mūrinės ir betoninės pertvaros'] : q.md.rusis === 'muras' ? ['PER-MUR', 'Mūrinės ir betoninės pertvaros'] : /tarpbut|but/.test(t) ? ['PER-BUT', 'Pertvaros tarp butų (garsą izoliuojančios)'] : ['PER-GKP', 'Gipso kartono pertvaros']; D(k, p, q.A, 'm2', 'elementai', 'ilgis × aukštis', [e.id]); }
+  function pertvara(e, q, mr, md) {
+    if (e.meta?.skarda) return; // parapeto skarda – parapeto kainoje
+    const tur = e.meta?.turekla || /turekl/.test(mr + ' ' + raktas(e.meta?.pav)) || /parapet|aptvar/.test(raktas(e.meta?.dalis)) || e.meta?.parapetas;
+    if (tur && !['betonas', 'muras'].includes(q.md.rusis)) { D('FAS-TUR', kainynas['FAS-TUR'].pav, q.A, 'm2', 'elementai', 'ilgis × aukštis', [e.id]); return; }
+    const t = md + ' ' + mr; const [k, p] = /stikl/.test(t) ? ['PER-STI', 'Stiklinės pertvaros'] : q.md.rusis === 'betonas' ? ['PER-MUR', 'Mūrinės ir betoninės pertvaros'] : q.md.rusis === 'muras' ? ['PER-MUR', 'Mūrinės ir betoninės pertvaros'] : /tarpbut|but/.test(t) ? ['PER-BUT', 'Pertvaros tarp butų (garsą izoliuojančios)'] : ['PER-GKP', 'Gipso kartono pertvaros']; D(k, p, q.A, 'm2', 'elementai', 'ilgis × aukštis', [e.id]); }
 
   // ----- Trūkstami laikantys sluoksniai: kad kiekis nedingtų tyliai -----
   const laukta = ap.bendras - (plokstePam ? (ap.aukstai[0]?.S || 0) : 0), turima = perdS, bent = laukta * 0.85;
