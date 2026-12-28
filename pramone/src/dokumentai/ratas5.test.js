@@ -11,3 +11,8 @@ test('surenkamos plokštės žiniaraštyje ir sąmatoje – tos pačios', () => 
 test('apvalūs skerspjūviai rašomi Ø, ne R; apvalios sienos storis – ne aukštis', () => { const m = modelis('ateitis', 'lasas'), s = zymos(m).sar.map((q) => String(q.sekcija)); assert.ok(s.some((q) => /^Ø\d{3}/.test(q))); assert.ok(!s.some((q) => /^R\d/.test(q))); assert.ok(!skaiciuok(m).konstrukcija.elementai.some((q) => /\bR\d{3,4}\b/.test(q.pav)));
   const p = modelis('parkingas', 'miesto'), z = zymos(p).sar.filter((q) => q.rusis === 'siena'); for (const q of z) assert.ok(+q.sekcija.replace(/\D/g, '') < 700, q.sekcija); const e = p.elementai.find((q) => q.meta?.dalis === 'sraigto šerdis'), v = matuok(e); assert.ok(v.A > 300 && v.A < 700, String(v.A)); });
 test('kelių kilovatų poreikiui šilumos punktas nesiūlomas, didesniam – yra', () => { const S = skaiciuok(modelis('parkingas', 'miesto')); assert.equal(kiek(S, 'INZ-SIL-PUN'), 0); assert.equal(kiek(S, 'INZ-SIL-KON'), 0); assert.ok(kiek(skaiciuok(modelis('daugiabutis', 'l-namas')), 'INZ-SIL-PUN') > 50); });
+test('eksplikacija: terasos nesumuojamos į patalpas, patalpų suma ne didesnė už aukšto plotą', async () => {
+  const { svg } = await import('./rinkinys.js'), m = modelis('daugiabutis', 'plytu-sekcijinis'), S = skaiciuok(m); let n = 0;
+  for (const l of lapai(m, null, { dalys: ['planai'] }).filter((q) => q.grupe === 'Planai')) { const t = String(svg(l)), a = S.ap.aukstai.find((q) => q.id === l.aukstas), vid = a.zonos.filter((z) => !['balkonas', 'tuscia'].includes(z.k)).reduce((s, z) => s + z.S, 0); assert.ok(vid <= a.S + 0.5, l.id); if (a.zonos.some((z) => z.k === 'balkonas')) { n++; assert.match(t, /be balkonų ir terasų/); assert.match(t, /Balkonai ir terasos/); } }
+  assert.ok(n > 0);
+});
