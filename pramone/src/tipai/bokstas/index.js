@@ -9,6 +9,7 @@ import { rinkejas, atkarpa, antKonturo, grynas, pertvaruDalys } from './sudetis.
 import { tikrink } from './tikrink.js';
 import sablonai from './sablonai.js';
 
+const TECH = new Set(['vedinimo-kamera', 'siurbline', 'turniketai']);
 const num = (id, pav, grupe, min, max, zingsnis, numatyta, vienetas = '', kt = {}) => ({ id, pav, grupe, rusis: 'skaicius', min, max, zingsnis, numatyta, vienetas, ...kt });
 const pas = (id, pav, grupe, numatyta, pasirinkimai, kt = {}) => ({ id, pav, grupe, rusis: 'pasirinkimas', numatyta, pasirinkimai, ...kt });
 const jun = (id, pav, grupe, numatyta, kt = {}) => ({ id, pav, grupe, rusis: 'jungiklis', numatyta, ...kt });
@@ -198,7 +199,7 @@ function surink(p, S, X, br, pataisyta, tikVejas = false) {
   for (const s of stovai) for (const a of visi) {
     if (a.nr > s.iki) continue; const { b, N } = blokoKol(s, a.nr), kk = `${s.gr}|${b}|${a.nr < 1 ? 'p' : ''}`; let q = kMap.get(kk);
     if (!q) { q = kolona(N, p.medziaga, n); if (a.nr < 1 && !q.profilis && q.a < 0.55) q = { ...q, a: 0.55, panaud: r3((q.panaud * q.a * q.a) / 0.3025) }; kMap.set(kk, q); skerspj.push({ dalis: { kampine: 'Kampinė kolona', krasto: 'Krašto kolona', vidine: 'Vidinė kolona', papedes: 'Papėdės kolona' }[s.rusis], aukstai: a.nr < 1 ? 'požemis' : `${b * blokas + 1}–${Math.min(n, (b + 1) * blokas)}`, pakopa: s.pakopa, N: Math.round(N), skerspjuvis: q.profilis || `${Math.round(q.a * 1000)}×${Math.round(q.a * 1000)}`, medz: q.medz, panaudojimas: q.panaud }); }
-    s.A = s.A || q.A; const ms = a.nr < 1 || a.podiumas ? 1 : a.s;
+    s.A = s.A || q.A; (s.da ||= {})[a.nr] = q.a; const ms = a.nr < 1 || a.podiumas ? 1 : a.s;
     E.dek({ rusis: 'kolona', sluoksnis: 'konstrukcija', dydis: [q.a, q.a, r3(a.h - tPl(visi.indexOf(a) + 1))], medz: q.medz, meta: { profilis: q.profilis, vaidmuo: s.rusis } }, [s.x * ms, s.y * ms, a.z], 0, kk);
   }
 
@@ -220,7 +221,7 @@ function surink(p, S, X, br, pataisyta, tikVejas = false) {
     const stoja = stStoja(a), sachta = stSachta(a.nr), t = tBr(a.nr), rk = `${a.raktas}|${a.paskirtis}|${[...stoja].join()}|${[...sachta].join()}`;
     let pn = planai.get(rk);
     if (!pn) {
-      const kbut = p.paskirtis === 'butai' ? 10 : 9.4; pn = aukstoPlanas(a.kont, br, a.paskirtis, { stoja, sachta }, { butoPlotis: kbut });
+      const kbut = p.paskirtis === 'butai' ? 10 : 9.4; pn = aukstoPlanas(a.kont, br, a.paskirtis, { stoja, sachta }, { butoPlotis: kbut, kolonos: stovai.filter((q) => a.nr <= q.iki).map((q) => { const m = a.nr < 1 || a.podiumas ? 1 : a.s; return [q.x * m, q.y * m, q.da[a.nr]]; }) });
       pn.bruozai = pn.patalpos.map((q) => ({ ...q, grynas: q.iskirpk ? q.iskirpk(grynas(q.bazinis, ketv(a.kont, st.t))) : grynas(q.k, ketv(a.kont, st.t)) }));
       if (a.paskirtis === 'parkingas') pozem.evak.forEach((v, i) => {                 // laiptinės tiesiai į lauką
         const id = `ev${i + 1}`, k = staciakampis(v.r.x0, v.r.y0, v.r.x1, v.r.y1), z = pn.patalpos.filter((q) => q.paskirtis === 'parkingas').sort((x, y) => ikiKonturo(x.k, ...v.durys) - ikiKonturo(y.k, ...v.durys))[0], h = v.u[0] * 0.5, g = v.u[1] * 0.5;
@@ -246,7 +247,7 @@ function surink(p, S, X, br, pataisyta, tikVejas = false) {
     const sk = ix === 0 ? [] : [...pn.patalpos.filter((q) => (q.paskirtis === 'laiptine' && !q.lauke) || q.paskirtis === 'liftu-sachta').map((q) => grynas(q.k, 0.13))];
     aukstai[ix].skyles = sk;
     const zem = ix > 0 && visi[ix - 1].kont !== a.kont && plotas(visi[ix - 1].kont) > a.bruto ? visi[ix - 1] : a;
-    if (ix > 0) E.plokste({ rusis: 'perdanga', sluoksnis: 'konstrukcija', dydis: [remai(zem.kont).w, remai(zem.kont).g, tp], kontura: zem.kont, skyles: sk, storis: tp, medz: plien && a.nr > 1 ? 'kompozitas-C30' : 'gelzbetonis-C40', meta: { rusis: pl.rusis } }, r3(z - tp), `${zem.raktas}|${sk.length}|${a.tipasSk || ''}${sk.map((q) => q[0].join()).join(';')}`);
+    if (ix > 0) E.plokste({ rusis: 'perdanga', sluoksnis: 'konstrukcija', dydis: [remai(zem.kont).w, remai(zem.kont).g, tp], kontura: zem.kont, skyles: sk, storis: tp, medz: lubos(plien && a.nr > 1 ? 'kompozitas-C30' : 'gelzbetonis-C40', visi[ix - 1]?.nr > 0 && visi[ix - 1].paskirtis !== 'techninis'), meta: { rusis: pl.rusis } }, r3(z - tp), `${zem.raktas}|${sk.length}|${a.tipasSk || ''}${sk.map((q) => q[0].join()).join(';')}`);
     // branduolio sienos
     const isor = [[[br.x0, br.y0], [br.x1, br.y0]], [[br.x1, br.y0], [br.x1, br.y1]], [[br.x1, br.y1], [br.x0, br.y1]], [[br.x0, br.y1], [br.x0, br.y0]]];
     const vidP = pn.patalpos.filter((q) => { const r = remai(q.k); return r.x0 >= br.x0 - 1e-3 && r.x1 <= br.x1 + 1e-3 && r.y0 >= br.y0 - 1e-3 && r.y1 <= br.y1 + 1e-3; });
@@ -262,11 +263,11 @@ function surink(p, S, X, br, pataisyta, tikVejas = false) {
     Mb.dek(sd.brp, z, 'pertvara', 'silikatas-dazytas', 'vidus', `a${a.nr}`);
     Mb.dek(sd.pert, z, 'pertvara', a.paskirtis === 'biurai' || a.paskirtis === 'prekyba' ? 'stiklas-pertvara' : 'gipso-pertvara', 'vidus', `a${a.nr}`);
     // durys
-    for (const d of pn.durys) if (!d.atvira) { const g = atkarpa(d.a, d.b, 0.1, d.h - 0.02, z); if (g.dydis[0] > 3.2 && !d.lauko) continue; const pr = /^(laiptine|gaisrinis)/.test(d.i); E.dek({ rusis: 'durys', sluoksnis: 'vidus', modelis: d.lauko ? 'durys-lauko' : pr ? 'durys-priesgaisrines' : 'durys', dydis: g.dydis, medz: pr ? 'plienas-dazytas' : d.lauko ? 'stiklas-skaidrus' : 'mediena', meta: { priesgaisrines: pr || undefined } }, g.pos, g.kampas); }
+    for (const d of pn.durys) if (!d.atvira) { const g = atkarpa(d.a, d.b, 0.1, d.h - 0.02, z); if (g.dydis[0] > 3.2 && !d.lauko) continue; const pr = /^(laiptine|gaisrinis)/.test(d.i); if (g.dydis[0] >= 0.8 && !d.lauko) g.dydis[0] = r3(Math.round(g.dydis[0] * 10 + 1e-6) / 10); /* durys – vienodais 10 cm žingsnio dydžiais */ E.dek({ rusis: 'durys', sluoksnis: 'vidus', modelis: d.lauko ? 'durys-lauko' : pr ? 'durys-priesgaisrines' : 'durys', dydis: g.dydis, medz: pr ? 'plienas-dazytas' : d.lauko ? 'stiklas-skaidrus' : 'mediena', meta: { priesgaisrines: pr || undefined } }, g.pos, g.kampas); }
     // laiptai ir liftai
     if (kitas) for (const q of pn.laiptai) { const l = laiptine(a.h, { plotis: q.plotis || br.laiptine.plotis }); E.dek({ rusis: 'laiptai', sluoksnis: 'konstrukcija', modelis: 'laiptine', dydis: [l.dydis[0], l.dydis[1], r3(a.h)], medz: 'gelzbetonis-C30', meta: { vaizdui: { marsai: l.marsai, marse: l.marse, plotis: l.plotis, aikstele: l.aikstele }, pakopa: r3(l.pakopa), gylis: l.gylis, pakopu: l.pakopu } }, [q.c[0], q.c[1], z], q.kampas); }
     for (const q of pn.liftai) if (q.gaisrinis || q.stoja) { const sd2 = (q.gaisrinis ? 2.6 : q.g.kabina.sachta[1]) / 2, w = q.gaisrinis ? 1.3 : q.g.kabina.durys, f = (q.kampas * Math.PI) / 180, c = [q.c[0] + Math.sin(f) * (sd2 + 0.1 + tv / 2), q.c[1] - Math.cos(f) * (sd2 + 0.1 + tv / 2)]; E.dek({ rusis: 'liftas', sluoksnis: 'vidus', modelis: 'lifto-durys', dydis: [r3(w + 0.3), 0.12, 2.35], medz: 'plienas-nerudijantis', meta: { gaisrinis: q.gaisrinis || undefined } }, [c[0], c[1], z], q.kampas); }
-    for (const e of pn.iranga) E.dek({ rusis: ['unitazas', 'praustuvas', 'vonia', 'dusas'].includes(e.modelis) ? 'iranga' : 'baldas', sluoksnis: 'vidus', modelis: e.modelis, dydis: e.dydis, medz: e.modelis === 'darbo-vietos-4' ? 'mediena-sviesi' : ['unitazas', 'praustuvas', 'vonia', 'dusas'].includes(e.modelis) ? 'keramika-balta' : 'audinys-pilkas', meta: {} }, [e.c[0], e.c[1], z], e.kampas);
+    for (const e of pn.iranga) E.dek({ rusis: e.rusis || (TECH.has(e.modelis) ? 'iranga' : null) || (['unitazas', 'praustuvas', 'vonia', 'dusas'].includes(e.modelis) ? 'iranga' : 'baldas'), sluoksnis: TECH.has(e.modelis) ? 'iranga' : 'vidus', modelis: e.modelis, dydis: e.dydis, medz: e.medz || e.modelis === 'darbo-vietos-4' ? 'mediena-sviesi' : ['unitazas', 'praustuvas', 'vonia', 'dusas'].includes(e.modelis) ? 'keramika-balta' : 'audinys-pilkas', meta: {}, ...(e.nuoLubu ? { kabo: true } : {}) }, [e.c[0], e.c[1], e.nuoLubu ? r3(z + hs - e.nuoLubu) : z], e.kampas);
   });
   Mb.baik();
   // liftų kabinos: po vieną kiekvienai šachtai, skirtinguose aukštuose
@@ -406,6 +407,8 @@ function krastoSijos(E, A, visi, stovai, { p, pl, sistema, plien, zing, sj, br, 
     }
   }); void visi; void Lpl; void n; void p;
 }
+/** Gyvenamų ir darbo aukštų lubos – glaistytos ir dažytos; saugyklos ir techninių aukštų – atviras betonas. */
+function lubos(medz, dazyti) { return dazyti ? `${medz}-dazytas` : medz; }
 function antFasado(s, a) { return ikiKonturo(a.kont, s.x * a.s, s.y * a.s) < 1.4; }
 function autrigeriai(E, S, stovai, br, pl) {
   const t = S.A.filter((a) => a.paskirtis === 'techninis'); const v = { x: (br.x0 + br.x1) / 2, y: (br.y0 + br.y1) / 2 };
