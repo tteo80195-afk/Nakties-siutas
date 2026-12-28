@@ -1,6 +1,6 @@
-# KOKYBĖ e1228 – būsena (2026-12-28, 11:38 UTC, `darbas/e1228-kokybe`)
+# KOKYBĖ e1228 – būsena (2026-12-28, 11:54 UTC, `darbas/e1228-kokybe`)
 
-**VERDIKTAS: `naktis-cedreo` `aebf90d4` GALIMA SKELBTI.** Po vartų (`11bea946`) ant `aebf90d4` perleista: pasiekiamumas 6/6, k31 14/14, šablonai 12/12, kliūtys 4/4, A++ 2/2, `golden.js --check` 29/29. Kitos vartų eilutės ant `aebf90d4` neperleistos.
+**VERDIKTAS: `naktis-cedreo` `aebf90d4` GALIMA SKELBTI.** Po vartų (`11bea946`) ant `aebf90d4` perleista: pasiekiamumas 6/6, k31 14/14, šablonai 12/12, kliūtys 4/4, A++ 2/2, `golden.js --check` 29/29. Kitos vartų eilutės ant `aebf90d4` neperleistos. 11:53 ant `4d06d2d6` (viena šablonų duomenų eilutė): pasiekiamumas 6/6, šablonai 12/12, golden 29/29 – irgi galima.
 
 **Padaryta**
 - Vartai: 46 ✅ (buvo 36); 5a pataisytu testu 6/6; A++ 2/2 (311); k31 14/14 (`docs/reports/vartai.md`).
