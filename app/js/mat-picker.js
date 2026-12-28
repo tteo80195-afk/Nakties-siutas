@@ -177,6 +177,7 @@
   function setFields(r, id) {
     const S = SETS[id], T = N.ROOM_TYPES[r.type] || {};
     if (!S) return null;
+    if (r.type === 'sauna') return { wall: pick('wood-panel-oak', null), floor: pick('fl-tile-dark', null), ceil: pick('ceil-wood-light', 'ceil-gk-white'), tile: null, sauna: true }; // pirtis: mediniai sienos ir lubos, be plytelių
     const k = T.wet ? S.wet : HALLISH.has(r.type) ? Object.assign({}, S.dry, S.hall) : S.dry, o = { wall: pick(k.wall, null), floor: pick(k.floor, null), ceil: pick(S.dry.ceil, 'ceil-gk-white') }; // viena lubų spalva visame name (kritika #10)
     if (r.type === 'tech' || r.type === 'garage') { o.floor = r.floor && !/raw-screed/.test(r.floor) ? r.floor : o.floor; }
     if (T.wet) { const h = r.type === 'wc' || r.type === 'utility' ? 120 : 'full'; o.tile = { mat: pick(k.tile, 'tile-white-big'), h: r.tile && r.tile.h != null ? r.tile.h : h }; }
@@ -186,14 +187,23 @@
     const o = setFields(r, id); if (!o) return false;
     delete r.finish; delete r.accent; delete r.sideMat;
     if (o.wall) r.wall = o.wall; if (o.floor) r.floor = o.floor; r.ceil = o.ceil;
-    if (o.tile) r.tile = o.tile; else if (r.tile && !(N.ROOM_TYPES[r.type] || {}).wet) r.tile = null;
+    if (o.tile) r.tile = o.tile; else if (r.tile && (o.sauna || !(N.ROOM_TYPES[r.type] || {}).wet)) r.tile = null; // prieškambaris / miegamasis / pirtis – dažytos (mediena) sienos, ne vonios plytelės
     if (r.skirting === 'none' && !((N.ROOM_TYPES[r.type] || {}).wet)) delete r.skirting;
     return true;
   }
   N.Apdaila = N.Apdaila || {};
+  /** Būtini įrenginiai šlapioms patalpoms, virtuvei ir pirčiai (unitazas, praustuvas, dušas / vonia, virtuvės baldai, pirties gultai ir krosnelė): esamas „apstatymas“ (autofurnish.js, mode 'add' – esamų daiktų nekartoja). */
+  const FIXT_TYPES = new Set(['bath', 'wc', 'kitchen', 'sauna', 'laundry']);
+  N.Apdaila.fixtures = (p, rooms) => { const out = []; if (!N.furnishRoom || !N.canFurnish) return out; (rooms || p.rooms).forEach((r) => { if (!FIXT_TYPES.has(r.type) || !N.canFurnish(r)) return; try {
+      const o = N.furnishRoom(p, r, { mode: 'add', decor: false }); (o.added || []).forEach((it) => out.push(r.id + ':' + it.cat));
+      if (r.type === 'sauna' && !p.items.some((it) => it.cat === 'sauna-bench' && it.level === r.level && N.G.inPoly([it.x, it.y], r.pts))) { // siaura pirtis (< 2 m): standartiniai 200 cm gultai netelpa – siauresni (paties daikto plotis it.w)
+        const D = N.ITEMS['sauna-bench'], w0 = D.w;
+        try { for (const w of [180, 160, 140, 120]) { D.w = w; const o2 = N.furnishRoom(p, r, { mode: 'add', decor: false, lights: false, noCheck: true }); const b = (o2.added || []).find((it) => it.cat === 'sauna-bench'); if (b) { b.w = w; out.push(r.id + ':sauna-bench'); break; } } } finally { D.w = w0; }
+      }
+    } catch (e) { console.error('Įrenginiai', r.type, e); } }); return out; };
   N.Apdaila.roomSets = Object.keys(SETS).map((k) => ({ id: k, name: SETS[k].name }));
   N.Apdaila.roomSetFields = (r, id) => setFields(r, id);
-  const rsRooms = (p, roomId, scope) => { const r0 = p.rooms.find((r) => r.id === roomId); if (!r0 || (N.isOutdoor && N.isOutdoor(r0))) return []; const L = scope === 'all' ? indoor(p) : scope === 'type' ? indoor(p).filter((r) => r.type === r0.type) : [r0]; return L.filter((r) => r.type !== 'sauna'); };
+  const rsRooms = (p, roomId, scope) => { const r0 = p.rooms.find((r) => r.id === roomId); if (!r0 || (N.isOutdoor && N.isOutdoor(r0))) return []; const L = scope === 'all' ? indoor(p) : scope === 'type' ? indoor(p).filter((r) => r.type === r0.type) : [r0]; return L; };
   N.Apdaila.roomSetQuote = (p, roomId, id, scope) => {
     if (!SETS[id]) return { ok: false, reason: 'Nežinomas rinkinys „' + id + '“' };
     const L = rsRooms(p, roomId, scope || 'room'); if (!L.length) return { ok: false, reason: 'Kambarys nerastas arba lauko zona' };
@@ -205,6 +215,7 @@
   N.Apdaila.roomSet = (p, roomId, id, scope) => {
     const qt = N.Apdaila.roomSetQuote(p, roomId, id, scope); if (!qt.ok) return qt;
     const ids = new Set(qt.rooms); p.rooms.forEach((r) => { if (ids.has(r.id)) applySet(r, id); });
+    qt.fixtures = N.Apdaila.fixtures(p, p.rooms.filter((r) => ids.has(r.id)));
     if (p._rev != null) p._rev++;
     return qt;
   };

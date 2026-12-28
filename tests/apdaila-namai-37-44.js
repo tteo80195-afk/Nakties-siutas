@@ -9,7 +9,7 @@ const a = src.indexOf('const PROBE = () => {'), b = src.indexOf('\n};\n(async', 
 let PROBE_SRC = src.slice(a + 'const PROBE = '.length, b + 2);
 if (process.env.PT) PROBE_SRC = PROBE_SRC.replace("const add = (k, y, top) => { const b = bad[k] = bad[k] || { n: 0, y0: 9, y1: -9, nuoLubu: 9 };", "const add = (k, y, top) => { const b = bad[k] = bad[k] || { n: 0, y0: 9, y1: -9, nuoLubu: 9 }; b.pt = window.__lastPt;").replace('const hU = cast([x, fy + 0.3, z], [0, 1, 0])', 'window.__lastPt = [Math.round(x * 100), Math.round(z * 100)]; const hU = cast([x, fy + 0.3, z], [0, 1, 0])').replace('out.push({ r: r.name,', 'out.push({ pt: bad[k].pt, r: r.name,');
 const only = (process.argv[2] || '').split(',').filter((x) => x && !x.startsWith('--'));
-const IDS = ['37-kabantis-kubas', '38-dvaras-oficinos', '42-pakopines-terasos', '44-vila-bokstelis'].filter((i) => !only.length || only.some((o) => i.startsWith(o)));
+const IDS = ['37-kabantis-kubas', '38-dvaras-oficinos', '41-kubas-slaite', '42-pakopines-terasos', '44-vila-bokstelis'].filter((i) => !only.length || only.some((o) => i.startsWith(o)));
 (async () => {
   const A = await L.open({ viewport: { width: 900, height: 600 } }), pg = A.pg;
   await pg.evaluate(() => { const t = setInterval(() => { const v = N.App && N.App.v3; if (v && !v._krS) { v._krS = 1; v._renderMain = () => {}; } }, 20); void t; });
@@ -40,12 +40,24 @@ const IDS = ['37-kabantis-kubas', '38-dvaras-oficinos', '42-pakopines-terasos', 
     // apdailos rinkiniai: vienas veiksmas uždeda VISĄ kambario apdailą – po kiekvieno rinkinio: pilnumas, nėra pliko, plytelės realios, sąmatoje visi darbai
     for (const setId of process.env.PILNAS ? ['klasikinis', 'sviesus', 'modernus', 'siltas'] : ['klasikinis', 'modernus']) {
       const rs = await pg.evaluate(async (setId) => {
-        const p = N.App.p, rooms = p.rooms.filter((r) => !N.isOutdoor(r) && r.type !== 'sauna'), first = rooms[0];
+        const p = N.App.p, rooms = p.rooms.filter((r) => !N.isOutdoor(r)), first = rooms[0];
         const q = N.Apdaila.roomSet(p, first.id, setId, 'all'); N.App.v3.setProject(p);
         const gaps = N.Apdaila.completeness(p).map((g) => g.name + ': ' + g.gaps.join(', '));
         const D = N.Core.derive(p), bad = [];
-        rooms.forEach((r) => { if (r.finish === 'none') bad.push(r.name + ' liko be apdailos'); const m = N.MAT[r.wall], c = N.MAT[r.ceil], f = N.MAT[r.floor]; if (!m || !c || !f) bad.push(r.name + ' tuščias laukas'); const T = N.ROOM_TYPES[r.type] || {}; if (T.wet) { const tl = r.tile && N.MAT[r.tile.mat]; if (!tl) bad.push(r.name + ' be sienų plytelių'); else { const mm = N.Core.materials.tileMM(tl); if (mm && Math.max(mm[0], mm[1]) > 1250) bad.push(r.name + ' plytelė per didelė'); } } });
-        const cs = new Set(rooms.map((r) => r.ceil)); // lubos – vienos spalvos (baltos GK / šiltos)
+        rooms.forEach((r) => { if (r.finish === 'none') bad.push(r.name + ' liko be apdailos'); const m = N.MAT[r.wall], c = N.MAT[r.ceil], f = N.MAT[r.floor]; if (!m || !c || !f) bad.push(r.name + ' tuščias laukas'); const T = N.ROOM_TYPES[r.type] || {}; if (T.wet && r.type !== 'sauna') { const tl = r.tile && N.MAT[r.tile.mat]; if (!tl) bad.push(r.name + ' be sienų plytelių'); else { const mm = N.Core.materials.tileMM(tl); if (mm && Math.max(mm[0], mm[1]) > 1250) bad.push(r.name + ' plytelė per didelė'); } } });
+        const cats = (r) => p.items.filter((it) => it.level === r.level && N.G.inPoly([it.x, it.y], r.pts)).map((it) => it.cat);
+        const has = (r, re) => cats(r).some((c) => re.test(c));
+        rooms.forEach((r) => {
+          if (r.type === 'bath' && !has(r, /shower|bath|tub/)) bad.push(r.name + ': nėra dušo / vonios');
+          if (r.type === 'bath' && !has(r, /sink|basin|vanity/)) bad.push(r.name + ': nėra praustuvo');
+          if (r.type === 'wc' && !has(r, /toilet/)) bad.push(r.name + ': nėra unitazo');
+          if (r.type === 'wc' && !has(r, /sink|basin/)) bad.push(r.name + ': nėra praustuvo');
+          if (r.type === 'kitchen' && !has(r, /^kit-/)) bad.push(r.name + ': nėra virtuvės baldų');
+          if (r.type === 'sauna' && !(has(r, /sauna-bench/) && has(r, /sauna-stove/))) bad.push(r.name + ': nėra gultų / krosnelės');
+          if (r.type === 'sauna' && !(/wood/.test(r.wall) && /wood/.test(r.ceil))) bad.push(r.name + ': pirties sienos / lubos ne mediena');
+          if (['hall', 'corridor', 'bedroom', 'living'].includes(r.type) && r.tile) bad.push(r.name + ': sausas kambarys su vonios plytelėmis');
+        });
+        const cs = new Set(rooms.filter((r) => r.type !== 'sauna').map((r) => r.ceil)); // lubos – vienos spalvos (baltos GK / šiltos)
         return { n: q.rooms && q.rooms.length, gaps, bad, ceilCols: [...cs] };
       }, setId);
       await pg.waitForFunction(() => !N.App.v3._busy && !N.App.v3._compiling, null, { timeout: 90000 }).catch(() => {}); await pg.waitForTimeout(600);
