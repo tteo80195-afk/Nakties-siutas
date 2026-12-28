@@ -1,4 +1,4 @@
-# HANGARAI – būsena (2026-12-28 13:20 UTC)
+# HANGARAI – būsena (2026-12-28 13:12 UTC)
 
 **Padaryta** (šaka `pramone/hangarai`)
 - **2 ratas:** oro uosto parkingas – 3,27 → 1,42 mln. trikampių (toli stovintys automobiliai supaprastinti), klostytas trijų atspalvių fasadas su tarpais, laiptinių bokštai su „P“, saulės elektrinė ant viršaus. Sandėlį pavertus angaru, servisu, sporto sale ar pastoge dokų nelieka, o angare atsiranda lėktuvų vartai per visą tarpatramį (testas – visi 8 šablonai). Stogo ir lamelių „ratilų“ žiūrėtuose vaizduose nebėra. Santraukoje – dokai, vartai, vietos, laisvas aukštis. `po-parku` atramos be pamato nebekartoja (juostiniai pamatai).
