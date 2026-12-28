@@ -218,6 +218,15 @@ export function konstrukcija(pl, at, K, p, zonos, kol = []) {
     });
   }
 
+  /* sieniniai šviestuvai abipus terasos ir kiemo durų: tarpulangyje, kuris prie durų lieka visada (≥ 0,25 m) */
+  let sn = 0;
+  for (const z of zonos) if (!z.lauke && z.nr0 === 0) for (const q of z.durys || []) {
+    if (q.tipas !== 'terasa') continue; const K = z.kontura; let u = null, bd = 0.1;
+    K.forEach((a, i) => { const b = K[(i + 1) % K.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1) return; const v = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], t = (q.pos[0] - a[0]) * v[0] + (q.pos[1] - a[1]) * v[1], d = Math.abs((q.pos[0] - a[0]) * v[1] - (q.pos[1] - a[1]) * v[0]); if (d < bd && t > 0 && t < L) { bd = d; u = v; } });
+    if (!u) continue; const A = plotasZ(K) > 0 ? 1 : -1, n = [u[1] * A, -u[0] * A], r = q.plotis / 2 + 0.125, P = (g) => [q.pos[0] + u[0] * r * g + n[0] * (ts + 0.055), q.pos[1] + u[1] * r * g + n[1] * (ts + 0.055)], p1 = P(-1), p2 = P(1);
+    el.push(E(`sieninis-${sn++}`, 'sviestuvas', [...p1, 1.85], [0.09, 0.11, 0.3], 'v-antracitas', { sluoksnis: 'iranga', modelis: 'p-sieninis', kampas: apv((Math.atan2(-n[0], n[1]) * 180) / Math.PI, 2), prie: `s0-${z.id}`, kartoti: [[0, 0, 0, 0], [apv(p2[0] - p1[0]), apv(p2[1] - p1[1]), 0, 0]], meta: { pav: 'Sieninis lauko šviestuvas' } }));
+  }
+
   /* laiptinės: dviejų maršų laiptai ir liftas toje pačioje šachtoje */
   for (const r of pl.patalpos) if (r.r === 'laiptine' && r.lx) {
     const { x, y, sg } = r.lx, z = r.aukstas < 0 ? -H_RUSIO : r.aukstas * H, vir = pl.patalpos.some((q) => q.id.startsWith(r.id.slice(0, 9)) && q.aukstas === r.aukstas + 1), hh = r.aukstas < 0 ? H_RUSIO : H;
