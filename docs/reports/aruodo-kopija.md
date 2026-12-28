@@ -1,67 +1,64 @@
 # Aruodo kopija – matuoklis (KOKYBĖ)
 
-> **Galutinis (KOKYBĖ 12:11 UTC), 44 namai ant `d47b66b4`: A 95,02 %**, namų vidurkis 95,06 % (24 d. – 94,7 % tais pačiais namais). Riba 96 % **nepasiekta**; žemiau 85 % vienas: 36 (78,7 %).
-> Pastebėta: **21 namas 97,3 → 87,2 %** (nuo `b5cba5ba` matavimo) – tiesūs laiptai nebesistato į vietą (829; 255), nuokrypis 65 cm; kaltas commit’as (spėju `9d1e32cd`) nepatikrintas.
-
-commit d47b66b4 · 2026-12-28 12:10 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
+commit da5e02d2 · 2026-12-28 17:57 UTC · specifikacijos `docs/aruodas/namai` · `node tests/kokybe-aruodo-kopija.js`
 
 Savininko taisyklė: ≥ 95 % paspaudimų duoda tokį pat namą (±10 cm: kambariai, aukštai, lubų / grindų aukščiai, laiptai, angos, stogas, reljefas); „jei nepavyksta kambario pasidaryti – 1 paspaudimas kaip 100“.
 
-- **A (savininko taisyklė): 95.0 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ✅ riba 95 %
-- **B (griežtas): 95.0 %** – ×100 visiems neįmanomiems (0).
-- **Kopija be klaidų** (kritikas 5: 0 raudonų normų klaidų): 21 iš 44 namų.
-- Paspaudimų 6948: geri 6602, blogi 346, neįmanomi 0 (kambarių 0, kitų 0).
+- **A (savininko taisyklė): 94.2 %** – ×100 tik neįmanomo kambario paspaudimai (0); kiti neįmanomi elementai (0) – kaip blogi. ❌ riba 95 %
+- **B (griežtas): 94.2 %** – ×100 visiems neįmanomiems (0).
+- **Kopija be klaidų** (kritikas 5: 0 raudonų normų klaidų): 19 iš 44 namų.
+- Paspaudimų 6748: geri 6359, blogi 389, neįmanomi 0 (kambarių 0, kitų 0).
 
 | Namas | A % | B % | Paspaudimų | Geri | Blogi | Neįm. kamb. | Neįm. kiti | Normų raudonos (kritikas 5) | Kas krenta | Nebandyta (į % neįeina) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 01-split-level – Pusės aukšto lygių namas (split-level) su garažu apatiniame pusaukštyje | **97.2 %** | 97.2 % | 145 | 141 | 4 | 0 | 0 | **3** – Per statūs laiptai; Per statūs laiptai; Per statūs laiptai | 1 a.: laiptai stairs-straight (4) – nuokrypis 60 cm (padėta 740; 765, pasukta 0°) | nuovaža / rampa |
-| 02-L-istriza – L formos vienaaukštis su 45° nupjautu vidiniu kampu ir terasa kampe | **92.5 %** | 92.5 % | 106 | 98 | 8 | 0 | 0 | 0 ✅ | 1 a.: durys 180×210 ties (625; 525) (4) – plane gerai, bet 3D: iš lauko uždengta 40 % (L:shell:0/wall 5, V:facade/facade/main 5) – vieta ±1 cm, plotis 180/180, aukštis 210/210; Stogas: gable, 35° (4) – tipas gable, nuolydis 35° / 35°, karnizas 60 / 60 cm, kraigas y / x, plokščiai dengta 0 % 1 a. ploto | – |
-| 03-mansarda-stoglangiai – Namas su mansarda: stoglangiai, du stogo langai su iškyša ir frontonų langai | **92.7 %** | 92.7 % | 150 | 139 | 11 | 0 | 0 | 0 ✅ | Stogelis (dormer) 180×140 ties (225; 900) (6) – vieta ±0 cm, dormer-gable, plotis 200 / 180; Stogelis (dormer) 180×140 ties (925; 900) (5) – vieta ±0 cm, dormer-gable, plotis 200 / 180 | – |
-| 04-antra-sviesa – Dviaukštis su antra šviesa: dvigubo aukščio svetainė, galerija ir 5,6 m aukščio vitrina | **96.9 %** | 96.9 % | 129 | 125 | 4 | 0 | 0 | 0 ✅ | 1 a.: laiptai stairs-l-winder (4) – nuokrypis 26 cm (padėta 206; 770, pasukta 90°) | kaminas |
-| 05-ketursl-priestatas – Vienaaukštis keturšlaitis su žemesniu dvigubo garažo priestatu ir prieangiu ant kolonų | **93.4 %** | 93.4 % | 122 | 114 | 8 | 0 | 0 | **1** – Arti sklypo ribos | bay (bay) 300 cm – N pusė (8) – pusė N, vieta ±900 cm, plotis 300 / 300 cm, aukštas 1 / 1, bay/staciakampis-giliu | – |
-| 06-plokscias-konsoles – Modernus dviaukštis plokščiu stogu: 2 a. konsolė 2,5 m, kampiniai langai, stogo terasa | **96.2 %** | 96.2 % | 156 | 150 | 6 | 0 | 0 | 0 ✅ | 1 a.: langas 400×250 ties (400; 0) (4) – vieta ±0 cm, plotis 400/400, aukštis 250/250, palangė 0/0, kampinio lango kampe (0; 0) nėra (langas ne prie kampo); 2 a.: langas 150×150 ties (800; 525) (2) – plane gerai, bet 3D: 3D nėra – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85 | konsolė (ir jos apačios apdaila), stogo terasa |
-| 07-sublokuotas – Sublokuotas namas (kraštinis): 6,3 × 11 m, bendra siena su kaimynu, 2 aukštai ir terasa ant garažo | **94.7 %** | 94.7 % | 94 | 89 | 5 | 0 | 0 | 0 ✅ | Stogas: shed, 10° (5) – tipas shed, nuolydis 15° / 10°, karnizas 30 / 30 cm, plokščiai dengta 4 % 1 a. ploto | bendra siena su kaimynu, kaimyno tūris, stogo terasa |
-| 08-slaitas-cokolis – Namas šlaite: cokolinis aukštas su išėjimu į kiemą apačioje, įėjimas iš viršaus | **99.4 %** | 99.4 % | 170 | 169 | 1 | 0 | 0 | 0 ✅ | Sklypas: 30 × 40 m (1) – klaida: page.waitForSelector: Timeout 8000ms exceeded. | atraminė sienelė, draudimas langams po žeme |
-| 09-medinis-verandos – Senas medinis namas: įstiklinta veranda priekyje, atvira veranda šone, pusvalminis stogas, palėpė | **98.5 %** | 98.5 % | 132 | 130 | 2 | 0 | 0 | **1** – Nėra vonios | 1 a.: laiptų matmenys 200×230 (2) – 200×205 / 200×230 cm | įstiklinta veranda, atvira veranda, neįrengta palėpė, krosnis / židinys, medinės apdailos detalės, išorės sienos 20 cm storio |
-| 10-dvibutis – Dvibutis namas: du veidrodiniai 2 a. butai su atskirais įėjimais, laiptais ir garažais | **92.7 %** | 92.7 % | 220 | 204 | 16 | 0 | 0 | 0 ✅ | 1 a.: laiptai stairs-l-winder (4) – nuokrypis 85 cm (padėta 685; 290, pasukta 0°); 1 a.: laiptai stairs-l-winder (4) – nuokrypis 85 cm (padėta 915; 290, pasukta 0°); porch (porch) 200 cm – N pusė (8) – pusė N, vieta ±0 cm, plotis 260 / 200 cm, aukštas 1 / 1, porch/vienslaitis-kronsteinai | vidinė bendra siena |
-| 11-T-erkeris-balkonas – T formos dviaukštis: trapecinis erkeris per abu aukštus, balkonas ant kolonų virš įėjimo | **95.0 %** | 95.0 % | 161 | 153 | 8 | 0 | 0 | **1** – Arti sklypo ribos | bay (bay) 400 cm – S pusė (8) – pusė S, vieta ±400 cm, plotis 400 / 400 cm, aukštas 1 / 1, bay/kampinis-erkeris | – |
-| 12-U-atriumas – U formos vienaaukštis aplink vidinį kiemą: įstiklinta galerija, aukštesnė svetainė (3,6 m) | **100.0 %** | 100.0 % | 122 | 122 | 0 | 0 | 0 | **1** – Namas netelpa sklype | – | stoglangių juosta |
-| 13-bokstelis-apvali – Dviaukštis su apvaliu laiptų bokšteliu kampe ir pusapvaliu erkeriu svetainėje | **99.3 %** | 99.3 % | 142 | 141 | 1 | 0 | 0 | **2** – Per mažai šviesos: Svetainė; Arti sklypo ribos | Dalies stogas: cone 55° (Laiptų bokštelis 2 a.) (1) – klaida: page.fill: Error: Malformed value | – |
-| 14-mansardinis-rusio-garazas – Namas su laužtiniu mansardiniu stogu ir garažu rūsyje (nuovaža 15 %) | **98.6 %** | 98.6 % | 142 | 140 | 2 | 0 | 0 | 0 ✅ | 0 a.: langas 60×60 ties (1000; 175) (2) – anga nesukurta („Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis“) | nuovaža į rūsio garažą, aukštas cokolis, lauko laiptai, cokolis 120 cm, kopijuotojas „neįmanoma“: window o27 |
+| 01-split-level – Pusės aukšto lygių namas (split-level) su garažu apatiniame pusaukštyje | **97.2 %** | 97.2 % | 141 | 137 | 4 | 0 | 0 | **3** – Per statūs laiptai; Per statūs laiptai; Per statūs laiptai | 1 a.: laiptai stairs-straight (4) – nuokrypis 60 cm (padėta 740; 765, pasukta 0°) | nuovaža / rampa |
+| 02-L-istriza – L formos vienaaukštis su 45° nupjautu vidiniu kampu ir terasa kampe | **92.2 %** | 92.2 % | 102 | 94 | 8 | 0 | 0 | 0 ✅ | 1 a.: durys 180×210 ties (625; 525) (4) – plane gerai, bet 3D: iš lauko uždengta 40 % (L:shell:0/wall 5, V:facade/facade/main 5) – vieta ±1 cm, plotis 180/180, aukštis 210/210; Stogas: gable, 35° (4) – tipas gable, nuolydis 35° / 35°, karnizas 60 / 60 cm, kraigas y / x, plokščiai dengta 0 % 1 a. ploto | – |
+| 03-mansarda-stoglangiai – Namas su mansarda: stoglangiai, du stogo langai su iškyša ir frontonų langai | **92.5 %** | 92.5 % | 146 | 135 | 11 | 0 | 0 | 0 ✅ | Stogelis (dormer) 180×140 ties (225; 900) (6) – vieta ±0 cm, dormer-gable, plotis 200 / 180; Stogelis (dormer) 180×140 ties (925; 900) (5) – vieta ±0 cm, dormer-gable, plotis 200 / 180 | – |
+| 04-antra-sviesa – Dviaukštis su antra šviesa: dvigubo aukščio svetainė, galerija ir 5,6 m aukščio vitrina | **96.8 %** | 96.8 % | 125 | 121 | 4 | 0 | 0 | 0 ✅ | 1 a.: laiptai stairs-l-winder (4) – nuokrypis 26 cm (padėta 206; 770, pasukta 90°) | kaminas |
+| 05-ketursl-priestatas – Vienaaukštis keturšlaitis su žemesniu dvigubo garažo priestatu ir prieangiu ant kolonų | **93.2 %** | 93.2 % | 118 | 110 | 8 | 0 | 0 | **1** – Arti sklypo ribos | bay (bay) 300 cm – N pusė (8) – pusė N, vieta ±900 cm, plotis 300 / 300 cm, aukštas 1 / 1, bay/staciakampis-giliu | – |
+| 06-plokscias-konsoles – Modernus dviaukštis plokščiu stogu: 2 a. konsolė 2,5 m, kampiniai langai, stogo terasa | **96.1 %** | 96.1 % | 152 | 146 | 6 | 0 | 0 | 0 ✅ | 1 a.: langas 400×250 ties (400; 0) (4) – vieta ±0 cm, plotis 400/400, aukštis 250/250, palangė 0/0, kampinio lango kampe (0; 0) nėra (langas ne prie kampo); 2 a.: langas 150×150 ties (800; 525) (2) – plane gerai, bet 3D: 3D nėra – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85 | konsolė (ir jos apačios apdaila), stogo terasa |
+| 07-sublokuotas – Sublokuotas namas (kraštinis): 6,3 × 11 m, bendra siena su kaimynu, 2 aukštai ir terasa ant garažo | **92.0 %** | 92.0 % | 88 | 81 | 7 | 0 | 0 | 0 ✅ | 1 a.: laiptų matmenys 200×230 (2) – 200×210 / 200×230 cm; Stogas: shed, 10° (5) – tipas shed, nuolydis 15° / 10°, karnizas 30 / 30 cm, plokščiai dengta 4 % 1 a. ploto | bendra siena su kaimynu, kaimyno tūris, stogo terasa |
+| 08-slaitas-cokolis – Namas šlaite: cokolinis aukštas su išėjimu į kiemą apačioje, įėjimas iš viršaus | **100.0 %** | 100.0 % | 169 | 169 | 0 | 0 | 0 | 0 ✅ | – | atraminė sienelė, draudimas langams po žeme |
+| 09-medinis-verandos – Senas medinis namas: įstiklinta veranda priekyje, atvira veranda šone, pusvalminis stogas, palėpė | **98.4 %** | 98.4 % | 128 | 126 | 2 | 0 | 0 | **1** – Nėra vonios | 1 a.: laiptų matmenys 200×230 (2) – 200×205 / 200×230 cm | įstiklinta veranda, atvira veranda, neįrengta palėpė, krosnis / židinys, medinės apdailos detalės, išorės sienos 20 cm storio |
+| 10-dvibutis – Dvibutis namas: du veidrodiniai 2 a. butai su atskirais įėjimais, laiptais ir garažais | **92.6 %** | 92.6 % | 216 | 200 | 16 | 0 | 0 | 0 ✅ | 1 a.: laiptai stairs-l-winder (4) – nuokrypis 85 cm (padėta 685; 290, pasukta 0°); 1 a.: laiptai stairs-l-winder (4) – nuokrypis 85 cm (padėta 915; 290, pasukta 0°); porch (porch) 200 cm – N pusė (8) – pusė N, vieta ±0 cm, plotis 260 / 200 cm, aukštas 1 / 1, porch/vienslaitis-kronsteinai | vidinė bendra siena |
+| 11-T-erkeris-balkonas – T formos dviaukštis: trapecinis erkeris per abu aukštus, balkonas ant kolonų virš įėjimo | **94.8 %** | 94.8 % | 155 | 147 | 8 | 0 | 0 | **1** – Arti sklypo ribos | bay (bay) 400 cm – S pusė (8) – pusė S, vieta ±400 cm, plotis 400 / 400 cm, aukštas 1 / 1, bay/kampinis-erkeris | – |
+| 12-U-atriumas – U formos vienaaukštis aplink vidinį kiemą: įstiklinta galerija, aukštesnė svetainė (3,6 m) | **100.0 %** | 100.0 % | 118 | 118 | 0 | 0 | 0 | **1** – Namas netelpa sklype | – | stoglangių juosta |
+| 13-bokstelis-apvali – Dviaukštis su apvaliu laiptų bokšteliu kampe ir pusapvaliu erkeriu svetainėje | **98.5 %** | 98.5 % | 135 | 133 | 2 | 0 | 0 | **2** – Per mažai šviesos: Svetainė; Arti sklypo ribos | Sklypas: 30 × 35 m (1) – klaida: page.click: Timeout 8000ms exceeded.; Dalies stogas: cone 55° (Laiptų bokštelis 2 a.) (1) – klaida: page.fill: Error: Malformed value | – |
+| 14-mansardinis-rusio-garazas – Namas su laužtiniu mansardiniu stogu ir garažu rūsyje (nuovaža 15 %) | **97.8 %** | 97.8 % | 135 | 132 | 3 | 0 | 0 | 0 ✅ | Sklypas: 30 × 35 m (1) – klaida: page.waitForSelector: Timeout 8000ms exceeded.; 0 a.: langas 60×60 ties (1000; 175) (2) – anga nesukurta („Rūsio langas nepadėtas – jis būtų po žeme (rūsio lubos žemiau žemės paviršiaus). Langą rūsyje galima tik ten, kur siena virš žemės (nuolydis“) | nuovaža į rūsio garažą, aukštas cokolis, lauko laiptai, cokolis 120 cm, kopijuotojas „neįmanoma“: window o27 |
 | 15-barnhouse-antresole – Barnhouse 6 × 18 m: atvira erdvė iki kraigo, miegamoji antresolė, įstiklintas frontonas | **91.6 %** | 91.6 % | 107 | 98 | 9 | 0 | 0 | 0 ✅ | pergola (pergola) 1100 cm – W pusė (9) – pusė W, vieta ±350 cm, plotis 600 / 1100 cm, aukštas 1 / 1, pergola/kampine-6m | stiklintas frontonas, stogo danga ant sienų, kopijuotojas „neįmanoma“: gable-glazing f3 |
-| 16-miesto-3a – Trijų aukštų miesto namas tarp kaimynų: 5,4 × 12 m, stogo terasa, iškištas erkeris 2–3 a. | **89.8 %** | 89.8 % | 118 | 106 | 12 | 0 | 0 | **1** – Į stogo terasą nėra laiptų | 2 a.: durys 70×210 ties (150; 550) (3) – plane gerai, bet 3D: iš lauko uždengta 40 % (L:roof/exproof/roof 10, V:roof/exproof/roof 4) – vieta ±0 cm, plotis 70/70, aukštis 210/210; bay (bay) 340 cm – N pusė (9) – pusė N, vieta ±0 cm, plotis 300 / 340 cm, aukštas 1 / 2, bay/staciakampis-giliu | bendra siena su kaimynu, stogo terasa, išėjimas ant stogo |
-| 17-Z-vienslaiciai – Z formos vienaaukštis iš trijų tūrių: priešingų krypčių vienšlaičiai stogai, viršutinių langų juosta | **92.3 %** | 92.3 % | 104 | 96 | 8 | 0 | 0 | **1** – Arti sklypo ribos | carport (carport) 500 cm – W pusė (8) – pusė W, vieta ±400 cm, plotis 560 / 500 cm, aukštas 1 / 1, carport/plokscia-dvi | viršutinė langų juosta (clerestory), šlaitinės lubos |
-| 18-A-formos – A formos namelis: stogas nuo žemės iki kraigo (60°), miegamoji antresolė, balkonas frontone | **95.5 %** | 95.5 % | 88 | 84 | 4 | 0 | 0 | **2** – Per siauri laiptai; Per statūs laiptai | 1 a.: laiptai stairs-straight (4) – nuokrypis 54 cm (padėta 520; 286, pasukta 0°) | stiklintas frontonas, kopijuotojas „neįmanoma“: knee L0, kopijuotojas „neįmanoma“: gable-glazing f3 |
-| 19-ziemos-sodas-astuonkampis – Vienaaukštis su aštuonkampiu valgomuoju, žiemos sodu ir stogine dviem automobiliams | **90.7 %** | 90.7 % | 161 | 146 | 15 | 0 | 0 | **1** – Arti sklypo ribos | Stogas: hip, 30° (6) – tipas hip, nuolydis 47° / 30°, karnizas 60 / 60 cm, kraigas x / x, plokščiai dengta 0 % 1 a. ploto; conservatory (conservatory) 350 cm – W pusė (9) – pusė W, vieta ±550 cm, plotis 400 / 350 cm, aukštas 1 / 1, conservatory/vienslaitis-aliuminis | – |
-| 20-murinis-priestatai – Senas mūrinis namas su vėlesniais priestatais: pusrūsis, aukštas cokolis, lauko laiptai, skirtingi lubų aukščiai | **91.7 %** | 91.7 % | 180 | 165 | 15 | 0 | 0 | **1** – Per statūs laiptai | 1 a.: laiptai stairs-straight (4) – nuokrypis 22 cm (padėta 530; 630, pasukta 0°); balcony (balcony) 250 cm – N pusė (11) – pusė N, vieta ±0 cm, plotis 300 / 250 cm, aukštas 2 / 2, balcony/klasikinis-stiklas | pusrūsio aukštis virš žemės, aukštas cokolis, lauko laiptai, neįrengta palėpė, išorės sienos 50 cm storio, cokolis 100 cm |
-| 21-trobele-priestatai – Sena trobelė su trimis priestatais skirtinguose lygiuose: priemenė, kamara, malkinė, verandėlė, žema pastogė | **87.2 %** | 87.2 % | 149 | 130 | 19 | 0 | 0 | **9** – Per žemos lubos: Svetainė; Per žemos lubos: Virtuvė; Per mažai šviesos: Virtuvė; Per žemos lubos: Miegamasis | 1 a.: laiptai stairs-straight (4) – nuokrypis 65 cm (padėta 829; 255, pasukta 0°); 1 a.: laiptų matmenys 70×250 (2) – 100×375 / 70×250 cm; 1 a.: laiptų pataisa (pasukti / perkelti) (6) – po pataisos (829; 255), 0°; 1 a.: durys 70×185 ties (900; 145) (3) – vieta ±20 cm, plotis 70/70, aukštis 185/185; 2 a.: langas 60×60 ties (900; 225) (4) – plane gerai, bet 3D: 3D nėra – vieta ±0 cm, plotis 60/60, aukštis 60/60, palangė 60/60 | krosnis / židinys, neįrengta palėpė |
-| 22-kiemas-mansardos – Namas uždaru žiedu aplink vidinį kiemą 5 × 5 m, mansarda virš šiaurinio ir rytinio sparnų, dveji laiptai | **90.6 %** | 90.6 % | 203 | 184 | 19 | 0 | 0 | 0 ✅ | 1 a.: laiptai stairs-u-winder (4) – nuokrypis 26 cm (padėta 1364; 575, pasukta 90°); 1 a.: laiptų pataisa (pasukti / perkelti) (10) – po pataisos (1364; 575), 90°; 1 a.: laiptai stairs-spiral (4) – nuokrypis 12 cm (padėta 605; 344, pasukta 0°); 1 a.: langas 90×140 ties (1500; 575) (1) – vieta ±30 cm, plotis 90/90, aukštis 140/140, palangė 90/90 | – |
-| 23-kampai-30-60 – Vienaaukštis su 30° įstriža siena per 6 m, trikampiu žiemos sodu (60°) ir taisyklingu šešiakampiu valgomuoju | **93.5 %** | 93.5 % | 138 | 129 | 9 | 0 | 0 | 0 ✅ | 1 a.: langas 100×200 ties (-70; 480) (4) – plane gerai, bet 3D: iš lauko uždengta 40 % (L:shell:0/wall 10) – vieta ±2 cm, plotis 100/100, aukštis 200/200, palangė 30/30; Stogas: hip, 30° (5) – tipas hip, nuolydis 30° / 30°, karnizas 50 / 50 cm, kraigas y / x, plokščiai dengta 8 % 1 a. ploto | – |
-| 24-laiptu-rusys – Keturių lygių namas su keturiomis laiptų rūšimis: tiesūs į rūsį, U ir L į antrą aukštą, sraigtiniai į mansardą | **100.0 %** | 100.0 % | 201 | 201 | 0 | 0 | 0 | 0 ✅ | – | – |
-| 25-zemos-pastoges – Pusantro aukšto namas: pastogė 220 cm su 50 cm sienele, 120 cm pločio pašlaitės, miegamoji palėpė virš jos | **91.5 %** | 91.5 % | 176 | 161 | 15 | 0 | 0 | **5** – Per žemos lubos: Miegamasis 2; Per žemos lubos: Vaikų kambarys; Per siauri laiptai; Per statūs laiptai | 1 a.: laiptai stairs-l-winder (4) – nuokrypis 50 cm (padėta 410; 620, pasukta 90°); Stogelis (dormer) 200×120 ties (425; 800) (5) – stoglangio nėra; Stoglangis 55×78 ties (225; 200) (6) – stoglangio nėra | žema pastogė, kopijuotojas „neįmanoma“: skylight f2, kopijuotojas „neįmanoma“: knee L1 |
-| 26-garazas-antresole – Namas su 7 × 9 m garažu-dirbtuvėmis per du aukštus: antresolė virš galinės pusės, 3 m aukščio vartai | **97.1 %** | 97.1 % | 136 | 132 | 4 | 0 | 0 | **1** – Per statūs laiptai | 1 a.: laiptai stairs-straight (4) – nuokrypis 22 cm (padėta 71; 631, pasukta 0°) | garažo antresolė |
-| 27-terasos-lygiai – Pakopinis trijų aukštų namas: žemutinė terasa (−60), terasa prie svetainės, terasa ant garažo ir viršutinė terasa 3 aukšte | **99.4 %** | 99.4 % | 168 | 167 | 1 | 0 | 0 | 0 ✅ | 1 a.: kambarys „Žemutinė terasa“ (stačiakampis) (1) – kampų nuokrypis 0 cm, plotas 12.25 / 12.25 m², grindys 0 ≠ -60 cm | – |
+| 16-miesto-3a – Trijų aukštų miesto namas tarp kaimynų: 5,4 × 12 m, stogo terasa, iškištas erkeris 2–3 a. | **89.5 %** | 89.5 % | 114 | 102 | 12 | 0 | 0 | **1** – Į stogo terasą nėra laiptų | 2 a.: durys 70×210 ties (150; 550) (3) – plane gerai, bet 3D: iš lauko uždengta 40 % (L:roof/exproof/roof 10, V:roof/exproof/roof 4) – vieta ±0 cm, plotis 70/70, aukštis 210/210; bay (bay) 340 cm – N pusė (9) – pusė N, vieta ±0 cm, plotis 300 / 340 cm, aukštas 1 / 2, bay/staciakampis-giliu | bendra siena su kaimynu, stogo terasa, išėjimas ant stogo |
+| 17-Z-vienslaiciai – Z formos vienaaukštis iš trijų tūrių: priešingų krypčių vienšlaičiai stogai, viršutinių langų juosta | **92.0 %** | 92.0 % | 100 | 92 | 8 | 0 | 0 | **1** – Arti sklypo ribos | carport (carport) 500 cm – W pusė (8) – pusė W, vieta ±400 cm, plotis 560 / 500 cm, aukštas 1 / 1, carport/plokscia-dvi | viršutinė langų juosta (clerestory), šlaitinės lubos |
+| 18-A-formos – A formos namelis: stogas nuo žemės iki kraigo (60°), miegamoji antresolė, balkonas frontone | **95.2 %** | 95.2 % | 84 | 80 | 4 | 0 | 0 | **2** – Per siauri laiptai; Per statūs laiptai | 1 a.: laiptai stairs-straight (4) – nuokrypis 54 cm (padėta 520; 286, pasukta 0°) | stiklintas frontonas, kopijuotojas „neįmanoma“: knee L0, kopijuotojas „neįmanoma“: gable-glazing f3 |
+| 19-ziemos-sodas-astuonkampis – Vienaaukštis su aštuonkampiu valgomuoju, žiemos sodu ir stogine dviem automobiliams | **90.4 %** | 90.4 % | 157 | 142 | 15 | 0 | 0 | **1** – Arti sklypo ribos | Stogas: hip, 30° (6) – tipas hip, nuolydis 47° / 30°, karnizas 60 / 60 cm, kraigas x / x, plokščiai dengta 0 % 1 a. ploto; conservatory (conservatory) 350 cm – W pusė (9) – pusė W, vieta ±550 cm, plotis 400 / 350 cm, aukštas 1 / 1, conservatory/vienslaitis-aliuminis | – |
+| 20-murinis-priestatai – Senas mūrinis namas su vėlesniais priestatais: pusrūsis, aukštas cokolis, lauko laiptai, skirtingi lubų aukščiai | **91.5 %** | 91.5 % | 176 | 161 | 15 | 0 | 0 | **1** – Per statūs laiptai | 1 a.: laiptai stairs-straight (4) – nuokrypis 22 cm (padėta 530; 630, pasukta 0°); balcony (balcony) 250 cm – N pusė (11) – pusė N, vieta ±0 cm, plotis 300 / 250 cm, aukštas 2 / 2, balcony/klasikinis-stiklas | pusrūsio aukštis virš žemės, aukštas cokolis, lauko laiptai, neįrengta palėpė, išorės sienos 50 cm storio, cokolis 100 cm |
+| 21-trobele-priestatai – Sena trobelė su trimis priestatais skirtinguose lygiuose: priemenė, kamara, malkinė, verandėlė, žema pastogė | **97.2 %** | 97.2 % | 144 | 140 | 4 | 0 | 0 | **11** – Per žemos lubos: Svetainė; Per žemos lubos: Virtuvė; Per mažai šviesos: Virtuvė; Per žemos lubos: Miegamasis | 1 a.: laiptai stairs-straight (4) – nuokrypis 64 cm (padėta 829; 256, pasukta 0°) | krosnis / židinys, neįrengta palėpė |
+| 22-kiemas-mansardos – Namas uždaru žiedu aplink vidinį kiemą 5 × 5 m, mansarda virš šiaurinio ir rytinio sparnų, dveji laiptai | **90.5 %** | 90.5 % | 199 | 180 | 19 | 0 | 0 | 0 ✅ | 1 a.: laiptai stairs-u-winder (4) – nuokrypis 26 cm (padėta 1364; 575, pasukta 90°); 1 a.: laiptų pataisa (pasukti / perkelti) (10) – po pataisos (1364; 575), 90°; 1 a.: laiptai stairs-spiral (4) – nuokrypis 12 cm (padėta 605; 344, pasukta 0°); 1 a.: langas 90×140 ties (1500; 575) (1) – vieta ±30 cm, plotis 90/90, aukštis 140/140, palangė 90/90 | – |
+| 23-kampai-30-60 – Vienaaukštis su 30° įstriža siena per 6 m, trikampiu žiemos sodu (60°) ir taisyklingu šešiakampiu valgomuoju | **96.3 %** | 96.3 % | 134 | 129 | 5 | 0 | 0 | 0 ✅ | Stogas: hip, 30° (5) – tipas hip, nuolydis 30° / 30°, karnizas 50 / 50 cm, kraigas y / x, plokščiai dengta 8 % 1 a. ploto | – |
+| 24-laiptu-rusys – Keturių lygių namas su keturiomis laiptų rūšimis: tiesūs į rūsį, U ir L į antrą aukštą, sraigtiniai į mansardą | **100.0 %** | 100.0 % | 197 | 197 | 0 | 0 | 0 | 0 ✅ | – | – |
+| 25-zemos-pastoges – Pusantro aukšto namas: pastogė 220 cm su 50 cm sienele, 120 cm pločio pašlaitės, miegamoji palėpė virš jos | **91.3 %** | 91.3 % | 172 | 157 | 15 | 0 | 0 | **5** – Per žemos lubos: Miegamasis 2; Per žemos lubos: Vaikų kambarys; Per siauri laiptai; Per statūs laiptai | 1 a.: laiptai stairs-l-winder (4) – nuokrypis 50 cm (padėta 410; 620, pasukta 90°); Stogelis (dormer) 200×120 ties (425; 800) (5) – stoglangio nėra; Stoglangis 55×78 ties (225; 200) (6) – stoglangio nėra | žema pastogė, kopijuotojas „neįmanoma“: skylight f2, kopijuotojas „neįmanoma“: knee L1 |
+| 26-garazas-antresole – Namas su 7 × 9 m garažu-dirbtuvėmis per du aukštus: antresolė virš galinės pusės, 3 m aukščio vartai | **96.9 %** | 96.9 % | 131 | 127 | 4 | 0 | 0 | **1** – Per statūs laiptai | 1 a.: laiptai stairs-straight (4) – nuokrypis 22 cm (padėta 71; 631, pasukta 0°) | garažo antresolė |
+| 27-terasos-lygiai – Pakopinis trijų aukštų namas: žemutinė terasa (−60), terasa prie svetainės, terasa ant garažo ir viršutinė terasa 3 aukšte | **99.4 %** | 99.4 % | 164 | 163 | 1 | 0 | 0 | 0 ✅ | 1 a.: kambarys „Žemutinė terasa“ (stačiakampis) (1) – kampų nuokrypis 0 cm, plotas 12.25 / 12.25 m², grindys 0 ≠ -60 cm | – |
 | 28-tvartas-rekonstruotas – Rekonstruotas tvartas 8 × 24 m: dvigubo aukščio salė viduryje, dvi antresolės, sujungtos 1 m pločio tilteliu, arkiniai vartų langai | **98.0 %** | 98.0 % | 205 | 201 | 4 | 0 | 0 | **2** – Per mažai šviesos: Miegamasis 3; Per mažai šviesos: Vaikų kambarys | 1 a.: durys 240×210 ties (400; 800) (4) – vieta ±0 cm, plotis 240/240, aukštis 210/210, tipas opening ≠ arka | išorės sienos 60 cm storio |
-| 29-du-turiai-15 – Du vienaaukščiai tūriai: miegamųjų korpusas pasuktas 15°, sujungtas pleišto formos įstiklinta jungtimi | **100.0 %** | 100.0 % | 129 | 129 | 0 | 0 | 0 | **1** – Arti sklypo ribos | – | – |
-| 30-dvarelis-portikas – Dvaro tipo namas: simetriškas 18 × 10 m planas, portikas su 4 kolonomis, šiaurinis rizalitas, mezoninas tik virš centro | **92.7 %** | 92.7 % | 192 | 178 | 14 | 0 | 0 | **1** – Arti sklypo ribos | Stogas: hip, 30° (6) – tipas hip, nuolydis 57° / 30°, karnizas 60 / 60 cm, kraigas x / x, plokščiai dengta 2 % 1 a. ploto; porch (colonnade) 600 cm – S pusė (8) – pusė S, vieta ±0 cm, plotis 360 / 600 cm, aukštas 1 / 1, porch/platus-3m | – |
-| 31-mazos-patalpos – Senas namas su labai mažomis patalpomis: WC 80 × 110, podėlis 60 × 110, tambūras 110 × 110, 70 cm pločio 9 m koridorius | **100.0 %** | 100.0 % | 101 | 101 | 0 | 0 | 0 | 0 ✅ | – | – |
-| 32-didziosios-erdves – Loftas buvusiame ceche: viena 14 × 13 m (182 m²) erdvė, garažas 4 automobiliams 104 m², 18 m ilgio sandėlis, lubos 4 m | **100.0 %** | 100.0 % | 83 | 83 | 0 | 0 | 0 | 0 ✅ | – | – |
-| 33-sala-pravaziavimas-pirtis – Loftas su vonios „sala“ viduryje, pravažiavimas po antru aukštu (4 m tarpas be 1 a. kambario) ir atskiras pirties pastatas už 6 m | **86.0 %** | 86.0 % | 129 | 111 | 18 | 0 | 0 | **2** – Nėra evakuacinio lango: Vaikų kambarys; Perdanga neturi atramų: plokščio stogo g/b plokštė virš 2 aukšto (patikrinti konstruktoriui) | 1 a.: laiptai stairs-u-winder (4) – nuokrypis 22 cm (padėta 779; 144, pasukta 0°); 2 a.: ištrinti programos sukurtą kontūrą (3 kamb.) (10) – liko 2 (Patalpa 4 room, Patalpa 5 room); Dalies stogas: gable 35° (Pirtis (atskiras pastatas), Priešpirtis) (4) – Pirtis (atskiras pastatas): 0° (reikia 35°); Priešpirtis: 0° (reikia 35°) | – |
-| 34-zemos-lubos-195 – Sena trobelė: 1 a. lubos 195 cm, pastogė 185 cm, durys 170 cm aukščio | **97.4 %** | 97.4 % | 77 | 75 | 2 | 0 | 0 | **7** – Per žemos lubos: Svetainė; Per mažai šviesos: Svetainė; Per žemos lubos: Virtuvė; Per mažai šviesos: Virtuvė | 1 a.: laiptų matmenys 70×220 (2) – 100×290 / 70×220 cm | – |
-| 35-bokstas-7-lygiai – Vandens bokštas, perdarytas į namą: 2 rūsio lygiai ir 5 aukštai po vieną 6 × 6 m kambarį, viršutinio lubos 5 m | **100.0 %** | 100.0 % | 162 | 162 | 0 | 0 | 0 | **3** – Arti sklypo ribos; Perdanga neturi atramų: perdanga virš 2 aukšto (patikrinti konstruktoriui); Perdanga neturi atramų: perdanga virš 4 aukšto (patikrinti konstr | – | – |
-| 36-ribos-ilgi-siauri-smailus – Ribiniai kambariai: 24 m koridorius, 55 cm pločio sandėliukas, 9 × 1 m sandėlis, 10° smailus trikampis, 12 kampų kambarys, 2 a. kambarys ant kolonų, rūsys po kiemu | **78.7 %** | 78.7 % | 122 | 96 | 26 | 0 | 0 | **2** – Nėra lango: Valgomasis; Į patalpą nėra durų: Valgomasis | 1 a.: kambarys „Ilgas sandėlis“ (stačiakampis) (2) – kampų nuokrypis 50 cm, plotas 8.00 / 9.00 m²; 1 a.: kambarys „Dvylikakampis kambarys“ (12 kampų) (4) – kampų nuokrypis 11 cm, plotas 21.23 / 20.10 m²; 1 a.: kambarys „Smailus sandėliukas“ (3 kampų) (6) – kampų nuokrypis 7 cm, plotas 3.51 / 3.30 m²; 1 a.: durys 60×210 ties (55; 150) (4) – plane gerai, bet 3D: iš lauko uždengta 100 % (L:facade/facade/main 25, V:interior/finish 20) – vieta ±0 cm, plotis 60/60, aukštis 210/210; 1 a.: durys 70×210 ties (1300; 450) (2) – plane gerai, bet 3D: iš lauko uždengta 100 % (L:facade/facade/main 25, V:interior/finish 20) – vieta ±0 cm, plotis 70/70, aukštis 210/210; 1 a.: langas 90×150 ties (400; 950) (3) – vieta ±509 cm, plotis 90/90, aukštis 150/150, palangė 85/85; Stogas: gable, 30° (5) – tipas gable, nuolydis 30° / 30°, karnizas 40 / 40 cm, kraigas y / x, plokščiai dengta 1 % 1 a. ploto | – |
-| 37-kabantis-kubas – Kabantis kubas: 2 a. 14 × 9 m konsolėmis virš stiklinio 1 a., 5 miegamieji su voniomis, antstatas su terasa ant stogo | **93.3 %** | 93.3 % | 255 | 238 | 17 | 0 | 0 | 0 ✅ | 2 a.: laiptai stairs-u-winder (4) – nuokrypis 24 cm (padėta 700; 159, pasukta 0°); 2 a.: laiptų matmenys 200×230 (2) – 200×275 / 200×230 cm; 2 a.: laiptų pataisa (pasukti / perkelti) (6) – po pataisos (700; 159), 0°; Fasadas 2 a.: fac-thermowood (5) – 1 a. fac-plaster-white; 2 a. fac-thermowood; 3 a. fac-thermowood | konsolė (ir jos apačios apdaila), stogo terasa, neįrengta patalpa, saulės elektrinė, šilumos siurblys |
-| 38-dvaras-oficinos – Dvaras 24 × 12 m: simetriškas dviaukštis su 6 kolonų portiku, balkonu virš jo ir dviem oficinomis, sujungtomis galerijomis | **94.8 %** | 94.8 % | 388 | 368 | 20 | 0 | 0 | **2** – Per mažai šviesos: Valgomasis; Namas netelpa sklype | Dalies stogas: gable 25° (Vakarų galerija) (5) – Vakarų galerija: 11° (reikia 25°); Dalies stogas: gable 25° (Rytų galerija) (6) – Rytų galerija: 11° (reikia 25°); porch (colonnade) 900 cm – S pusė (9) – pusė S, vieta ±0 cm, plotis 360 / 900 cm, aukštas 1 / 1, porch/platus-3m | portiko frontonas |
-| 39-dvaras-mansarda – Dvaras 20 × 11 m: vienas pilnas aukštas ir mansarda po laužtiniu stogu su liukarnomis ir stoglangiais | **91.9 %** | 91.9 % | 236 | 217 | 19 | 0 | 0 | 0 ✅ | Stogelis (dormer) 150×140 ties (250; 1100) (5) – stoglangio nėra; Stogelis (dormer) 150×140 ties (1750; 1100) (5) – vieta ±380 cm, dormer-gable-150, plotis 150 / 150; porch (colonnade) 500 cm – S pusė (9) – pusė S, vieta ±0 cm, plotis 360 / 500 cm, aukštas 1 / 1, porch/platus-3m | portiko frontonas |
-| 40-perstumti-kubai – Du perstumti kubai: viršutinis 14 × 9 m tiltas virš 6 m pravažiavimo remiasi į apatinį kubą ir garažą | **100.0 %** | 100.0 % | 197 | 197 | 0 | 0 | 0 | 0 ✅ | – | konsolė (ir jos apačios apdaila), stogo terasa |
-| 41-kubas-slaite – Kubas šlaite: 12 × 10 m baltas tūris kybo virš stiklinio cokolinio aukšto, įėjimas iš viršaus | **98.7 %** | 98.7 % | 151 | 149 | 2 | 0 | 0 | 0 ✅ | 0 a.: laiptų matmenys 200×230 (2) – 200×215 / 200×230 cm | konsolė (ir jos apačios apdaila), draudimas langams po žeme |
-| 42-pakopines-terasos – Trijų aukštų modernus namas: kiekvienas aukštas atsitraukia iš pietų ir vakarų, dvi L formos stogo terasos | **100.0 %** | 100.0 % | 208 | 208 | 0 | 0 | 0 | 0 ✅ | – | stogo terasa |
-| 43-du-barnhouse – Du barnhouse tūriai 7 × 16 ir 7 × 12 m be karnizų, sujungti plokščia stikline jungtimi | **100.0 %** | 100.0 % | 123 | 123 | 0 | 0 | 0 | 0 ✅ | – | stiklintas frontonas, stogo danga ant sienų |
-| 44-vila-bokstelis – Vila 11 × 10 m su trijų aukštų aštuonkampiu bokšteliu ir L formos vieno aukšto priestatu | **93.3 %** | 93.3 % | 270 | 252 | 18 | 0 | 0 | **2** – Per mažai šviesos: Svetainė; Arti sklypo ribos | porch (porch) 300 cm – S pusė (9) – pusė S, vieta ±0 cm, plotis 260 / 300 cm, aukštas 1 / 1, porch/vienslaitis-kronsteinai; balcony (balcony) 300 cm – N pusė (9) – pusė N, vieta ±1168 cm, plotis 300 / 300 cm, aukštas 3 / 2, balcony/klasikinis-stiklas | – |
+| 29-du-turiai-15 – Du vienaaukščiai tūriai: miegamųjų korpusas pasuktas 15°, sujungtas pleišto formos įstiklinta jungtimi | **100.0 %** | 100.0 % | 125 | 125 | 0 | 0 | 0 | **1** – Arti sklypo ribos | – | – |
+| 30-dvarelis-portikas – Dvaro tipo namas: simetriškas 18 × 10 m planas, portikas su 4 kolonomis, šiaurinis rizalitas, mezoninas tik virš centro | **92.6 %** | 92.6 % | 188 | 174 | 14 | 0 | 0 | **1** – Arti sklypo ribos | Stogas: hip, 30° (6) – tipas hip, nuolydis 57° / 30°, karnizas 60 / 60 cm, kraigas x / x, plokščiai dengta 2 % 1 a. ploto; porch (colonnade) 600 cm – S pusė (8) – pusė S, vieta ±0 cm, plotis 360 / 600 cm, aukštas 1 / 1, porch/platus-3m | – |
+| 31-mazos-patalpos – Senas namas su labai mažomis patalpomis: WC 80 × 110, podėlis 60 × 110, tambūras 110 × 110, 70 cm pločio 9 m koridorius | **100.0 %** | 100.0 % | 97 | 97 | 0 | 0 | 0 | 0 ✅ | – | – |
+| 32-didziosios-erdves – Loftas buvusiame ceche: viena 14 × 13 m (182 m²) erdvė, garažas 4 automobiliams 104 m², 18 m ilgio sandėlis, lubos 4 m | **100.0 %** | 100.0 % | 79 | 79 | 0 | 0 | 0 | 0 ✅ | – | – |
+| 33-sala-pravaziavimas-pirtis – Loftas su vonios „sala“ viduryje, pravažiavimas po antru aukštu (4 m tarpas be 1 a. kambario) ir atskiras pirties pastatas už 6 m | **74.6 %** | 74.6 % | 126 | 94 | 32 | 0 | 0 | **2** – Nėra evakuacinio lango: Vaikų kambarys; Perdanga neturi atramų: plokščio stogo g/b plokštė virš 2 aukšto (patikrinti konstruktoriui) | 1 a.: laiptai stairs-u-winder (4) – nuokrypis 21 cm (padėta 779; 143, pasukta 0°); 1 a.: laiptų matmenys 200×230 (2) – 200×245 / 200×230 cm; 1 a.: laiptų pataisa (pasukti / perkelti) (6) – po pataisos (779; 143), 0°; 1 a.: durys 100×210 ties (450; 800) (3) – vieta ±30 cm, plotis 100/100, aukštis 210/210; 1 a.: langas 240×150 ties (250; 0) (3) – vieta ±30 cm, plotis 240/240, aukštis 150/150, palangė 85/85; 2 a.: ištrinti programos sukurtą kontūrą (3 kamb.) (10) – liko 2 (Patalpa 4 room, Patalpa 5 room); Dalies stogas: gable 35° (Pirtis (atskiras pastatas), Priešpirtis) (4) – Pirtis (atskiras pastatas): 0° (reikia 35°); Priešpirtis: 0° (reikia 35°) | – |
+| 34-zemos-lubos-195 – Sena trobelė: 1 a. lubos 195 cm, pastogė 185 cm, durys 170 cm aukščio | **98.7 %** | 98.7 % | 75 | 74 | 1 | 0 | 0 | **9** – Per žemos lubos: Svetainė; Per mažai šviesos: Svetainė; Per žemos lubos: Virtuvė; Per mažai šviesos: Virtuvė | Naujas tuščias projektas (1) – klaida: page.click: Timeout 8000ms exceeded. | – |
+| 35-bokstas-7-lygiai – Vandens bokštas, perdarytas į namą: 2 rūsio lygiai ir 5 aukštai po vieną 6 × 6 m kambarį, viršutinio lubos 5 m | **99.4 %** | 99.4 % | 155 | 154 | 1 | 0 | 0 | **3** – Arti sklypo ribos; Perdanga neturi atramų: perdanga virš 2 aukšto (patikrinti konstruktoriui); Perdanga neturi atramų: perdanga virš 4 aukšto (patikrinti konstr | Sklypas: 30 × 35 m (1) – klaida: page.click: Timeout 8000ms exceeded. | – |
+| 36-ribos-ilgi-siauri-smailus – Ribiniai kambariai: 24 m koridorius, 55 cm pločio sandėliukas, 9 × 1 m sandėlis, 10° smailus trikampis, 12 kampų kambarys, 2 a. kambarys ant kolonų, rūsys po kiemu | **78.4 %** | 78.4 % | 116 | 91 | 25 | 0 | 0 | 0 ✅ | Naujas tuščias projektas (1) – klaida: page.click: Timeout 8000ms exceeded.; 1 a.: kambarys „Ilgas sandėlis“ (stačiakampis) (2) – kampų nuokrypis 50 cm, plotas 8.00 / 9.00 m²; 1 a.: kambarys „Dvylikakampis kambarys“ (12 kampų) (4) – kampų nuokrypis 11 cm, plotas 21.23 / 20.10 m²; 1 a.: kambarys „Smailus sandėliukas“ (3 kampų) (6) – kampų nuokrypis 7 cm, plotas 3.09 / 3.30 m²; 1 a.: durys 60×210 ties (55; 150) (4) – plane gerai, bet 3D: iš lauko uždengta 100 % (L:facade/facade/main 25, V:interior/finish 20) – vieta ±0 cm, plotis 60/60, aukštis 210/210; 1 a.: durys 70×210 ties (1300; 450) (2) – plane gerai, bet 3D: iš lauko uždengta 100 % (L:facade/facade/main 25, V:interior/finish 20) – vieta ±0 cm, plotis 70/70, aukštis 210/210; 1 a.: langas 90×150 ties (400; 950) (1) – anga nesukurta („Durys ir langai dedami ant sienos. Spustelėkite ant sienos.“); Stogas: gable, 30° (5) – tipas gable, n | – |
+| 37-kabantis-kubas – Kabantis kubas: 2 a. 14 × 9 m konsolėmis virš stiklinio 1 a., 5 miegamieji su voniomis, antstatas su terasa ant stogo | **92.9 %** | 92.9 % | 252 | 234 | 18 | 0 | 0 | 0 ✅ | Sklypas: 40 × 56.6 m (1) – klaida: page.waitForSelector: Timeout 8000ms exceeded.; 2 a.: laiptai stairs-u-winder (4) – nuokrypis 24 cm (padėta 700; 159, pasukta 0°); 2 a.: laiptų matmenys 200×230 (2) – 200×275 / 200×230 cm; 2 a.: laiptų pataisa (pasukti / perkelti) (6) – po pataisos (700; 159), 0°; Fasadas 2 a.: fac-thermowood (5) – 1 a. fac-plaster-white; 2 a. fac-thermowood; 3 a. fac-thermowood | konsolė (ir jos apačios apdaila), stogo terasa, neįrengta patalpa, saulės elektrinė, šilumos siurblys |
+| 38-dvaras-oficinos – Dvaras 24 × 12 m: simetriškas dviaukštis su 6 kolonų portiku, balkonu virš jo ir dviem oficinomis, sujungtomis galerijomis | **85.1 %** | 85.1 % | 382 | 325 | 57 | 0 | 0 | **3** – Per mažai šviesos: Valgomasis; Angos persidengia; Namas netelpa sklype | Sklypas: 60 × 60 m (1) – klaida: page.waitForSelector: Timeout 8000ms exceeded.; 1 a.: kambarys „Rytų galerija“ (stačiakampis) (1) – kampų nuokrypis 800 cm, plotas 10.00 / 10.00 m²; 1 a.: kambarys „Vakarų oficina (ūkio)“ (stačiakampis) (2) – kampų nuokrypis 500 cm, plotas 56.00 / 56.00 m²; 1 a.: kambarys „Rytų oficina (svečių)“ (stačiakampis) (2) – kampų nuokrypis 1125 cm, plotas 56.00 / 56.00 m²; 1 a.: durys 90×210 ties (2400; 745) (2) – plane gerai, bet 3D: iš lauko uždengta 100 % (L:facade/facade/main 25, V:interior/finish 25) – vieta ±0 cm, plotis 90/90, aukštis 210/210; 1 a.: durys 90×210 ties (2800; 745) (2) – vieta ±410 cm, plotis 90/90, aukštis 210/210; 1 a.: durys 100×210 ties (-750; 1000) (2) – vieta ±160 cm, plotis 100/100, aukštis 210/210; 1 a.: durys 100×210 ties (3150; 1000) (1) – anga nesukurta („Durys ir langai dedami ant sienos. Spustelėkite ant sienos.“); 1 a.: langas 6 | portiko frontonas |
+| 39-dvaras-mansarda – Dvaras 20 × 11 m: vienas pilnas aukštas ir mansarda po laužtiniu stogu su liukarnomis ir stoglangiais | **91.2 %** | 91.2 % | 227 | 207 | 20 | 0 | 0 | **1** – Arti sklypo ribos | Sklypas: 50 × 50 m (1) – klaida: page.click: Timeout 8000ms exceeded.; Stogelis (dormer) 150×140 ties (250; 1100) (5) – stoglangio nėra; Stogelis (dormer) 150×140 ties (1750; 1100) (5) – vieta ±380 cm, dormer-gable-150, plotis 150 / 150; porch (colonnade) 500 cm – S pusė (9) – pusė S, vieta ±0 cm, plotis 360 / 500 cm, aukštas 1 / 1, porch/platus-3m | portiko frontonas |
+| 40-perstumti-kubai – Du perstumti kubai: viršutinis 14 × 9 m tiltas virš 6 m pravažiavimo remiasi į apatinį kubą ir garažą | **99.5 %** | 99.5 % | 188 | 187 | 1 | 0 | 0 | **1** – Arti sklypo ribos | Sklypas: 40 × 45 m (1) – klaida: page.waitForSelector: Timeout 8000ms exceeded. | konsolė (ir jos apačios apdaila), stogo terasa |
+| 41-kubas-slaite – Kubas šlaite: 12 × 10 m baltas tūris kybo virš stiklinio cokolinio aukšto, įėjimas iš viršaus | **98.0 %** | 98.0 % | 147 | 144 | 3 | 0 | 0 | 0 ✅ | Naujas tuščias projektas (1) – klaida: page.click: Timeout 8000ms exceeded.; 0 a.: laiptų matmenys 200×230 (2) – 200×215 / 200×230 cm | konsolė (ir jos apačios apdaila), draudimas langams po žeme |
+| 42-pakopines-terasos – Trijų aukštų modernus namas: kiekvienas aukštas atsitraukia iš pietų ir vakarų, dvi L formos stogo terasos | **99.5 %** | 99.5 % | 202 | 201 | 1 | 0 | 0 | 0 ✅ | Naujas tuščias projektas (1) – klaida: page.click: Timeout 8000ms exceeded. | stogo terasa |
+| 43-du-barnhouse – Du barnhouse tūriai 7 × 16 ir 7 × 12 m be karnizų, sujungti plokščia stikline jungtimi | **99.1 %** | 99.1 % | 116 | 115 | 1 | 0 | 0 | **1** – Arti sklypo ribos | Sklypas: 40 × 40 m (1) – klaida: page.click: Timeout 8000ms exceeded. | stiklintas frontonas, stogo danga ant sienų |
+| 44-vila-bokstelis – Vila 11 × 10 m su trijų aukštų aštuonkampiu bokšteliu ir L formos vieno aukšto priestatu | **92.0 %** | 92.0 % | 261 | 240 | 21 | 0 | 0 | **2** – Per mažai šviesos: Svetainė; Namas netelpa sklype | Sklypas: 45 × 45 m (1) – klaida: page.click: Timeout 8000ms exceeded.; 1 a.: laiptų matmenys 200×230 (2) – 200×245 / 200×230 cm; porch (porch) 300 cm – S pusė (9) – pusė S, vieta ±0 cm, plotis 260 / 300 cm, aukštas 1 / 1, porch/vienslaitis-kronsteinai; balcony (balcony) 300 cm – N pusė (9) – pusė N, vieta ±1168 cm, plotis 300 / 300 cm, aukštas 3 / 2, balcony/klasikinis-stiklas | – |
 
 ## Ko matuoklis NEBANDO (100 % ≠ „visiškai toks pat“)
 
-Procentas skaičiuojamas tik iš bandytų paspaudimų. **25 iš 44 namų** turi bent vieną apraše nurodytą dalyką, kurio matuoklis nebandė (stulpelis „Nebandyta“); 4 iš jų rodo 100 %.
+Procentas skaičiuojamas tik iš bandytų paspaudimų. **25 iš 44 namų** turi bent vieną apraše nurodytą dalyką, kurio matuoklis nebandė (stulpelis „Nebandyta“); 2 iš jų rodo 100 %.
 
 - stogo terasa – 6 (06, 07, 16, 37, 40, 42)
 - konsolė (ir jos apačios apdaila) – 4 (06, 37, 40, 41)
@@ -112,7 +109,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 280 cm – 0 pasp. – aukštis 280 cm
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 48.00 / 48.00 m²
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²
@@ -169,7 +166,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 290 cm – 2 pasp. – aukštis 290 cm
 - ✅ 1 a.: kambarys „Svetainė“ (5 kampų) – 8 pasp. – kampų nuokrypis 0 cm, plotas 40.88 / 40.88 m²
 - ✅ 1 a.: kambarys „Virtuvė-valgomasis“ (5 kampų) – 7 pasp. – kampų nuokrypis 0 cm, plotas 34.88 / 34.88 m²
@@ -209,7 +206,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 280 cm – 0 pasp. – aukštis 280 cm
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 25.00 / 25.00 m²
@@ -263,7 +260,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 280 cm – 0 pasp. – aukštis 280 cm
 - ✅ 1 a.: kambarys „Svetainė (antra šviesa)“ (stačiakampis) – 4 pasp. – kampų nuokrypis 0 cm, plotas 42.00 / 42.00 m²
 - ✅ 1 a.: kambarys „Virtuvė-valgomasis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²
@@ -317,7 +314,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 280 cm – 0 pasp. – aukštis 280 cm
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 35.75 / 35.75 m²
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 22.00 / 22.00 m²
@@ -364,7 +361,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 300 cm – 2 pasp. – aukštis 300 cm
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 48.00 / 48.00 m²
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²
@@ -422,7 +419,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 270 cm – 2 pasp. – aukštis 270 cm
 - ✅ 1 a.: kambarys „Garažas“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 19.80 / 19.80 m²
 - ✅ 1 a.: kambarys „Prieškambaris“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 10.50 / 10.50 m²
@@ -431,7 +428,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 16.50 / 16.50 m²
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 15.00 / 15.00 m²
 - ✅ 1 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 0 cm (padėta 480; 180, pasukta 0°)
-- ✅ 1 a.: laiptų matmenys 200×230 – 4 pasp. – 200×230 / 200×230 cm
+- ❌ 1 a.: laiptų matmenys 200×230 – 2 pasp. – 200×210 / 200×230 cm
 - ✅ 1 a.: durys 100×210 ties (480; 0) – 3 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
 - ✅ 1 a.: durys 250×210 ties (165; 0) – 2 pasp. – vieta ±0 cm, plotis 250/250, aukštis 210/210
 - ✅ 1 a.: durys 80×210 ties (330; 200) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
@@ -464,9 +461,9 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 ### 08-slaitas-cokolis – Namas šlaite: cokolinis aukštas su išėjimu į kiemą apačioje, įėjimas iš viršaus
 
 - ✅ Naujas tuščias projektas – 1 pasp.
-- ❌ Sklypas: 30 × 40 m – 1 pasp. – klaida: page.waitForSelector: Timeout 8000ms exceeded.
+- ✅ Sklypas: 30 × 40 m – 4 pasp. – sklypas 3000 × 4000 cm
 - ✅ Sklypas: šlaitas 280 cm į south – 5 pasp. – reljefas slope, 280 cm, kryptis 180
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 280 cm – 0 pasp. – aukštis 280 cm
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 35.00 / 35.00 m²
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²
@@ -520,7 +517,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 25 cm – 6 pasp. – perdanga 25 cm
+- ✅ 1 a.: perdanga 25 cm – 2 pasp. – perdanga 25 cm
 - ✅ 1 a.: lubų aukštis 250 cm – 1 pasp. – aukštis 250 cm
 - ✅ 1 a.: kambarys „Seklyčia“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 10.50 / 10.50 m²
@@ -564,7 +561,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 280 cm – 0 pasp. – aukštis 280 cm
 - ✅ 1 a.: kambarys „Svetainė A“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²
 - ✅ 1 a.: kambarys „Virtuvė A“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 17.50 / 17.50 m²
@@ -644,7 +641,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 290 cm – 2 pasp. – aukštis 290 cm
 - ✅ 1 a.: kambarys „Svetainė su erkeriu“ (6 kampų) – 9 pasp. – kampų nuokrypis 0 cm, plotas 23.00 / 23.00 m²
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²
@@ -653,7 +650,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 - ✅ 1 a.: kambarys „WC“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 3.00 / 3.00 m²
 - ✅ 1 a.: kambarys „Katilinė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 5.00 / 5.00 m²
 - ✅ 1 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 0 cm (padėta 675; -320, pasukta 0°)
-- ✅ 1 a.: laiptų matmenys 200×230 – 4 pasp. – 200×230 / 200×230 cm
+- ✅ 1 a.: laiptų matmenys 200×230 – 2 pasp. – 200×220 / 200×230 cm
 - ✅ 1 a.: durys 100×210 ties (400; -225) – 3 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
 - ✅ 1 a.: durys 150×210 ties (600; 0) – 3 pasp. – vieta ±0 cm, plotis 150/150, aukštis 210/210
 - ✅ 1 a.: durys 150×210 ties (400; 250) – 2 pasp. – vieta ±0 cm, plotis 150/150, aukštis 210/210
@@ -701,7 +698,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 360 cm – 2 pasp. – aukštis 360 cm
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 42.00 / 42.00 m²
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²
@@ -746,8 +743,8 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 ### 13-bokstelis-apvali – Dviaukštis su apvaliu laiptų bokšteliu kampe ir pusapvaliu erkeriu svetainėje
 
 - ✅ Naujas tuščias projektas – 1 pasp.
-- ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ❌ Sklypas: 30 × 35 m – 1 pasp. – klaida: page.click: Timeout 8000ms exceeded.
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 290 cm – 2 pasp. – aukštis 290 cm
 - ✅ 1 a.: kambarys „Svetainė su pusapvaliu erkeriu“ (13 kampų) – 16 pasp. – kampų nuokrypis 1 cm, plotas 41.08 / 41.13 m²
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²
@@ -792,8 +789,8 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 ### 14-mansardinis-rusio-garazas – Namas su laužtiniu mansardiniu stogu ir garažu rūsyje (nuovaža 15 %)
 
 - ✅ Naujas tuščias projektas – 1 pasp.
-- ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ❌ Sklypas: 30 × 35 m – 1 pasp. – klaida: page.waitForSelector: Timeout 8000ms exceeded.
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 280 cm – 0 pasp. – aukštis 280 cm
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²
@@ -890,7 +887,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 270 cm – 2 pasp. – aukštis 270 cm
 - ✅ 1 a.: kambarys „Garažas“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²
 - ✅ 1 a.: kambarys „Prieškambaris“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 14.40 / 14.40 m²
@@ -939,7 +936,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 420 cm – 2 pasp. – aukštis 420 cm
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 35.00 / 35.00 m²
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m²
@@ -980,7 +977,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 25 cm – 6 pasp. – perdanga 25 cm
+- ✅ 1 a.: perdanga 25 cm – 2 pasp. – perdanga 25 cm
 - ✅ 1 a.: lubų aukštis 250 cm – 1 pasp. – aukštis 250 cm
 - ✅ 1 a.: kambarys „Svetainė-virtuvė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 35.00 / 35.00 m²
 - ✅ 1 a.: kambarys „Dušas“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 6.25 / 6.25 m²
@@ -1011,7 +1008,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 290 cm – 2 pasp. – aukštis 290 cm
 - ✅ 1 a.: kambarys „Aštuonkampis valgomasis“ (8 kampų) – 11 pasp. – kampų nuokrypis 1 cm, plotas 13.36 / 13.26 m²
 - ✅ 1 a.: kambarys „Svetainė“ (5 kampų) – 7 pasp. – kampų nuokrypis 0 cm, plotas 34.50 / 34.50 m²
@@ -1055,7 +1052,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 270 cm – 2 pasp. – aukštis 270 cm
 - ✅ 1 a.: kambarys „Didysis kambarys“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²
 - ✅ 1 a.: kambarys „Miegamasis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²
@@ -1116,7 +1113,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 25 cm – 6 pasp. – perdanga 25 cm
+- ✅ 1 a.: perdanga 25 cm – 2 pasp. – perdanga 25 cm
 - ✅ 1 a.: lubų aukštis 240 cm – 1 pasp. – aukštis 240 cm
 - ✅ 1 a.: kambarys „Seklyčia“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²
 - ✅ 1 a.: kambarys „Virtuvė su krosnimi“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²
@@ -1125,9 +1122,9 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 - ✅ 1 a.: kambarys „Kambarėlis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 7.50 / 7.50 m²
 - ✅ 1 a.: kambarys „Malkinė-priestatas“ (stačiakampis) – 4 pasp. – kampų nuokrypis 0 cm, plotas 8.75 / 8.75 m²
 - ✅ 1 a.: kambarys „Verandėlė“ (stačiakampis) – 4 pasp. – kampų nuokrypis 0 cm, plotas 3.00 / 3.00 m²
-- ❌ 1 a.: laiptai stairs-straight – 4 pasp. – nuokrypis 65 cm (padėta 829; 255, pasukta 0°)
-- ❌ 1 a.: laiptų matmenys 70×250 – 2 pasp. – 100×375 / 70×250 cm
-- ❌ 1 a.: laiptų pataisa (pasukti / perkelti) – 6 pasp. – po pataisos (829; 255), 0°
+- ❌ 1 a.: laiptai stairs-straight – 4 pasp. – nuokrypis 64 cm (padėta 829; 256, pasukta 0°)
+- ✅ 1 a.: laiptų matmenys 70×250 – 4 pasp. – 70×250 / 70×250 cm
+- ✅ 1 a.: laiptų pataisa (pasukti / perkelti) – 3 pasp. – po pataisos (855; 315), 0°
 - ✅ 1 a.: durys 80×185 ties (450; 900) – 5 pasp. – vieta ±0 cm, plotis 80/80, aukštis 185/185
 - ✅ 1 a.: durys 80×185 ties (450; 750) – 3 pasp. – vieta ±0 cm, plotis 80/80, aukštis 185/185
 - ✅ 1 a.: durys 75×185 ties (400; 450) – 3 pasp. – vieta ±0 cm, plotis 75/75, aukštis 185/185
@@ -1135,7 +1132,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 - ✅ 1 a.: durys 70×185 ties (300; 600) – 3 pasp. – vieta ±0 cm, plotis 70/70, aukštis 185/185
 - ✅ 1 a.: durys 70×185 ties (650; 600) – 3 pasp. – vieta ±0 cm, plotis 70/70, aukštis 185/185
 - ✅ 1 a.: durys 80×210 ties (500; 225) – 1 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
-- ❌ 1 a.: durys 70×185 ties (900; 145) – 3 pasp. – vieta ±20 cm, plotis 70/70, aukštis 185/185
+- ✅ 1 a.: durys 70×185 ties (900; 145) – 3 pasp. – vieta ±0 cm, plotis 70/70, aukštis 185/185
 - ✅ 1 a.: durys 90×185 ties (1150; 275) – 4 pasp. – vieta ±0 cm, plotis 90/90, aukštis 185/185
 - ✅ 1 a.: langas 100×110 ties (250; 0) – 5 pasp. – vieta ±0 cm, plotis 100/100, aukštis 110/110, palangė 80/80
 - ✅ 1 a.: langas 100×110 ties (0; 225) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 110/110, palangė 80/80
@@ -1152,7 +1149,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 - ✅ 2 a.: kambarys „Palėpė (neįrengta)“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 20.25 / 20.25 m²
 - ✅ 2 a.: durys 70×185 ties (450; 225) – 5 pasp. – vieta ±0 cm, plotis 70/70, aukštis 185/185
 - ✅ 2 a.: langas 80×80 ties (0; 225) – 5 pasp. – vieta ±0 cm, plotis 80/80, aukštis 80/80, palangė 50/50
-- ❌ 2 a.: langas 60×60 ties (900; 225) – 4 pasp. – plane gerai, bet 3D: 3D nėra – vieta ±0 cm, plotis 60/60, aukštis 60/60, palangė 60/60
+- ✅ 2 a.: langas 60×60 ties (900; 225) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 60/60, palangė 60/60
 - ✅ Stogas: gable, 45° – 3 pasp. – tipas gable, nuolydis 45° / 45°, karnizas 50 / 50 cm, kraigas x / x, plokščiai dengta 0 % 1 a. ploto
 - ✅ Dalies stogas: shed 20° (Kamara, Priemenė, Kambarėlis) – 5 pasp. – atitinka (3D)
 - ✅ Dalies stogas: shed 15° (Malkinė-priestatas) – 6 pasp. – atitinka (3D)
@@ -1163,7 +1160,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 280 cm – 0 pasp. – aukštis 280 cm
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 31.50 / 31.50 m²
 - ✅ 1 a.: kambarys „Virtuvė-valgomasis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 36.00 / 36.00 m²
@@ -1241,7 +1238,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 280 cm – 0 pasp. – aukštis 280 cm
 - ✅ 1 a.: kambarys „Darbo kambarys“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 9.00 / 9.00 m²
 - ✅ 1 a.: kambarys „Vonia“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 9.00 / 9.00 m²
@@ -1262,7 +1259,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 - ✅ 1 a.: langas 100×150 ties (1096; 360) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 150/150, palangė 85/85
 - ✅ 1 a.: langas 100×150 ties (784; 540) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 150/150, palangė 85/85
 - ✅ 1 a.: langas 100×200 ties (-70; 120) – 4 pasp. – vieta ±1 cm, plotis 100/100, aukštis 200/200, palangė 30/30
-- ❌ 1 a.: langas 100×200 ties (-70; 480) – 4 pasp. – plane gerai, bet 3D: iš lauko uždengta 40 % (L:shell:0/wall 10) – vieta ±2 cm, plotis 100/100, aukštis 200/200, palangė 30/30
+- ✅ 1 a.: langas 100×200 ties (-70; 480) – 4 pasp. – vieta ±2 cm, plotis 100/100, aukštis 200/200, palangė 30/30
 - ✅ 1 a.: langas 90×150 ties (1040; -70) – 3 pasp. – vieta ±1 cm, plotis 90/90, aukštis 150/150, palangė 85/85
 - ✅ 1 a.: langas 90×150 ties (1040; -280) – 3 pasp. – vieta ±1 cm, plotis 90/90, aukštis 150/150, palangė 85/85
 - ✅ 1 a.: langas 120×150 ties (900; -350) – 4 pasp. – vieta ±0 cm, plotis 120/120, aukštis 150/150, palangė 85/85
@@ -1283,7 +1280,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 280 cm – 0 pasp. – aukštis 280 cm
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 16.00 / 16.00 m²
@@ -1366,7 +1363,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 260 cm – 2 pasp. – aukštis 260 cm
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 22.50 / 22.50 m²
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²
@@ -1428,7 +1425,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 300 cm – 2 pasp. – aukštis 300 cm
 - ✅ 1 a.: kambarys „Garažas-dirbtuvės“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 63.00 / 63.00 m²
 - ✅ 1 a.: kambarys „Holas“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m²
@@ -1438,7 +1435,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 - ❌ 1 a.: laiptai stairs-straight – 4 pasp. – nuokrypis 22 cm (padėta 71; 631, pasukta 0°)
 - ✅ 1 a.: laiptų matmenys 90×400 – 4 pasp. – 90×400 / 90×400 cm
 - ✅ 1 a.: laiptų pataisa (pasukti / perkelti) – 3 pasp. – po pataisos (60; 650), 0°
-- ✅ 1 a.: laiptai stairs-straight – 5 pasp. – nuokrypis 0 cm (padėta 760; 200, pasukta 0°)
+- ✅ 1 a.: laiptai stairs-straight – 4 pasp. – nuokrypis 0 cm (padėta 760; 200, pasukta 0°)
 - ✅ 1 a.: laiptų matmenys 100×380 – 4 pasp. – 100×380 / 100×380 cm
 - ✅ 1 a.: durys 300×300 ties (200; 0) – 5 pasp. – vieta ±0 cm, plotis 300/300, aukštis 300/300
 - ✅ 1 a.: durys 250×300 ties (540; 0) – 2 pasp. – vieta ±0 cm, plotis 250/250, aukštis 300/300
@@ -1478,7 +1475,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 280 cm – 0 pasp. – aukštis 280 cm
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 25.00 / 25.00 m²
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 15.00 / 15.00 m²
@@ -1623,7 +1620,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 280 cm – 0 pasp. – aukštis 280 cm
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 35.00 / 35.00 m²
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 16.00 / 16.00 m²
@@ -1668,7 +1665,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 35 cm – 6 pasp. – perdanga 35 cm
+- ✅ 1 a.: perdanga 35 cm – 2 pasp. – perdanga 35 cm
 - ✅ 1 a.: lubų aukštis 340 cm – 1 pasp. – aukštis 340 cm
 - ✅ 1 a.: kambarys „Valgomasis“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²
 - ✅ 1 a.: kambarys „Salė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 42.00 / 42.00 m²
@@ -1732,7 +1729,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 25 cm – 6 pasp. – perdanga 25 cm
+- ✅ 1 a.: perdanga 25 cm – 2 pasp. – perdanga 25 cm
 - ✅ 1 a.: lubų aukštis 250 cm – 1 pasp. – aukštis 250 cm
 - ✅ 1 a.: kambarys „Kambarys“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 20.00 / 20.00 m²
 - ✅ 1 a.: kambarys „Tambūras“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 1.21 / 1.21 m²
@@ -1774,7 +1771,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 42 × 36 m – 4 pasp. – sklypas 4200 × 3600 cm
-- ✅ 1 a.: perdanga 35 cm – 6 pasp. – perdanga 35 cm
+- ✅ 1 a.: perdanga 35 cm – 2 pasp. – perdanga 35 cm
 - ✅ 1 a.: lubų aukštis 400 cm – 1 pasp. – aukštis 400 cm
 - ✅ 1 a.: kambarys „Loftas“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 182.00 / 182.00 m²
 - ✅ 1 a.: kambarys „Garažas 4 automobiliams“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 104.00 / 104.00 m²
@@ -1804,17 +1801,17 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 - ✅ Naujas tuščias projektas – 1 pasp.
 - ✅ Sklypas: 36 × 38 m – 4 pasp. – sklypas 3600 × 3800 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 300 cm – 2 pasp. – aukštis 300 cm
 - ✅ 1 a.: kambarys „Loftas“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 72.00 / 72.00 m²
 - ✅ 1 a.: kambarys „Vonios sala“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 4.00 / 4.00 m²
 - ✅ 1 a.: kambarys „Garažas“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 40.00 / 40.00 m²
 - ✅ 1 a.: kambarys „Pirtis (atskiras pastatas)“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 12.00 / 12.00 m²
 - ✅ 1 a.: kambarys „Priešpirtis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 9.00 / 9.00 m²
-- ❌ 1 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 22 cm (padėta 779; 144, pasukta 0°)
-- ✅ 1 a.: laiptų matmenys 200×230 – 4 pasp. – 200×230 / 200×230 cm
-- ✅ 1 a.: laiptų pataisa (pasukti / perkelti) – 3 pasp. – po pataisos (790; 125), 0°
-- ✅ 1 a.: durys 100×210 ties (450; 800) – 3 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
+- ❌ 1 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 21 cm (padėta 779; 143, pasukta 0°)
+- ❌ 1 a.: laiptų matmenys 200×230 – 2 pasp. – 200×245 / 200×230 cm
+- ❌ 1 a.: laiptų pataisa (pasukti / perkelti) – 6 pasp. – po pataisos (779; 143), 0°
+- ❌ 1 a.: durys 100×210 ties (450; 800) – 3 pasp. – vieta ±30 cm, plotis 100/100, aukštis 210/210
 - ✅ 1 a.: durys 70×210 ties (450; 500) – 3 pasp. – vieta ±0 cm, plotis 70/70, aukštis 210/210
 - ✅ 1 a.: durys 90×210 ties (1300; 400) – 3 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
 - ✅ 1 a.: durys 250×210 ties (1550; 800) – 2 pasp. – vieta ±0 cm, plotis 250/250, aukštis 210/210
@@ -1822,7 +1819,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 - ✅ 1 a.: durys 70×210 ties (400; 1550) – 3 pasp. – vieta ±0 cm, plotis 70/70, aukštis 210/210
 - ✅ 1 a.: durys 80×210 ties (700; 1550) – 3 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
 - ✅ 1 a.: langas 300×230 ties (0; 400) – 4 pasp. – vieta ±0 cm, plotis 300/300, aukštis 230/230, palangė 0/0
-- ✅ 1 a.: langas 240×150 ties (250; 0) – 3 pasp. – vieta ±0 cm, plotis 240/240, aukštis 150/150, palangė 85/85
+- ❌ 1 a.: langas 240×150 ties (250; 0) – 3 pasp. – vieta ±30 cm, plotis 240/240, aukštis 150/150, palangė 85/85
 - ✅ 1 a.: langas 150×150 ties (900; 550) – 4 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85
 - ✅ 1 a.: langas 150×60 ties (1800; 400) – 4 pasp. – vieta ±0 cm, plotis 150/150, aukštis 60/60, palangė 180/180
 - ✅ 1 a.: langas 60×60 ties (0; 1550) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 60/60, palangė 150/150
@@ -1850,16 +1847,16 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 ### 34-zemos-lubos-195 – Sena trobelė: 1 a. lubos 195 cm, pastogė 185 cm, durys 170 cm aukščio
 
-- ✅ Naujas tuščias projektas – 1 pasp.
+- ❌ Naujas tuščias projektas – 1 pasp. – klaida: page.click: Timeout 8000ms exceeded.
 - ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 20 cm – 6 pasp. – perdanga 20 cm
+- ✅ 1 a.: perdanga 20 cm – 2 pasp. – perdanga 20 cm
 - ✅ 1 a.: lubų aukštis 195 cm – 1 pasp. – aukštis 195 cm
 - ✅ 1 a.: kambarys „Troba“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 20.25 / 20.25 m²
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 13.50 / 13.50 m²
 - ✅ 1 a.: kambarys „Priemenė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 8.75 / 8.75 m²
 - ✅ 1 a.: kambarys „Kamara“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 10.00 / 10.00 m²
 - ✅ 1 a.: laiptai stairs-straight – 4 pasp. – nuokrypis 0 cm (padėta 300; 575, pasukta 0°)
-- ❌ 1 a.: laiptų matmenys 70×220 – 2 pasp. – 100×290 / 70×220 cm
+- ✅ 1 a.: laiptų matmenys 70×220 – 4 pasp. – 70×220 / 70×220 cm
 - ✅ 1 a.: durys 80×170 ties (120; 700) – 5 pasp. – vieta ±0 cm, plotis 80/80, aukštis 170/170
 - ✅ 1 a.: durys 75×170 ties (120; 450) – 4 pasp. – vieta ±0 cm, plotis 75/75, aukštis 170/170
 - ✅ 1 a.: durys 75×170 ties (450; 225) – 3 pasp. – vieta ±0 cm, plotis 75/75, aukštis 170/170
@@ -1878,8 +1875,8 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 ### 35-bokstas-7-lygiai – Vandens bokštas, perdarytas į namą: 2 rūsio lygiai ir 5 aukštai po vieną 6 × 6 m kambarį, viršutinio lubos 5 m
 
 - ✅ Naujas tuščias projektas – 1 pasp.
-- ✅ Sklypas: 30 × 35 m – 4 pasp. – sklypas 3000 × 3500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ❌ Sklypas: 30 × 35 m – 1 pasp. – klaida: page.click: Timeout 8000ms exceeded.
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 300 cm – 2 pasp. – aukštis 300 cm
 - ✅ 1 a.: kambarys „Holas-virtuvė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 36.00 / 36.00 m²
 - ✅ 1 a.: laiptai stairs-spiral – 4 pasp. – nuokrypis 10 cm (padėta 490; 480, pasukta 0°)
@@ -1934,9 +1931,9 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 ### 36-ribos-ilgi-siauri-smailus – Ribiniai kambariai: 24 m koridorius, 55 cm pločio sandėliukas, 9 × 1 m sandėlis, 10° smailus trikampis, 12 kampų kambarys, 2 a. kambarys ant kolonų, rūsys po kiemu
 
-- ✅ Naujas tuščias projektas – 1 pasp.
+- ❌ Naujas tuščias projektas – 1 pasp. – klaida: page.click: Timeout 8000ms exceeded.
 - ✅ Sklypas: 44 × 32 m – 4 pasp. – sklypas 4400 × 3200 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 270 cm – 2 pasp. – aukštis 270 cm
 - ✅ 1 a.: kambarys „Spinta-sandėliukas“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 1.65 / 1.65 m²
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 22.35 / 22.35 m²
@@ -1946,7 +1943,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 - ✅ 1 a.: kambarys „Vonia-WC“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 3.00 / 3.00 m²
 - ✅ 1 a.: kambarys „Ilgas koridorius“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 36.00 / 36.00 m²
 - ❌ 1 a.: kambarys „Dvylikakampis kambarys“ (12 kampų) – 4 pasp. – kampų nuokrypis 11 cm, plotas 21.23 / 20.10 m²
-- ❌ 1 a.: kambarys „Smailus sandėliukas“ (3 kampų) – 6 pasp. – kampų nuokrypis 7 cm, plotas 3.51 / 3.30 m²
+- ❌ 1 a.: kambarys „Smailus sandėliukas“ (3 kampų) – 6 pasp. – kampų nuokrypis 7 cm, plotas 3.09 / 3.30 m²
 - ✅ 1 a.: laiptai stairs-straight – 4 pasp. – nuokrypis 0 cm (padėta 1950; 375, pasukta 90°)
 - ✅ 1 a.: laiptų matmenys 90×350 – 4 pasp. – 90×350 / 90×350 cm
 - ✅ 1 a.: durys 100×210 ties (800; 450) – 3 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
@@ -1962,7 +1959,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 - ✅ 1 a.: langas 150×150 ties (1100; 0) – 2 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 85/85
 - ✅ 1 a.: langas 60×60 ties (1850; 0) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 60/60, palangė 150/150
 - ✅ 1 a.: langas 60×140 ties (0; 375) – 2 pasp. – vieta ±0 cm, plotis 60/60, aukštis 140/140, palangė 90/90
-- ❌ 1 a.: langas 90×150 ties (400; 950) – 3 pasp. – vieta ±509 cm, plotis 90/90, aukštis 150/150, palangė 85/85
+- ❌ 1 a.: langas 90×150 ties (400; 950) – 1 pasp. – anga nesukurta („Durys ir langai dedami ant sienos. Spustelėkite ant sienos.“)
 - ✅ 2 a.: ištrinti programos sukurtą kontūrą (2 kamb.) – 9 pasp. – liko 0
 - ✅ 2 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 2 a.: lubų aukštis 260 cm – 1 pasp. – aukštis 260 cm
@@ -1982,7 +1979,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 ### 37-kabantis-kubas – Kabantis kubas: 2 a. 14 × 9 m konsolėmis virš stiklinio 1 a., 5 miegamieji su voniomis, antstatas su terasa ant stogo
 
 - ✅ Naujas tuščias projektas – 1 pasp.
-- ✅ Sklypas: 40 × 56.6 m – 4 pasp. – sklypas 4000 × 5660 cm
+- ❌ Sklypas: 40 × 56.6 m – 1 pasp. – klaida: page.waitForSelector: Timeout 8000ms exceeded.
 - ✅ 1 a.: perdanga 40 cm – 2 pasp. – perdanga 40 cm
 - ✅ 1 a.: lubų aukštis 280 cm – 0 pasp. – aukštis 280 cm
 - ✅ 1 a.: kambarys „Svetainė“ (6 kampų) – 9 pasp. – kampų nuokrypis 0 cm, plotas 23.05 / 23.05 m²
@@ -2064,8 +2061,8 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 ### 38-dvaras-oficinos – Dvaras 24 × 12 m: simetriškas dviaukštis su 6 kolonų portiku, balkonu virš jo ir dviem oficinomis, sujungtomis galerijomis
 
 - ✅ Naujas tuščias projektas – 1 pasp.
-- ✅ Sklypas: 60 × 60 m – 4 pasp. – sklypas 6000 × 6000 cm
-- ✅ 1 a.: perdanga 35 cm – 6 pasp. – perdanga 35 cm
+- ❌ Sklypas: 60 × 60 m – 1 pasp. – klaida: page.waitForSelector: Timeout 8000ms exceeded.
+- ✅ 1 a.: perdanga 35 cm – 4 pasp. – perdanga 35 cm
 - ✅ 1 a.: lubų aukštis 360 cm – 1 pasp. – aukštis 360 cm
 - ✅ 1 a.: kambarys „Kabinetas“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²
 - ✅ 1 a.: kambarys „Biblioteka“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²
@@ -2079,9 +2076,9 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 - ✅ 1 a.: kambarys „Vonia“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 15.00 / 15.00 m²
 - ✅ 1 a.: kambarys „WC“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 15.00 / 15.00 m²
 - ✅ 1 a.: kambarys „Vakarų galerija“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 10.00 / 10.00 m²
-- ✅ 1 a.: kambarys „Rytų galerija“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 10.00 / 10.00 m²
-- ✅ 1 a.: kambarys „Vakarų oficina (ūkio)“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 56.00 / 56.00 m²
-- ✅ 1 a.: kambarys „Rytų oficina (svečių)“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 56.00 / 56.00 m²
+- ❌ 1 a.: kambarys „Rytų galerija“ (stačiakampis) – 1 pasp. – kampų nuokrypis 800 cm, plotas 10.00 / 10.00 m²
+- ❌ 1 a.: kambarys „Vakarų oficina (ūkio)“ (stačiakampis) – 2 pasp. – kampų nuokrypis 500 cm, plotas 56.00 / 56.00 m²
+- ❌ 1 a.: kambarys „Rytų oficina (svečių)“ (stačiakampis) – 2 pasp. – kampų nuokrypis 1125 cm, plotas 56.00 / 56.00 m²
 - ✅ 1 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 7 cm (padėta 1030; 757, pasukta 0°)
 - ✅ 1 a.: laiptų matmenys 200×250 – 4 pasp. – 200×250 / 200×250 cm
 - ✅ 1 a.: durys 160×240 ties (1200; 1200) – 5 pasp. – vieta ±0 cm, plotis 160/160, aukštis 240/240
@@ -2097,10 +2094,10 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 - ✅ 1 a.: durys 80×210 ties (2275; 600) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
 - ✅ 1 a.: durys 90×210 ties (0; 745) – 2 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
 - ✅ 1 a.: durys 90×210 ties (-400; 745) – 2 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
-- ✅ 1 a.: durys 90×210 ties (2400; 745) – 2 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
-- ✅ 1 a.: durys 90×210 ties (2800; 745) – 2 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
-- ✅ 1 a.: durys 100×210 ties (-750; 1000) – 2 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
-- ✅ 1 a.: durys 100×210 ties (3150; 1000) – 1 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
+- ❌ 1 a.: durys 90×210 ties (2400; 745) – 2 pasp. – plane gerai, bet 3D: iš lauko uždengta 100 % (L:facade/facade/main 25, V:interior/finish 25) – vieta ±0 cm, plotis 90/90, aukštis 210/210
+- ❌ 1 a.: durys 90×210 ties (2800; 745) – 2 pasp. – vieta ±410 cm, plotis 90/90, aukštis 210/210
+- ❌ 1 a.: durys 100×210 ties (-750; 1000) – 2 pasp. – vieta ±160 cm, plotis 100/100, aukštis 210/210
+- ❌ 1 a.: durys 100×210 ties (3150; 1000) – 1 pasp. – anga nesukurta („Durys ir langai dedami ant sienos. Spustelėkite ant sienos.“)
 - ✅ 1 a.: langas 100×220 ties (150; 1200) – 5 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
 - ✅ 1 a.: langas 100×220 ties (350; 1200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
 - ✅ 1 a.: langas 100×220 ties (600; 1200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
@@ -2121,22 +2118,22 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 - ✅ 1 a.: langas 60×90 ties (2025; 0) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150
 - ✅ 1 a.: langas 60×90 ties (2275; 0) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150
 - ✅ 1 a.: langas 100×220 ties (0; 300) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 220/220, palangė 60/60
-- ✅ 1 a.: langas 60×90 ties (2400; 300) – 4 pasp. – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150
+- ❌ 1 a.: langas 60×90 ties (2400; 300) – 4 pasp. – plane gerai, bet 3D: iš lauko uždengta 36 % (V:interior/finish 25, L:facade/facade/main 9) – vieta ±0 cm, plotis 60/60, aukštis 90/90, palangė 150/150
 - ✅ 1 a.: langas 150×150 ties (-200; 870) – 3 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 90/90
-- ✅ 1 a.: langas 150×150 ties (2600; 870) – 3 pasp. – vieta ±0 cm, plotis 150/150, aukštis 150/150, palangė 90/90
-- ✅ 1 a.: langas 100×160 ties (-950; 1000) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ❌ 1 a.: langas 150×150 ties (2600; 870) – 3 pasp. – vieta ±209 cm, plotis 150/150, aukštis 150/150, palangė 90/90
+- ❌ 1 a.: langas 100×160 ties (-950; 1000) – 4 pasp. – vieta ±383 cm, plotis 100/100, aukštis 160/160, palangė 80/80
 - ✅ 1 a.: langas 100×160 ties (-550; 1000) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
-- ✅ 1 a.: langas 100×160 ties (2950; 1000) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
-- ✅ 1 a.: langas 100×160 ties (3350; 1000) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
-- ✅ 1 a.: langas 100×160 ties (-950; 200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
-- ✅ 1 a.: langas 100×160 ties (-550; 200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
-- ✅ 1 a.: langas 100×160 ties (2950; 200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
-- ✅ 1 a.: langas 100×160 ties (3350; 200) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
-- ✅ 2 a.: ištrinti programos sukurtą kontūrą (1 kamb.) – 4 pasp. – liko 0
+- ❌ 1 a.: langas 100×160 ties (2950; 1000) – 1 pasp. – anga nesukurta („Durys ir langai dedami ant sienos. Spustelėkite ant sienos.“)
+- ❌ 1 a.: langas 100×160 ties (3350; 1000) – 1 pasp. – anga nesukurta („Durys ir langai dedami ant sienos. Spustelėkite ant sienos.“)
+- ❌ 1 a.: langas 100×160 ties (-950; 200) – 4 pasp. – vieta ±400 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ❌ 1 a.: langas 100×160 ties (-550; 200) – 4 pasp. – vieta ±100 cm, plotis 100/100, aukštis 160/160, palangė 80/80
+- ❌ 1 a.: langas 100×160 ties (2950; 200) – 1 pasp. – anga nesukurta („Durys ir langai dedami ant sienos. Spustelėkite ant sienos.“)
+- ❌ 1 a.: langas 100×160 ties (3350; 200) – 1 pasp. – anga nesukurta („Durys ir langai dedami ant sienos. Spustelėkite ant sienos.“)
+- ❌ 2 a.: ištrinti programos sukurtą kontūrą (4 kamb.) – 10 pasp. – liko 1 (Patalpa 6 room)
 - ✅ 2 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
-- ✅ 2 a.: lubų aukštis 300 cm – 1 pasp. – aukštis 300 cm
-- ✅ 2 a.: kambarys „Holas 2 a.“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 40.80 / 40.80 m²
-- ✅ 2 a.: kambarys „Vakarų koridorius“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 14.40 / 14.40 m²
+- ✅ 2 a.: lubų aukštis 300 cm – 2 pasp. – aukštis 300 cm
+- ✅ 2 a.: kambarys „Holas 2 a.“ (stačiakampis) – 6 pasp. – kampų nuokrypis 0 cm, plotas 40.80 / 40.80 m²
+- ✅ 2 a.: kambarys „Vakarų koridorius“ (stačiakampis) – 5 pasp. – kampų nuokrypis 0 cm, plotas 14.40 / 14.40 m²
 - ✅ 2 a.: kambarys „Rytų koridorius“ (stačiakampis) – 1 pasp. – kampų nuokrypis 0 cm, plotas 14.40 / 14.40 m²
 - ✅ 2 a.: kambarys „Miegamasis 1“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 28.60 / 28.60 m²
 - ✅ 2 a.: kambarys „Vonia 1“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 18.20 / 18.20 m²
@@ -2184,9 +2181,9 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 - ✅ 2 a.: langas 100×160 ties (2400; 940) – 4 pasp. – vieta ±0 cm, plotis 100/100, aukštis 160/160, palangė 80/80
 - ✅ Stogas: hip, 30° – 5 pasp. – tipas hip, nuolydis 30° / 30°, karnizas 60 / 60 cm, kraigas x / x, plokščiai dengta 0 % 1 a. ploto
 - ✅ Dalies stogas: hip 30° (Vakarų oficina (ūkio)) – 0 pasp. – atitinka (3D)
-- ✅ Dalies stogas: hip 30° (Rytų oficina (svečių)) – 0 pasp. – atitinka (3D)
-- ❌ Dalies stogas: gable 25° (Vakarų galerija) – 5 pasp. – Vakarų galerija: 11° (reikia 25°)
-- ❌ Dalies stogas: gable 25° (Rytų galerija) – 6 pasp. – Rytų galerija: 11° (reikia 25°)
+- ❌ Dalies stogas: hip 30° (Rytų oficina (svečių)) – 1 pasp. – klaida: ne visi dalies kambariai nupiešti
+- ✅ Dalies stogas: gable 25° (Vakarų galerija) – 7 pasp. – atitinka (3D)
+- ❌ Dalies stogas: gable 25° (Rytų galerija) – 1 pasp. – klaida: ne visi dalies kambariai nupiešti
 - ❌ porch (colonnade) 900 cm – S pusė – 9 pasp. – pusė S, vieta ±0 cm, plotis 360 / 900 cm, aukštas 1 / 1, porch/platus-3m
 - ✅ balcony (balcony) 900 cm – S pusė – 15 pasp. – pusė S, vieta ±0 cm, plotis 900 / 900 cm, aukštas 2 / 2, balcony/siauras-ilgas
 - ➖ nematuota (dar nėra matuoklio veiksmų, į % neįeina): enfilade, symmetry
@@ -2194,8 +2191,8 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 ### 39-dvaras-mansarda – Dvaras 20 × 11 m: vienas pilnas aukštas ir mansarda po laužtiniu stogu su liukarnomis ir stoglangiais
 
 - ✅ Naujas tuščias projektas – 1 pasp.
-- ✅ Sklypas: 50 × 50 m – 4 pasp. – sklypas 5000 × 5000 cm
-- ✅ 1 a.: perdanga 35 cm – 6 pasp. – perdanga 35 cm
+- ❌ Sklypas: 50 × 50 m – 1 pasp. – klaida: page.click: Timeout 8000ms exceeded.
+- ✅ 1 a.: perdanga 35 cm – 2 pasp. – perdanga 35 cm
 - ✅ 1 a.: lubų aukštis 340 cm – 1 pasp. – aukštis 340 cm
 - ✅ 1 a.: kambarys „Valgomasis“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 27.50 / 27.50 m²
 - ✅ 1 a.: kambarys „Kabinetas“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 16.50 / 16.50 m²
@@ -2207,7 +2204,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 - ✅ 1 a.: kambarys „Salė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 38.50 / 38.50 m²
 - ✅ 1 a.: kambarys „Biblioteka“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 27.50 / 27.50 m²
 - ✅ 1 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 5 cm (padėta 910; 690, pasukta 0°)
-- ✅ 1 a.: laiptų matmenys 200×250 – 4 pasp. – 200×250 / 200×250 cm
+- ✅ 1 a.: laiptų matmenys 200×250 – 2 pasp. – 200×260 / 200×250 cm
 - ✅ 1 a.: durys 140×240 ties (1000; 1100) – 5 pasp. – vieta ±0 cm, plotis 140/140, aukštis 240/240
 - ✅ 1 a.: durys 100×210 ties (500; 950) – 3 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
 - ✅ 1 a.: durys 100×210 ties (800; 950) – 2 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
@@ -2277,8 +2274,8 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 ### 40-perstumti-kubai – Du perstumti kubai: viršutinis 14 × 9 m tiltas virš 6 m pravažiavimo remiasi į apatinį kubą ir garažą
 
 - ✅ Naujas tuščias projektas – 1 pasp.
-- ✅ Sklypas: 40 × 45 m – 4 pasp. – sklypas 4000 × 4500 cm
-- ✅ 1 a.: perdanga 35 cm – 6 pasp. – perdanga 35 cm
+- ❌ Sklypas: 40 × 45 m – 1 pasp. – klaida: page.waitForSelector: Timeout 8000ms exceeded.
+- ✅ 1 a.: perdanga 35 cm – 2 pasp. – perdanga 35 cm
 - ✅ 1 a.: lubų aukštis 300 cm – 1 pasp. – aukštis 300 cm
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 40.00 / 40.00 m²
 - ✅ 1 a.: kambarys „WC“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 3.00 / 3.00 m²
@@ -2286,7 +2283,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 14.00 / 14.00 m²
 - ✅ 1 a.: kambarys „Garažas“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 24.00 / 24.00 m²
 - ✅ 1 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 8 cm (padėta 779; 141, pasukta 0°)
-- ✅ 1 a.: laiptų matmenys 200×230 – 4 pasp. – 200×230 / 200×230 cm
+- ✅ 1 a.: laiptų matmenys 200×230 – 2 pasp. – 200×240 / 200×230 cm
 - ✅ 1 a.: durys 100×210 ties (900; 350) – 5 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
 - ✅ 1 a.: durys 150×210 ties (500; 325) – 3 pasp. – vieta ±0 cm, plotis 150/150, aukštis 210/210
 - ✅ 1 a.: durys 70×210 ties (575; 200) – 3 pasp. – vieta ±0 cm, plotis 70/70, aukštis 210/210
@@ -2337,10 +2334,10 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 ### 41-kubas-slaite – Kubas šlaite: 12 × 10 m baltas tūris kybo virš stiklinio cokolinio aukšto, įėjimas iš viršaus
 
-- ✅ Naujas tuščias projektas – 1 pasp.
+- ❌ Naujas tuščias projektas – 1 pasp. – klaida: page.click: Timeout 8000ms exceeded.
 - ✅ Sklypas: 35 × 45 m – 4 pasp. – sklypas 3500 × 4500 cm
 - ✅ Sklypas: šlaitas 290 cm į south – 5 pasp. – reljefas slope, 290 cm, kryptis 180
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 290 cm – 2 pasp. – aukštis 290 cm
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 38.50 / 38.50 m²
 - ✅ 1 a.: kambarys „Virtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 27.50 / 27.50 m²
@@ -2391,9 +2388,9 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 ### 42-pakopines-terasos – Trijų aukštų modernus namas: kiekvienas aukštas atsitraukia iš pietų ir vakarų, dvi L formos stogo terasos
 
-- ✅ Naujas tuščias projektas – 1 pasp.
+- ❌ Naujas tuščias projektas – 1 pasp. – klaida: page.click: Timeout 8000ms exceeded.
 - ✅ Sklypas: 40 × 45 m – 4 pasp. – sklypas 4000 × 4500 cm
-- ✅ 1 a.: perdanga 35 cm – 6 pasp. – perdanga 35 cm
+- ✅ 1 a.: perdanga 35 cm – 2 pasp. – perdanga 35 cm
 - ✅ 1 a.: lubų aukštis 300 cm – 1 pasp. – aukštis 300 cm
 - ✅ 1 a.: kambarys „Holas“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 12.50 / 12.50 m²
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 54.00 / 54.00 m²
@@ -2403,7 +2400,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 - ✅ 1 a.: kambarys „Kabinetas“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 15.75 / 15.75 m²
 - ✅ 1 a.: kambarys „Koridorius“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 6.75 / 6.75 m²
 - ✅ 1 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 6 cm (padėta 1275; 141, pasukta 0°)
-- ✅ 1 a.: laiptų matmenys 200×230 – 4 pasp. – 200×230 / 200×230 cm
+- ✅ 1 a.: laiptų matmenys 200×230 – 2 pasp. – 200×240 / 200×230 cm
 - ✅ 1 a.: durys 100×210 ties (1400; 375) – 5 pasp. – vieta ±0 cm, plotis 100/100, aukštis 210/210
 - ✅ 1 a.: durys 90×210 ties (1150; 425) – 2 pasp. – vieta ±0 cm, plotis 90/90, aukštis 210/210
 - ✅ 1 a.: durys 80×210 ties (900; 350) – 2 pasp. – vieta ±0 cm, plotis 80/80, aukštis 210/210
@@ -2467,8 +2464,8 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 ### 43-du-barnhouse – Du barnhouse tūriai 7 × 16 ir 7 × 12 m be karnizų, sujungti plokščia stikline jungtimi
 
 - ✅ Naujas tuščias projektas – 1 pasp.
-- ✅ Sklypas: 40 × 40 m – 4 pasp. – sklypas 4000 × 4000 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ❌ Sklypas: 40 × 40 m – 1 pasp. – klaida: page.click: Timeout 8000ms exceeded.
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 300 cm – 2 pasp. – aukštis 300 cm
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 49.00 / 49.00 m²
 - ✅ 1 a.: kambarys „Virtuvė-valgomasis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 35.00 / 35.00 m²
@@ -2515,8 +2512,8 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 ### 44-vila-bokstelis – Vila 11 × 10 m su trijų aukštų aštuonkampiu bokšteliu ir L formos vieno aukšto priestatu
 
 - ✅ Naujas tuščias projektas – 1 pasp.
-- ✅ Sklypas: 45 × 45 m – 4 pasp. – sklypas 4500 × 4500 cm
-- ✅ 1 a.: perdanga 30 cm – 4 pasp. – perdanga 30 cm
+- ❌ Sklypas: 45 × 45 m – 1 pasp. – klaida: page.click: Timeout 8000ms exceeded.
+- ✅ 1 a.: perdanga 30 cm – 0 pasp. – perdanga 30 cm
 - ✅ 1 a.: lubų aukštis 300 cm – 2 pasp. – aukštis 300 cm
 - ✅ 1 a.: kambarys „Svetainė“ (stačiakampis) – 3 pasp. – kampų nuokrypis 0 cm, plotas 30.00 / 30.00 m²
 - ✅ 1 a.: kambarys „Valgomasis“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 25.00 / 25.00 m²
@@ -2530,7 +2527,7 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 - ✅ 1 a.: kambarys „Svečių vonia“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 10.00 / 10.00 m²
 - ✅ 1 a.: kambarys „Dirbtuvė“ (stačiakampis) – 2 pasp. – kampų nuokrypis 0 cm, plotas 18.00 / 18.00 m²
 - ✅ 1 a.: laiptai stairs-u-winder – 4 pasp. – nuokrypis 6 cm (padėta 979; 630, pasukta 0°)
-- ✅ 1 a.: laiptų matmenys 200×230 – 4 pasp. – 200×230 / 200×230 cm
+- ❌ 1 a.: laiptų matmenys 200×230 – 2 pasp. – 200×245 / 200×230 cm
 - ✅ 1 a.: durys 110×210 ties (750; 1000) – 4 pasp. – vieta ±0 cm, plotis 110/110, aukštis 210/210
 - ✅ 1 a.: durys 150×210 ties (600; 800) – 3 pasp. – vieta ±0 cm, plotis 150/150, aukštis 210/210
 - ✅ 1 a.: durys 200×210 ties (250; 500) – 2 pasp. – vieta ±0 cm, plotis 200/200, aukštis 210/210
@@ -2603,6 +2600,14 @@ Visuose namuose nelyginama: fasado, langų rėmų ir stogo spalvos / gaminiai (t
 
 ## Nukritę namai (taisyklė: nė vieno namo % nekrenta)
 
-- 08-slaitas-cokolis 100.0 → 99.4 %
-- 21-trobele-priestatai 97.3 → 87.2 %
-- 36-ribos-ilgi-siauri-smailus 80.2 → 78.7 %
+- 07-sublokuotas 94.7 → 92.0 %
+- 13-bokstelis-apvali 99.3 → 98.5 %
+- 14-mansardinis-rusio-garazas 98.6 → 97.8 %
+- 33-sala-pravaziavimas-pirtis 86.0 → 74.6 %
+- 35-bokstas-7-lygiai 100.0 → 99.4 %
+- 38-dvaras-oficinos 94.8 → 85.1 %
+- 39-dvaras-mansarda 91.9 → 91.2 %
+- 40-perstumti-kubai 100.0 → 99.5 %
+- 41-kubas-slaite 98.7 → 98.0 %
+- 43-du-barnhouse 100.0 → 99.1 %
+- 44-vila-bokstelis 93.3 → 92.0 %
