@@ -26,7 +26,7 @@ export const kainynas = {
   'SUR-PER': P('kon', 'Surenkamos kiaurymėtos perdangos plokštės', 'm2', 99.55, 'plokštė 200 mm, montavimas, monolitinis sluoksnis', { auk: 1 }),
   'ARM': P('kon', 'Armatūra B500B su rišimu', 't', 1950, 'karpymas, lankstymas, pristatymas, rišimas', { auk: 1 }),
   'KLO-VER': P('kon', 'Vertikalūs klojiniai', 'm2', 27, 'inventorinė sistema ir darbas', { auk: 1 }),
-  'KLO-HOR': P('kon', 'Perdangų klojiniai su pastoliais', 'm2', 42, 'inventorinė sistema ir darbas', { auk: 1 }),
+  'KLO-HOR': P('kon', 'Perdangų klojiniai su pastoliais', 'm2', 33.87, 'inventorinė sistema ir darbas', { auk: 1 }),
   'MUR-LAI': P('kon', 'Laikantis mūras', 'm2', 78, 'blokeliai 250 mm, skiedinys, darbas'),
   'PLI-KON': P('kon', 'Plieno karkasas (kolonos, sijos)', 't', 2800, 'gamyba, jungtys, gruntas, pristatymas, montavimas', { auk: 1 }),
   'PLI-SAN': P('kon', 'Plieno santvaros ir ryšiai', 't', 3300, 'gamyba, suvirinimas, montavimas', { auk: 1 }),
@@ -34,13 +34,13 @@ export const kainynas = {
   'PLI-DAZ': P('kon', 'Plieno antikorozinė danga', 'm2', 14, 'C3 aplinkos kategorija'),
   'PLI-GAI': P('kon', 'Plieno priešgaisrinė apsauga', 'm2', 48, 'intumescenciniai dažai R60'),
   'PLI-LAK': P('kon', 'Profiliuotas laikantis plieno paklotas', 'm2', 34, 'cinkuotas lakštas, tvirtinimas'),
-  'MED-KLI': P('kon', 'Klijuotos medienos ir CLT konstrukcijos', 'm3', 1250, 'gamyba, jungtys, montavimas'),
+  'MED-KLI': P('kon', 'Klijuotos medienos ir CLT konstrukcijos', 'm3', 1243, 'gamyba ir montavimas'),
   'FAS-STI': P('fas', 'Stiklo ir aliuminio fasado sistema', 'm2', [446.23, 560, 820], ['strypinė sistema, dalis nepermatoma', 'elementinė sistema, 3 stiklų paketas', 'elementinė, padidinti stiklai, valdomas užtemdymas'], { auk: 1 }),
   'FAS-DVI': P('fas', 'Dvigubo stiklo fasadas', 'm2', [850, 1000, 1350], 'du stiklo sluoksniai, prižiūrimas tarpas', { auk: 1 }),
   'FAS-LAN': P('fas', 'Langai ir vitrinos', 'm2', [300, 380, 560], ['PVC, 3 stiklų paketas', 'aliuminio ir medžio, 3 stiklų paketas', 'didelio formato, plonas rėmas'], { auk: 1 }),
   'FAS-TIN': P('fas', 'Tinkuojamas šiltinimas (ETICS)', 'm2', [82, 98, 130], ['EPS 200 mm', 'mineralinė vata 200 mm', 'vata 250 mm, dekoratyvinis tinkas']),
   'FAS-VED': P('fas', 'Vėdinamas fasadas, kompozito ar keramikos plokštės', 'm2', [165, 265.94, 380], ['fibrocementas', 'aliuminio kompozitas arba keramika', 'didelio formato akmuo ar keramika']),
-  'FAS-MED': P('fas', 'Vėdinamas fasadas, medis', 'm2', [150, 195, 290], ['spygliuočių dailylentės', 'termomedis', 'kietmedis su priešgaisriniu apdorojimu']),
+  'FAS-MED': P('fas', 'Vėdinamas fasadas, medis', 'm2', [124, 214, 290], ['pušies dailylentės', 'termiškai apdorotos lamelės', 'kietmedis su priešgaisriniu apdorojimu']),
   'FAS-KLI': P('fas', 'Klinkerio / plytų apdaila', 'm2', [150, 190, 280], 'šiltinimas ir apdaila'),
   'FAS-BET': P('fas', 'Fasadinės betono plokštės', 'm2', [210, 270, 420], ['trisluoksnė gamyklinė plokštė', 'spalvotas betonas', 'stiklo pluošto betonas']),
   'FAS-DAU': P('fas', 'Daugiasluoksnės (sumuštinio) plokštės', 'm2', [64.75, 82, 120], ['vata 120 mm', 'PIR ar vata 150 mm', 'slėptas tvirtinimas, architektūrinė plokštė']),
@@ -66,14 +66,14 @@ export const kainynas = {
   'DUR-GAI': P('vid', 'Priešgaisrinės durys', 'vnt', [650, 850, 1300], 'EI30–EI60, uždarymo mechanizmas'),
   'LAI-TUR': P('vid', 'Laiptų turėklai', 'm', [110, 160, 340], ['dažytas plienas', 'nerūdijantis plienas', 'stiklas']),
   'GRI-BIU': P('vid', 'Biurų grindys', 'm2', [38, 110, 150], ['išlyginimas, kiliminės plytelės', 'pakeltos grindys, kiliminės plytelės', 'pakeltos grindys, natūrali danga']),
-  'GRI-BUT': P('vid', 'Butų grindys (garso izoliacija, išlyginimas, danga)', 'm2', [46, 62, 110], ['laminatas', 'inžinerinė mediena, plytelės', 'ąžuolo parketas, akmuo']),
-  'GRI-VES': P('vid', 'Vestibiulių ir viešų zonų grindys', 'm2', [65, 105, 220], ['akmens masė', 'didelio formato plytelės', 'natūralus akmuo']),
+  'GRI-BUT': P('vid', 'Butų grindys (garso izoliacija, išlyginimas, danga)', 'm2', [42, 68.5, 110], ['laminatas', 'daugiasluoksnis parketas, plytelės', 'ąžuolo parketas, akmuo']),
+  'GRI-VES': P('vid', 'Vestibiulių ir viešų zonų grindys', 'm2', [68.14, 101.33, 220], ['akmens masė', 'marmuro plytelės', 'didelio formato akmens plokštės']),
   'GRI-KOR': P('vid', 'Koridorių grindys', 'm2', [38, 52, 95], 'išlyginimas ir atspari danga'),
   'GRI-LAI': P('vid', 'Laiptinių danga', 'm2', [35, 52, 90], 'akmens masė, neslystantys kraštai'),
   'GRI-PLY': P('vid', 'Šlapių patalpų grindys', 'm2', [68, 88, 150], 'hidroizoliacija, plytelės'),
   'GRI-BAS': P('vid', 'Baseinų ir garinių grindys', 'm2', [105, 140, 240], 'dviguba hidroizoliacija, neslystančios plytelės ar mozaika'),
   'GRI-BET': P('vid', 'Betoninės grindys su dulkes surišančia danga', 'm2', [9, 14, 24], 'šlifavimas, impregnavimas'),
-  'GRI-PAR': P('vid', 'Parkingo danga ir ženklinimas', 'm2', [12, 28, 42], ['impregnavimas', 'epoksidinė danga', 'poliuretaninė plyšius dengianti danga']),
+  'GRI-PAR': P('vid', 'Parkingo danga ir ženklinimas', 'm2', [12, 27.93, 42], ['impregnavimas', 'epoksidinė danga', 'poliuretaninė plyšius dengianti danga']),
   'GRI-PRA': P('vid', 'Pramoninių grindų paviršius', 'm2', [8, 14, 30], ['kietiklis', 'kvarcinis kietiklis, siūlės', 'epoksidinė danga']),
   'GRI-LAU': P('vid', 'Balkonų ir terasų danga', 'm2', [55, 85, 140], 'hidroizoliacija, plytelės ant atramų ar lentos'),
   'SIE-DAZ': P('vid', 'Sienų glaistymas ir dažymas', 'm2', [11, 14, 22], 'glaistymas, gruntas, 2 sluoksniai'),
@@ -117,18 +117,18 @@ export const kainynas = {
   'ELE-TRA': P('ele', 'Transformatorinė', 'kVA', [95, 120, 160], 'transformatoriai, 10 kV ir 0,4 kV skydai; be ESO prijungimo įmokos'),
   'ELE-GEN': P('ele', 'Avarinis generatorius su automatika', 'kVA', [210, 270, 360], 'dyzelinis, ARĮ, kuro bakas'),
   'ELE-SIL': P('ele', 'Silpnosios srovės ir pastato valdymas', 'm2', [20, 34, 65], 'ryšiai, įeigos kontrolė, vaizdas, BMS'),
-  'ELE-EV': P('ele', 'Elektromobilių įkrovimo stotelės 11 kW', 'vnt', [1100, 1500, 2300], 'stotelė, kabelis, apkrovos valdymas'),
+  'ELE-EV': P('ele', 'Elektromobilių įkrovimo stotelės 11 kW', 'vnt', [1100, 1700.12, 2407.67], 'stotelė su įrengimu'),
   'ELE-ZAI': P('ele', 'Žaibosauga ir įžeminimas', 'm2', [5, 7, 9], 'stogo ploto rodiklis'),
   'IRA-KRA': P('ira', 'Tiltinis kranas su bėgiais', 't', [5200, 6500, 8500], 'keliamosios galios tonai; kranas, pokraniniai bėgiai'),
   'IRA-RAM': P('ira', 'Krovos rampos su išlyginimo tilteliu', 'vnt', [4500, 5239.34, 9500], 'tiltelis, sandarintuvas, atmušos'),
-  'IRA-SAU': P('ira', 'Saulės elektrinės stoginės virš automobilių', 'kW', [1100, 1450, 1900], 'plieno stoginė su pamatais, moduliai, keitikliai, prijungimas'),
+  'IRA-SAU': P('ira', 'Saulės elektrinės stoginės virš automobilių', 'kW', [1100, 1514, 1900], 'plieno stoginė su pamatais, moduliai, keitikliai, prijungimas'),
   'IRA-STE': P('ira', 'Sandėlio stelažai', 'vnt', [900, 1200, 1700], 'vienai sekcijai'),
   'IRA-BAS': P('ira', 'Baseinas su apdaila, vandens ruošimu ir įranga', 'm2', [1500, 2100, 3400], 'vonia, mozaika ar plytelės, filtravimas; m² vandens paviršiaus'),
   'IRA-KRO': P('ira', 'Pirties krosnys ir garo generatoriai', 'kW', [110, 170, 320], 'krosnis, valdymas, akmenys'),
   'IRA-SUO': P('ira', 'Pirčių suolai ir gultai', 'm2', [180, 290, 520], ['eglė', 'drebulė, abachi', 'šildomi akmens gultai']),
   'BAL': P('ira', 'Baldai ir laisva įranga', 'vnt', [0, 0, 0], '', { neiskaiciuota: true }),
   'PAR-VIE': P('ira', 'Stovėjimo vietų ženklinimas ir atitvarai', 'vnt', [38, 65, 140], ['linijos', 'linijos, ratų atmušos', 'užimtumo davikliai']),
-  'APL-DAN': P('apl', 'Kietosios dangos sklype', 'm2', [48, 62, 105], ['asfaltas', 'trinkelės', 'natūralus akmuo']),
+  'APL-DAN': P('apl', 'Kietosios dangos sklype', 'm2', [48, 59.75, 105], ['asfaltas', 'trinkelės', 'natūralus akmuo']),
   'APL-VEJ': P('apl', 'Veja ir želdiniai', 'm2', [6, 11, 28], ['sėta veja', 'veja, krūmai', 'kraštovaizdžio projektas, laistymas']),
   'APL-MED': P('apl', 'Medžiai su sodinimu', 'vnt', [160, 280, 650], '16–18 / 20–25 cm kamieno apimtis'),
   'APL-SVI': P('apl', 'Lauko šviestuvai', 'vnt', [420, 650, 1200], 'atrama, šviestuvas, kabelis'),
@@ -136,8 +136,8 @@ export const kainynas = {
 export const LYGIAI = [['ekonomiskas', 'Ekonomiška'], ['optimalus', 'Optimali'], ['premium', 'Premium']];
 export const RINKA = 1.10;            // savininko taisyklė: rinkos kaina +10 %
 export const PVM = 0.21;
-export const RANGOVAS = 0.06;         // generalinio rangovo valdymas ir pelnas – prielaida (tai ne rezervas)
-/** Statybvietės išlaidos nuo tiesioginių darbų: 9 % ir po 0,15 % už aukštą virš 8-o (kranai, keltuvai, sauga) – prielaida. */
+export const RANGOVAS = 0.113;        // generalinio rangovo pridėtinės išlaidos ir pelnas – trijų lietuviškų sąmatų vidurkis (tai ne rezervas); buvo 6 % prielaida
+/** Statybvietės išlaidos nuo tiesioginių darbų: 9 % (tos pačios trys sąmatos) ir po 0,15 % už aukštą virš 8-o (kranai, keltuvai, sauga) – prielaida. */
 export const statybvietesDalis = (n) => Math.min(0.15, 0.09 + 0.0015 * Math.max(0, n - 8));
 export const BETONO_PRIEDAS = 2.4;    // EUR/m³ už kiekvieną MPa virš C30 – prielaida
 /** Aukščio priedas: +0,5 % aukštui virš 8-o, ne daugiau 30 %. Riba – iš Australijos kainų santykio (20–40 a. 1,20; 40–80 a. 1,30). */
@@ -159,6 +159,12 @@ export const PAGRINDAS = {
   'STO-PLO': v('stogas-deck-vata50-pvc', '62,57 €/m² (vata 50 mm) + šiltinimas iki U ≈ 0,1'), 'STO-DAU': v('sandwich-stogas-pir100-lt', 'plokštė 34 €/m² be darbo + storis, tvirtinimas, montavimas'),
   'LIF-KEL': v('KAIN-LIFTAS-KEITIMAS-2024', 'su 8 stotelėmis ~82 000 €; Lietuvos keitimo sutartys 69 000–145 000 € už liftą'), 'LIF-STO': v('liftas-keitimas-ligonine-lt-1', 'stotelės dalis iš lifto sutarčių'), 'LIF-GRE': v('au-liftas-3-5ms', 'Lietuvos lifto kaina × greičio santykis (3,5 m/s ÷ 1,6 m/s = 4,1)'), 'LIF-ESK': s('eskalatorius-3m'),
   'ELE-VID': v('au-inz-elektra-biurai-10-25', '174 €/m² × 0,434 (Talino ir Sidnėjaus biurų santykis) = 76 €/m² + skydai ir avarinis apšvietimas'), 'VAN-MAG': v('au-inz-vanduo-biurai-10-25', '73 €/m² × 0,434 (Talino ir Sidnėjaus biurų santykis) = 32 €/m² visai sistemai, atėmus ~8 €/m² šlapioms patalpoms, prietaisams ir slėgio stotims'), 'ELE-SIL': v('au-inz-pvs-biurai-10-25', 'pastato valdymas 16 €/m² + ryšiai ir apsauga'), 'GAI-SPR': v('KAIN-SPRINKLERIAI-BIURAS-UK', '14,7–21,2 GBP/m² (2017) + siurbliai atskirai'), 'IRA-RAM': [x, s('rampa-krovimo-60kn'), x],
-  'IRA-KRA': v('kranas-tiltinis-viensijis-lt', 'pirkimo sutartis 87 660 €; tonos rodiklis – prielaida'), 'APL-DAN': [v('danga-asfalto-konstrukcija', '37,09 €/m² + bortai ir pagrindas'), x, x],
+  'IRA-KRA': v('kranas-tiltinis-viensijis-lt', 'pirkimo sutartis 87 660 €; tonos rodiklis – prielaida'), 'APL-DAN': [v('danga-asfalto-konstrukcija', '37,09 €/m² + bortai ir pagrindas'), v('trinkeles-20x20x6', '33,89 €/m² + pagrindas 25,86 €/m² (asfalto konstrukcija 37,09 be viršutinio sluoksnio 11,23)'), x],
+  'KLO-HOR': v('klojiniai-perdangos', 'klojinių dalis iš 24 cm plokštės kainos sudėties; aukščiau nei 3 m atramos brangesnės'), 'MED-KLI': v('klijuota-sija-gl24h', 'sijos 1 198,62 ir kolonos 1 287,14 €/m³ vidurkis; plieninės jungtys neįskaičiuotos'),
+  'FAS-MED': [v('fasadas-pusies-dailylentes', '89,07 €/m² + šiltinimas ~35 €/m² (prielaida)'), v('fasadas-termo-lameles', '178,59 €/m² + šiltinimas ~35 €/m² (prielaida)'), x],
+  'GRI-PAR': [x, v('danga-parkingo-epoksidas', '20,59 €/m² danga + 7,34 €/m² pagrindo šlifavimas'), x], 'GRI-BUT': [v('laminatas-21', '17,01 €/m² + garso izoliacija ir išlyginimas ~25 €/m² (prielaida)'), v('parketas-azuolo-14', '43,50 €/m² + garso izoliacija ir išlyginimas ~25 €/m² (prielaida)'), x], 'GRI-VES': [s('grindys-akmens-mase'), s('grindys-marmuro'), x],
+  'SIE-DAZ': [x, v('dazymas-vidaus', '7,47 €/m² dažymas + glaistymas ~6,5 €/m² (prielaida)'), x], 'SIE-PLY': [v('plyteles-sienu-glazuruotos', '36,66 €/m² + hidroizoliacija ~20 €/m² (prielaida)'), v('plyteles-sienu-akmens-mase', 'glazūruotų 36,66 ir akmens masės 76,95 €/m² vidurkis + hidroizoliacija ~20 €/m² (prielaida)'), x],
+  'ELE-EV': [x, s('ev-stotele-fi-1'), v('ev-stotele-fi-2', '4 815,34 € ÷ 2 prieigos')], 'IRA-SAU': [x, v('saules-elektrine-fi-500', 'elektrinė 1 073,42 €/kW + stoginės konstrukcija 441 €/kW ((8 468,67 − 24 × 242,50) € ÷ 6 kW)'), x],
+  SVT: v('pridetines-lt-samatos', '9 % trijose lietuviškose sąmatose; priedas už aukštį – prielaida'), GEN: v('pridetines-lt-samatos', 'pridėtinės (30 % nuo atlyginimų) ir pelnas (5 %) sudaro 10,8, 11,1 ir 12,0 % darbų su statybviete; ne norminis dokumentas'),
 };
 export function pagrindas(kodas, li) { const g = PAGRINDAS[kodas]; return !g ? x : Array.isArray(g[0]) ? g[li] : g; }
