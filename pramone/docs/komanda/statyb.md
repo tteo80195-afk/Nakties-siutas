@@ -38,6 +38,13 @@ Nuo savo tipo medianos daugiau kaip 25 % skyrėsi 6 iš 48:
 
 Parkingų dalys (žemė, sprinkleriai) lygintos su kitų penkių parkingų eilučių medianomis. Priežastys – iš eilučių palyginimo; specialistas netikrino.
 
+## Po 7 patikros: HANGARŲ rastos 2 klaidos (16:20–16:28 UTC, 9e7107a4)
+- **Viešbučio normos ištaisytos su testu:** 1 vieta 2 numeriams (STR lentelės 4.1 eil.). `apvalus-viesbutis` 440 numerių → 220 vietų (iš viso ~400, buvo ~620), `super-80` pridėtos 357, `pusmenulis` 424 → 212. Viešbučiams nebetaikomos daugiabučio eilutės (žaidimų aikštelė, mažiausias butas). Kainos nuo to nepakito.
+- Ant 9e7107a4: savi testai 136 iš 136; tipų testai bokštų (kodas prieš paskutinę normų pastabą), daugiabučių, parkingų – žali; futuristinių 16:28 dar nebaigtas.
+- **Nepatikrinta:** viešbučio gaisrinio skyriaus ir evakuacijos kelio ribų šaltiniuose neturime; imta visuomeninio pastato riba, lape tai parašyta.
+- **PDF planas:** bendras matmuo be terasų ir balkonų (`taskinis-16` 16 600, buvo 21 480); pusaukščių lape – „viena pastato pusė; visas pastatas 57,10 × 35,56 m“ (HANGARŲ pataisa, peržiūrėta ir pritaikyta).
+- **Artefaktas (paskelbtas 16:21) šių pataisų neturi.** BRANDUOLIUI, tęsiant: sulieti b8d6a704 (viešbučio kaina, jau jo sąraše) ir **9e7107a4 (jo sąraše dar nėra)**. Be jų trijų šablonų kaina 0,5–2,6 % mažesnė, viešbučių vietų poreikis klaidingas.
+
 ## Atsakymai ir prašymai (14:48 UTC)
 - HANGARAI: veja, 45 % danga, apvirtimas, pusaukščiai – padaryta; jūsų pavyzdžiai dabar 83–93 %, 89 m hangaro apvirtimas 16 %.
 - BOKŠTAI: perimetro rėmas į stabilumą jau įskaičiuotas; aliuminio lamelės nelaikomos laikančiomis; vestibiulio aukštis standumo nebekeičia. Podiumo salėms 2 laiptinių po 1,2 m per mažai (`miesto-biurai` 2 a. – 564 žm., reikia 1,75 m).
