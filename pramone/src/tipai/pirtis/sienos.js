@@ -59,7 +59,8 @@ export function durys(at, jungtys) {
     if (tipas === 'anga' && k[0]) w = Math.min(k[0].L - 0.5, k[0].L > 9 ? k[0].L * 0.7 : 7); let ok = false;
     for (const s of k) {
       if (s.L < w + 0.4) { if (s.L >= 1.3 && w > 0.9 && b !== 'lauke') w = 0.9; else continue; }
-      const m = naud.get(s) || 0, vid = tipas === 'sauna' ? s.gal : tipas === 'terasa' && b === 'lauke' && jungtys.filter((q, j) => q[0] === a && q[1] === 'lauke' && j !== i).length && s.L > 8 ? s.L * (m ? 0.8 : 0.2) : tipas === undefined || tipas === 'stikl' ? Math.min(s.L / 2, Math.max(0.9, s.L * 0.35)) : a.startsWith('laiptine') && b === 'lauke' ? (s.p0[1] < s.p1[1] ? 1 : s.L - 1) : s.L / 2, t = laisvas(s, w, salin(s, w, vid));
+      const m = naud.get(s) || 0; let vid = tipas === 'sauna' ? s.gal : tipas === 'terasa' && b === 'lauke' && jungtys.filter((q, j) => q[0] === a && q[1] === 'lauke' && j !== i).length && s.L > 8 ? s.L * (m ? 0.8 : 0.2) : tipas === undefined || tipas === 'stikl' ? Math.min(s.L / 2, Math.max(0.9, s.L * 0.35)) : a.startsWith('laiptine') && b === 'lauke' ? (s.p0[1] < s.p1[1] ? 1 : s.L - 1) : s.L / 2, t = laisvas(s, w, salin(s, w, vid));
+      if (t === undefined && tipas === 'tarnyb' && s.kraigas !== undefined) { w = 1.0; t = laisvas(s, w, salin(s, w, vid)); }   // šalia kraigo statramsčio telpa tik vienvėrės
       if (t === undefined) continue;
       s.angos.push({ t, w, h, z0: 0, rusis: tipas === 'anga' ? 'anga' : 'durys', tipas: tipas || 'iprastos', i: [a, b] }); naud.set(s, m + 1); ok = true; break;
     }
