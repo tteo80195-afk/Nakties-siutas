@@ -30,7 +30,9 @@ test('atviras parkingo stogas su vietomis – važiuojama danga, ne šiltintas s
   const r = skaiciuok(model('parkingas', 'miesto')); assert.ok(kiek(r, 'STO-PAR') > 0); assert.equal(kiek(r, 'STO-PLO'), 0);
 });
 test('liftai: „Vartų“ bokštai greta turi 17 sustojimų virš žemės, ne 30', () => {
-  const m = model('ateitis', 'vartai'), r = skaiciuok(m), L = liftuSuvestine(m, r.ap, r.inzinerija.rodikliai.liftai); assert.match(L.grupes.at(-1).pav, /–17 a\./);
+  const m = model('ateitis', 'vartai'), r = skaiciuok(m), n = r.inzinerija.rodikliai.liftai, L = liftuSuvestine({ ...m, skaiciavimai: {} }, r.ap, n); assert.match(L.grupes.at(-1).pav, /–17 a\./);
+  // tipas pateikia tikras grupes: viršutinis sustojimas – viršutinis pastato aukštas, ne abiejų bokštų aukštų suma
+  const T = liftuSuvestine(m, r.ap, n), virs = Math.max(...m.aukstai.map((a) => a.nr)); assert.equal(T.saltinis, 'modelis'); assert.equal(virs, 18); assert.equal(Math.max(...m.skaiciavimai.liftai.map((g) => g.iki)), virs); assert.ok(T.grupes.every((g) => g.stoteles <= virs));
 });
 test('rūsys po dalimi pastato: grindys ant grunto rūsio sienų neapkrauna, pastato svoris nepadidėja', () => {
   const be = skaiciuok(model('pirtis', null, { rusys: false })).konstrukcija.kelias, su = skaiciuok(model('pirtis', null, { rusys: true })), k = su.konstrukcija.kelias; assert.ok(su.ap.nPoz === 1);
