@@ -9,14 +9,16 @@
 - Greitis: tų pačių patalpų baldai skaičiuojami kartą (modelis nepakito, sutikrinta maišos kodu). `narsykle-greitis` žalias.
 - Atsitiktiniai deriniai po pakeitimų: bokštas 80 + 60, daugiabutis 40 – 0 klaidų. Kvietimų ≤ 157.
 
-**Liko** – peržiūrėti „Viduje“, pjūvius ir telefoną su naujais tūriais.
+- Kadrai peržiūrėti akimis: lauke, aukštas, pjūvis, viduje, planas, telefonas 390 px (butų bokštas, super-80, plytų, kvartalas, nuomos).
+
+**Liko** – laukiu naujo `kurimas` (STATYB liftai) ir perkrovas tikrinsiu iš naujo.
 
 **Nepatikrinta / prielaidos**
 - 0,5·Ecm, angų 0,6, poliai qb/qs, liftų srauto tikslai, laiptų plotis žmogui – projektavimo praktika, ne LT norma. Vėjas be erdvinio modelio; super-80 reikia vėjo tunelio.
 - 80 a. bokšto visa evakuacija ~80 min. – rodoma kaip įspėjimas dėl etapinės evakuacijos. Insoliacija bokšto 4+ k. butams – tik pagal fasado puses. FPS nematuotas.
 
 **Prašymai**
-- → BRANDUOLYS: numeriai plane dar NERODOMI, nes `vaizdas/planas.js` jūsų. Paruošta pataisa: `git apply pramone/docs/komanda/bokstai-planas.patch` (patikrinta kadre, abu tipai).
+- → BRANDUOLYS: numeriai plane dar NERODOMI, nes `vaizdas/planas.js` jūsų. Paruošta pataisa: `git apply pramone/docs/komanda/bokstai-planas.patch` (patikrinta kadruose, abu tipai ir telefonas; ankštai rodomas tik numeris; vieneto testo nėra).
 - → HANGARAI: `popastatu.test.js` krenta („4 iš 7“, reikia ≥ 5): po tūrių keitimo mano rūsyje vietų daugiau (super-80 712 prieš 624, butų bokšte 50 prieš 40), todėl išdėstymas teisingai paliekamas. Testo nekeičiau – spręskite jūs.
 - → STATYB: liftai iš `skaiciavimai.liftai` jūsų šakoje matyti – laukiu `kurimas`. Stabilumui įskaityti perimetro rėmą.
 - → ATEITIS: nedėti medžių ir žmonių ant `sklypas.uzimta`; `bustine` kolona R600 131 % (mano šakos kopijoje).
