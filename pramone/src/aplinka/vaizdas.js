@@ -29,10 +29,10 @@ export default (B) => {
 
   /** Dangaus kupolas: visada už visko, nepriklauso nuo kameros far. */
   function dangus(laikas) {
-    const m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, uniforms: { v: { value: laikas === 'vakaras' ? 1 : 0 }, s: { value: new T.Vector3(-0.45, 0.62, 0.64).normalize() } },
+    const m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, uniforms: { mg: { value: new T.Color(0.235, 0.147, 0.13) }, v: { value: laikas === 'vakaras' ? 1 : 0 }, s: { value: new T.Vector3(-0.45, 0.62, 0.64).normalize() } },
       vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }',
-      fragmentShader: 'uniform float v; uniform vec3 s; varying vec3 d;\n' + BENDRAS + 'void main(){ vec3 n=normalize(d); vec3 c=dangus(n,v,false); c=mix(c,mix(vec3(.843,.901,.901),vec3(.235,.147,.130),v),n.y<0.?1.:exp(-n.y*mix(24.,20.,v))); float k=max(dot(n,s),0.); c+=(1.-v)*(vec3(1.,.93,.8)*(pow(k,700.)*6.+pow(k,24.)*.16)); vec2 z=floor(n.xz/(n.y+.3)*260.); c+=v*step(.9985,hB(z))*smoothstep(.2,.7,n.y)*.5; gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
-    const o = new T.Mesh(imk('sf', () => new T.SphereGeometry(10, 48, 24)), m); o.renderOrder = -9; o.frustumCulled = false; o.name = 'dangus'; o.raycast = () => {}; return o;
+      fragmentShader: 'uniform float v; uniform vec3 s; uniform vec3 mg; varying vec3 d;\n' + BENDRAS + 'void main(){ vec3 n=normalize(d); vec3 c=dangus(n,v,false); c=mix(c,mg,n.y<0.?1.:exp(-n.y*mix(24.,42.,v))); float k=max(dot(n,s),0.); c+=(1.-v)*(vec3(1.,.93,.8)*(pow(k,700.)*6.+pow(k,24.)*.16)); vec2 z=floor(n.xz/(n.y+.3)*260.); c+=v*step(.9985,hB(z))*smoothstep(.2,.7,n.y)*.5; gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
+    const o = new T.Mesh(imk('sf', () => new T.SphereGeometry(10, 48, 24)), m); o.renderOrder = -9; o.frustumCulled = false; o.name = 'dangus'; o.raycast = () => {}; o.onBeforeRender = (_, sc) => { if (sc.fog) m.uniforms.mg.value.copy(sc.fog.color); }; return o; // horizontas – scenos miglos spalvos, kad žemė ir dangus susilietų
   }
 
   function sukurk(rusis, sklypas, { kontura, pastatai, laikas } = {}, M) {
@@ -88,7 +88,7 @@ export default (B) => {
   B.registruokAplinka('dangus', { pav: 'Tik dangus', sukurk: (sk, info = {}) => { const g = new T.Group(); g.add(dangus(info.laikas)); return g; } });
   // bendri modeliai kitoms sritims
   const mod = (id, f, medz) => B.registruokModeli(id, (el, M) => { const o = new T.Group(); for (const [geom, md, s] of f(el)) { const m = new T.Mesh(geom, M(md || medz)); m.scale.setScalar(s); m.castShadow = true; o.add(m); } return o; });
-  mod('zmogus', (el) => [[zmogus((el.meta?.vaizdui?.nr || 0) % 12), 'figuros', (el.dydis?.[2] || 1.75) / 1.75]]);
+  mod('zmogus', (el) => [[zmogus((el.meta?.vaizdui?.nr ?? [...String(el.id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7)) % 12), 'figuros', (el.dydis?.[2] || 1.75) / 1.75]]);
   mod('zmogus-sedi', (el) => [[imk('zs' + (el.meta?.vaizdui?.nr || 0) % 4, () => zmogausGeometrija(T, 20 + (el.meta?.vaizdui?.nr || 0) % 4, 'sedi')), 'figuros', 1]]);
   for (const r of MEDZIAI) mod('medis-' + r, (el) => { const nr = (el.meta?.vaizdui?.nr || 0) % 3, m = medis(r, nr + 1), h = el.dydis?.[2] || 7; return [[m.laja, el.medz?.startsWith('lapija') ? el.medz : 'lapija', h], ...(m.kamienas ? [[m.kamienas, 'zieve', h]] : [])]; });
   for (const r of AUTO) mod('gatves-' + r, () => [[autom(r), 'figuros', 1]]);
