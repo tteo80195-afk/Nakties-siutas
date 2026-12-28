@@ -1,6 +1,7 @@
 // 4 ratas: apvalūs poliai, apdailos briaunos ne laikančios, stovai aukštame pastate, pirties sijos neša savo plokštę
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { pakrauk } from '../branduolys/pakrauk.js'; import * as R from '../tipai/registras.js'; import { skaiciuok } from './skaiciuok.js'; import { matuok } from './matas.js'; import { laikantis } from './vaidmuo.js'; import { elementuCsv } from '../dokumentai/csv.js'; import { branduolioStandumas, sujungimoDaugiklis } from './sarysai.js'; import { liftuSuvestine } from './liftai.js';
+const { kategorija } = await import('./paskirtys.js');
 await pakrauk();
 const model = (tipas, id, kita = {}) => { const t = R.tipas(tipas), s = t.sablonai.find((q) => q.id === id); return t.sukurk({ ...Object.fromEntries(t.parametrai.map((q) => [q.id, q.numatyta])), ...(s?.param || {}), ...kita }); };
 const kiek = (r, k) => r.kiekiai.filter((q) => q.kodas === k).reduce((s, q) => s + q.kiekis, 0);
@@ -24,7 +25,9 @@ test('pirtis: ribinės salės be perkrovų, nes sija neša savo stogo plokštę'
   for (const kita of [{ lankytojai: 400 }, { rusiskos: 3 }, { hamamai: 2 }, { plaukimo: 12 }, { plaukimo: 25 }]) { const K = skaiciuok(model('pirtis', null, kita)).konstrukcija, bl = K.elementai.filter((e) => e.isnaudojimas > 1.0001); assert.equal(bl.length, 0, JSON.stringify(kita) + ' ' + bl.map((e) => `${e.pav} ${e.isnaudojimas}`).join('; ')); }
 });
 test('pakreipto stogo gegnės pirtyje įkainotos ir pažymėtos prielaida', () => {
-  const r = skaiciuok(model('pirtis', 'ezero-pirtis')); assert.ok(r.radiniai.some((q) => q.kodas === 'gegnes-prielaida')); assert.match(r.kiekiai.find((q) => q.kodas === 'MED-KLI').prielaida, /gegnių/);
+  const m = model('pirtis', 'ezero-pirtis'), medis = (r) => kiek(r, 'MED-KLI'), yra = (e) => /gegn|ilgin/.test(`${e.id} ${e.meta?.dalis || ''}`); const be = { ...m, elementai: m.elementai.filter((e) => !yra(e)) }, r = skaiciuok(be); assert.ok(r.radiniai.some((q) => q.kodas === 'gegnes-prielaida'));
+  // tikros gegnės modelyje – prielaida nebepridedama, mediena neskaičiuojama du kartus
+  const su = skaiciuok({ ...be, elementai: [...be.elementai, { id: 'gegne-t', rusis: 'sija', aukstas: 'a1', sluoksnis: 'konstrukcija', kelias: [[0, 0, 4], [0, 4, 4]], dydis: [0.1, 0.3, 0.3], profilis: '100x300', medz: 'klijuota-mediena', meta: { dalis: 'gegnes' } }] }); assert.ok(!su.radiniai.some((q) => q.kodas === 'gegnes-prielaida')); assert.ok(medis(su) < medis(r), `${medis(su)} < ${medis(r)}`); assert.match(r.kiekiai.find((q) => q.kodas === 'MED-KLI').prielaida, /gegnių/);
 });
 test('atviras parkingo stogas su vietomis – važiuojama danga, ne šiltintas stogas', () => {
   const r = skaiciuok(model('parkingas', 'miesto')); assert.ok(kiek(r, 'STO-PAR') > 0); assert.equal(kiek(r, 'STO-PLO'), 0);
@@ -76,3 +79,5 @@ test('parkingo plane nubraižyta tiek vietų, kiek parašyta', () => { for (cons
 test('angaro fasaduose langų ir vartų neuždažo siena', () => { const m = modelis('hangaras', 'gamykla'), S = skaiciuok(m), rb = (p) => [0, 1].flatMap((j) => [Math.min(...p.map((q) => q[j])), Math.max(...p.map((q) => q[j]))]); const matomi = (kr, spalva) => { const K = kopija(fasadoLapas(m, S.ap, kr)); return K.filter(([p, q], i) => { if (q.pild !== spalva) return false; const a = rb(p); return a[1] - a[0] > 3 && !K.slice(i + 1).some(([p2, q2]) => { const b = rb(p2); return q2.pild === '#c9d0d4' && b[0] <= a[0] && b[1] >= a[1] && b[2] <= a[2] && b[3] >= a[3]; }); }).length; };
   assert.deepEqual([0, 1].map((k) => matomi(k, '#b7c0c6')), [2, 2], 'vartai'); for (const k of [0, 1, 2, 3]) assert.ok(matomi(k, '#a9c9d6') >= 1, `langai, fasadas ${k}`); });
 test('laiptinėje plane matomi laiptai ir viršutiniame aukšte', () => { for (const [t, id] of [['pirtis', 'termos'], ['daugiabutis', 'l-namas'], ['hangaras', 'gamykla']]) { const m = modelis(t, id), S = skaiciuok(m), a = S.ap.aukstai[S.ap.aukstai.length - 1]; assert.ok(a.zonos.some((z) => z.k === 'laiptine'), id); const laiptai = kopija(planoLapas(m, S.ap, a)).filter(([p, q]) => p.length === 4 && q.pild === '#ffffff' && q.storis === 0.13).length; assert.ok(laiptai >= 1, `${id}: laiptų nėra`); } });
+test('sandėliukas – ne sanitarinė patalpa', () => { for (const [p, k] of [['sandeliukas', 'sandeliukai'], ['sandėliukas', 'sandeliukai'], ['sandelis', 'sandelis'], ['sanitarinis', 'sanitarine'], ['san-mazgas', 'sanitarine'], ['wc-zn', 'sanitarine'], ['dusai', 'sanitarine'], ['vonia', 'sanitarine']]) assert.equal(kategorija(p), k, p);
+  const S = skaiciuok(modelis('daugiabutis', 'kvartalas-kiemas')), n = S.ap.aukstai.flatMap((a) => a.zonos).filter((z) => /sandėliukas/i.test(z.pav)); assert.ok(n.length > 200); assert.ok(n.every((z) => z.k === 'sandeliukai')); });
