@@ -81,7 +81,8 @@ print(json.dumps(out))
     const chk = {
       label: label && /Statybos leidimo paketas \(ZIP\)/.test(label),
       crc: z.bad === null,
-      five: z.files.length === 8 && [iPdf, iDxf, iIfc, iX, iMd].every((i) => i >= 0),
+      /* KOKYBĖ e1228: paketas tyčia praplėstas (78f9ad08: 08 sluoksniai, 09 inžinerijos kiekiai, 10 DXF schemos), „lygiai 8“ matavo seną sudėtį – dabar reikalaujami visi vardiniai 00–10, po vieną, ir nė vieno tuščio */
+      five: ['00', '01', '02', '03', '04', '05', '06', '07', '08', '09', '10'].every((k) => z.files.filter((x) => x.name.startsWith(k + ' ')).length === 1) && z.files.every((x) => x.size > 0) && [iPdf, iDxf, iIfc, iX, iMd].every((i) => i >= 0),
       pdf: iPdf >= 0 && z.files[iPdf].head.startsWith('%PDF') && pages === last.pp && pages > 15,
       dxf: iDxf >= 0 && /SECTION/.test(z.files[iDxf].head) && /EOF/.test(z.files[iDxf].tail) && (ezdxf === '0' || ezdxf === 'nėra ezdxf'),
       ifc: iIfc >= 0 && z.files[iIfc].head.startsWith('ISO-10303-21') && /IFC4/.test(z.files[iIfc].head),

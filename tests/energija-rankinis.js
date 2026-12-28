@@ -1,6 +1,7 @@
 // Rankinis (nepriklausomas) mėnesinio energijos balanso skaičiavimas pagal norms.js metodiką (STR 2.01.02:2016 supaprastinimas).
 // Geometrija – iš kambarių stačiakampių ir namo kontūro (bbox), ne iš levelGeom. Lentelės perrašytos iš metodikos.
 const fs = require('fs');
+const ISO = require('./kokybe/iso13370.js');
 const OUT = process.env.OUT || '/tmp/energija';
 const D = JSON.parse(fs.readFileSync(OUT + '/inputs.json', 'utf8'));
 const U_WALL = { 'SIE-01': 0.125, 'SIE-02': 0.105, 'SIE-03': 0.15, 'SIE-04': 0.09 };
@@ -63,7 +64,9 @@ for (const P of D) {
     R['uWall L' + L.idx] = uW;
     if (k === 0) {
       const fa = ((x1 - x0) * (y1 - y0)) / 1e4;
-      Afloor += fa; UAfloor += fa * U_FLR * 0.6; edge += per;
+      /* nuo 4aa4a425 grindų U – iš projekto sluoksnių ir grunto (B′ = A / 0,5P), ne iš lentelės; skaičiuojama nepriklausomai (tests/kokybe/iso13370.js) */
+      const uG = P.floorLayers ? ISO.uFloor(P.floorLayers, fa, per, S.extWall / 100, 0) : U_FLR;
+      Afloor += fa; UAfloor += fa * uG * 0.6; edge += per;
     }
     // stogas: viršutinis aukštas, šaltas dvišlaitis – perdanga ×1,1, U = U_ROOF (40 cm)
     if (k === lv.length - 1) { const fa = (((x1 - x0) * (y1 - y0)) / 1e4) * 1.1; Aroof += fa; UAroof += fa * U_ROOF; }

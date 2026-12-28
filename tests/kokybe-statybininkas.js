@@ -45,7 +45,11 @@ const R = L.checker('kokybe-statybininkas');
     const lay = (x) => /"layers"|sluoks/.test(js(x)), uv = (x) => /"u"\s*:|"uval|"u_|w\/m²k|w\/\(m²k\)/.test(js(x));
     const W = Object.values(D.walls || {}), SL = D.slabs || [], RF = D.roofs || [], ST = D.struct || {};
     const txt = js(N.STRUCT_RULES);
-    o[1] = { sienos: W.some((w) => w.layers) && uv(W.map((w) => w.layers)), perdangos: lay(SL) && uv(SL), stogas: lay(RF) && uv(RF), grindys: /grind|floor|ground/.test(js(ST)) && uv(ST), pamatai: /pamat|found/.test(js(ST)) && uv(ST), pjuvis: !!N.PerspSection, sienuSluoksniai: W.some((w) => w.layers) };
+    /* 2026-12-28: grindys ant grunto ir pamatai yra D.constructions.floor / .found (statyb-derive.js), ne D.struct – D.struct jų niekada neturėjo,
+       todėl ankstesnis matas rodė „nėra“, nors programoje jos yra (dviaukstis-180: floor 6 sluoksniai U 0,133; found 4 sluoksniai U 0,316). */
+    const C1 = D.constructions || {};
+    const elem = (k) => !!(C1[k] && Array.isArray(C1[k].layers) && C1[k].layers.length >= 2 && C1[k].layers.every((l) => l.name && l.t != null) && Number.isFinite(C1[k].u) && C1[k].u > 0 && C1[k].u < 3);
+    o[1] = { sienos: W.some((w) => w.layers) && uv(W.map((w) => w.layers)) && elem('wall'), perdangos: lay(SL) && uv(SL) && elem('slab'), stogas: lay(RF) && uv(RF) && elem('roof'), grindys: elem('floor'), pamatai: elem('found'), pjuvis: !!N.PerspSection, sienuSluoksniai: W.some((w) => w.layers) };
     const slabs = D.slabs || [];
     let nr = []; try { nr = N.Norms.check(p) || []; } catch (e) { /* */ }
     o[2] = { sijos: !!(N.STRUCT_RULES && N.STRUCT_RULES.beam), kolonos: !!(N.STRUCT_RULES && N.STRUCT_RULES.column), saramos: /sąram|lintel/.test(txt + JSON.stringify(N.STRUCT_RULES || {}).toLowerCase()), tarpatramiai: slabs.some((s) => s.maxSpan != null && s.limit != null), konstruktorius: JSON.stringify(N.Norms.RULE_LIST || nr).includes('konstruktori') };
@@ -54,8 +58,11 @@ const R = L.checker('kokybe-statybininkas');
     o[4] = { klase: D.energy && D.energy.cls, klasiu: N.ENERGY_CLASSES ? Object.keys(N.ENERGY_CLASSES).join('/') : '' };
     const C = D.cost || {};
     o[5] = { kiekiai: !!(D.takeoff && D.takeoff.lines && D.takeoff.lines.length), valandos: C.hours != null, ganto: !!(N.Schedule && (N.Schedule.plan || N.Schedule.animPlan)), pirkimai: !!N.Orders, savikaina: C.net != null || C.base != null };
-    const anyF = nr.some((x) => /=|·|×|\/ ?m|kN|W\/m²K|U ?=/.test(String(x.calc || x.why || x.formula || x.text || '')));
-    o[6] = { normu: nr.length, formules: anyF };
+    /* 2026-12-28: N.Norms.check() grąžina tik radinius (pažeidimus), ne taisykles – formulės yra D.norms.rules[i].formula (šaltinis – .ref).
+       „yra“ tik jei KIEKVIENA taisyklė turi formulę ir šaltinį. */
+    const rules = (D.norms && D.norms.rules) || [];
+    const noF = rules.filter((r) => !String(r.formula || '').trim()).length, noR = rules.filter((r) => !String(r.ref || '').trim()).length;
+    o[6] = { normu: rules.length, be_formules: noF, be_saltinio: noR, formules: rules.length >= 20 && !noF && !noR };
     const Dr = N.Drawings || {}, dt = (JSON.stringify(Object.keys(Dr)) + JSON.stringify(Dr.SHEETS || Dr.sheets || Dr.LIST || '')).toLowerCase();
     o[7] = { brezinys: !!N.Drawings, pdf: !!N.exportPDF, konstrukcijos: /konstruk|struct|pjūv|section|mazg|detal/.test(dt), inzinerija: /inžiner|eng|mep|šild|elektr|vand|vėdin/.test(dt), raw: dt.slice(0, 200) };
     return o;
@@ -67,7 +74,7 @@ const R = L.checker('kokybe-statybininkas');
     [3, 'inžinerija plane ir 3D (šildymas, vėdinimas, vanduo / nuotekos, elektra)', lvl(f[3], ['sildymas', 'vedinimas', 'vanduo', 'elektra', 'mep3d']), f[3]],
     [4, 'energinė klasė A+ / A++', f[4].klase ? (/A\+/.test(f[4].klase) ? 'yra' : 'iš dalies') : 'nėra', f[4]],
     [5, 'kiekiai, darbo valandos, Ganto grafikas, pirkimai, savikaina', lvl(f[5], ['kiekiai', 'valandos', 'ganto', 'pirkimai', 'savikaina']), f[5]],
-    [6, 'STR normos su formulėmis', f[6].formules ? 'yra' : f[6].normu ? 'iš dalies' : 'nėra', f[6]],
+    [6, 'STR normos su formulėmis ir šaltiniu', f[6].formules ? 'yra' : f[6].normu > f[6].be_formules ? 'iš dalies' : 'nėra', f[6]],
     [7, 'dokumentai su konstrukcijų ir inžinerijos lapais', lvl(f[7], ['brezinys', 'pdf', 'konstrukcijos', 'inzinerija']), f[7]],
   ];
   for (const [n, name, st, d] of rows) { console.log(`S${n} ${st}: ${name} – ${JSON.stringify(d).slice(0, 220)}`); R.chk(st === 'yra', `S${n} ${name}: ${st}`, n === 1 || n === 4 ? 'STATYBININKAS' : n === 5 ? 'K' : 'P', d); }

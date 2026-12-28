@@ -136,14 +136,15 @@ function staticCheck() {
   void drw;
 
   /* 5. „Lauke / Viduje“ ir „1 aukštas · Virtuvė“ */
-  const W = () => pg.evaluate(() => ({ io: document.querySelector('#whereIO').textContent, crumb: document.querySelector('#whereCrumb').textContent, cv: !document.querySelector('#whereCrumb').hidden, pop: !document.querySelector('#wherePop').hidden, step: N.App.step, zone: document.body.dataset.zone, sel: N.App.sel && N.App.sel.id }));
+  /* KOKYBĖ e1228: laukiama žyma skaičiuojama iš KAMEROS vietos (etapo 6 užduotis), ne iš atidaryto įrankių rinkinio – iš viršaus žiūrint tai „Lauke“ */
+  const W = () => pg.evaluate(() => ({ want: (() => { const c = N.App.v3.cam.position, x = c.x * 100, y = c.z * 100, h = c.y * 100; return N.App.p.levels.some((lv) => { const z0 = N.levelZ(N.App.p, lv.idx); return h >= z0 - 1 && h <= z0 + (lv.height || 280) && N.App.p.rooms.some((r) => r.level === lv.idx && !N.isOutdoor(r) && r.pts && r.pts.length >= 3 && N.G.inPoly([x, y], r.pts)); }) ? 'Viduje' : 'Lauke'; })(), io: document.querySelector('#whereIO').textContent, crumb: document.querySelector('#whereCrumb').textContent, cv: !document.querySelector('#whereCrumb').hidden, pop: !document.querySelector('#wherePop').hidden, step: N.App.step, zone: document.body.dataset.zone, sel: N.App.sel && N.App.sel.id }));
   await click('#steps [data-zone="plan"]', 500);
   let w = await W();
-  const wIn = w.io === 'Viduje' && w.cv && /^1 aukštas/.test(w.crumb);
+  const wIn = w.io === w.want && w.cv && /^1 aukštas/.test(w.crumb);
   await click('#steps [data-zone="out"]', 500); const wOut = (await W()).io === 'Lauke';
   await click('#steps [data-zone="site"]', 500); const wSite = (await W()).io === 'Lauke';
-  await click('#steps [data-zone="in"]', 500); const wVid = (await W()).io === 'Viduje';
-  chk(wIn && wOut && wSite && wVid, 'viršuje visada rodoma „Viduje · 1 aukštas“ (Planas, Vidus) ir „Lauke · Išorė / Aplinka“', JSON.stringify({ wIn, wOut, wSite, wVid }));
+  await click('#steps [data-zone="in"]', 500); const wV = await W(); const wVid = wV.io === wV.want;
+  chk(wIn && wOut && wSite && wVid, 'viršuje rodoma „Viduje / Lauke“ pagal kameros vietą su aukštu (Planas, Vidus) ir „Lauke · Išorė / Aplinka“', JSON.stringify({ wIn, wOut, wSite, wVid, planas: [w.io, w.want, w.crumb], vidus: [wV.io, wV.want] }));
   const kitchen = await pg.evaluate(() => { const r = N.App.p.rooms.find((q) => /virtuv/i.test(q.name) && !N.isOutdoor(q)); return r ? { id: r.id, name: r.name } : null; });
   await pg.evaluate((id) => N.App.select({ kind: 'room', id }), kitchen.id); await pg.waitForTimeout(300);
   await click('#whereBtn', 400);
