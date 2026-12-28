@@ -1,12 +1,12 @@
 {
- "total": 415743.67,
+ "total": 415752.79,
  "stages": {
   "facade": 26271.42,
   "found": 17137.31,
   "furniture": 20542.83,
   "interior": 84835.71,
   "landscape": 56875.17,
-  "mep": 48948.42,
+  "mep": 48957.54,
   "openings": 14711.59,
   "prep": 12640.71,
   "roof": 73376.55,
@@ -149,7 +149,7 @@
   "mep:GRI-02": 206.9,
   "mep:INZ-02": 1,
   "mep:INZ-06": 1,
-  "mep:INZ-60": 49,
+  "mep:INZ-60": 50.5,
   "mep:INZ-61": 61.4,
   "mep:INZ-62": 20.9,
   "mep:INZ-63": 38.1,
