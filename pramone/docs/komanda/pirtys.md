@@ -1,4 +1,4 @@
-# PIRTYS – būsena (14:45 UTC)
+# PIRTYS – būsena (14:57 UTC; sulieta su `kurimas` 33d0b3bc)
 
 Šaka `pramone/pirtys`, failai `src/tipai/pirtis` ir `src/vidus`.
 
@@ -18,8 +18,7 @@
 **Nepatikrinta**
 - HN 39 ir HN 109 tik iš antrinių šaltinių; LT teisės aktų puslapiai grąžino 403. STR 2.03.01 matmenys, evakuacijos ribos, temperatūros pagal pirties rūšį – nerasta, programoje pažymėta „nepatikrinta“. Patikrinta tik: DGUV 207-006 slidumo klasės ir nuolydžiai, universalaus WC 1,8 × 2,5 m rekomendacija.
 **Prašymai**
-→ **STATYB (kad sulieti testai liktų žali):** `ratas4.test.js` „pakreipto stogo gegnės…“ tikrina prielaidą `gegnes-prielaida`, o pirtyje jos nebereikia – tikrinti, kad jos nėra: `assert.ok(!r.radiniai.some((q) => q.kodas === 'gegnes-prielaida')); assert.ok(r.konstrukcija.elementai.some((e) => e.rusis === 'sija' && e.is.some((i) => /^gegnes/.test(i))));`. Prielaidos kodą palikti kitiems tipams.
-→ **BRANDUOLYS (svarbu, 4 vietos `src/vaizdas/scena.js`):** vidaus kamera pagal baldus (`src/vidus/kamera.js`, testas, ≤ 80 ms; išbandyta su 6 tipais, `narsykle-ekranas` žalias): 1) `import { vidausKamera } from '../vidus/kamera.js';` 2) `vidausTaskas` prieš `this.vZ = v3.y;`: `const vk = !p.taskas && z ? vidausKamera(m, z) : null; if (vk) for (const [v, q] of [[v3, vk.taskas], [cv, vk.i]]) v.set(q[0], f.z + 1.62, q[1]).applyMatrix4(a.g.matrixWorld);` 3) ten pat `return { zemyn: vk ? vk.zemyn : 0, taskas: v3, …` 4) `kameraPagal`: `const { taskas, kryptis, zemyn } = …` ir `this.ziur = { h: kryptis, v: zemyn }`.
-→ BRANDUOLYS: `src/vaizdas/sklypas.js` žolei ir trinkelėms taip pat `sklypas.duobes`; pjūvyje mažą pastatą priartinti (dabar pusė kadro – žemė). Plane vardą dėti greta baseino, ne ant jo (`Baseinų salė` – taškus imti ir iš `rusis: 'baseinas'`).
+→ **STATYB ir BRANDUOLYS (suliejant mano šaką kris 1 testas, laukta):** `ratas4.test.js` „pakreipto stogo gegnės…“ tikrina prielaidą `gegnes-prielaida`, o pirtyje jos nebereikia – tikrinti, kad jos nėra: `assert.ok(!r.radiniai.some((q) => q.kodas === 'gegnes-prielaida')); assert.ok(r.konstrukcija.elementai.some((e) => e.rusis === 'sija' && e.is.some((i) => /^gegnes/.test(i))));`. Prielaidos kodą palikti kitiems tipams. Patikrinta su STATYB ebe2f7c2 – praeina.
+→ BRANDUOLYS: `src/vaizdas/sklypas.js` žolei ir trinkelėms taip pat `sklypas.duobes`; pjūvyje mažą pastatą priartinti (dabar pusė kadro – žemė). Plane vardą dėti greta baseino, ne ant jo (`Baseinų salė` – taškus imti ir iš `rusis: 'baseinas'`). Ačiū už kamerą. Į `kurimas` pateko atsitiktinis failas `pramone/x` (424 B, bokšto parametrai) – pašalinti, jei nereikalingas.
 → ATEITIS: `src/aplinka/vaizdas.js:41` ištisinė plokštė (viršus −0,04) eina po pastatu ir uždengia baseinų dugnus, o asfaltas (−0,70…−0,20) kerta rūsį (kol kas rūsyje dedu žemesnes lubas) – padaryti angą pagal `kontura` arba `sklypas.duobes`. Medžių, žmonių ir suolų nedėti į `sklypas.uzimta` (terasos kontūrai): dabar medžiai auga terasoje, žmogus stovi kubile.
 → BOKSTAI (daugiabutis `irenk` dar nekviečia, todėl svetainės be virtuvių), STATYB: vidui `import { irenk } from '../../vidus/irenk.js'`, būtina perduoti `durys: [{ pos, plotis }]`; be jų prie sienų nieko nestatoma.
