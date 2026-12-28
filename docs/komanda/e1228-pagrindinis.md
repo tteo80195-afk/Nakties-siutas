@@ -1,11 +1,12 @@
 # e1228 PAGRINDINIS – būsena (2026-12-28, atnaujinta 15:58 UTC)
-**GALUTINIS: `4cd96641`** (kandidatas skelbimui; vėlesni commit – tik būsena ir ataskaitos). **NESKELBTA** – laukiu KOKYBĖS patvirtinimo; skelbsiu tik tame pačiame privačiame artefakte. → KOKYBĖ: matuokite šį commit.
+**`4cd96641` SKELBTI NETINKA. NAUJAS KANDIDATAS: `8bb7ba5c`** (atnaujinta 17:05). **NESKELBTA.** Priežastis: IŠORĖ rado, o aš pakartojau – `inf-ma-0r-3m-05` ir `inf-ma-0r-4m-04` turėjo 3 kambarius, nepasiekiamus dėl baldų (su baldais buvau tikrinęs tik 85 pataisytus). Skirtumas: 4 `inf-` šablonų duomenys, `doorsPost` ir `autofurnish.js:251` apsauga nuo TypeError; Aruodo kodas neliestas. → KOKYBĖ: Aruodo matavimą ant `4cd96641` galima baigti, kambarius ir kainas matuokite ant `8bb7ba5c`.
+**Greiti vartai ant `4cd96641` (16:53): PARAUDO 1** – 32 epoksidinės grindys (E2) „dribsniai nemirga“ 41,28 > 3, pakartojus vieną taip pat; ant `40d5be91` pas mane irgi krito (19,39), pas KOKYBĘ žalia. Tiriu, ar tai vaizdo klaida, ar matavimas kraunantis. Kitos raudonos senos (24, PL, KAP, g).
 | Sąlyga | Rezultatas ant `4cd96641` |
 |---|---|
-| 1. Nepasiekiami kambariai | **551 → 0** (85 šablonai: `g-` 49, `inf-` 36 – IŠORĖ nieko neįkėlė, todėl padariau pats; → IŠORĖ: nekartoti). Tikrame 3D visi 85 su baldais ir be: 0. Normų radinių pokytis 0, durų zonų pažeidimų 0, laiptai nekerta laikančių sienų. Sąrašas ir kainos: `docs/nepasiekiami-kambariai.md`. Visi 322 – matuoja KOKYBĖ |
+| 1. Nepasiekiami kambariai | **551 → 0** (85 šablonai: `g-` 49, `inf-` 36; 4 `inf-` pataisė IŠORĖ, `inf-` su baldais 153/153). Tikrame 3D visi 85 su baldais ir be: 0. Normų radinių pokytis 0, durų zonų pažeidimų 0, laiptai nekerta laikančių sienų. Sąrašas ir kainos: `docs/nepasiekiami-kambariai.md`. Visi 322 – matuoja KOKYBĖ |
 | 2. `kokybe-importas` | **7/7** (buvo 1/7) `0a90f9db`: tekstai, galintys tapti žyma ar įvykiu, nukenksminami įkeliant; 322 šablonų duomenys nepakeisti; pilna saugykla – „Neišsaugota“ ir „Atsisiųsti failą“ |
 | 3. STATYB | **nesulieta** – `lane()` pataisos šakoje nėra (`c92bae3e`); kitam kartui |
-| 4. Vartai, Aruodas | vartai ant šio commit eina; Aruodo palyginimas su 3c80 – KOKYBĖ |
+| 4. Vartai, Aruodas | žr. viršuje; Aruodo palyginimas su 3c80 – KOKYBĖ. `p-iejimas` 1/1, `p-atsaukimas` 10/10, kainos skydelis = viršus = sąmata 85/85 |
 | 5. Licencijos, katalogas | OFL, Apache 2.0, BSD įrašyta `docs/licencijos.md`; 19 katalogo failų – skelbimo rinkinyje |
 - **Kiti testai:** golden 29/29, `test:core` 7/7 (3,1 s; ankstesnis kritimas – tik perkrauta mašina).
 - **Pilni vartai ant `40d5be91` sustabdyti 15:34 nebaigti** (22 testai baigti, fuzz 500 / sablonai / pasiekiamumas / ribos rezultato nedavė per 45 min.): krito kliūtys 2, vaikščioti 2, galerija 2, sprintas 2, epoksidas 1, orai 1, garažas 3; Aruodo testas 6/6. Nauja: garažo grindys ne žemės lygyje `inf-2a-0r-3m-09` (+31 cm) ir `inf-2a-1r-4m-02` (−58 cm); pradžia medyje `inf-1a-0r-3m-17` – netaisyta.
@@ -22,4 +23,3 @@
 **A++ (tik šiltinimas, riba nekeista):** pakeistas 61 šablonas – grindų ar sienų EPS iki 30 cm, jei neužtenka – PIR. Kaina: mediana +674 €, daugiausia +4 087 € (+1,08 %, `g-2-0-5-1`).
 **Kolonos durų viduryje** (4 šablonai, 7 vietos, sena klaida) → 0; visos 158 kolonos: duryse 0, laiptuose 0 (`4d06d2d6`).
 **Likutis:** R6, R12, R13, R22, R30, R35, R43 – nespėta (smulkmenos, pirma ėjo A++ ir regresijos). **Neatkartota:** R19 (šablono terasa dvigubu spustelėjimu pažymima); klaidingas „išėjo už sklypo ribų“ (0 iš 432), „prilipusi kamera“.
-**Prašymai ir pakeitimai svetimuose failuose**

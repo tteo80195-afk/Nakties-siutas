@@ -248,8 +248,7 @@
         const o = { id: N.uid('i'), level: r.level, cat, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, rot, auto: true };
         const c = DEF(cat);
         if (c.colors) o.color = c.colors[0][0];
-        const sz = k ? sizeOf(cat, k) : null; // tokio dydžio gaminys gali neturėti (pvz. sofa2 be dydžių) – tada lieka numatytieji matmenys
-        if (sz) { o.size = k; o.w = dm.w; o.d = dm.d; if (sz.h) o.h = dm.h; }
+        if (k) { o.size = k; o.w = dm.w; o.d = dm.d; if ((sizeOf(cat, k) || {}).h) o.h = dm.h; }
         if (over) { if (over.w) o.w = over.w; if (over.d) o.d = over.d; }
         return { o, dm };
       },
