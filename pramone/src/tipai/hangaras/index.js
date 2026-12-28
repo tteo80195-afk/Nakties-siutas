@@ -31,6 +31,7 @@ export function sutvarkyk(param) {
   } else {
     if (p.medziaga === 'klijuota') p.medziaga = 'plienas';
     const riba = Math.max(1, Math.floor(180 / p.tarpatramis)); if (p.navos > riba) keisk('navos', riba, 'Bendras plotis ribojamas iki 180 m');
+    if (p.paskirtis === 'sportas' && p.ilgis > 100) { const k = Math.max(1, Math.floor(100 / p.tarpatramis)); if (p.navos > k) keisk('navos', k, 'Žiūrovų salės viduryje kelias iki išėjimo viršytų 55 m'); }
     if (p.stogas === 'vienslaitis' && (p.karkasas !== 'reminis' || p.navos > 1 || p.tarpatramis > 36)) { if (p.karkasas === 'reminis') keisk('stogas', 'dvislaitis', 'Vienšlaitis stogas – tik vienam rėmui iki 36 m'); else p.stogas = 'dvislaitis'; }
     if (p.stogas === 'vienslaitis' && p.nuolydis > 10) keisk('nuolydis', 10, 'Vienšlaičio stogo nuolydis iki 10 %');
     if (p.karkasas === 'santvarinis' && p.nuolydis > 12) keisk('nuolydis', 12, 'Santvaros viršutinės juostos nuolydis iki 12 %');
@@ -46,7 +47,8 @@ export function sutvarkyk(param) {
     const L = p.priestatoVieta === 'galas' ? B : p.ilgis, telpa = Math.floor(L);
     if (p.priestatoVieta === 'galas' && p.vartuPuse === 'abu') keisk('vartuPuse', 'galas', 'Kitame gale stovi biurų priestatas');
     if (arka && telpa * 0.7 < 15) keisk('priestatas', 0, 'Arkos gale priestatas netelpa');
-    else { const mx = arka ? Math.floor(telpa * 0.7) : telpa; if (p.priestatoIlgis > mx) { if (mx < 15) keisk('priestatas', 0, 'Priestatas netelpa prie sienos'); else keisk('priestatoIlgis', mx, 'Priestatas negali būti ilgesnis už sieną'); } }
+    else { const mx = arka ? Math.floor(telpa * 0.7) : telpa; if (p.priestatoIlgis > mx) { if (mx < 15) keisk('priestatas', 0, 'Priestatas netelpa prie sienos'); else keisk('priestatoIlgis', mx, 'Priestatas negali būti ilgesnis už sieną'); }
+      if (p.priestatas > 1 && p.priestatoIlgis < 18) { if (mx >= 18) keisk('priestatoIlgis', 18, 'Kelių aukštų priestatui reikia dviejų laiptinių'); else keisk('priestatas', 1, 'Dvi laiptinės prie šios sienos netelpa, todėl priestatas vieno aukšto'); } }
     const kar = arka ? aukstisTies(rema({ karkasas: 'arkinis', medziaga: p.medziaga, tarpatramis: p.tarpatramis, navos: 1, aukstis: p.aukstis, zingsnis: st, sniegas: p.sniegas, vejas: p.vejas }).asis, p.priestatoIlgis / 2 + 0.5) : p.aukstis + 0.6;
     const ra = Math.max(arka ? 0 : 1, Math.floor((kar - 0.3) / AUKSTAS_BIURO));
     if (p.priestatas > ra) keisk('priestatas', ra, 'Priestatas neturi būti aukštesnis už salės karnizą');
@@ -157,8 +159,8 @@ export function sukurk(param, gylis) {
   C.aukstai.unshift({ id: 'a1', nr: 1, pav: 'Salė', z: g, h: apv(F.virsusMax), paskirtis: p.paskirtis, kontura: (C.pr ? sujungtasKontura(sale, C.pr1) : sale).map(([x, y]) => [apv(x), apv(y)]), skyles: [], pasukta: 0 });
   interjeras(C);
 
-  const kX = [-X, X], v = 14, pl0 = Math.max(p.dokai ? p.aikstele + 6 : 0, 10);
-  const prV = priestatoSonas(p) === 'V'; const prx = p.priestatas && p.priestatoVieta === 'sonas' ? p.priestatoGylis + 8 : 0, pry = p.priestatas && p.priestatoVieta === 'galas' ? p.priestatoGylis + 8 : 0;
+  const kX = [-X, X], v = 2 * X <= 32 ? 9 : 14, pl0 = Math.max(p.dokai ? p.aikstele + 6 : 0, 10);
+  const prV = priestatoSonas(p) === 'V'; const prx = p.priestatas && p.priestatoVieta === 'sonas' ? p.priestatoGylis + 2 : 0, pry = p.priestatas && p.priestatoVieta === 'galas' ? p.priestatoGylis + 2 : 0;
   const sklypas = { kontura: staciakampis(-X - v - (prV ? prx : 0) - (p.dokai || (p.vartuPuse === 'sonas' && p.vartai !== 'nera') ? pl0 : 0), -Y - v - pry, X + v + (prV ? 0 : prx), Y + v + Math.max(12, C.priekis || 0)), ivaziavimai: C.ivaziavimai.length ? C.ivaziavimai : [[X / 2, Y + v]] };
   void kX; void hv;
   return {
@@ -451,7 +453,7 @@ function pamataiGrindys(C) {
   C.pamatai = [];
   F.xs.forEach((x) => {
     const r = F.reakcijos.find((q) => Math.abs(q.x - x) < 0.05) || { Fz: 100, Fx: 0, kelia: 0, eksploat: 100 }, stab = r.kelia / 0.9 / 25 / 0.6;
-    const a = Math.max(p.aukstis > 0.7 * p.tarpatramis * p.navos ? 1.7 : 1, Math.ceil(Math.max(Math.sqrt(Math.max(r.eksploat, r.Fz / 1.4) / (sg - 25)), Math.sqrt(stab)) * 10) / 10), b = apv(a * (arka || p.karkasas === 'reminis' ? 1.3 : 1), 1);
+    const a = Math.max(p.aukstis > 0.7 * p.tarpatramis * p.navos ? 1.7 : 1, Math.ceil(Math.max(Math.sqrt(Math.max(r.eksploat, r.Fz) / (sg - 25)), Math.sqrt(stab)) * 10) / 10), b = apv(a * (arka || p.karkasas === 'reminis' ? 1.3 : 1), 1);
     C.pamatai.push({ x, a, b, N: Math.round(r.Fz), H: Math.round(r.Fx) });
     const kart = { kartoti: ys.map((y) => [0, y - ys[0], 0]), medz: 'gelzbetonis-C30', prie: 'zeme' };
     S.deze('pamatas', 'konstrukcija', [x, ys[0], -1.6], [b, a, 0.6], { ...kart, meta: { dalis: 'padas', N: Math.round(r.Fz) } });

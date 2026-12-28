@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import pirtis from './index.js'; import { klaidos } from './bandymai.js'; import { viduje } from '../../vidus/geom.js';
+import pirtis from './index.js'; import { klaidos } from './bandymai.js'; import { viduje } from '../../vidus/geom.js'; import { skaiciuok } from '../../statybininkas/skaiciuok.js';
 
 test('šablonai: bent 6, skirtingos formos, be klaidų ir be pataisymų', () => {
   assert.ok(pirtis.sablonai.length >= 6); assert.ok(new Set(pirtis.sablonai.map((s) => s.param.kompozicija)).size >= 6);
@@ -44,5 +44,17 @@ for (const kompozicija of FORMOS) test(`ribos: forma „${kompozicija}“ su num
     // rūsys: iki laiptinės centro tiesiai ≤ 12 m (× 1,25 = 15 m)
     const L = m.zonos.find((z) => z.z < 0 && z.paskirtis === 'laiptine'); if (!L) continue; const c = [0, 1].map((i) => L.kontura.reduce((a, q) => a + q[i], 0) / L.kontura.length);
     for (const z of m.zonos) if (z.z < 0) for (const q of z.kontura) assert.ok(Math.hypot(q[0] - c[0], q[1] - c[1]) <= 12, `${lankytojai}: ${z.id} per toli nuo laiptinės`);
+  }
+});
+
+test('šlaitinių ir arkinių stogų gegnės, kraigas ir statramsčiai yra modelyje (sąmatai) ir laiko', () => {
+  const at = [{ kompozicija: 'juosta' }, { kompozicija: 'juosta', lankytojai: 40, sausos: 2, rusiskos: 2 }, { kompozicija: 'paviljonai', hamamai: 1 }, { kompozicija: 'sale', stogas: 'dvislaitis' }, { kompozicija: 'kiemas', stogas: 'arkinis' }, { kompozicija: 'elka', stogas: 'dvislaitis' }];
+  for (const p of at) {
+    const m = pirtis.sukurk(p), v = JSON.stringify(p), yra = (re) => m.elementai.filter((e) => re.test(e.id));
+    const g = yra(/^(gegnes|arkos)-/); assert.ok(g.length && g.every((e) => e.rusis === 'sija' && e.profilis && e.kartoti.length > 1), `${v}: nėra gegnių`);
+    if (p.stogas !== 'arkinis') assert.ok(yra(/^kraigas-/).length && yra(/^(kraigo-spyriai|statramsciai)-/).length, `${v}: kraigas be atramų`);
+    const ids = new Set([...g, ...yra(/^kraigas-/)].map((e) => e.id));
+    const E = skaiciuok(m).konstrukcija.elementai.filter((e) => e.rusis === 'sija' && e.is.some((i) => ids.has(i))); assert.ok(E.length, `${v}: stogo sijos nepatikrintos`);
+    for (const e of E) assert.ok(e.isnaudojimas <= 1, `${v}: ${e.pav} ${Math.round(e.isnaudojimas * 100)} %`);
   }
 });

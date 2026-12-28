@@ -28,6 +28,7 @@ const aukstoRibos = (o) => ribos([...(o.a.kontura || []), ...o.zonos.flatMap((q)
 /** Eismo krypties rodyklė: to paties kontūro kaip 3D vaizde (ilgis 2,45 m, plotis 0,64 m), p – ženklo stačiakampis lape. */
 const rodykle = (L, p) => { const [a, b, , d] = p, u = [(b[0] - a[0]) / 2.6, (b[1] - a[1]) / 2.6], v = [(d[0] - a[0]) / 0.8, (d[1] - a[1]) / 0.8]; L.kelias([[-1.2, -0.07], [0.35, -0.07], [0.35, -0.32], [1.25, 0], [0.35, 0.32], [0.35, 0.07], [-1.2, 0.07]].map(([x, y]) => [a[0] + u[0] * (x + 1.3) + v[0] * (y + 0.4), a[1] + u[1] * (x + 1.3) + v[1] * (y + 0.4)]), { uzdara: true, pild: '#8f999f' }); };
 /** Stovėjimo vietos spalva plane: žmonių su negalia – žalsvai mėlyna, įkrovimo – žalsva, kitos – balta. */
+const VIETU_RUSYS = [['#ffffff', 'įprastos'], ['#d9ead9', 'su įkrovimu'], ['#cfe0ee', 'žmonėms su negalia']];
 const vietosSpalva = (e) => (/neigal/.test(JSON.stringify(e.meta || {})) || /-zn/.test(e.modelis || '') ? '#cfe0ee' : e.meta?.ev || e.meta?.tipas === 'ev' ? '#d9ead9' : '#ffffff');
 export function planoLapas(m, ap, o, { formatas = 'A3', pav, kiti } = {}) {
   const r = aukstoRibos(o), ekp = (q) => (q === 'A3' ? 74 : 90), mst = (q) => { const f = laukas(...FORMATAI[q]); return mastelis(r.dx, r.dy, f.w - ekp(q) - N - V - 14, f.h - N - V - 16, 50); }; formatas = parink(formatas, mst); const [W, H] = FORMATAI[formatas], F = laukas(W, H), ek = ekp(formatas), M = mst(formatas), k = 1000 / M;
@@ -38,9 +39,9 @@ export function planoLapas(m, ap, o, { formatas = 'A3', pav, kiti } = {}) {
     const z = o.zonos.filter((q) => q.k !== 'tuscia'); z.forEach((q) => L.kelias(P(q.z.kontura), { uzdara: true, pild: SP[q.k] || '#f7f7f5', spalva: SVIESI, storis: 0.1, skyles: (q.z.skyles || []).map(P) }));
     for (const h of o.a.skyles || []) { const q = ribos(h); L.kelias([[X(q.x0), Y(q.y0)], [X(q.x1), Y(q.y1)]], { spalva: SVIESI, storis: 0.1 }); L.kelias([[X(q.x1), Y(q.y0)], [X(q.x0), Y(q.y1)]], { spalva: SVIESI, storis: 0.1 }); }
     const zemes = o.nr >= 0 && o === ap.aukstai.find((a) => a.nr >= 0), tarpas = Math.min(zemes ? 3 : 0.5, 6 / k), zc = o.z + 1.2, K = ribose(kunai(m), r, tarpas).filter((q) => { if (q.t === 'P') return q.z1 > o.z + (q.e.rusis === 'baseinas' ? -0.4 : ['vieta', 'zenklas'].includes(q.e.rusis) ? -0.1 : 0.02) /* ženklinimas – kelių mm dažai ant grindų */ && (q.z0 > o.z - 1.6 || q.e.rusis === 'baseinas') && q.z0 < zc || (q.z0 <= zc && q.z1 > zc); if (q.t === 'S') return true; return q.e.rusis === 'rampa' && Math.max(...q.p.map((p) => p[2])) > o.z + 0.05 && Math.min(...q.p.map((p) => p[2])) < o.z + o.h - 0.1; });
-    iskirpta(L, X, Y, r, tarpas, () => {
+    let pirmos = []; iskirpta(L, X, Y, r, tarpas, () => {
     for (const q of kunai(m)) if (q.forma) { const t = atkarpaZ(q, zc); if (t) L.kelias(P(t), { spalva: q.oda ? '#5f8fa3' : PILKA, storis: 0.4 }); }
-    const zemas = { vieta: 1, baldas: 1, iranga: 1, suolas: 1, krosnis: 1, automobilis: 1, zenklas: 1, baseinas: 1, vamzdis: 0, zmogus: 0 }, pirm = K.filter((q) => q.t === 'P' && zemas[q.e.rusis] && q.e.rusis !== 'automobilis');
+    const zemas = { vieta: 1, baldas: 1, iranga: 1, suolas: 1, krosnis: 1, automobilis: 1, zenklas: 1, baseinas: 1, vamzdis: 0, zmogus: 0 }, pirm = K.filter((q) => q.t === 'P' && zemas[q.e.rusis] && q.e.rusis !== 'automobilis'); pirmos = pirm;
     for (const q of pirm) { if (q.e.modelis === 'eismo-rodykle') { rodykle(L, P(q.k)); continue; } const v = q.e.rusis === 'vieta'; L.kelias(P(q.k), { uzdara: true, pild: q.e.rusis === 'baseinas' ? '#b9dfe9' : v ? vietosSpalva(q.e) : undefined, spalva: v ? '#66727a' : '#8f999f', storis: v ? 0.13 : 0.1 }); }
     for (const q of K) if (q.t === 'J') { L.kelias(P(q.p), { uzdara: true, pild: '#e6e9eb', spalva: '#8f999f', storis: 0.1 }); }
     for (const q of K) if (q.t === 'P' && q.e.rusis === 'laiptai') { const b = ribos(q.k), g = b.dx >= b.dy, n = Math.max(3, Math.round((g ? b.dx : b.dy) / 0.28)); L.kelias(P(q.k), { uzdara: true, pild: '#ffffff', spalva: PILKA, storis: 0.13 }); if (q.k.length === 4 && n * 1 < 60) for (let i = 1; i < n; i++) { const t = i / n; L.kelias(g ? [[X(b.x0 + b.dx * t), Y(b.y0)], [X(b.x0 + b.dx * t), Y(b.y1)]] : [[X(b.x0), Y(b.y0 + b.dy * t)], [X(b.x1), Y(b.y0 + b.dy * t)]], { spalva: SVIESI, storis: 0.1 }); } }
@@ -54,10 +55,10 @@ export function planoLapas(m, ap, o, { formatas = 'A3', pav, kiti } = {}) {
       if (q.e.rusis === 'durys' && w < 1.6) { const g = []; for (let i = 0; i <= 8; i++) { const f = i / 8 * Math.PI / 2; g.push([a[0] + (u[0] * Math.cos(f) - v[0] * Math.sin(f)) * w, a[1] + (u[1] * Math.cos(f) - v[1] * Math.sin(f)) * w]); } L.kelias(P(g), { spalva: PILKA, storis: 0.1 }); L.kelias(P([a, g[8]]), { spalva: PILKA, storis: 0.18 }); } else L.kelias(P([a, b]), { spalva: PILKA, storis: 0.25 }); }
     });
     asysPlane(L, m, X, Y, k, r);
-    const nr = new Map(); let n = 0; z.forEach((q) => nr.set(q, ++n)); const D = 2.15;
+    const nr = new Map(); let n = 0; z.forEach((q) => nr.set(q, ++n)); const D = 2.15; const vt = pirmos.filter((q) => q.e.rusis === 'vieta'), fonas = (c, w) => { if (vt.some((q) => { const g = ribos(q.k); return X(g.x0) < X(c[0]) + w / 2 && X(g.x1) > X(c[0]) - w / 2 && Y(g.y0) < Y(c[1]) + 3.4 && Y(g.y1) > Y(c[1]) - 3; })) L.kelias([[X(c[0]) - w / 2 - 1, Y(c[1]) - 3], [X(c[0]) + w / 2 + 1, Y(c[1]) - 3], [X(c[0]) + w / 2 + 1, Y(c[1]) + 3.4], [X(c[0]) - w / 2 - 1, Y(c[1]) + 3.4]], { uzdara: true, pild: '#ffffff' }); };
     z.forEach((q) => { const b = ribos(q.z.kontura); let c = centras(q.z.kontura); if (!viduje(c, q.z.kontura)) { let g = null, bst = -1; for (let i = 1; i < 10; i++) for (let j = 1; j < 10; j++) { const p = [b.x0 + b.dx * i / 10, b.y0 + b.dy * j / 10]; if (!viduje(p, q.z.kontura)) continue; const iv = kerta(q.z.kontura, 0, p[1]).find((t) => t[0] <= p[0] && t[1] >= p[0]), s = iv ? Math.min(p[0] - iv[0], iv[1] - p[0]) : 0; if (s > bst) { bst = s; g = p; } } c = g || c; } const iv = kerta(q.z.kontura, 0, c[1]).find((t) => t[0] <= c[0] && t[1] >= c[0]) || [b.x0, b.x1], pl = 2 * Math.min(c[0] - iv[0], iv[1] - c[0]) * k - 1, hh = b.dy * k; const t1 = `${nr.get(q)}. ${q.pav}`, t2 = `${sk(q.S, 1)} m²`;
-      if (pl > tekstoPlotis(t1, D) && hh > 7) { L.tekstas(X(c[0]), Y(c[1]) - 0.3, t1, { dydis: D, lygis: 'c' }); L.tekstas(X(c[0]), Y(c[1]) + 2.6, t2, { dydis: D, lygis: 'c', spalva: PILKA }); } else if (pl > tekstoPlotis(t2, D) && hh > 7) { L.tekstas(X(c[0]), Y(c[1]) - 0.3, String(nr.get(q)), { dydis: D, lygis: 'c', storas: true }); L.tekstas(X(c[0]), Y(c[1]) + 2.6, t2, { dydis: D, lygis: 'c', spalva: PILKA }); } else if (pl > 1.6 && hh > 2) L.tekstas(X(c[0]), Y(c[1]) + 0.8, String(nr.get(q)), { dydis: Math.min(D, hh * 0.8), lygis: 'c', storas: true }); });
-    eksplikacija(L, F.x + F.w - ek + 2, F.y + 4, ek - 5, F.h - 8, z.map((q) => [String(nr.get(q)), q.pav, q.S, q.k]), o.S);
+      if (pl > tekstoPlotis(t1, D) && hh > 7) { fonas(c, tekstoPlotis(t1, D)); L.tekstas(X(c[0]), Y(c[1]) - 0.3, t1, { dydis: D, lygis: 'c' }); L.tekstas(X(c[0]), Y(c[1]) + 2.6, t2, { dydis: D, lygis: 'c', spalva: PILKA }); } else if (pl > tekstoPlotis(t2, D) && hh > 7) { L.tekstas(X(c[0]), Y(c[1]) - 0.3, String(nr.get(q)), { dydis: D, lygis: 'c', storas: true }); L.tekstas(X(c[0]), Y(c[1]) + 2.6, t2, { dydis: D, lygis: 'c', spalva: PILKA }); } else if (pl > 1.6 && hh > 2) L.tekstas(X(c[0]), Y(c[1]) + 0.8, String(nr.get(q)), { dydis: Math.min(D, hh * 0.8), lygis: 'c', storas: true }); });
+    const ye = eksplikacija(L, F.x + F.w - ek + 2, F.y + 4, ek - 5, F.h - 8, z.map((q) => [String(nr.get(q)), q.pav, q.S, q.k]), o.S); vietuPaaiskinimas(L, F.x + F.w - ek + 2, ye + 5, vt, F.y + F.h - 4);
   } };
 }
 function eksplikacija(L, x, y, w, h, eil, viso) {
@@ -65,7 +66,14 @@ function eksplikacija(L, x, y, w, h, eil, viso) {
   if (eil.length > tel) { const g = new Map(); for (const q of eil) { const r = g.get(q[1]) || [[], q[1], 0]; r[0].push(+q[0]); r[2] += q[2]; g.set(q[1], r); } s = [...g.values()].map((r) => [r[0].length > 1 ? `${r[0][0]}…${r[0][r[0].length - 1]}` : String(r[0][0]), r[0].length > 1 ? `${r[1]} (${r[0].length})` : r[1], r[2]]); if (s.length > tel) { const k = new Map(); for (const q of eil) { const r = k.get(q[3]) || ['', KATEGORIJOS[q[3]]?.pav || q[3], 0, 0]; r[2] += q[2]; r[3]++; k.set(q[3], r); } s = [...k.values()].map((r) => ['', `${r[1]} (${r[3]})`, r[2]]); } }
   const R = (a, b, c, st) => { L.tekstas(x + 0.5, yy + 2.7, a, { dydis: D, storas: st }); L.tekstas(x + 11, yy + 2.7, trumpink(b, w - 28, D, st), { dydis: D, storas: st }); L.tekstas(x + w - 0.5, yy + 2.7, c, { dydis: D, storas: st, lygis: 'd' }); yy += e; L.kelias([[x, yy], [x + w, yy]], { spalva: SVIESI, storis: 0.1 }); };
   R('Nr.', 'Patalpa', 'Plotas, m²', true); s.slice(0, tel).forEach((q) => R(q[0], q[1], sk(q[2], 2))); R('', 'Patalpos iš viso', sk(eil.reduce((a, q) => a + q[2], 0), 2), true); R('', 'Aukšto plotas', sk(viso, 2), true);
+  return yy;
 }
+/** Stovėjimo vietų spalvos ir skaičius – tik jei plane jų yra. */
+function vietuPaaiskinimas(L, x, y, vt, max) {
+  if (!vt.length || y + 18 > max) return; const g = new Map(); for (const q of vt) { const s = vietosSpalva(q.e); g.set(s, (g.get(s) || 0) + 1); }
+  L.tekstas(x, y + 4, `Stovėjimo vietos: ${vt.length}`, { dydis: 2.6, storas: true }); let yy = y + 6.5; for (const [s, p] of VIETU_RUSYS) { if (!g.has(s)) continue; L.kelias([[x + 0.5, yy], [x + 4.5, yy], [x + 4.5, yy + 2.6], [x + 0.5, yy + 2.6]], { uzdara: true, pild: s, spalva: '#8f999f', storis: 0.13 }); L.tekstas(x + 6.5, yy + 2.2, `${p} – ${g.get(s)}`, { dydis: 2.3 }); yy += 3.8; }
+}
+
 
 /** Vertikalus pjūvis. ax: 0 – išilgai x, 1 – išilgai y; c – pjūvio vieta kita ašimi. */
 export function pjuvioLapas(m, ap, ax, c, zyme, { formatas = 'A3' } = {}) {

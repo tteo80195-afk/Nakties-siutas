@@ -1,0 +1,25 @@
+// claude.ai puslapyje <a download> blokuojamas: visi failai turi eiti per puslapio „downloads“ galimybę, o jos neturint – aiškiai pasakoma
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { aplinka } from './pagalba/aplinka.js';
+const A = aplinka('artefaktas');
+const ruosk = async (yra) => {
+  const p = await A.puslapis({ plotis: 1280, aukstis: 800 }); await p.evaluate((yra) => {
+    PRAMONE.bePiesimo(); window.issaugota = []; window.nuorodos = 0; HTMLAnchorElement.prototype.click = function () { if (this.download) window.nuorodos++; };
+    window.claude = { use: async (v) => (v === 'downloads' && yra ? { save: async ({ filename, data }) => { const b = new Uint8Array(await data.arrayBuffer()); window.issaugota.push({ filename, dydis: b.length, pradzia: String.fromCharCode(...b.slice(0, 5)), tipas: data.type }); } } : null) };
+    PRAMONE.atidaryk('pirtis', 'ezero-pirtis', { versija: 'statybininkams' });
+  }, yra); return p;
+};
+test('claude.ai lange PDF, CSV, JSON ir vaizdas išsaugomi per „downloads“', async () => {
+  const p = await ruosk(true), laukiu = (n) => p.waitForFunction((k) => window.issaugota.length >= k, n, { timeout: 60000 });
+  await p.locator('.ds').getByRole('tab', { name: 'Dokumentai', exact: true }).click(); const csv = p.locator('.ds button', { hasText: /kiekiai|sąmata|žiniarašt|elementai/i }); let n = 0;
+  for (const b of await p.locator('.ds .mg').all()) { const t = await b.textContent(); if (/peržiūr|atverti|spausdinti/i.test(t)) continue; await b.click(); await laukiu(++n).catch(() => { throw new Error(`mygtukas „${t}“ failo neišsaugojo`); }); }
+  await p.getByRole('button', { name: 'Projekto meniu' }).click(); await p.getByRole('button', { name: /Išsaugoti į failą/ }).click(); await laukiu(++n);
+  const f = await p.evaluate(() => window.issaugota); assert.equal(await p.evaluate(() => window.nuorodos), 0, 'liko įprastas atsisiuntimas');
+  const pdf = f.filter((q) => q.filename.endsWith('.pdf')), c = f.filter((q) => q.filename.endsWith('.csv')); assert.ok(pdf.length >= 1 && pdf.every((q) => q.pradzia === '%PDF-' && q.dydis > 20000), JSON.stringify(pdf)); assert.ok(c.length >= 3 && c.every((q) => q.dydis > 200), JSON.stringify(c)); assert.ok(f.some((q) => q.filename.endsWith('.json')));
+  assert.deepEqual(p.klaidos, []); await p.close();
+});
+test('kai „downloads“ neleidžiama – pasakoma, ne tyli', async () => {
+  const p = await ruosk(false); await p.getByRole('button', { name: 'Projekto meniu' }).click(); await p.getByRole('button', { name: /Išsaugoti į failą/ }).click();
+  await p.waitForSelector('.pran'); assert.match(await p.locator('.pran').textContent(), /neleidžiama/); await p.close();
+});
