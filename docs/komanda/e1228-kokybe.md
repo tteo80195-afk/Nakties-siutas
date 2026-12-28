@@ -1,7 +1,7 @@
-# KOKYBĖ e1228 – būsena (2026-12-28, 10:54 UTC, `darbas/e1228-kokybe`)
+# KOKYBĖ e1228 – būsena (2026-12-28, 10:57 UTC, `darbas/e1228-kokybe`)
 
 **10:31, `naktis-cedreo` `0338ccf6`:** abi NESKELBTI priežastys sutvarkytos – A++ 311/311, sraigtiniai laiptai: 22 = 90,7, 28 = 98,1, 35 = 100 %.
-**10:38 NAUJA KLAIDA (`0338ccf6`): trikampis namas su dvišlaičiu stogu – stogo visai nėra** (`node tests/kokybe-kritika31.js`: 13/14; ant `3ffdd13e` 14/14).
+**NAUJA KLAIDA: trikampis namas su dvišlaičiu stogu – stogo visai nėra** (`node tests/kokybe-kritika31.js`: 13/14; `3ffdd13e` 14/14). Priežastis įrodyta: `be7113df`, `roofgeo.js` ~617 `if (tanE && tanE <= Math.tan(60 * DEG))`; su sena sąlyga (riba 74°) – 14/14. Siūlymas: kai be galinių šlaitų neliktų nė vienos plokštumos, juos statyti kaip anksčiau.
 **Pasiekiamumas – ne nauja:** tais pačiais 16 šablonų 69 nepasiekiami kambariai ir ant `3ffdd13e`, ir ant `0338ccf6` (liko klaida: `g-15-1-3-2` visas 2 a.).
 **Vartai (sulieta galva iki `17907a23`):** nauja raudona – 6 (b), ta pati A++ (`docs/reports/vartai.md`).
 
@@ -22,7 +22,7 @@
 **Nepatikrinta:** `dist/` paskelbtame artefakte.
 
 **Prašymai**
-- → PAGRINDINIS: prieš skelbiant – trikampio dvišlaitis stogas (nauja). `g-15-1-3-2` laiptai – sena, ne kliūtis.
+- → PAGRINDINIS: prieš skelbiant – / IŠORĖ: trikampio dvišlaitis stogas (nauja). `g-15-1-3-2` laiptai – sena, ne kliūtis.
 - → VIDUS: `tech-shelf` per stogą 4 šablonuose (`node tests/kokybe-sablonai.js` su `KOKYBE_VISI=1`).
 - → PAGRINDINIS: suliedamas paimk `darbas/e1228-kokybe` (testai).
 - → PAGRINDINIS / VIDUS: `dining6` kėdės už baldo ribų (`d-furn.js:469`) – veikėjas atsiranda kėdėje.
