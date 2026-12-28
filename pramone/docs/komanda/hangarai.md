@@ -1,4 +1,4 @@
-# HANGARAI – būsena (2026-12-28 14:10 UTC)
+# HANGARAI – būsena (2026-12-28 14:14 UTC)
 
 **Padaryta** (šaka `pramone/hangarai`)
 - **3 ratas:** parkingo Santraukoje – vietos, kaina vienai vietai su PVM, matmenys, gylis. Jungiklis „Dydį parinkti pagal vietų skaičių“ ir laukas „Norimas vietų skaičius“ (20–2000): parenka ilgį ir juostas, lygius prideda tik kai netelpa, ir pasako kodėl. 300 vietų visuose 8 šablonuose išeina 291–318. Patalpų plotas nebedidesnis už bendrą (testas, 68 variantai). **Angaro vidus:** darbuotojai su šalmais ir liemenėmis, darbo zonos prie lėktuvų ir vilkikų (įrankių vežimėliai, agregatas, kūgeliai, gesintuvas), vakare šviestuvai apšviečia grindis. Rasta ir pataisyta: gylio riba 15 m buvo tikrinama prieš pakeliant lygio aukštį.
@@ -11,7 +11,7 @@
 - **Statybininkams:** hangaras – sniegas, vėjas, gruntas; parkingas – gruntas, plokštės storis. Visi keičia konstrukciją ir kainą.
 - **Parkingas po bokštu:** `suParkingu(modelis)` (`tipai/parkingas/popastatu.js`), pritaikytas prie naujo bokštų rūsio su laiptinėmis į lauką. 27 atvejai – 0 klaidų, kelias iki laiptinės 25–35 m. Vietos: miesto-biurai 390 → 579, super-80 524 → 704, apvalus 232 → 334, lesis-prie-upes 130 → 168, pakopinis 124 → 151. butu-bokstas ir istrizas-tinklas – paliekamas jų rūsys, ten vietų daugiau.
 
-**Daroma** – likusių kampų peržiūra ir greitis (2000 vietų pusaukščių parkinge iki 550 ms, riba 300).
+**Daroma** – likusių kampų peržiūra. Greitis: 2000 vietų pusaukščių parkinge 487 → 285 ms (evakuacijos paieška, rezultatas identiškas 144 modeliams).
 
 **Nepatikrinta** – žiūrint tiksliai iš viršaus ant plokščių stogų matosi ploni sienų briaunų brūkšniai: ar taip ir tikroje vaizdo plokštėje, nežinau (čia piešia procesorius); aklakelių ilgis (norma – pusė kelio); vietos plotis 2,5 m ir sprinklerių slenkstis (šaltinio neturiu); A tipo vietos tik pasakytos tekstu; hangaro kūrimo laikas, kai kompiuteris apkrautas (matyta iki 2 s). Po daugiabučiu parkingas netelpa: rūsio sienos kas 6 m.
 
