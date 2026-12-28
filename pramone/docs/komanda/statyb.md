@@ -1,6 +1,6 @@
 # STATYB – statybininko versija, kainos, normos, dokumentai (šaka `pramone/statyb`)
 - PADARYTA: kiekiai su kilme; kainynas, 3 lygiai, +10 % rinka, PVM atskirai; trukmė etapais; konstrukcijų patikra su apkrovos keliu; inžinerija; normos su punktais; PDF (A3–A1, tikslus mastelis) ir CSV; 7 skydeliai. Konstrukcija ir normos skaičiuojamos tik paprašius.
-- PATIKRINTA (12:05 UTC, bandomoji keturių tipų šakų sujungimo kopija): 33 šablonai, 58 savi testai. 3 tipuose naršyklėje suma ekrane = PDF = CSV.
+- PATIKRINTA (12:11 UTC, bandomoji keturių tipų šakų sujungimo kopija): 33 šablonai, 62 savi testai. 3 tipuose naršyklėje suma ekrane = PDF = CSV. Brėžiniai peržiūrėti akimis 10 šablonų: lenkta oda, kupolai, arkos ir šlaitai – tikros formos (`src/dokumentai/formos.js`, iš `meta.vaizdui`).
 - KAINA be PVM, optimali, €/m²: bokštai 1 251–1 821, hangarai 1 059–1 730, pirtys 1 707–2 721, ateitis 1 367–2 237. Dauguma įkainių – prielaida, tikslinama (šaltinis arba žodis „prielaida“ prie kiekvienos eilutės).
 - LAUKIAMA: daugiabučio ir parkingo tipų – patikrinti tik mano pavyzdiniai modeliai.
 - NEPATIKRINTA: transformatorinės, šilumos punkto, ES fasado, didelių polių, gaisrininkų lifto įkainiai. STR 2.02.01 / 02 / 07 / 08 nuo 2027-01-01 keičia STR 2.02.12:2026 – punktus reikės atnaujinti.

@@ -25,7 +25,7 @@ export function vejoSlegis(z, vb = 24, z0 = 0.3, zmin = 5) { const zz = Math.max
 const LAIK = new Set(['kolona', 'sija', 'siena', 'perdanga', 'santvara', 'rysys', 'polis', 'pamatas']);
 const stat = (u) => (u == null ? 'tikslinama' : u <= 1.0001 ? 'gerai' : 'nepakanka');
 export function konstrukcija(m, ap) {
-  const el = (m.elementai || []).filter((e) => e && ((e.kelias && e.kelias.length > 1) || (e.kontura && e.kontura.length > 2) || (e.pos && e.dydis)) && (!LAIK.has(e.rusis) || laikantis(e))), isp = [], eil = [], pagalEl = {}, H = ap.H;
+  const el = (m.elementai || []).filter((e) => e && ((e.kelias && e.kelias.length > 1) || (e.kontura && e.kontura.length > 2) || (e.pos && e.dydis)) && (!LAIK.has(e.rusis) || laikantis(e))), isp = [], eil = [], pagalEl = {}, H = ap.nVirs <= 3 ? ap.virsus : ap.H;
   const EL = (o) => { o.bukle = o.bukle || stat(o.isnaudojimas); eil.push(o); for (const i of o.is || []) pagalEl[i] = Math.max(pagalEl[i] || 0, o.isnaudojimas || 0); return o; };
   const auk = ap.aukstai; if (!auk.length) return { apkrovos: [], elementai: [], kelias: null, vejas: null, ispejimai: [], pagalEl };
   // ---------- 1. Apkrovos kiekvienam aukštui ----------
