@@ -1,0 +1,31 @@
+// Bendros skydelių dalys: išskleidžiama eilutė su kilme, būsenos, stiliai. Skaičių čia neskaičiuojama – rodomos D reikšmės.
+import { h, sk } from '../sasaja/dom.js';
+export const ZYMA = 'Neperžiūrėta specialisto – tik pagalbinė priemonė.';
+export const zyma = () => h('p', { class: 'past' }, ZYMA);
+export const VNT = { m2: 'm²', m3: 'm³', 'm3/h': 'm³/h', kompl: 'kompl.', vnt: 'vnt.' }; export const vnt = (v) => VNT[v] || v || '';
+export const skl = (x) => (x == null || !Number.isFinite(x) ? '–' : x.toLocaleString('lt-LT', { maximumFractionDigits: Math.abs(x) < 10 ? 2 : Math.abs(x) < 100 ? 1 : 0 }));
+export const eur2 = (x) => `${sk(x, 2)} €`;
+const CSS = `.sx{border-bottom:1px solid var(--rib)}.sx>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;align-items:baseline}.sx>summary::-webkit-details-marker{display:none}
+.sx>summary b{font-weight:500;overflow-wrap:anywhere}.sx>summary .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.sx>summary small{grid-column:1/-1;color:var(--tek2);font-size:13px;line-height:1.35}.sx>summary:hover b{text-decoration:underline;text-decoration-color:var(--rib);text-underline-offset:3px}
+.sx .kun{padding:0 0 11px;color:var(--tek2);font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}.sx .kun p{margin:0 0 5px}.sx .kun a{color:var(--ak)}.sx .kun table{border-collapse:collapse;margin:2px 0 6px;width:100%}.sx .kun td{padding:2px 0;vertical-align:top;border:0}.sx .kun td+td{text-align:right;color:var(--tek);padding-left:10px}
+.sx.sky>summary{padding:10px 0}.sx.sky>summary b{font-weight:600}.sx.sky>.vid{padding:0 0 10px 12px;border-left:2px solid var(--ak2);margin-bottom:8px}.sx.sky>.vid>.sx:last-child{border-bottom:0}
+.bk{font-size:13px;font-weight:600;white-space:nowrap}.bk.ger{color:#1f6b46}.bk.blg{color:var(--kl)}.bk.isp{color:var(--isp)}.bk.pil{color:var(--tek2)}
+.lyg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 4px}.lyg button{border:1px solid var(--rib);background:var(--pav);border-radius:9px;padding:9px 8px;text-align:left;min-width:0;min-height:58px}.lyg button[aria-pressed=true]{border-color:var(--ak);background:var(--ak2);box-shadow:inset 0 0 0 1px var(--ak)}.lyg b{display:block;font-size:13.5px}.lyg span{font-size:13px;color:var(--tek2);font-variant-numeric:tabular-nums}
+.kil{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:8px 0 6px;background:var(--rusv)}.kil i{display:block}.kilz{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:13px;color:var(--tek2)}.kilz i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.et{position:relative;display:grid;gap:3px;padding:7px 0;border-bottom:1px solid var(--rib)}.et .j{height:9px;border-radius:3px;background:var(--rusv);position:relative}.et .j i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--ak);min-width:3px}.et .e{display:flex;justify-content:space-between;gap:10px}.et small{color:var(--tek2);font-size:13px}
+.dkg{display:grid;gap:2px;margin:6px 0 12px}.dkg label{display:flex;align-items:center;gap:9px;min-height:34px;cursor:pointer}.dkg input{width:18px;height:18px;accent-color:var(--ak)}.dkm{display:grid;gap:8px}.dkm .mg{justify-content:center}
+dialog.dkl{width:min(1500px,96vw);height:94vh;max-width:none;max-height:none;padding:0;overflow:hidden}dialog.dkl[open]{display:grid;grid-template:auto minmax(0,1fr)/250px minmax(0,1fr)}.dkl header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--rib);margin:0}.dkl header h2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;margin:0}.dkl nav{overflow:auto;padding:8px;border-right:1px solid var(--rib)}.dkl nav h3{font-size:13px;margin:12px 8px 4px;color:var(--tek2)}.dkl nav button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:7px;padding:7px 8px;line-height:1.3}.dkl nav button small{color:var(--tek2);font-size:13px}.dkl nav button[aria-current=true]{background:var(--ak2);font-weight:600}.dkl .lp{overflow:auto;background:#d9d8d3;padding:16px;text-align:center}.dkl .lp svg{background:#fff;box-shadow:var(--sh);display:inline-block;max-width:none}.dkl select{display:none}
+@media(max-width:860px){dialog.dkl{width:100vw;height:100dvh;margin:0;border-radius:0}dialog.dkl[open]{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}.dkl nav{display:none}.dkl header{flex-wrap:wrap;padding:8px}.dkl header h2{display:none}.dkl select{display:block;margin:8px;min-height:40px;border:1px solid var(--rib);border-radius:8px;background:var(--pav);padding:0 8px;font-size:15px;min-width:0}.dkl .lp{padding:8px}}`;
+export function stilius() { if (!document.getElementById('st-statyb')) document.head.append(h('style', { id: 'st-statyb' }, CSS)); }
+const atviri = new Set();
+/** Išskleidžiama eilutė: būsena išlieka perpiešus skydelį. turinys – funkcija, kviečiama tik atidarius. */
+export function eilute(raktas, pav, verte, po, turinys, kl = '') {
+  const vid = h('div', { class: kl === 'sky' ? 'vid' : 'kun' }), d = h('details', { class: `sx ${kl}`, open: atviri.has(raktas) }, h('summary', {}, h('b', {}, pav), h('span', { class: 'v' }, verte), po ? h('small', {}, po) : null), vid);
+  const pild = () => { if (d.open && !vid.childNodes.length) vid.append(...[turinys()].flat(9).filter(Boolean)); }; pild(); d.addEventListener('toggle', () => { if (d.open) atviri.add(raktas); else atviri.delete(raktas); pild(); }); return d;
+}
+export const dydziai = (L) => (L?.length ? h('table', {}, h('tbody', {}, L.map(([a, b]) => h('tr', {}, h('td', {}, a), h('td', {}, b))))) : null);
+export const saltinis = (t, url) => (t ? h('p', {}, 'Šaltinis: ', url ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, t) : t) : null);
+/** Mygtukas „Rodyti“ – paryškina elementus 3D vaizde. */
+export function rodyk(k, is, vaizdas = 'konstrukcija') { const yra = (is || []).filter((id) => k.modelis.elementai.some((e) => e.id === id)); return yra.length ? h('button', { class: 'mg', onclick: () => k.rodyk({ vaizdas, elementai: yra }) }, 'Rodyti pastate') : null; }
+export const busena = (t, r) => h('span', { class: `bk ${r}` }, t);
+export { h, sk };

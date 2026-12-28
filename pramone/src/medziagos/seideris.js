@@ -59,7 +59,7 @@ vec3 kambarys(Lakstas l, vec3 V, vec3 N, vec3 T, float vak, vec3 sil){
   else c=vec3(.60,.60,.59);
   // stalai ir žmonių siluetai 1,6 m gylyje
   float ts=1.6/d.z; if(ts<t){ vec3 q=vec3(fx,y,0.)+d*ts; float sg=floor(q.x/1.05); float ba=.74+.46*step(.55,hB(vec2(sg,lyg)))*step(.18,abs(fract(q.x/1.05)-.5)*-1.+.5); if(q.y<ba) { c=mix(vec3(.20,.21,.23),vec3(.34,.31,.28),hB(vec2(sg,lyg+3.))); p=q; lemp=0.; slop=.75; } }
-  vec3 dien=c*(.05+.36*slop)+vec3(.55)*lemp*float(on)*.5;
+  vec3 dien=c*(.11+.50*slop)+vec3(.62)*lemp*float(on)*.7;
   vec3 kr=mix(sil,vec3(.80,.90,1.),step(.74,rz)*.75);
   vec3 vakr=on? kr*(c*(.62+.5*smoothstep(0.,2.6,p.y))+lemp*2.2)*(.75+.5*r) : c*.018*vec3(.7,.8,1.1);
   // užtraukta roletinė užuolaida daliai langų
@@ -100,10 +100,11 @@ export function seiderioParametrai(d, vakaras) {
       if (r === 'langas') f = f.replace('void main() {', LANGAS + '\nvoid main() {');
       if (kodas) {
         f = f.replace('#include <color_fragment>', `#include <color_fragment>
-          float rAukstis=0., rSi=0.; { vec3 NN=normalize(vWn); bool vert=abs(NN.y)<.7; vec2 q=vert?vec2(dot(vWp,normalize(vec3(NN.z,1e-5,-NN.x))),vWp.y):vWp.xz;
+          float rAukstis=0., rSi=0., rEm=0.; { vec3 NN=normalize(vWn); bool vert=abs(NN.y)<.7; vec2 q=vert?vec2(dot(vWp,normalize(vec3(NN.z,1e-5,-NN.x))),vWp.y):vWp.xz;
           vec3 sp=vec3(1.); float si=0., au=0.; ${kodas} diffuseColor.rgb*=sp; rAukstis=au; rSi=si; }`)
           .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+rSi,.04,1.);')
           .replace('#include <normal_fragment_maps>', RELJEFAS);
+        f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=rEm*vec3(1.,.93,.82);');
         f = f.replace('#include <opaque_fragment>', RUKAS + '\n#include <opaque_fragment>');
         if (r === 'kaimynas') f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=dega;');
       }
