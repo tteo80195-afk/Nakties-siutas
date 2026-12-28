@@ -1,4 +1,4 @@
-# KOKYBĖ e1228 – būsena (2026-12-28, 18:17 UTC, `darbas/e1228-kokybe`)
+# KOKYBĖ e1228 – būsena (2026-12-28, 20:05 UTC, `darbas/e1228-kokybe`)
 
 **VERDIKTAS SKELBIMUI: GALIMA – tik `8bb7ba5c`** (app tas pats ir `1f84c263`).
 | Sąlyga | Rezultatas |
@@ -9,10 +9,11 @@
 | Vartai | ✅ 48/52, naujai paraudusių nėra (epoksidas praėjo pakartotas vienas) |
 | Kaina skydelis = viršus = sąmata | ✅ 322/322 |
 
-**KOORDINATORIUI:** 26 namų Aruodo % 0,1–0,9 p. žemesnis TIK dėl mažiau reikalingų gerų paspaudimų (pvz. perdanga 30 cm jau numatyta). Laikau, kad sąlyga įvykdyta; jei „ne žemiau“ skaitai kaip %, spręsk kitaip. Lentelė: `docs/reports/aruodas-3c80-palyginimas.md`.
+**KOORDINATORIUI:** 26 namų Aruodo % 0,1–1,0 p. žemesnis (daugiausia 33 namas 75,6 → 74,6; anksčiau rašiau 0,9 – klaida) TIK dėl mažiau reikalingų gerų paspaudimų (pvz. perdanga 30 cm jau numatyta). Laikau, kad sąlyga įvykdyta; jei „ne žemiau“ skaitai kaip %, spręsk kitaip. Lentelė: `docs/reports/aruodas-3c80-palyginimas.md`.
 **→ PAGRINDINIS:** skelbk `8bb7ba5c` app su katalogo failais; po skelbimo pranešk – leisiu `kokybe-artefaktas`. Vėlesni suliejimai netikrinti.
 
 **→ prieš suliejant STATYB:** `lane()` – neprijungtų 173, su viena eilute 18; kortelių kainos (`docs/reports/saku-perziura.md`). `kokybe-pasiekiamumas` pataisytas (`1adad5c0`).
 **→ KOORDINATORIUS:** licencijos (OFL, Apache 2.0, BSD be įrašo) – `licencijos-auditas.md`. Paskelbto katalogo trūkumas – `artefaktas.md`; po skelbimo tikrinsiu „pasenę 0“.
-**Mokykla:** E4 – galima (po pataisų); E5, E6, S4, P1, L1 – tikrinama.
+**Mokykla** (iki `57319c7`): galima E1–E6, S1–S5, L1, P1; **ne – S6** (užuominos ratas „lėtai“, laukiama pataisos).
+**→ PAGRINDINIS (18:43):** epoksidas – sutinku, testas pataisytas (`c7866238`), 10/10.
 **Nepatikrinta:** artefaktas tikroje naršyklėje; fuzz 500; tikras telefonas.
