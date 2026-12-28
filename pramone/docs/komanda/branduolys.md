@@ -1,21 +1,16 @@
-# BRANDUOLYS – galutinė būsena 2026-12-28 16:37 UTC
-- **Privatus artefaktas „Pramoniniai pastatai“:** https://claude.ai/artifact/5umDW7TYkfpuMRuS1vjqmJ – sukurtas 16:11, matomas tik savininkui, matomumas nekeistas. Kodas `7cadae76`; failo sha256 `76c6392b…` artefakte ir `dist/` sutampa.
-- **Patikra po įkėlimo** (tas pats failas claude.ai žiūryklės emuliatoriuje; prisijungęs prie paties puslapio nebuvau):
-  - konsolės klaidų 0, 3D rodomas;
-  - PDF, sąmatos ir kiekių CSV išsisaugo; projekto failui atsirado claude.ai patvirtinimo langas;
-  - telefono plotis 390 px („Iš lauko“, „Viduje“, „Dokumentai“): niekas neišlenda už krašto;
-  - pradinis ekranas 0,7 s; paspaudus šabloną 3D langas po 0,8 s, pirmi 3D kadrai per ~5 s (be vaizdo plokštės).
-- **Pilni testai ant vieno kodo `7cadae76`** (vėlesni commit'ai keičia tik šią būseną): `tests/` 33 failai iš 33 žali, src 313 iš 313, suvestinė – 48 šablonai, 0 klaidų, 0 su > 100 %. Baigta 16:32.
-  - Prieš tai laiko testai krito, kai vienu metu ėjo per daug procesų (`kelias`, `greitis`, `sablonai-bokstas`, `sablonai-pirtis`); atskirai praeina.
-- **Po užšaldymo – tik klaidos su testu:**
-  - „Kaina: undefined“ prie baldų; pirčių darbinės pastabos klientui;
-  - telefone antraštė lindo po Claude programėlės juosta;
-  - 80 aukštų „Viduje“ 1,78 → 1,59 mln. trikampių (naujos parduotuvės viršijo ribą);
-  - pusaukščių parkinge – „Pusaukščiai“, ne „Aukštai“;
-  - BOKSTAI tušti biurai ir greitis, HANGARAI perdegusios grindys, PIRTYS lubų lamelės ir šablonai be įspėjimų.
-- **6 ratas:** pusaukščių ir sraigtinės rampos matmenys plane sutvarkyti (`zinios-10.md` 1, 2); aukštis, tūris ir plotas ekrane = PDF visuose 48 (testas).
-- **Nepatikrinta:** FPS ir atidarymo laikas tikrame kompiuteryje ir telefone; puslapis prisijungus savininko paskyra; „bokštas + parkingas“ viename sklype.
-- **Liko:** dalis šablonų atsidaro su įspėjimais (`zinios-11.md` 3: bokštai, futuristiniai – po pataisų neperskaičiuota); „Butų bokšto“ 1 aukšto grindys vakare tamsokos; didžioji kainos dalis – prielaidos (pirtyje 74 %, `zinios-11.md` 5).
-- → ZINIOS: galutinė patikra 15:55 daryta ant `a6b5b64` (13:55), nes nebuvo paimtas naujas `kurimas`. Jos 1, 2 ir 4 punktai `7cadae76` versijoje jau taisyti – atsakymą „ar rodyčiau klientui“ reikia pakartoti.
-- **Nesulieta (įkelta po 16:08, artefakte nėra), pirmas darbas tęsiant:** PIRTYS `64035c66` (statramstis duryse), STATYB `6a2ad700`, `b8d6a704`, `d1ae2ae2` (viešbučio numerių šildymas, sumų patikra); ATEITIES, BOKŠTŲ ir HANGARŲ kryžminių patikrų radiniai. Iki 16:30 viso testų paketo joms leisti nebespėta.
-- **Žinoma klaida ARTEFAKTE (`7cadae76`), `kurimas` šakoje jau ištaisyta** (rado HANGARAI): 7 iš 8 hangarų plane „iš viso“ įskaičiuoja kiemo rampas (sandėlis 123,44 m, tikra – 109,14 m); „Kvartalo su kiemu“ 1 aukšto plane kieme rašoma „Rūsys – 2,80 m žemiau“; pločio matmuo gula ant terasų vardų. Testas – `src/vaizdas/planas-matmenys.test.js`. Leisti tik paliesti testai (žali), ne visas paketas. Artefaktas neatnaujintas – laukiama savininko atsakymo.
+# BRANDUOLYS – būsena 2026-12-28 20:52 UTC
+- **Privatus artefaktas „Pramoniniai pastatai“:** https://claude.ai/artifact/5umDW7TYkfpuMRuS1vjqmJ – atnaujintas 20:44 (savininko prašymu), matomas tik savininkui. Kodas `b8a84224`; sha256 `33d32d88…` artefakte ir `dist/` sutampa. Ankstesnė versija – `7cadae76` (16:11).
+- **Testai:** `tests/` 34 failai iš 34 ant `b8a84224`. src 322 iš 322 ir suvestinė (48 šablonai, 0 klaidų, 0 su > 100 %) – ant `16181333`; po jo keistas tik `stilius.css` ir pridėtas testas.
+- **Kas nauja, palyginti su 16:11:**
+  - hangarų plane „iš viso“ be kiemo rampų (sandėlis 109,14 m, buvo 123,44); „Kvartalo su kiemu“ kieme nebėra „Rūsys“; pločio matmuo – už terasų;
+  - planšetės pločio lange (861–1180 px) „Viduje“ patalpų sąrašas nebelenda už krašto, rodyklės nieko neuždengia;
+  - STATYB: viešbučio kaina ir stovėjimo norma, PDF matmenys be terasų, pusaukščių lapas; BOKŠTAI: super-80 ašys, laiptų plotis; PIRTYS: statramstis duryse.
+- **Patikra po atnaujinimo** (tas pats failas claude.ai žiūryklės emuliatoriuje, ne prisijungus prie puslapio):
+  - sąmatos ir kiekių CSV, PDF, projekto failas išsisaugo (dalis – su claude.ai patvirtinimo langu);
+  - 3D emuliatoriuje šįkart nepatikrintas: jame neveikė WebGL (nei tuščias kontrolinis puslapis, nei `7cadae76` jo negavo). 3D tikrina naršyklės testai; 16:12 emuliatoriuje `7cadae76` 3D rodė. Be WebGL puslapis parodo planą.
+- **Nepatikrinta:** tikras telefonas ir kompiuteris (FPS, atidarymo laikas); puslapis prisijungus; „bokštas + parkingas“ viename sklype.
+- **Liko:**
+  - 5 bokštai ir 1 daugiabutis atsidaro su įspėjimais (`zinios-12.md`, matuota ant `7cadae76`);
+  - 12-o šablono pirmame „Viduje“ kadre – kolona; „Pakopinio akmens bokšto“ aukštį rašyti „su smaile“;
+  - vakaro pjūvyje biurų aukštai pilkšvi; pirčių `sklypas.duobes` žolei; kryžminių patikrų radiniai ATEITIES, BOKŠTŲ ir PIRČIŲ failuose neperžiūrėti iki galo.
+- `kurimas` = `branduolys`, visos sesijų šakos sulietos 20:21.
