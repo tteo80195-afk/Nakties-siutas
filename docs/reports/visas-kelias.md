@@ -2,6 +2,12 @@
 
 `node tests/kokybe-visas-kelias.js [390 1280 1440 1920]` – tikri paspaudimai nuo pradžios ekrano iki PDF, 4 pločiai, ~2 min vienam pločiui (programinis GPU).
 
+## naktis-cedreo d47b66b4, 2026-12-28 11:20 UTC (390, 1280, 1440, 1920) – **266 / 295** (3ffdd13e – 227)
+
+Konsolė 0 klaidų ir 0 įspėjimų, žyma „Viduje / Lauke“, kamera, 2D planas – švaru. Liko tik **29 uždengimai**:
+- `#hint` dengia paros laiko slankiklį ir 🌅 (Vidus, Išorė, Aplinka, Planas);
+- 2D langelis dengia „👪 Gyventojai“ vaikštant (1280–1920); 390 – `#v3c` dengia „Gyventojai“.
+
 ## Atskaita: naktis-cedreo 9e3ba13e (etapo pradžia), 2026-12-28 07:49 UTC
 
 Šablonas – pirmas sąraše („Namelis“). 1280 + 1440 + 1920: **171 / 225**; 390: **54 / 70** (390 matuotas be (N) patikros – ji pridėta vėliau, telefone po pataisos nepatikrinta).
