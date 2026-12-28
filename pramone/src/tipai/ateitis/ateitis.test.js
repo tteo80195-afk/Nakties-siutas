@@ -92,3 +92,18 @@ test('santvarų strypai parinkti po vieną: visi laiko, o plieno „Sluoksniuose
     const kg = m.elementai.filter((e) => e.sluoksnis === 'konstrukcija' && /^plienas/.test(e.medz)).reduce((s, e) => s + (matuok(e).kg || 0), 0) / a.bendras; assert.ok(kg > 1 && kg <= riba, `${id}: ${kg.toFixed(0)} kg/m²`);
     const K = konstrukcija(m, a); for (const e of K.elementai) assert.ok(!(e.isnaudojimas > 1), `${id} ${e.pav}: ${e.isnaudojimas}`); }
 });
+
+test('Kiekvienas šablonas turi 4 gražiausius žiūrėjimo taškus: laisva vieta stovėti, atviras vaizdas, niekas neužstoja akių', () => {
+  const nuoAtk = ([x, y], a, b) => { const ex = b[0] - a[0], ey = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey || 1))); return Math.hypot(x - a[0] - t * ex, y - a[1] - t * ey); };
+  for (const s of T.sablonai) {
+    const m = T.sukurk(s.param); assert.equal(m.vaizdoTaskai.length, 4, `${s.id}: ${m.vaizdoTaskai.map((q) => q.pav)}`); assert.equal(new Set(m.vaizdoTaskai.map((q) => q.zona)).size, 4);
+    for (const q of m.vaizdoTaskai) {
+      const z = m.zonos.find((w) => w.id === q.zona), a = m.aukstai.find((w) => w.id === q.aukstas), k = z?.kamera; assert.ok(k && z.aukstas === q.aukstas, `${s.id}: ${q.pav} be kameros`);
+      const L = Math.hypot(k.i[0] - k.is[0], k.i[1] - k.is[1]), t = [k.is[0] + (k.i[0] - k.is[0]) * 3 / L, k.is[1] + (k.i[1] - k.is[1]) * 3 / L]; assert.ok(L > 3, `${s.id}: ${q.pav} žiūri į tašką po kojomis`);
+      for (const e of m.elementai) {
+        if (e.rusis === 'kolona' && e.kelias) { const [p, r] = [e.kelias[0], e.kelias.at(-1)]; if (Math.min(p[2], r[2]) > a.z + 1.6 || Math.max(p[2], r[2]) < a.z + 1.6) continue; const u = (a.z + 1.6 - p[2]) / (r[2] - p[2]), c = [p[0] + (r[0] - p[0]) * u, p[1] + (r[1] - p[1]) * u]; assert.ok(nuoAtk(c, k.is, t) > 0.45, `${s.id}: ${q.pav} – kolona prieš akis`); }
+        if (e.rusis === 'zmogus' && !e.kartoti && Math.abs(e.pos[2] - a.z) < 0.5) assert.ok(nuoAtk(e.pos, k.is, t) > 0.45, `${s.id}: ${q.pav} – žmogus prieš akis`);
+      }
+    }
+  }
+});
