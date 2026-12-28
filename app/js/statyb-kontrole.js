@@ -340,6 +340,29 @@
     return `<h3>Pagrindiniai skaičiai</h3><p class="mu">Tie patys skaičiai rodomi sąmatoje, brėžiniuose, PDF ir CSV failuose.</p><table data-facts><thead><tr><th>Dydis</th><th class="n">Reikšmė</th><th>Iš kur</th></tr></thead><tbody>${F.map((f) => `<tr data-fact="${f.key}"><td>${esc(f.name)}</td><td class="n"><b>${esc(f.txt)}</b></td><td class="mu">${esc(f.src)}${f.note ? '; ' + esc(f.note) : ''}</td></tr>`).join('')}</tbody></table>`;
   }
 
+  /** Ko medžiagų sąraše trūksta, palyginti su šio namo sluoksniais (tik rodoma – sąmatos sumos nekeičia): [{ key, name, qty, unit, why }].
+      Rado rankinis perskaičiavimas (docs/reports/statyb-ranka.md); kiekis = sluoksnio storis × plotas − kas jau yra užsakymo sąraše. */
+  function gaps(p) {
+    const out = [], sum = safe(() => S.summary(p), []), c = (k) => sum.find((q) => q.kind === k), fl = c('floor'), wl = c('wall'), base = !!c('base'), O = safe(() => S.orderList(p), null);
+    const have = (re) => (O ? O.groups.flatMap((g) => g.rows).filter((r) => re.test(r.lt || r.name)).reduce((s, r) => s + r.need, 0) : 0), slabF = (p.exterior || {}).foundation === 'PAM-02' && !base;
+    const li = Math.min(...p.levels.map((l) => l.idx)), rooms = p.rooms.filter((r) => r.level === li && !N.isOutdoor(r) && r.pts.length >= 3), A = rooms.reduce((s, r) => s + (slabF ? N.G.absArea(r.pts) / 1e4 : N.Core.areas.roomNetArea(p, r)), 0);
+    // dalinis rūsys: pirmo aukšto dalis be rūsio stovi ant grunto
+    const A0 = base ? p.rooms.filter((r) => r.level === 0 && !N.isOutdoor(r) && r.pts.length >= 3).reduce((s, r) => { const ax = N.G.absArea(r.pts) / 1e4, f = N.coverRects([r.pts], rooms.map((q) => q.pts)).reduce((a, q) => a + ((q[2] - q[0]) * (q[3] - q[1])) / 1e4, 0); return s + (f > 0.3 ? (f / ax) * N.Core.areas.roomNetArea(p, r) : 0); }, 0) : 0;
+    const add = (key, name, qty, unit, why) => { if (qty == null || qty > 0.5) out.push({ key, name, qty, unit, why }); };
+    if (fl && A > 0) {
+      const t = (re) => fl.rows.filter((r) => re.test(r.name)).reduce((s, r) => s + r.t, 0) / 1000, cT = t(/^(Betonas|Gelžbeton)/), gT = t(/smėlis|skalda|žvyr/i);
+      if (base && A0 > 0.5) add('floor-concrete', 'Betono pagrindas po grindimis (dalis be rūsio)', cT * A0, 'm³', `sluoksnis ${fn(cT * 1000, 0)} mm × ${fn(A0, 1)} m²; armavimo tinklas – pagal konstruktorių`);
+      if (!base) add('floor-concrete', slabF ? 'Pamatų plokštės betonas' : 'Betono pagrindas po grindimis', cT * A - (slabF ? have(/^Betonas C/) : 0), 'm³', `sluoksnis ${fn(cT * 1000, 0)} mm × ${fn(A, 1)} m²${slabF ? ` − sąraše jau yra ${fn(have(/^Betonas C/), 1)} m³` : '; armavimo tinklas – pagal konstruktorių'}`);
+      add('floor-gravel', 'Sutankintas smėlis / skalda po grindimis', gT * (A + A0) - (slabF ? have(/^Skalda \/ smėlio pagrindas/) : 0), 'm³', `sluoksnis ${fn(gT * 1000, 0)} mm × ${fn(A + A0, 1)} m²${slabF ? ` − sąraše jau yra ${fn(have(/^Skalda \/ smėlio pagrindas/), 1)} m³` : ''}; sutankinto tūrio, biraus užsakoma daugiau`);
+    }
+    if (base) add('base-foot', 'Rūsio sienų padas (betonas ir armatūra)', null, '', 'matmenis skaičiuoja konstruktorius; sąraše tik rūsio sienos ir grindų plokštė');
+    if (wl) { const T = wl.rows.reduce((s, r) => s + r.t, 0), d = T - ((p.settings || {}).extWall || 40) * 10; if (Math.abs(d) >= 20) out.push({ key: 'wall-t', name: 'Išorinės sienos storis plane ir sluoksniuose skiriasi', qty: d, unit: 'mm', why: `plane nubraižyta ${fn(((p.settings || {}).extWall || 40) * 10, 0)} mm, sluoksniai kartu ${fn(T, 0)} mm. Jei patalpų matmenys lieka kaip plane, namo išorė kiekvienoje pusėje ${d > 0 ? 'platesnė' : 'siauresnė'} ${fn(Math.abs(d), 0)} mm – patikrinkite prieš žymėdami pamatus` }); }
+    return out;
+  }
+  const gapQ = (g) => (g.qty == null ? 'neskaičiuota' : `${g.key === 'wall-t' && g.qty > 0 ? '+' : ''}${fn(g.qty, g.unit === 'mm' ? 0 : 1)} ${g.unit}`);
+  function gapsHtml(p) { const L = gaps(p); return L.length ? `<div class="st-pre" data-gaps><b>Patikrinkite prieš užsakydami – į sąmatą ir sąrašą neįskaičiuota:</b><ul>${L.map((g) => `<li data-gap="${g.key}">${esc(g.name)}: <b>${esc(gapQ(g))}</b> <span class="mu">(${esc(g.why)})</span></li>`).join('')}</ul></div>` : ''; }
+  const gapRows = (p) => gaps(p).map((g) => [g.name, gapQ(g), g.why]);
+
   /* ---------- 2. Etapų kortelės ---------- */
   /* Įprasti įrankiai pagal etapo rūšį – bendra statybos praktika, ne norma (prielaida – tikslinama su brigada). */
   const TOOLS = {
@@ -418,6 +441,7 @@
   function mainPages(doc, p, lt0) {
     const lt = S.ltPdf(lt0); let n = 0; const F = facts(p);
     if (F.length) n += tablePages(doc, lt, { title: 'Pagrindiniai skaičiai', sub: 'Tie patys skaičiai rodomi programos lange, sąmatoje, brėžiniuose ir CSV failuose. ' + REVIEW, h: 9, cols: [['Dydis', 70], ['Reikšmė', 48, 'r'], ['Iš kur', 155]], rows: F.map((f) => [f.name, f.txt, f.src + (f.note ? '; ' + f.note : '')]) });
+    const GR = safe(() => gapRows(p), []); if (GR.length) n += tablePages(doc, lt, { title: 'Patikrinkite prieš užsakydami', sub: 'Šių dydžių sąmatoje ir medžiagų sąraše nėra. ' + REVIEW, h: 9, cols: [['Kas', 80], ['Kiekis', 34, 'r'], ['Paaiškinimas', 159]], rows: GR });
     const R = safe(() => normRows(p), []);
     if (R.length) n += tablePages(doc, lt, { title: 'Normų skaičiavimai', sub: 'Kiekvienai patikrai – formulė, įstatyti šio namo dydžiai, riba ir šaltinis. ' + REVIEW + ' Tai ne teisinė išvada; galiojančią redakciją patikrinkite e-tar.lt.', h: 6.8, cols: [['Patikra / vieta', 52], ['Formulė / skaičiavimas', 82], ['Riba', 40], ['Rezultatas', 27], ['Šaltinis', 72]], rows: R });
     return n;
@@ -428,5 +452,5 @@
       rows: C.list.map((c, i) => [`${i + 1}. ${c.name}\n${c.phases.join(' > ')}`, `${c.d0} – ${c.d1}\n${fn(c.hours)} darbo val.\n${crewTxt(c)}`, c.works.map((w) => `– ${w.name}: ${fn(w.qty, w.qty % 1 ? 2 : 0)} ${w.unit}`).join('\n') || '—', c.tools.map((t) => '– ' + t).join('\n') + (c.machines.length ? '\nMašinos: ' + c.machines.join(', ') : '') + '\nApsaugos: ' + c.ppe, c.cover.map((q) => `□ ${q.when}: ${q.text}`).join('\n').replace(/□/g, '[  ]') || 'uždengiamų darbų nėra']) });
   }
   async function stagePdf(p) { const J = await S.jsPDF(); if (!J) return null; const doc = new J.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true }), lt = await S.pdfFont(doc), n = stagePages(doc, p, lt); if (!n) return null; doc.deletePage(1); return doc.output('blob'); }
-  Object.assign(S, { facts, factsCSV, factsHtml, stageCards, stageHtml, stageCSV, normRows, normCSV, tablePages, mainPages, stagePages, stagePdf, STAGE_TOOLS: TOOLS });
+  Object.assign(S, { gaps, gapsHtml, gapRows, facts, factsCSV, factsHtml, stageCards, stageHtml, stageCSV, normRows, normCSV, tablePages, mainPages, stagePages, stagePdf, STAGE_TOOLS: TOOLS });
 })(typeof window !== 'undefined' ? window : globalThis);

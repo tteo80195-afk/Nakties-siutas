@@ -645,7 +645,7 @@
   /** Vienas lapas: parenka formatą ir mastelį, braižo rėmelį, brėžinį, spaudą. o: { a4, scales, fmts }. Grąžina { S, fmt, title, num }. */
   function sheetPage(doc, p, it, lt, o) {
     o = o || {}; const KD = DR.kinds[it.kind], title = DR.titleOf(it.kind, p, it.arg), num = KD.num(p, it.arg);
-    const fmts = o.a4 ? [['A4', 297, 210]] : FMT, scales = o.a4 ? [50, 75, 100, 125, 150, 200, 250, 300] : KD.noScale ? KD.scales : o.scales || (KD.scales && KD.scales[0] < 50 ? KD.scales : [50, 100]);
+    const fmts = o.a4 ? [['A4', 297, 210]] : FMT, scales = o.a4 && KD.scales && KD.scales[0] < 50 ? KD.scales.concat([30, 40]) : o.a4 ? [50, 75, 100, 125, 150, 200, 250, 300] : KD.noScale ? KD.scales : o.scales || (KD.scales && KD.scales[0] < 50 ? KD.scales : [50, 100]);
     let best = null;
     const tryFit = (S_, f) => { const mL = o.a4 ? 8 : 20, m = o.a4 ? 8 : 10, bh = o.a4 ? 13 : 24, W = f[1] - mL - m - 8, H = f[2] - 2 * m - bh - 6; const r = KD.build(p, it.arg, S_, { Hmm: H, pdf: true }), bb = r.out.bbox(), k = 10 / S_; return bb.w * k <= W && bb.h * k <= H ? { S: S_, f, r, bb, k, mL, m, bh, W, H } : null; };
     if (KD.noScale) { for (const f of fmts) { for (const S_ of KD.scales.slice(0, o.a4 ? 99 : 3)) if ((best = tryFit(S_, f))) break; if (best) break; } if (!best) best = tryFit(400, fmts[0]); }
