@@ -157,8 +157,8 @@ export function sukurk(param, gylis) {
   C.aukstai.unshift({ id: 'a1', nr: 1, pav: 'Salė', z: g, h: apv(F.virsusMax), paskirtis: p.paskirtis, kontura: (C.pr ? sujungtasKontura(sale, C.pr1) : sale).map(([x, y]) => [apv(x), apv(y)]), skyles: [], pasukta: 0 });
   interjeras(C);
 
-  const kX = [-X, X], v = 14, pl0 = Math.max(p.dokai ? p.aikstele + 6 : 0, 10);
-  const prV = priestatoSonas(p) === 'V'; const prx = p.priestatas && p.priestatoVieta === 'sonas' ? p.priestatoGylis + 8 : 0, pry = p.priestatas && p.priestatoVieta === 'galas' ? p.priestatoGylis + 8 : 0;
+  const kX = [-X, X], v = 2 * X <= 32 ? 9 : 14, pl0 = Math.max(p.dokai ? p.aikstele + 6 : 0, 10);
+  const prV = priestatoSonas(p) === 'V'; const prx = p.priestatas && p.priestatoVieta === 'sonas' ? p.priestatoGylis + 2 : 0, pry = p.priestatas && p.priestatoVieta === 'galas' ? p.priestatoGylis + 2 : 0;
   const sklypas = { kontura: staciakampis(-X - v - (prV ? prx : 0) - (p.dokai || (p.vartuPuse === 'sonas' && p.vartai !== 'nera') ? pl0 : 0), -Y - v - pry, X + v + (prV ? 0 : prx), Y + v + Math.max(12, C.priekis || 0)), ivaziavimai: C.ivaziavimai.length ? C.ivaziavimai : [[X / 2, Y + v]] };
   void kX; void hv;
   return {

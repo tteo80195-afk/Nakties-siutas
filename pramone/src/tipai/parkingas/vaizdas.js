@@ -1,7 +1,7 @@
 // Parkingo 3D modeliai. Vietinės koordinatės: x – plotis, y – aukštyn (apačia 0), z – plano y (vietoms +z – link juostos).
 import { registruokIsvesti } from '../../branduolys/registrai.js';
 import * as THREE from 'three';
-import { Forma, registruokMasinas } from '../../bendra/masinos-vaizdas.js';
+import { Forma, registruokMasinas, sviesosDeme } from '../../bendra/masinos-vaizdas.js';
 
 // Brūkšnelių šriftas: atkarpos langelyje 0…1 × 0…1,5
 const O = [[0, 0, 1, 0], [1, 0, 1, 1.5], [1, 1.5, 0, 1.5], [0, 1.5, 0, 0]];
@@ -27,7 +27,7 @@ const MODELIAI = [
     return F.g; }],
   ['parkingo-kolona', (el, M) => { const F = new Forma(M), [w, d, h] = el.dydis; F.d(w, h, d, 0, 0, 0, el.medz); for (let i = 0; i < 4; i++) F.d(w + 0.016, 0.14, d + 0.016, 0, 0.3 + i * 0.14, 0, i % 2 ? 'irenginys-tamsus' : 'dazai-geltoni'); return F.g; }],
   ['eismo-rodykle', (el, M) => { const F = new Forma(M); plokscias([[-1.2, -0.07], [0.35, -0.07], [0.35, -0.32], [1.25, 0], [0.35, 0.32], [0.35, 0.07], [-1.2, 0.07]], el.medz, F, 0.007); return F.g; }],
-  ['led-sviestuvas', (el, M) => { const F = new Forma(M), [w, d, h] = el.dydis; F.d(w, h * 0.45, d, 0, h * 0.55, 0, 'irenginys-baltas'); F.d(w - 0.04, h * 0.55, d - 0.02, 0, 0, 0, el.medz); return F.g; }],
+  ['led-sviestuvas', (el, M) => { const F = new Forma(M), [w, d, h] = el.dydis; F.d(w, h * 0.45, d, 0, h * 0.55, 0, 'irenginys-baltas'); F.d(w - 0.04, h * 0.55, d - 0.02, 0, 0, 0, el.medz); const v = el.meta?.vaizdui; if (v?.h) { sviesosDeme(F, 6.4, 6.4, -v.h, 'grindu-sviesa'); sviesosDeme(F, 4.2, 3.2, h + (v.lubos || 0), 'lubu-sviesa', false); } return F.g; }],
   ['ikroviklis', (el, M) => { const F = new Forma(M), [w, d, h] = el.dydis; F.d(w, h, d * 0.7, 0, 0, 0, 'irenginys-baltas'); F.d(w * 0.7, 0.18, 0.012, 0, h - 0.3, d * 0.35, 'irenginys-tamsus'); F.d(w * 0.85, 0.03, 0.014, 0, h - 0.4, d * 0.35, 'zenklas-zalias'); F.pr(new THREE.TorusGeometry(0.14, 0.018, 6, 18), 'guma-juoda', 0, h * 0.42, d * 0.42); F.d(0.07, 0.14, 0.07, 0.09, h * 0.55, d * 0.42, 'guma-juoda'); return F.g; }],
   ['zenklas-neigaliuju', (el, M) => { const F = new Forma(M), h = el.dydis[2]; F.c(0.025, h - 0.45, 0, (h - 0.45) / 2, 0, 'plienas-cinkuotas', 'y', 8); F.d(0.45, 0.45, 0.02, 0, h - 0.45, 0, 'zenklas-melynas'); F.pr(new THREE.RingGeometry(0.08, 0.105, 20, 1, -Math.PI * 0.95, Math.PI * 1.45), 'dazai-kelio', 0, h - 0.29, 0.014); F.pr(new THREE.CircleGeometry(0.03, 12), 'dazai-kelio', -0.015, h - 0.09, 0.014); F.d(0.03, 0.14, 0.004, -0.01, h - 0.27, 0.013, 'dazai-kelio'); F.d(0.1, 0.028, 0.004, 0.04, h - 0.27, 0.013, 'dazai-kelio'); return F.g; }],
   ['turekle-parkingo', (el, M) => { const F = new Forma(M), [w, , h] = el.dydis, n = Math.max(2, Math.round(w / 1.6)); for (let i = 0; i <= n; i++) F.d(0.05, h, 0.05, -w / 2 + 0.03 + i * (w - 0.06) / n, 0, 0, el.medz); for (const y of [0.25, 0.5, 0.75]) F.d(w, 0.03, 0.03, 0, y, 0, el.medz); F.d(w, 0.05, 0.07, 0, h - 0.05, 0, el.medz); return F.g; }],

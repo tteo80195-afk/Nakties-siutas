@@ -1,6 +1,6 @@
 // Hangarų 3D modeliai. Vietinės koordinatės: x – ilgis, y – aukštyn (apačia 0), z – plano y; sienoms +z – į lauką.
 import * as THREE from 'three';
-import { Forma, registruokMasinas } from '../../bendra/masinos-vaizdas.js';
+import { Forma, registruokMasinas, sviesosDeme } from '../../bendra/masinos-vaizdas.js';
 
 /* Kontūro (u,v) atkarpos pjūvyje: asis 0 – pastovus u (stačios linijos), 1 – pastovus v (gulsčios). */
 function atkarpos(kont, skyles, asis, c) {
@@ -108,7 +108,7 @@ const MODELIAI = [
   ['fasado-prozektorius', (el, M) => { const F = new Forma(M), h = el.meta?.vaizdui?.h || 5; F.d(0.06, 0.06, 0.4, 0, 0.2, 0.2, 'irenginys-tamsus'); F.d(0.46, 0.08, 0.3, 0, 0.16, 0.42, 'irenginys-tamsus'); F.d(0.4, 0.03, 0.24, 0, 0.13, 0.42, el.medz); // šviesos dėmė ant žemės – tik vakare
     for (let i = 1; i <= 20; i++) F.pr(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2).scale(0.3 * i, 1, 0.23 * i), 'sviesos-deme', 0, 0.07 + i * 0.002 - h, 0.23 * i * 0.6 + 2); return F.g; }],
   ['pramoninis-sviestuvas', (el, M) => { const F = new Forma(M), [L, D] = el.dydis; F.d(L, 0.06, D, 0, 0.03, 0, 'aliuminis'); F.d(L - 0.06, 0.03, D - 0.06, 0, 0, 0, el.medz); for (const x of [-0.4, 0.4]) F.d(0.012, 0.28, 0.012, x, 0.08, 0, 'irenginys-tamsus'); return F.g; }],
-  ['grindu-sviesa', (el, M) => { const F = new Forma(M), r = el.meta.vaizdui.r; for (let i = 1; i <= 18; i++) F.pr(new THREE.CircleGeometry(r * i / 18, 24).rotateX(-Math.PI / 2), 'grindu-sviesa', 0, i * 0.0005, 0); return F.g; }],
+  ['grindu-sviesa', (el, M) => { const F = new Forma(M), r = el.meta.vaizdui.r; sviesosDeme(F, r * 2.3, r * 2.3, 0, 'grindu-sviesa'); return F.g; }],
   ['darbuotojas', (el, M) => { // šalmas, ryški liemenė su atšvaitais, darbo kelnės
     const F = new Forma(M), { nr = 0, eina } = el.meta?.vaizdui || {}, H = el.dydis[2] / 1.75, lie = ['liemene-geltona', 'liemene-oranzine', 'liemene-geltona'][nr % 3], sal = ['irenginys-baltas', 'dazai-geltoni', 'dazai-melyni'][nr % 3], kel = ['darbo-kelnes', 'darbo-kelnes-pilkos'][nr % 2], e = eina ? 0.2 : 0.03, el3 = (rx, ry, rz, x, y, z, m) => F.pr(new THREE.SphereGeometry(1, 12, 9).scale(rx, ry, rz), m, x, y, z);
     for (const s of [-1, 1]) { const z = s * 0.09, x = s * e; F.t([0, 0.9, z], [x * 0.4 + 0.03, 0.5, z], 0.078, kel, 8); F.t([x * 0.4 + 0.03, 0.5, z], [x - 0.02, 0.09, z], 0.06, kel, 8); F.d(0.27, 0.09, 0.1, x + 0.04, 0, z, 'guma-juoda'); const r = eina ? [-s * 0.2 + 0.05, 0.92, s * 0.25] : [0.34, 1.12 + s * 0.04, s * 0.13], al = eina ? [-s * 0.1, 1.15, s * 0.25] : [0.08, 1.14, s * 0.25]; F.t([0, 1.42, s * 0.19], al, 0.052, kel, 7); F.t(al, r, 0.043, kel, 7); el3(0.05, 0.05, 0.04, ...r, 'oda-ranka'); }
