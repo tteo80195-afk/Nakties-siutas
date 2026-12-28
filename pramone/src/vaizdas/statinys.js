@@ -78,7 +78,7 @@ function dekZonas(S, m) {
   for (const z of m.zonos) {
     const a = aukstoRaktas(m, z.aukstas); if (!a) continue;
     const sp = paskirtiesSpalva(z.paskirtis);
-    if (!zonuMedz.has(sp)) { const x = new THREE.MeshPhysicalMaterial({ color: sp, roughness: 0.7 }); x.name = 'zona'; zonuMedz.set(sp, x); }
+    if (!zonuMedz.has(sp)) { const x = new THREE.MeshStandardMaterial({ color: sp, roughness: 0.7 }); x.name = 'zona'; zonuMedz.set(sp, x); }
     const o = z.kontura[0], k = z.kontura.map((p) => [p[0] - o[0], p[1] - o[1]]), r = `z|${k.map((p) => p.map((q) => Math.round(q * 100)))}|${(z.skyles || []).length}`;
     const sk = (z.skyles || []).map((s) => s.map((p) => [p[0] - o[0], p[1] - o[1]]));
     S.dek('zonos', r, S.atm(r, () => plokstesGeom(k, 0.015, sk)), zonuMedz.get(sp), matrica(o[0], o[1], (z.z ?? a.z) + 0.002, 0), z);
