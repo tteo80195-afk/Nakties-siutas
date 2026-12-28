@@ -7,20 +7,24 @@ export const FASADU_TIPAI = [
   // [atpažinimas, kodas, pavadinimas, stiklo dalis, U W/(m²K) aklinos dalies, U stiklo]
   [/lamel|zaliuz|tinkl|azur|perfor|atvir|strypel/, 'FAS-LAM', 'Lamelių / tinklo fasadas (atviras)', 0, null, null],
   [/turekl|parapet/, 'FAS-TUR', 'Parapetas / turėklai', 0, null, null],
-  [/daugiasluoks|sumust|sandwich|pir\b|plokstes-plien|plienin/, 'FAS-DAU', 'Daugiasluoksnės (sumuštinio) plokštės', 0, 0.18, 1.1],
-  [/dvigub/, 'FAS-DVI', 'Dvigubo stiklo fasadas', 0.75, 0.2, 0.8],
-  [/stikl|vitrin|strukturin|glass|unitiz|elementin/, 'FAS-STI', 'Stiklo ir aliuminio fasado sistema', 0.7, 0.2, 0.9],
-  [/tink|etics/, 'FAS-TIN', 'Tinkuojamas šiltinimas (ETICS)', 0.25, 0.13, 0.8],
-  [/medi|termo/, 'FAS-MED', 'Vėdinamas fasadas, medis', 0.25, 0.13, 0.8],
-  [/klink|plyt|mur/, 'FAS-KLI', 'Klinkerio / plytų apdaila', 0.25, 0.13, 0.8],
-  [/beton|gfrc|stiklo.?pluos/, 'FAS-BET', 'Fasadinės betono plokštės', 0.3, 0.13, 0.8],
-  [/kompoz|alium|ventil|vedin|keram|akmen|fibro|skard|balta|panel/, 'FAS-VED', 'Vėdinamas fasadas, kompozito ar keramikos plokštės', 0.35, 0.13, 0.8],
+  [/daugiasluoks|sumust|sandwich|pir\b|plokstes-plien|plienin/, 'FAS-DAU', 'Daugiasluoksnės (sumuštinio) plokštės', 0, 0.17, 1],
+  [/dvigub/, 'FAS-DVI', 'Dvigubo stiklo fasadas', 0.75, 0.12, 0.8],
+  [/stikl|vitrin|strukturin|glass|unitiz|elementin/, 'FAS-STI', 'Stiklo ir aliuminio fasado sistema', 0.7, 0.12, 0.9],
+  [/tink|etics/, 'FAS-TIN', 'Tinkuojamas šiltinimas (ETICS)', 0.25, 0.12, 0.9],
+  [/medi|termo/, 'FAS-MED', 'Vėdinamas fasadas, medis', 0.25, 0.12, 0.9],
+  [/klink|plyt|mur/, 'FAS-KLI', 'Klinkerio / plytų apdaila', 0.25, 0.12, 0.9],
+  [/beton|gfrc|stiklo.?pluos/, 'FAS-BET', 'Fasadinės betono plokštės', 0.3, 0.12, 0.9],
+  [/kompoz|alium|ventil|vedin|keram|akmen|fibro|skard|balta|panel/, 'FAS-VED', 'Vėdinamas fasadas, kompozito ar keramikos plokštės', 0.35, 0.12, 0.9],
 ];
+// Tikslūs sistemų id iš src/fasadai/sistemos.js
+const SIST = { 'stiklo-siena': 'FAS-STI', 'vientisas-stiklas': 'FAS-STI', 'dviguba-oda': 'FAS-DVI', 'sviesos-linijos': 'FAS-STI', vitrina: 'FAS-STI', 'lenkta-oda': 'FAS-STI', 'juostiniai-langai': 'FAS-VED', 'betono-plokstes': 'FAS-BET', 'keramikos-plokstes': 'FAS-VED', plytos: 'FAS-KLI', tinkas: 'FAS-TIN', akmuo: 'FAS-VED', 'kompozito-kasetes': 'FAS-VED', 'daugiasluoksnes-plokstes': 'FAS-DAU', medis: 'FAS-MED', 'zalia-siena': 'FAS-VED', lameles: 'FAS-LAM', 'metalo-tinklas': 'FAS-LAM', turekla: 'FAS-TUR', aklina: 'FAS-VED' };
+const SIST_STIKLAS = { 'juostiniai-langai': 0.5, 'vientisas-stiklas': 0.85, vitrina: 0.85, aklina: 0, 'zalia-siena': 0 };
 export function fasadoTipas(f) {
-  const s = raktas(f.sistema) + ' ' + raktas(f.kaina || ''); let t = FASADU_TIPAI.find((x) => x[0].test(s)) || FASADU_TIPAI.find((x) => x[0].test(raktas(f.medz)));
+  const zin = SIST[raktas(f.sistema)];
+  const s = raktas(f.sistema) + ' ' + raktas(f.kaina || ''); let t = (zin && FASADU_TIPAI.find((x) => x[1] === zin)) || FASADU_TIPAI.find((x) => x[0].test(s)) || FASADU_TIPAI.find((x) => x[0].test(raktas(f.medz)));
   const zinomas = !!t; t = t || FASADU_TIPAI[9];
-  const p = f.param || {}, st = [p.langai, p.stiklas, p.stikloDalis, p.stiklinimas].find((v) => typeof v === 'number');
-  return { kodas: t[1], pav: t[2], stiklas: st == null ? t[3] : Math.min(1, st > 1 ? st / 100 : st), prielaidaStiklui: st == null, U: t[4], Ug: t[5], zinomas };
+  const p = f.param || {}, st = [p.langai, p.stiklas, p.stikloDalis, p.stiklinimas, p.dalis].find((v) => typeof v === 'number');
+  return { kodas: t[1], pav: t[2], stiklas: st == null ? SIST_STIKLAS[raktas(f.sistema)] ?? t[3] : Math.min(1, st > 1 ? st / 100 : st), prielaidaStiklui: st == null, U: t[4], Ug: t[5], zinomas };
 }
 
 export function apimtys(m) {
@@ -55,7 +59,8 @@ export function apimtys(m) {
   // Stogas: viršutinio aukšto kontūras ir pakopos (kiek aukštas išsikiša iš po viršutinio) + nuolydis
   let stogas = 0, eksploatuojamas = 0; const virs = A.filter((o) => o.nr >= 0);
   virs.forEach((o, i) => { const v = virs[i + 1]; const s = v ? Math.max(0, o.Sb - v.Sb) : o.Sb; if (v) eksploatuojamas += s; stogas += s; });
-  const nuol = Math.min(60, Math.abs(m.stogas?.nuolydis || 0)), stogoPlotas = stogas / Math.cos(nuol * Math.PI / 180);
+  if (m.stogas?.param?.plotas > 0) { stogas = m.stogas.param.plotas; eksploatuojamas = 0; }
+  const nuol = m.stogas?.param?.plotas > 0 ? 0 : Math.min(60, Math.abs(m.stogas?.nuolydis || 0)), stogoPlotas = stogas / Math.cos(nuol * Math.PI / 180);
   const pirmas = virs[0] || A[0], uzstatymas = pirmas ? pirmas.Sb : 0;
   return { aukstai: A, pagalId, zonos, zKat, zonuPlotas, nepriskirta, bendras, pozeminis, virsZemes, turis, H, uzstatymas, fas, visasFas, neaprasytasFas: Math.max(0, visasFas - aprasytas), stogas: stogoPlotas, stogoPakopos: eksploatuojamas, sienosPozem, nVirs: virs.length, nPoz: A.length - virs.length, sklypas: plotas(m.sklypas?.kontura || []), ribos: ribos(A.flatMap((o) => o.a.kontura || [])), gylis: Math.max(0, -Math.min(0, ...A.map((o) => o.z))), viduje, centras };
 }

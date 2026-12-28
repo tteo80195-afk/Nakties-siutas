@@ -1,6 +1,10 @@
 // 3D scena: piešiama tik kai reikia, režimai be modelio perstatymo (kirpimo plokštumos).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { M, vakaras, bendri } from './medziagos.js';
 import { statyk, modelioDezute } from './statinys.js';
 import { ismesk, elementasPagalPataikyma } from './surinktuvas.js';
@@ -18,13 +22,16 @@ const DANGUS = {
   vakaras: { virsus: '#22365a', vid: '#6a7ca3', horiz: '#e3b79c', zeme: '#4a4d57', saule: '#ffc49a', sStipris: 0.7, sKrypt: [-0.85, 0.26, 0.45], eksp: 1.25, aplink: 0.8, migla: '#a3979f' },
 };
 
+const TOLI = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e5);
+
 export class Vaizdas {
   constructor(kur, { kokybe = 'auto', saugotiKadra = false } = {}) {
     this.kur = kur; this.rez = 'is-lauko'; this.param = {}; this.pastatai = new Map(); this.laikas = 'diena'; this.klausosi = [];
     const mob = kokybe === 'auto' ? Math.min(innerWidth, innerHeight) < 600 : kokybe === 'maza';
-    this.mob = mob;
+    this.mob = mob; this.sesiai = !mob && !/[?&]be-sesiu/.test(location.search);
     const r = (this.r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: saugotiKadra }));
     r.setPixelRatio(Math.min(devicePixelRatio || 1, mob ? 1.75 : 2)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false;
+    r.clippingPlanes = [TOLI]; const gl = r.getContext(), sm = r.state.setMaterial; r.state.setMaterial = (m, cw) => { sm(m, cw); if (m.userData.vienpuse && !bendri.uPjuvis.value) r.state.enable(gl.CULL_FACE); };
     r.toneMapping = THREE.NeutralToneMapping; r.localClippingEnabled = false; r.info.autoReset = true;
     r.domElement.setAttribute('aria-label', '3D vaizdas'); r.domElement.tabIndex = 0; kur.appendChild(r.domElement);
     const s = (this.s = new THREE.Scene());
@@ -62,11 +69,28 @@ export class Vaizdas {
   }
   kadras() {
     const t = performance.now();
-    if (this.anim) { const k = Math.min(1, (t - this.anim.t) / this.anim.ms), e = 1 - (1 - k) ** 3; this.kam.position.lerpVectors(this.anim.p0, this.anim.p1, e); this.v.target.lerpVectors(this.anim.t0, this.anim.t1, e); if (k === 1) this.anim = null; this.piesk(); }
+    if (this.anim) { const k = this.anim.ms > 0 ? Math.min(1, (t - this.anim.t) / this.anim.ms) : 1, e = 1 - (1 - k) ** 3; this.kam.position.lerpVectors(this.anim.p0, this.anim.p1, e); this.v.target.lerpVectors(this.anim.t0, this.anim.t1, e); if (k === 1) this.anim = null; this.piesk(); }
     if (this.vaiksto) this.zingsnis(t); else if (this.v.enabled) this.v.update();
     this.dangus.position.copy(this.kam.position);
     const at = this.kam.position.distanceTo(this.v.target); this.kam.near = this.rez === 'vidus' ? 0.08 : Math.max(0.2, at / 400); this.kam.far = 6500; this.kam.updateProjectionMatrix();
     this.r.render(this.s, this.kam); this.kvietimai = this.r.info.render.calls; this.trikampiai = this.r.info.render.triangles;
+    clearTimeout(this.ramybe); if (this.sesiai && !this.anim) this.ramybe = setTimeout(() => this.grazusKadras(), 180);
+  }
+  // Vaizdui nurimus – tas pats kadras su kampų užtamsinimu (GTAO). Judinant jo nėra, todėl nestringa.
+  grazusKadras() {
+    if (!this.kur.isConnected || !this.kur.clientWidth) return; const w = this.kur.clientWidth, h = this.kur.clientHeight, pr = this.r.getPixelRatio();
+    if (!this.komp) {
+      const rt = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: 4 }); this.komp = new EffectComposer(this.r, rt);
+      const ao = (this.ao = new GTAOPass(this.s, this.kam, w, h)); ao.blendIntensity = 0.9;
+      // dangus, stiklai ir šviesos dėmės AO skaičiuoti netinka
+      const slepk = ao._overrideVisibility.bind(ao); ao._overrideVisibility = () => { slepk(); this.s.traverse((o) => { if (o.visible && o.isMesh && (o.material.isShaderMaterial || o.material.transparent)) { ao._visibilityCache.push(o); o.visible = false; } }); };
+      this.komp.addPass(new RenderPass(this.s, this.kam)); this.komp.addPass(ao); this.komp.addPass(new OutputPass());
+    }
+    if (this.kompD !== `${w}x${h}`) { this.komp.setPixelRatio(pr); this.komp.setSize(w, h); this.kompD = `${w}x${h}`; }
+    const m = this.rez === 'vidus' ? 0.6 : Math.min(2.2, Math.max(0.5, this.kam.position.distanceTo(this.v.target) / 45)); this.ao.updateGtaoMaterial({ radius: m, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: 16, distanceFallOff: 1, screenSpaceRadius: false }); this.ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+    // silpnas įrenginys: du lėti kadrai iš eilės (readPixels priverčia sulaukti GPU) – užtamsinimo nebedaroma
+    const t = performance.now(), gl = this.r.getContext(); this.komp.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    this.leti = performance.now() - t > 220 ? (this.leti || 0) + 1 : 0; if (this.leti > 1) this.sesiai = false;
   }
   nustatykLaika(l, tyliai) {
     this.laikas = l; const d = DANGUS[l] || DANGUS.diena, u = this.dangus.material.uniforms;
@@ -126,7 +150,8 @@ export class Vaizdas {
     if (rez === 'aukstas') { const a = aukstoRaktas(x.modelis, param.aukstas) || x.modelis.aukstai.find((q) => q.nr >= 0) || x.modelis.aukstai[0]; this.param = { ...param, aukstas: a.id }; kl.push(new THREE.Plane(new THREE.Vector3(0, -1, 0), a.z + Math.min(a.h - 0.35, param.pjovimas || 1.6))); }
     if (rez === 'pjuvis') { const b = this.dezute(), t = param.vieta ?? 0.5, iX = param.asis === 'x'; kl.push(iX ? new THREE.Plane(new THREE.Vector3(-1, 0, 0), b.min.x + (b.max.x - b.min.x) * t) : new THREE.Plane(new THREE.Vector3(0, 0, -1), b.min.z + (b.max.z - b.min.z) * t)); }
     this.gruntas(rez === 'pjuvis' ? param : null);
-    this.r.clippingPlanes = kl; bendri.uPjuvis.value = kl.length ? 1 : 0; this.pusesNaujai(kl.length > 0);
+    if (!kl.length) kl.push(TOLI); // plokštumų skaičius pastovus – jungiant pjūvį šešėliuoklės neperkompiliuojamos
+    this.r.clippingPlanes = kl; bendri.uPjuvis.value = kl[0] === TOLI ? 0 : 1; this.pusesNaujai();
     if (this.apl) this.apl.visible = true;
     this.vaiksto = rez === 'vidus'; this.v.enabled = !this.vaiksto; this.kam.fov = this.vaiksto ? 62 : 38;
     this.r.shadowMap.needsUpdate = true;
@@ -146,9 +171,9 @@ export class Vaizdas {
     if (iX) { this.gr.rotation.y = -Math.PI / 2; this.gr.position.set(c - 1.2, 0, 0); } else this.gr.position.set(0, 0, c - 1.2);
     this.s.add(this.gr);
   }
-  pusesNaujai(abi) { // pjūvyje matyti ir vidinės pusės – jos dažomos „pjūvio“ spalva
-    if (this.abi === abi && !this.pastatai.size) return; this.abi = abi;
-    for (const y of this.pastatai.values()) for (const o of y.g.children) { const m = o.material; if (m.userData.stiklas) continue; const s = abi || m.userData.abi ? THREE.DoubleSide : THREE.FrontSide; if (m.userData.puse === undefined) { m.userData.puse = m.side; m.userData.abi = m.side === THREE.DoubleSide; } if (m.side !== s) { m.side = s; m.needsUpdate = true; } }
+  // Kietos medžiagos visada dvipusės (viena šešėliuoklė visiems režimams), o vidines puses ne pjūvyje atmeta pats GL
+  pusesNaujai() {
+    for (const y of this.pastatai.values()) for (const o of y.g.children) { const m = o.material; if (m.userData.stiklas || m.side !== THREE.FrontSide) continue; m.side = THREE.DoubleSide; m.shadowSide = THREE.BackSide; m.userData.vienpuse = true; m.needsUpdate = true; }
   }
   kameraPagal(rez, p, ms = 550) {
     const b = this.dezute(), a = this.akt, c = b.getCenter(new THREE.Vector3()), d = b.getSize(new THREE.Vector3());
@@ -162,13 +187,15 @@ export class Vaizdas {
     // atstumas, kad visi 8 kampai tilptų
     const tg = Math.tan((this.kam.fov * Math.PI) / 360), fw = kr.clone().negate(), rt = new THREE.Vector3().crossVectors(fw, new THREE.Vector3(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(rt, fw); let at = 5;
     for (let i = 0; i < 8; i++) { const q = new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).sub(t), z = -q.dot(fw); at = Math.max(at, Math.abs(q.dot(up)) / tg + z, Math.abs(q.dot(rt)) / (tg * this.kam.aspect) + z); }
-    at *= 1.14; const pz = t.clone().addScaledVector(kr, at); if (rez !== 'aukstas') pz.y = Math.max(pz.y, 1.7);
+    at *= 1.14; if (rez === 'pjuvis') t.y = Math.max(t.y, b.min.y + at * tg * 0.55); // žemam pastatui – mažiau žemės kadre
+    const pz = t.clone().addScaledVector(kr, at); if (rez !== 'aukstas') pz.y = Math.max(pz.y, 1.7);
     this.v.maxDistance = at * 6;
     if (!ms) { this.anim = null; this.kam.position.copy(pz); this.v.target.copy(t); this.v.update(); } else this.anim = { t: performance.now(), ms, p0: this.kam.position.clone(), p1: pz, t0: this.v.target.clone(), t1: t };
     this.piesk();
   }
   vidausTaskas(p) {
-    const svoris = (z) => plotas(z.kontura) * (/vestib|atrium|holas|registrat|poils|basein/i.test(z.paskirtis) ? 6 : /techn|wc|tualet|laiptin|lift|sandel|šacht/i.test(z.paskirtis) ? 0.1 : 1);
+    // pirmiausia – patalpa, kurią verta parodyti: erdvus vestibiulis, svetainė, baseinas, ne praėjimas
+    const svoris = (z) => { const A = plotas(z.kontura), r = `${z.paskirtis} ${z.pav || ''}`; return A * (/techn|wc|tualet|laiptin|lift|sand[eė]l|[sš]acht|korid|prie[sš]kamb|[iį][eė]jim|tamb/i.test(r) ? 0.1 : A > 40 && /vestib|atri|holas|registrat|poils|basein/i.test(r) ? 6 : /svetain/i.test(r) ? 3 : 1); };
     const a = this.akt, m = a.modelis; let f = aukstoRaktas(m, p.aukstas) || m.aukstai.find((q) => q.nr >= 0) || m.aukstai[0], z = m.zonos.find((q) => q.id === p.zona) || m.zonos.filter((q) => aukstoRaktas(m, q.aukstas) === f && !q.lauke).sort((u, w) => svoris(w) - svoris(u))[0]; this.zonaId = z?.id || null;
     if (z) f = aukstoRaktas(m, z.aukstas) || f;
     const c = p.taskas || (z ? centras(z.kontura) : centras(f.kontura)), k = z?.kontura || f.kontura; let g = null, gi = 0;
@@ -214,5 +241,11 @@ export class Vaizdas {
     this.piesk();
   }
   info() { this.piesk(true); return { kvietimai: this.kvietimai, trikampiai: this.trikampiai, stat: [...this.pastatai.values()].map((x) => x.g.userData.stat) }; }
-  sunaikink() { this.ro.disconnect(); this.r.dispose(); this.r.domElement.remove(); }
+  // Vienas variklis visam puslapiui: tarp projektų perkeliamas, o ne kuriamas iš naujo (šešėliuoklės lieka sukompiliuotos)
+  perkelk(kur) { this.kur = kur; kur.append(this.r.domElement); this.ro.observe(kur); this.dydis(); }
+  atjunk() {
+    this.pazymek(null); clearTimeout(this.ramybe); cancelAnimationFrame(this.raf); this.raf = 0; this.anim = null; this.ro.disconnect(); this.r.domElement.remove(); this.klausosi = []; this.pasleptiSluoksniai = null;
+    for (const x of this.pastatai.values()) ismesk(x.g); this.pastatai.clear(); if (this.apl) { ismesk(this.apl); this.apl.traverse((o) => o.userData.savas && o.geometry?.dispose()); this.apl = null; } this.aplR = null; this.gruntas(null); this.rez = 'is-lauko'; this.param = {};
+  }
+  sunaikink() { clearTimeout(this.ramybe); cancelAnimationFrame(this.raf); this.sesiai = false; this.ro.disconnect(); this.ao?.dispose(); this.komp?.dispose(); this.r.dispose(); this.r.domElement.remove(); }
 }
