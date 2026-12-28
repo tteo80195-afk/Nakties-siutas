@@ -32,7 +32,7 @@ export function aukstoPlanas(kont, br, paskirtis, bus, par = {}) {
     let nr = 0;
     for (const j of juostos) {
       // vidinės ribos: pirmoji ir paskutinė turi remtis į koridorių bent 1,4 m, kad į kampinį vienetą būtų durys
-      const ap = j.za > j.a + 0.5, r0 = ap ? j.za + 1.5 : j.a, r1 = ap ? j.zb - 1.5 : j.b, m = Math.max(ap ? 0 : 1, Math.round((r1 - r0) / tikslas));
+      const ap = j.za > j.a + 0.5, kr = paskirtis === 'butai' ? riba((j.zb - j.za) / 2 - (j.zb - j.za > 15.5 ? 2.8 : 0), 1.5, 6.4) : 1.5, r0 = ap ? j.za + kr : j.a, r1 = ap ? j.zb - kr : j.b, m = Math.max(ap && r1 - r0 < 5 ? 0 : 1, Math.round((r1 - r0) / tikslas));
       const rib = ap ? [j.a, ...Array.from({ length: m + 1 }, (_, i) => r0 + (m ? ((r1 - r0) * i) / m : 0)), j.b] : Array.from({ length: m + 1 }, (_, i) => r0 + ((r1 - r0) * i) / m);
       if (ap && !m) rib.splice(1, rib.length - 2, (r0 + r1) / 2);
       for (let i = 0; i < rib.length - 1; i++) {

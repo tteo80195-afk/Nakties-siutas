@@ -1,7 +1,6 @@
 // Kiemas ir sklypas: automobilių vietos, žaidimų aikštelė, dviračiai, atliekos, medžiai, takai.
 import { r3, remai, staciakampis } from '../bokstas/geom.js';
-/** Vietos žmonėms su negalia – STR 2.03.01:2019 1 lentelė (data/zinios/parkingai.json). */
-export const znVietu = (n) => (n <= 0 ? 0 : n <= 20 ? 1 : n <= 50 ? 2 : n <= 200 ? Math.ceil(n * 0.04) : Math.max(8, Math.ceil(n * 0.03)));
+import { znVietu } from '../../bendra/liftai-laiptai.js';
 export function kiemas(E, p, { visi, vietu, butu, D }) {
   const a1 = visi.find((a) => a.nr === 1), kont = a1.kont, ST = a1.R.staciakampiai, R = remai(kont), gal = p.planas === 'galerinis' ? 1.7 : 0, sk = (x) => ({ sluoksnis: 'aplinka', meta: {}, ...x });
   const uzdaras = p.planas === 'U' || p.planas === 'kvartalas';

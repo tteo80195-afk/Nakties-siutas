@@ -2,7 +2,7 @@
 import { nepasiekiamos } from '../bokstas/tikrink.js';
 import { liftoReikia } from '../../bendra/liftai-laiptai.js';
 import { plotas, remai } from '../bokstas/geom.js';
-import { znVietu } from './kiemas.js';
+import { znVietu } from '../../bendra/liftai-laiptai.js';
 const R = (lygis, kodas, tekstas, vieta, taisyti) => ({ lygis, kodas, tekstas, vieta, ...(taisyti ? { taisyti: { param: taisyti } } : {}) });
 const sk = (v, n = 1) => String(Math.round(v * 10 ** n) / 10 ** n).replace('.', ',');
 const STR = 'STR 2.02.01:2004', GAISR = 'Gyvenamųjų pastatų gaisrinės saugos taisyklės';
@@ -41,11 +41,11 @@ export function tikrink(m) {
   if (liftoReikia(n) && !L.yra) o.push(R('klaida', 'liftas', `Virš 4 aukštų liftas privalomas (${STR} 200 p.)`, 'laiptine1', { liftas: true }));
   else if (!L.yra) o.push(R('ispejimas', 'prieiga-liftas', 'Be lifto į viršutinius aukštus žmogus su vežimėliu nepateks – prieinami tik pirmo aukšto butai', 'laiptine1', { liftas: true }));
   else if (L.yra < L.liftu || (L.plotas > L.riba && L.yra <= L.liftu)) o.push(R('ispejimas', 'liftas-skaicius', `Laiptinei tenka ${L.plotas} m² aukšto, o ${L.liftu} lift${L.liftu > 1 ? 'ams' : 'ui'} ${n} aukštų name – iki ${L.riba} m² (${STR} 202 p. 12 lent.)`, 'laiptine1', p.ilgis > 30 && p.planas === 'koridorinis' ? { ilgis: Math.max(36, p.ilgis - 8) } : undefined));
-  else o.push(R('info', 'liftas-skaicius', `Liftų laiptinei – ${L.yra}, aukšto plotas laiptinei ${L.plotas} m² (${STR} 202 p. 12 lent.: iki ${L.riba} m²); kabina telpa ir neštuvams`, 'laiptine1'));
+  else o.push(R('info', 'liftas-skaicius', `Liftų laiptinei – ${L.yra}, aukšto plotas laiptinei ${L.plotas} m² (${STR} 202 p. 12 lent.: iki ${L.riba} m²); kabina 1,1 × 1,4 m, 630 kg – tinka vežimėliui`, 'laiptine1'));
   // --- insoliacija ---
   const be = beSaules(m.butai), tank = beSaules(m.butai, 1.5);
   if (be.length) o.push(R('ispejimas', 'insoliacija', `${be.length} iš ${viso} butų kovo 22 d. gauna per mažai saulės: 1–3 kambarių butui 2 val. reikia bent viename kambaryje, didesniam – dviejuose (${STR} 213 p.).${tank.length <= viso / 5 ? ' Tankiame miesto centre gali užtekti 1,5 val. su išimtimi iki 1/5 butų.' : ''} Pasukite pastatą arba rinkitės kiaurinius butus`, be[0].aukstas, { siaure: geresneSiaure(p) }));
-  else o.push(R('info', 'insoliacija', `Visi ${viso} butai kovo 22 d. gauna ≥ 2 val. saulės; savi korpusai ir balkonų nėra šešėlyje įvertinti tik korpusai, kaimynai neįvertinti (${STR} 213 p.)`, 'a2'));
+  else o.push(R('info', 'insoliacija', `Visi ${viso} butai kovo 22 d. gauna ≥ 2 val. saulės; įvertintas savo korpusų šešėlis, kaimyniniai pastatai ir balkonai – ne (${STR} 213 p.)`, 'a2'));
   // --- butai ---
   const kr = kreiviStovai(m); if (kr.length) o.push(R('klaida', 'stovai', `${kr.length} butų vandentiekio ir nuotekų stovai nesutampa su apatinio aukšto`, kr[0].aukstas));
   else o.push(R('info', 'stovai', 'Vonių ir virtuvių stovai visuose tipiniuose aukštuose – vienoje vertikalėje', 'a2'));

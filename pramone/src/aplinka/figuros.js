@@ -2,7 +2,7 @@
 import { Rinkinys, kugis, rnd } from './augalai.js';
 
 const hex = (h) => [1, 3, 5].map((i) => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2.2));
-function elipse(R, c, r, sp, n = 9, m = 7) {
+function elipse(R, c, r, sp, n = 7, m = 5) {
   const t = (i, j) => { const a = i / n * 6.2832, b = j / m * 3.1416, o = [Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)]; return [o.map((x, k) => c[k] + x * r[k]), o]; };
   for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const [a, na] = t(i, j), [b, nb] = t(i + 1, j), [d, nd] = t(i, j + 1), [e, ne] = t(i + 1, j + 1); if (j) R.tri(a, b, d, na, nb, nd, sp); if (j < m - 1) R.tri(b, e, d, nb, ne, nd, sp); }
 }
@@ -15,14 +15,14 @@ export function zmogausGeometrija(THREE, seed = 0, poza = 'eina') {
   for (const s of [-1, 1]) {
     const z = s * 0.085, zg = e * s * 0.24; let kel, pad;
     if (sed) { kel = [0.42, K - 0.04, z]; pad = [0.45, 0.07, z]; } else { kel = [0.03 * e + zg * 0.55 + 0.02, 0.5, z]; pad = [zg - (s < 0 ? 0.06 * e : 0), 0.08 + (s < 0 ? 0.05 * e : 0), z]; }
-    kugis(R, [0, K, z], kel, 0.088, 0.062, 8, a); kugis(R, kel, pad, 0.062, 0.042, 8, sijonas && !sed ? oda : a); elipse(R, [pad[0] + 0.055, pad[1] - 0.035, z], [0.13, 0.042, 0.045], bat, 8, 5);
+    kugis(R, [0, K, z], kel, 0.088, 0.062, 6, a); kugis(R, kel, pad, 0.062, 0.042, 6, sijonas && !sed ? oda : a); elipse(R, [pad[0] + 0.055, pad[1] - 0.035, z], [0.13, 0.042, 0.045], bat, 6, 4);
     const pt = [0.01, 1.41 + y0, s * 0.19], al = [-e * s * 0.13 + (e ? 0 : 0.02), 1.13 + y0, s * 0.235], rk = [-e * s * 0.2 + 0.09 + (sed ? 0.15 : 0), (sed ? 0.98 : 0.89) + y0, s * 0.2];
-    kugis(R, pt, al, 0.056, 0.045, 7, v); kugis(R, al, rk, 0.045, 0.034, 7, v); elipse(R, rk, [0.04, 0.05, 0.03], oda, 6, 5);
+    kugis(R, pt, al, 0.056, 0.045, 5, v); kugis(R, al, rk, 0.045, 0.034, 5, v); elipse(R, rk, [0.04, 0.05, 0.03], oda, 5, 3);
   }
-  elipse(R, [0, K + 0.05, 0], [0.125, 0.13, 0.165], a); elipse(R, [0.005, 1.23 + y0, 0], [0.122, 0.26, 0.185], v, 11, 8); elipse(R, [0, 1.4 + y0, 0], [0.095, 0.09, 0.215], v);
-  if (palt || sijonas) kugis(R, [0, 1.06 + y0, 0], [0.01, sijonas ? 0.52 : 0.66, 0], 0.145, 0.2, 12, palt ? v : a);
-  kugis(R, [0, 1.42 + y0, 0], [0.015, 1.55 + y0, 0], 0.052, 0.048, 7, oda); elipse(R, [0.025, 1.645 + y0, 0], [0.092, 0.118, 0.076], oda, 10, 8); elipse(R, [-0.008, 1.68 + y0, 0], [0.1, 0.108, 0.088], pl, 10, 8);
-  if (f() < 0.4) elipse(R, [-0.15, 1.25 + y0, 0], [0.09, 0.19, 0.13], im(VIRSUS), 8, 6);
+  elipse(R, [0, K + 0.05, 0], [0.125, 0.13, 0.165], a); elipse(R, [0.005, 1.23 + y0, 0], [0.122, 0.26, 0.185], v, 9, 6); elipse(R, [0, 1.4 + y0, 0], [0.095, 0.09, 0.215], v);
+  if (palt || sijonas) kugis(R, [0, 1.06 + y0, 0], [0.01, sijonas ? 0.52 : 0.66, 0], 0.145, 0.2, 9, palt ? v : a);
+  kugis(R, [0, 1.42 + y0, 0], [0.015, 1.55 + y0, 0], 0.052, 0.048, 6, oda); elipse(R, [0.025, 1.645 + y0, 0], [0.092, 0.118, 0.076], oda, 8, 6); elipse(R, [-0.008, 1.68 + y0, 0], [0.1, 0.108, 0.088], pl, 8, 6);
+  if (f() < 0.4) elipse(R, [-0.15, 1.25 + y0, 0], [0.09, 0.19, 0.13], im(VIRSUS), 6, 4);
   return R.geometrija(THREE);
 }
 

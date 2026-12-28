@@ -19,7 +19,7 @@ export function plotai(m) {
   for (const z of m.zonos) {
     const p = plotas(z.kontura);
     pagalPaskirti[z.paskirtis] = (pagalPaskirti[z.paskirtis] || 0) + p;
-    if (z.lauke) continue;
+    if (z.lauke || /sacht/i.test(z.paskirtis || '')) continue; // šachtos – ne patalpos (jų plotą atima ir `skyles`)
     naudingas += p;
     if (!PAGALBINES.test(z.paskirtis || '')) nuomojamas += p;
   }
