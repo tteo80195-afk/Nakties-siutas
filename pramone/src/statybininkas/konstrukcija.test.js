@@ -35,3 +35,18 @@ test('fasado įstrižinis tinklas: EI ir GA pagal rankinį skaičiavimą', async
   const { apvalkalas } = await import('./apvalkalas.js'); const k = [[0, 0], [20, 0], [20, 20], [0, 20]], el = []; for (const [x0, y0, x1, y1] of [[0, 0, 10, 0], [20, 0, 10, 0], [0, 20, 10, 20], [20, 20, 10, 20], [0, 0, 0, 10], [0, 20, 0, 10], [20, 0, 20, 10], [20, 20, 20, 10]]) el.push({ id: 'd' + x0 + y0 + x1 + y1, rusis: 'rysys', medz: 'plienas-S355', profilis: 'CHS508x20', meta: { santvarineOda: true }, kelias: [[x0, y0, 0], [x1, y1, 10]] });
   const r = apvalkalas(el, { z: 0, h: 10 }, [k], () => 30), A = Math.PI * (0.508 ** 2 - 0.468 ** 2) / 4; assert.equal(r.rusis, 'tinklas'); const s = Math.SQRT1_2; assert.ok(Math.abs(r.EI[0] / (210e6 * A * s ** 3 * (4 * 100 + 4 * 25)) - 1) < 0.01); assert.ok(Math.abs(r.GA[0] / (210e6 * A * s ** 3 * 4) - 1) < 0.01);
 });
+test('sijos juosta ir tarpatramis imami iš jos vietos, ne iš ašių tinklo (pasuktos sijos)', async () => {
+  const { sijuVieta, asys } = await import('./sijos.js'); const ks = [[[0, 0], [30, 0], [30, 10], [0, 10]]], S = (id, x, y, L, h, kampas, kartoti) => ({ id, rusis: 'sija', medz: 'plienas-S355', pos: [x, y, 3 - h], dydis: [L, 0.2, h], kampas, kartoti });
+  // antrinės 10 m sijos kas 3 m, pasuktos 90°
+  const a = S('a', 3, 5, 10, 0.36, 90, [0, 3, 6, 9, 12, 15, 18, 21, 24].map((x) => [x, 0, 0])), v = sijuVieta([a]), vid = v(asys(a)[4], [], ks); art(vid.L, 10, 0.001, 'L'); art(vid.s, 3, 0.12, 'juosta');
+  // kolona sijos viduryje perpus sutrumpina tarpatramį
+  art(v(asys(a)[4], [{ rus: 'k', x: 15, y: 5, c: { bx: 0.3, by: 0.3 } }], ks).L, 4.6, 0.06, 'L su kolona');
+  // pagrindinė sija y = 5: į ją iš abiejų pusių remiasi 5 m sijos kas 2 m → juosta 5 m (2,5 + 2,5), tarpatramis 10 m
+  const g = S('g', 15, 5, 10, 0.6, 0), b = S('b', 11, 2.5, 5, 0.3, 90, [0, 2, 4, 6, 8].flatMap((x) => [[x, 0, 0], [x, 5, 0]])), r = sijuVieta([g, b])(asys(g)[0], [], ks); art(r.L, 10, 0.001, 'L g'); art(r.s, 5, 0.15, 'juosta g');
+  // arka – ne sija, dvišlaitė sija – sija
+  assert.equal(asys({ rusis: 'sija', kelias: [[0, 0, 0], [5, 0, 4], [10, 0, 0]] }), null); assert.equal(asys({ rusis: 'sija', kelias: [[0, 0, 3], [5, 0, 3.5], [10, 0, 3]] })[0].L, 10);
+});
+test('perdangos svoris imamas iš pakartotos plokštės, medis nesveriamas kaip betonas', () => {
+  const N = (keisk) => { const m = bokstas(); for (const e of m.elementai) if (e.rusis === 'perdanga' && e.kontura) keisk(e); return +rask(skaiciuok(m).konstrukcija, /^Kolona/).N; }, N0 = N(() => {});
+  assert.ok(N((e) => { e.storis += 0.1; }) > N0 * 1.12, 'storesnė plokštė'); assert.ok(N((e) => { e.medz = 'klijuota-mediena'; }) < N0 * 0.85, 'medis');
+});
