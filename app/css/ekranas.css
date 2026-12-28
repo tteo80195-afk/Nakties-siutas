@@ -512,6 +512,8 @@ body.v-simple #svg g.t34 text,body.v-simple #svg g.t34 line[stroke="#7a2e8e"]{di
 main.inoff #inbar .ek-zbar,main.walk #inbar .ek-zbar{display:none}
 #inbar .inttl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @container cvw (max-width:300px){#inbar .inttl{display:none}}
+/* R47: suskleistas langelis (~200 px) – pavadinimas lieka, kitaip juosta su dviem ženkliukais neatpažįstama */
+main.inoff #inbar .inttl{display:block}
 /* apkeistame vaizde 3D – mažame langelyje: kameros mygtukai be užrašų (užrašas – užuominoje), kad juosta tilptų vienoje eilutėje */
 @media (min-width:701px){#main.swap:not(.walk) .v3bar #v3cam .vb>span,#main.swap:not(.walk) .v3bar #ekMore>span,#main.swap:not(.walk) .v3bar #ekMore .ek-l{display:none!important}#main.swap:not(.walk) .v3bar #v3cam .vb,#main.swap:not(.walk) .v3bar #ekMore{padding:0 7px}}
 /* 1251–1365 px: kad ir su patalpos vardu kelyje tilptų projekto pavadinimas, Pagalba ir Meniu */
