@@ -1,4 +1,4 @@
-# ZINIOS – būsena (13:55 UTC)
+# ZINIOS – būsena (13:52 UTC)
 
 **Padaryta:**
 - 1 dalis: `pramone/data/zinios/`, 281 įrašas (509dd94, c1bbfec ir vėlesni).

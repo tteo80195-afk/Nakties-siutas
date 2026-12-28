@@ -28,7 +28,7 @@
 
 Smulkiau: ekrane kaina suapvalinta iki tūkstančių, CSV – iki centų (sutampa, bet PDF verta parašyti, kad apvalinta).
 
-## Ar 1–3 kritikos punktai ištaisyti (`kurimas` bf89e95, tikrinta 13:46–13:55 UTC)
+## Ar 1–3 kritikos punktai ištaisyti (`kurimas` bf89e95, tikrinta 13:46–13:52 UTC)
 
 „iš dalies“ rašau tik ten, kur taip / ne būtų netiesa.
 
