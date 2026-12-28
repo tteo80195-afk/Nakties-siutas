@@ -1,15 +1,15 @@
-# e1228 VIDUS – būsena (2026-12-28, atnaujinta 15:18 UTC)
-**→ PAGRINDINIS: sulieti `darbas/e1228-vidus`** (po 14:00 pridėta, `naktis-cedreo` dar neturi). Savininkas leido dirbti toliau.
-**Nauja** (prieš → po)
-- R7–R9 virtuvės planuotojas `48d27e86`: `interjeras-virtuve-kelias` 0/4 → 4/4. R29 prijuostė virtuvėje: 2/3 → 3/3. R41 gido fonas: 2/5 → 5/5.
-- R16 baseino dydis kortelėje `91d9f88b`: `ekranas-r16` 1/2 → 2/2.
-- Pastogės galvūgalis ir perstumiant baldą `66c0601c`: `interjeras-kokybe` 1 → 0 klaidų (`g-15-1-3-2`); golden 29/29.
-- Uždengimai (`ekranas.css`): `kokybe-visas-kelias` 1280 – 67/75 → 75/75, 1440 – visi, 390 – 69/70 (liko trumpalaikis pranešimas per PDF).
-- R46 `a5ad9c70` sulieta. Ankstesni darbai (R11, R17, R18, R20, R25, apstatymas, „tikrinti“) sulieti.
-**Liko:** `g-2-2-4-2` kolona · 31 namo vonia be dušo · „tikrinti“ Išorėje 1–2 · R28 („Įranga ir poilsis“ dukart – `fable-viskas.js`).
-**Nepatikrinta:** `npm test` visas; Aruodo %; tikras telefonas. `interjeras-technine` 1 klaida yra ir `naktis-cedreo` (nekeista).
+# e1228 VIDUS – būsena (2026-12-28, atnaujinta 17:07 UTC)
+**→ PAGRINDINIS: sulieti `darbas/e1228-vidus`** (sulieta su `a88be4eb`; `autofurnish` konflikte palikta tavo eilutė). Golden 29/29, `test:core` OK.
+**Padaryta** (prieš → po)
+- Naujokas R7–R9, R16, R29, R41, pastogės galvūgalis, uždengimai (`visas-kelias` 1280: 67/75 → 75/75; 390: 69/70).
+- Antras naujokas: katalogo aprašas matomas iš karto (3031 px → 0; 2/4 → 4/4); telefone skirtukas atsidaro bakstelėjus „tikrinti“ (1/2 → 2/2); plytelių zonos kaina ir „į sumą neįskaičiuota“ (1/2 → 2/2).
+- Apstatymas: siauroje svetainėje yra sofa, „Virtuvė su svetaine“ be virtuvės 1/293 → 0 (`interjeras-dydis-nera` 5/5).
+- `variantai-gen` nebelūžta dėl langų stilių `arch`, `vitrina`.
+**Visi 79 mano sričių testai** (ant 15:09 bazės): krenta ir švarioje bazėje – `apdaila-atspindys` 8/9, `interjeras-technine`, `interjeras-aruodas`, `variantai-aprepitis`, `variantai-katalogas`, `apdaila-turekliai-visi` (bazėje 4 šablonai, mano 2); `ekranas-aruodas-kelias` >900 s – nepatikrinta.
+**Liko:** „Žiūrėti 3D“ po vidaus apdailos rodo lauką · telefone 3D pažymėjimas/ženkleliai kataloge · `g-2-2-4-2` kolona · R28.
+**→ KOORD (piniginiai, nedariau):** (1) `finishLines` (grindjuostės, zonos, laiptai, turėklai) neįeina į bendrą sumą – `estimate.js`; pvz. vonios zona 1 359 €, suma nekinta. (2) katalogo duomenys atsilikę nuo kainyno: 626 kainos (`node tools/variantai-gen.js`, `variantai-bundle.js`).
 **Prašymai**
-- → PAGRINDINIS: `app.js:1737` vaikščiojimo užuomina telefone mini „W A S D“, pelę ir Esc – reikia lietimo teksto.
-- → PAGRINDINIS: `app.js` `min="180"` ir `clamp(…, 180, …)`; `core/structure.js` `colPlaces` neatmeta durų angų; `p-ekranai.js` `scrollTopAll`.
-- → KOKYBĖ: `kokybe-pilnumas` F1 garaže ieško tik `LUB-01`; F7 „siūlė 2 mm“ skaito kaip mm dydį.
+- → PAGRINDINIS: telefone „Įrankiai → Baldai“ neparodo sąrašo (`p-ekranai.js`); `restore`/`setStep` nekviečia `v3.select(null)` – lieka mėlynas atspalvis; `ui-variantai.js` sąraše ir sąmatoje rodo kito gaminio vardą (proxy medžiaga); vaikščiojimo užuomina telefone mini „W A S D“ (`app.js`); „Nepatikrinta“ normos skaičiuojamos kaip „tikrinti“.
+- → PAGRINDINIS: `app.js` `min="180"`; `core/structure.js` `colPlaces` neatmeta durų angų.
+- → FABLE: „Įranga ir poilsis“ antraštė dukart. → KOKYBĖ: `L.open` neperduoda `hasTouch`/`isMobile` – „390“ testai be lietimo.
 Pamokos: `Mokykla`, `darbas/pamokos`, `docs/komanda/pamokos.md`.
