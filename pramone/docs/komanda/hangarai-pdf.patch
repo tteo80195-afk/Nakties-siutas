@@ -1,0 +1,47 @@
+diff --git a/pramone/src/dokumentai/breziniai.js b/pramone/src/dokumentai/breziniai.js
+index 9fabbdf5..39931748 100644
+--- a/pramone/src/dokumentai/breziniai.js
++++ b/pramone/src/dokumentai/breziniai.js
+@@ -20,9 +20,9 @@ function asysPlane(L, m, X, Y, k, r) {
+   const yv = Y(r.y0) - N, xk = X(r.x0) - N;
+   for (const [x, i] of ax) { L.kelias([[X(x), yv + 3.4], [X(x), Y(r.y1) + 2]], bx); asis(L, X(x), yv, String(i + 1)); } for (const [y, i] of ay) { L.kelias([[xk + 3.4, Y(y)], [X(r.x1) + 2, Y(y)]], bx); asis(L, xk, Y(y), asiesRaide(i)); }
+   if (ax.length > 1) grandine(L, ax.map((q) => X(q[0])), ax.map((q) => q[0]), Y(r.y0) - 6.5); if (ay.length > 1) grandine(L, ay.map((q) => Y(q[0])), ay.map((q) => q[0]), X(r.x0) - 6.5, true);
+-  grandine(L, [X(r.x0), X(r.x1)], [r.x0, r.x1], Y(r.y1) + V); grandine(L, [Y(r.y0), Y(r.y1)], [r.y0, r.y1], X(r.x1) + V, true);
++  const b = r.pst || r; grandine(L, [X(b.x0), X(b.x1)], [b.x0, b.x1], Y(r.y1) + V); grandine(L, [Y(b.y0), Y(b.y1)], [b.y0, b.y1], X(r.x1) + V, true);
+ }
+-const aukstoRibos = (o) => ribos([...(o.a.kontura || []), ...o.zonos.flatMap((q) => q.z.kontura || [])]);
++const aukstoRibos = (o) => ({ ...ribos([...(o.a.kontura || []), ...o.zonos.flatMap((q) => q.z.kontura || [])]), pst: o.a.kontura?.length ? ribos(o.a.kontura) : null }); // pst – pats pastatas: bendri matmenys be terasų ir balkonų
+ 
+ /** Aukšto planas su patalpų eksplikacija. */
+ /** Eismo krypties rodyklė: to paties kontūro kaip 3D vaizde (ilgis 2,45 m, plotis 0,64 m), p – ženklo stačiakampis lape. */
+diff --git a/pramone/src/dokumentai/ratas5.test.js b/pramone/src/dokumentai/ratas5.test.js
+index 8cb1ff71..b4f36baf 100644
+--- a/pramone/src/dokumentai/ratas5.test.js
++++ b/pramone/src/dokumentai/ratas5.test.js
+@@ -16,3 +16,9 @@ test('eksplikacija: terasos nesumuojamos į patalpas, patalpų suma ne didesnė
+   for (const l of lapai(m, null, { dalys: ['planai'] }).filter((q) => q.grupe === 'Planai')) { const t = String(svg(l)), a = S.ap.aukstai.find((q) => q.id === l.aukstas), vid = a.zonos.filter((z) => !['balkonas', 'tuscia'].includes(z.k)).reduce((s, z) => s + z.S, 0); assert.ok(vid <= a.S + 0.5, l.id); if (a.zonos.some((z) => z.k === 'balkonas')) { n++; assert.match(t, /be balkonų ir terasų/); assert.match(t, /Balkonai ir terasos/); } }
+   assert.ok(n > 0);
+ });
++test('plano lapas: bendri matmenys – pastato, ne terasų; pusaukščių lape pasakyta, kad tai pusė pastato', async () => {
++  const { svg } = await import('./rinkinys.js'), sar = (t, id) => lapai(modelis(t, id), null, { dalys: ['planai'] }).filter((q) => q.grupe === 'Planai').map((l) => String(svg(l)));
++  for (const t of sar('daugiabutis', 'taskinis-16')) { assert.match(t, />16600</); assert.doesNotMatch(t, />(21480|20180)</); }
++  const P = sar('parkingas', 'pusaukstis'); assert.ok(P.length >= 3); for (const t of P) { assert.match(t, /viena pastato pusė; visas pastatas 57,10 × 35,56 m/); assert.doesNotMatch(t, /aukštai\. Tipinis/); }
++  for (const id of ['miesto', 'kombinuotas']) for (const t of sar('parkingas', id)) assert.doesNotMatch(t, /viena pastato pusė/); for (const t of sar('daugiabutis', 'kvartalas-kiemas')) assert.doesNotMatch(t, /viena pastato pusė/);
++});
+diff --git a/pramone/src/dokumentai/rinkinys.js b/pramone/src/dokumentai/rinkinys.js
+index 480693ea..51d8ac18 100644
+--- a/pramone/src/dokumentai/rinkinys.js
++++ b/pramone/src/dokumentai/rinkinys.js
+@@ -10,7 +10,11 @@ export const ruozai = (n) => { const r = []; for (const x of n) { const p = r[r.
+ /** Aukštai, kuriems braižomi planai: vienodi grupuojami („3–17 aukštai“). */
+ export function planuGrupes(ap) {
+   const g = []; for (const a of ap.aukstai) { const par = a.zonos.map((z) => z.k + Math.round(z.S / Math.max(6, z.S * 0.12))).sort().join('|') + '#' + Math.round(a.S / Math.max(20, a.S * 0.08)) + '#' + (a.nr < 0 ? 'p' : a.nr === ap.aukstai.find((q) => q.nr >= 0)?.nr ? '1' : ''), r = g.find((q) => q.par === par); if (r) r.auk.push(a); else g.push({ par, auk: [a] }); }
+-  return g.map((q) => { const n = [...new Set(q.auk.map((a) => a.nr))], o = q.auk[0], vien = q.auk.every((a) => JSON.stringify(a.a.kontura) === JSON.stringify(o.a.kontura)); return { o, auk: q.auk, pav: n.length === 1 ? (q.auk.length > 1 ? `${n[0] < 0 ? `Požeminis ${-n[0]}` : n[0]} aukštas, ${q.auk.length} korpusai. Planas` : `${aukstoVardas(o)}. Planas`) : `${n[0] < 0 ? 'Požeminiai' : ''} ${n[0] < 0 ? `${-n[n.length - 1]}–${-n[0]}` : ruozai(n)} aukštai${q.auk.length > n.length ? ' (keli korpusai)' : ''}. Tipinis planas`.trim(), kiti: q.auk.length > 1 && !vien ? `parodytas ${o.nr} aukštas; kitų dydis ar posūkis skiriasi` : '' }; });
++  // pusaukščiai: greta yra kita pastato pusė kitame aukštyje – lape pasakoma, kad čia tik pusė, ir koks visas pastatas
++  const dz = (a) => { const t = a.a.kontura || []; return { x0: Math.min(...t.map((p) => p[0])), x1: Math.max(...t.map((p) => p[0])), y0: Math.min(...t.map((p) => p[1])), y1: Math.max(...t.map((p) => p[1])) }; }, D = new Map(ap.aukstai.map((a) => [a, dz(a)]));
++  const kitaPuse = (a) => ap.aukstai.find((b) => { const p = D.get(a), q = D.get(b), h = Math.abs(a.z - b.z); return b !== a && h > 0.3 && h < a.h - 0.4 && (q.x0 > p.x1 - 0.3 || p.x0 > q.x1 - 0.3 || q.y0 > p.y1 - 0.3 || p.y0 > q.y1 - 0.3); }), m2 = (v) => v.toFixed(2).replace('.', ',');
++  return g.map((q) => { const kp = kitaPuse(q.auk[0]); if (kp) { const p = D.get(q.auk[0]), k = D.get(kp), v = q.auk.map((a) => a.a.pav || String(a.nr)); return { o: q.auk[0], auk: q.auk, pav: v.length === 1 ? `${v[0]}. Planas` : `${v.map((t) => t.replace(/ lygis.*$/, '')).join(', ')} lygiai. Tipinis planas`, kiti: `viena pastato pusė; visas pastatas ${m2(Math.max(p.x1, k.x1) - Math.min(p.x0, k.x0))} × ${m2(Math.max(p.y1, k.y1) - Math.min(p.y0, k.y0))} m` }; }
++    const n = [...new Set(q.auk.map((a) => a.nr))], o = q.auk[0], vien = q.auk.every((a) => JSON.stringify(a.a.kontura) === JSON.stringify(o.a.kontura)); return { o, auk: q.auk, pav: n.length === 1 ? (q.auk.length > 1 ? `${n[0] < 0 ? `Požeminis ${-n[0]}` : n[0]} aukštas, ${q.auk.length} korpusai. Planas` : `${aukstoVardas(o)}. Planas`) : `${n[0] < 0 ? 'Požeminiai' : ''} ${n[0] < 0 ? `${-n[n.length - 1]}–${-n[0]}` : ruozai(n)} aukštai${q.auk.length > n.length ? ' (keli korpusai)' : ''}. Tipinis planas`.trim(), kiti: q.auk.length > 1 && !vien ? `parodytas ${o.nr} aukštas; kitų dydis ar posūkis skiriasi` : '' }; });
+ }
+ /** Pjūvio vieta: per vidurį; jei ten pastato beveik nėra (tarpas tarp pusių ar kiemas) – ten, kur perkertama daugiausia grindų. */
+ export function pjuvioVieta(m, ap, ax) { const c = vidurioVieta(m, ap, ax), r = ap.ribos, a0 = ax ? r.x0 : r.y0, a1 = ax ? r.x1 : r.y1, ilg = (q) => ap.aukstai.reduce((s, a) => s + kerta(a.a.kontura || [], ax, q).reduce((t, [x, y]) => t + y - x, 0), 0), kand = [0.4, 0.6, 0.33, 0.67, 0.25, 0.75].map((t) => a0 + (a1 - a0) * t), b = kand.reduce((x, y) => (ilg(y) > ilg(x) * 1.05 ? y : x)); const v = ilg(c) >= ilg(b) * 0.4 ? c : b;
