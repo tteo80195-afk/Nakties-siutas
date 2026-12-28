@@ -1233,14 +1233,15 @@
       const walls = g.walls.filter((w) => w.kind !== 'fence' && G.dist(w.a, w.b) > 1);
       const doors = g.openings.filter((a) => a.o.kind === 'door' && a.wall).map((a) => { const L = G.dist(a.wall.a, a.wall.b), c = [a.wall.a[0] + ((a.wall.b[0] - a.wall.a[0]) * a.along) / L, a.wall.a[1] + ((a.wall.b[1] - a.wall.a[1]) * a.along) / L], h = (a.o.w || 90) / 2 + 2; return [[c[0] - h, c[1] - h], [c[0] + h, c[1] - h], [c[0] + h, c[1] + h], [c[0] - h, c[1] + h]]; });
       const start = { x: it.x, y: it.y, rot: it.rot || 0, w: it.w };
-      const issues = () => (N.FurnCheck ? N.FurnCheck.run(p, li).length : 0);
+      const issues = () => (N.FurnCheck ? N.FurnCheck.compute(p, li).length : 0); // ne run(): tas kešuoja pagal p._rev
       const all0 = issues();
       const fits = () => {
         const dm = N.itemDims(it), P = G.itemPts(it, dm.w - 1, dm.d - 1);
         const Ps = G.itemPts(it, Math.max(1, dm.w - 5), Math.max(1, dm.d - 5));
         if (walls.some((w) => Ps.some((q) => { const pr = G.proj(w.a, w.b, q), L = G.dist(w.a, w.b); return pr.d < (w.t || 10) / 2 - 0.5 && pr.t * L > 1 && pr.t * L < L - 1; }))) return false;
-        return insidePoly(P, r.pts) && !winHit(it) && !solid.some((Q) => overlap(P, Q, 1)) && !doors.some((Q) => overlap(P, Q, 1)) && issues() <= all0;
+        return insidePoly(P, r.pts) && !winHit(it) && !solid.some((Q) => overlap(P, Q, 1)) && !doors.some((Q) => overlap(P, Q, 1)) && (++checks > 8 || issues() <= all0);
       };
+      let checks = 0; // brangi baldų patikra – ne daugiau 8 kartų vienam daiktui
       const place = () => {
         const dm = N.itemDims(it);
         const cand = [];
@@ -1960,6 +1961,117 @@
     return gone;
   };
   /** Visas namas (vidaus patalpos). userItems: 'keep' – vartotojo baldai paliekami, 'replace' – pašalinami. */
+  /* ---------- KAP: privalomi daiktai ---------- */
+  // [kas turi būti (yra, jei tinka bet kuris), ką statyti: [kategorija, plotis, gylis] nuo patogiausio iki mažiausio]
+  const ESS = {
+    bedroom: [[/^bed/, [['bed160'], ['bed140'], ['bed90'], ['bed90', 90, 200], ['bed90', 80, 190]]], [/wardrobe|closet/, [['wardrobe', 150, 60], ['wardrobe', 100, 60], ['wardrobe', 80, 60], ['wardrobe', 60, 45], ['wardrobe', 50, 35], ['wardrobe', 120, 55, 140], ['wardrobe', 80, 50, 110]]]],
+    kids: [[/^bed|^crib|^bunk/, [['bed90'], ['bed90', 90, 200], ['bed90', 80, 180]]]],
+    living: [[/sofa/, [['sofa2'], ['sofa2', 150, 85], ['sofa2', 130, 75]]]],
+    office: [[/desk/, [['desk'], ['desk', 110, 60], ['desk', 90, 50]]]],
+    kitchen: [[/^kit|hob|stove|sink-kitchen/, [['kit-base-low', 180, 60], ['kit-base-low', 150, 60], ['kit-base-low', 120, 60], ['kit-base-low', 100, 55], ['kit-base-low', 90, 50]]], [/^fridge/, [['fridge'], ['fridge', 60, 60], ['fridge', 55, 55]]]],
+    wc: [[/toilet/, [['toilet'], ['toilet', 36, 48]]], [/sink|vanity|basin/, [['sink', 60, 40], ['sink', 45, 30], ['sink', 36, 22]]]],
+    bath: [[/toilet/, [['toilet'], ['toilet', 36, 48]]], [/shower|bathtub/, [['shower-sq'], ['shower-sq', 80, 80], ['shower-sq', 75, 75], ['shower-sq', 70, 70], ['shower-sq', 65, 65]]], [/sink|vanity|basin/, [['sink', 60, 40], ['sink', 45, 30], ['sink', 36, 22]]]],
+    garage: [[/^car$/, [['car'], ['car', 175, 430], ['car', 165, 390]]]],
+  };
+  const ESS_SPARE = /^(plant|mirror-floor|toy-box|kids-shelf|pouf|side-table|coffee|armchair|bench|nightstand|lamp-table|bikes|workbench|garage-shelf|ev-charger|ik-freezer|shelf|bookshelf|dresser|desk-chair|towel|washer|dryer|ik-basket|ik-clock|art)/;
+  N.essentials = (p, r) => {
+    const li = r.level, walls = N.levelGeom(p, li).walls.filter((w) => w.kind !== 'fence' && G.dist(w.a, w.b) > 1);
+    let added = 0;
+    // visi patalpos daiktai, ir lubų (N.roomItems jų negrąžina)
+    const inRoom = () => p.items.filter((o) => o.level === li && G.inPoly([o.x, o.y], r.pts));
+    const solid = (o) => { const c = N.ITEMS[o.cat]; if (!c || c.ceiling || c.sym === 'rug' || /rug|curtain|mirror$|picture/i.test(c.model || '')) return false; const dm = N.itemDims(o); return dm && dm.h > 12 && (o.z != null ? o.z : c.z || 0) < 150; };
+    const poly = (o) => { const dm = N.itemDims(o); return G.itemPts(o, dm.w, dm.d); };
+    const doors = N.levelGeom(p, li).openings.filter((a) => a.o.kind === 'door' && a.wall);
+    const wins = N.levelGeom(p, li).openings.filter((a) => a.o.kind === 'window' && a.wall);
+    const stairs = p.items.filter((o) => (N.ITEMS[o.cat] || {}).stairs && (o.level === li || o.level === li - 1)).map(poly);
+    const zone = (a, depth) => { const w = a.wall, L = G.dist(w.a, w.b), u = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], c = [w.a[0] + u[0] * a.along, w.a[1] + u[1] * a.along], h = (a.o.w || 90) / 2 - 2, n = [-u[1] * depth, u[0] * depth]; return [[c[0] - u[0] * h - n[0], c[1] - u[1] * h - n[1]], [c[0] + u[0] * h - n[0], c[1] + u[1] * h - n[1]], [c[0] + u[0] * h + n[0], c[1] + u[1] * h + n[1]], [c[0] - u[0] * h + n[0], c[1] - u[1] * h + n[1]]]; };
+    const count = () => (N.FurnCheck ? N.FurnCheck.compute(p, li).length : 0); // ne run(): tas kešuoja pagal p._rev
+    const place = (cat, w, d, h, depth, clean) => {
+      const def = N.ITEMS[cat];
+      if (!def) return false;
+      const it = { id: N.uid('i'), cat, level: li, x: 0, y: 0, rot: 0, auto: true };
+      if (w) it.w = w;
+      if (d) it.d = d;
+      if (h) it.h = h; // po pastogės nuolydžiu – žemesnė spinta
+      const dm = N.itemDims(it), others = inRoom().filter(solid).map(poly).concat(stairs);
+      const dz = doors.map((a) => zone(a, depth));
+      const tall = dm.h > 100 && cat !== 'car';
+      const cand = [];
+      for (let i = 0; i < r.pts.length; i++) {
+        const A = r.pts[i], B = r.pts[(i + 1) % r.pts.length], L = G.dist(A, B);
+        if (L < 20) continue;
+        const u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L];
+        let nv = [-u[1], u[0]];
+        if (!G.inPoly([(A[0] + B[0]) / 2 + nv[0] * 8, (A[1] + B[1]) / 2 + nv[1] * 8], r.pts)) nv = [-nv[0], -nv[1]];
+        const mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+        const wall = walls.filter((q) => G.proj(q.a, q.b, mid).d < 4).sort((x, y) => (y.t || 10) - (x.t || 10))[0];
+        const half = wall ? (wall.t || 10) / 2 : 0;
+        // nugara į sieną; automobilis ir lova – ir šonu (siauras galas į sieną netelpa)
+        for (const turn of [0, 1]) {
+          const along = turn ? dm.d : dm.w, deep = turn ? dm.w : dm.d;
+          if (along > L) continue;
+          const rot = (((Math.round((Math.atan2(-nv[0], nv[1]) * 180) / Math.PI) + (turn ? 90 : 0)) % 360) + 360) % 360;
+          for (let s = along / 2; s <= L - along / 2 + 0.1; s += 5) cand.push({ x: A[0] + u[0] * s + nv[0] * (half + deep / 2 + 0.5), y: A[1] + u[1] * s + nv[1] * (half + deep / 2 + 0.5), rot, v: turn * 500 + Math.min(s - along / 2, L - s - along / 2) });
+        }
+      }
+      const n0 = clean ? count() : 0;
+      const failed = [];
+      for (const c of cand.sort((a, b) => a.v - b.v)) {
+        it.x = Math.round(c.x * 10) / 10; it.y = Math.round(c.y * 10) / 10; it.rot = c.rot;
+        const P = G.itemPts(it, dm.w - 1, dm.d - 1), Ps = G.itemPts(it, Math.max(1, dm.w - 5), Math.max(1, dm.d - 5));
+        if (!insidePoly(P, r.pts)) continue;
+        if (others.some((Q) => overlap(P, Q, 1)) || dz.some((Q) => overlap(P, Q, 1))) continue;
+        if (walls.some((q) => Ps.concat([[it.x, it.y]]).some((v) => { const pr = G.proj(q.a, q.b, v), L = G.dist(q.a, q.b); return pr.d < (q.t || 10) / 2 - 0.5 && pr.t * L > 1 && pr.t * L < L - 1; }))) continue;
+        if (tall && wins.some((a) => { const q = a.wall, L = G.dist(q.a, q.b); if (Math.min(...P.map((v) => G.proj(q.a, q.b, v).d)) > (q.t || 20) / 2 + 16) return false; const al = P.map((v) => ((v[0] - q.a[0]) * (q.b[0] - q.a[0]) + (v[1] - q.a[1]) * (q.b[1] - q.a[1])) / L); return dm.h > (a.o.sill || 0) + 5 && Math.min(Math.max(...al), a.along + a.o.w / 2) - Math.max(Math.min(...al), a.along - a.o.w / 2) > 9; })) continue;
+        if (!roofOk(p, it)) continue;
+        p.items.push(it);
+        // nekeliančios pastabų vietos ieškoma ne daugiau 12 bandymų, kas ≥ 20 cm (patikra brangi)
+        if (clean && failed.some((f) => f.rot === c.rot && Math.hypot(f.x - c.x, f.y - c.y) < 20)) { p.items.pop(); continue; }
+        if (clean && count() > n0) { p.items.pop(); failed.push(c); if (failed.length >= 12) break; continue; }
+        if (!clean && N.FurnCheck && N.FurnCheck.compute(p, li).some((x) => x.id === it.id && x.kind === 'wall')) { p.items.pop(); continue; }
+        return true;
+      }
+      return false;
+    };
+    for (const [has, variants] of ESS[r.type] || []) {
+      if (inRoom().some((o) => has.test(o.cat))) continue;
+      let ok = false;
+      const removed = [];
+      // pirma – su laisva durų varstymo zona, paskui su siauresne (ankštoje patalpoje durys atsidaro į išorę ar stumdomos)
+      // pirmiausia – be naujų baldų patikros pastabų (ir mažesnis daiktas), tik tada – ankštai
+      for (const clean of [true, false]) {
+        for (const depth of clean ? [70, 40] : [70, 40, 12]) {
+          for (const [cat, w, d, h] of variants) if ((ok = place(cat, w, d, h, depth, clean))) break;
+          if (ok) break;
+        }
+        if (ok) break;
+      }
+      while (!ok) { // vietos nėra – išimamas mažiausiai svarbus daiktas ir bandoma iš naujo
+        const spare = inRoom().filter((o) => o.auto && ESS_SPARE.test(o.cat) && !(ESS[r.type] || []).some(([h]) => h.test(o.cat))).sort((a, b) => { const A = N.itemDims(a), B = N.itemDims(b); return B.w * B.d - A.w * A.d; })[0];
+        if (!spare) break;
+        removed.push(spare); p.items.splice(p.items.indexOf(spare), 1);
+        for (const depth of [70, 12]) { for (const [cat, w, d, h] of variants) if ((ok = place(cat, w, d, h, depth))) break; if (ok) break; }
+      }
+      if (ok) added++; else removed.forEach((o) => p.items.push(o)); // nepadėjo – daiktai grąžinami
+    }
+    // smulkmenos ir šviestuvai, kurie dėl naujo daikto liko neprieinami ar persidengia, – nuimami
+    if (added && N.FurnCheck) {
+      for (let guard = 0; guard < 6; guard++) {
+        const bad = N.FurnCheck.compute(p, li).filter((x) => x.id && (x.kind === 'reach' || x.kind === 'item'));
+        const o = inRoom().find((q) => q.auto && (ESS_SPARE.test(q.cat) || /^ik-l-wall/.test(q.cat)) && bad.some((x) => x.id === q.id) && !(ESS[r.type] || []).some(([h]) => h.test(q.cat)));
+        if (!o) break;
+        p.items.splice(p.items.indexOf(o), 1);
+      }
+    }
+    // šviestuvas – kiekvienoje patalpoje (ir antresolėje, laiptų koridoriuje)
+    if (!/void|attic/.test(r.type) && !inRoom().some((o) => /light|lamp|pendant|chandel|spot|^ik-l-/.test(o.cat))) {
+      const c = (N.labelPoint && N.labelPoint(r.pts)) || r.pts.reduce((s, q) => [s[0] + q[0] / r.pts.length, s[1] + q[1] / r.pts.length], [0, 0]);
+      p.items.push({ id: N.uid('i'), cat: 'ceiling-light', level: li, x: Math.round(c[0]), y: Math.round(c[1]), rot: 0, auto: true });
+      added++;
+    }
+    if (added) p._rev = (p._rev || 0) + 1;
+    return added;
+  };
   N.furnishHouse = (p, opt = {}) => {
     const res = { added: 0, removed: 0, rooms: 0, missing: [] };
     try { res.removed += N.dropOrphans(p, { all: opt.userItems === 'replace' }).length; } catch (e) { console.error('Našlaičiai', e); }
@@ -1995,6 +2107,11 @@
     }
     try { N.fixStairLights(p); } catch (e) { console.error('Laiptų šviestuvai', e); }
     for (const r of p.rooms.filter((q) => q.type === 'tech' || q.type === 'laundry')) { try { N.serviceFix(p, r); } catch (e) { console.error('Aptarnavimo zona', e); } }
+    // KAP: kiekvienas kambarys veikia – tai, be ko jis neapsieina, pridedama paskutiniu žingsniu
+    for (const r of p.rooms) {
+      if (N.isOutdoor(r) || r.pts.length < 3 || N.roomItems(p, r).some((it) => !it.auto && opt.userItems !== 'replace' && !(DEF(it.cat) || {}).stairs)) continue;
+      try { res.added += N.essentials(p, r); } catch (e) { console.error('Privalomi daiktai', e); }
+    }
     delete res._done;
     return res;
   };
@@ -2104,7 +2221,7 @@
       if (!mine.some((c) => overlap(pts(it), colPoly(c), 0.01))) continue;
       const r = p.rooms.find((q) => q.level === it.level && q.pts.length >= 3 && G.inPoly([it.x, it.y], q.pts));
       if (!r) continue;
-      const issues = () => N.FurnCheck.run(p, it.level);
+      const issues = () => N.FurnCheck.compute(p, it.level); // ne run(): tas kešuoja pagal p._rev
       const before = issues(), own0 = before.filter((x) => x.id === it.id && !/kolonos/.test(x.msg)).length, all0 = before.filter((x) => !/kolonos/.test(x.msg)).length;
       const others = p.items.filter((o) => o !== it && o.level === it.level && solid(o)).map(pts);
       const doors = N.levelGeom(p, it.level).openings.filter((a) => a.o.kind === 'door' && a.wall), walls = N.levelGeom(p, it.level).walls.filter((w) => w.kind !== 'fence' && G.dist(w.a, w.b) > 1);
@@ -2123,10 +2240,11 @@
         it.x = Math.round(x); it.y = Math.round(y); it.rot = rot;
         if (!fits()) return false;
         ride.forEach((q) => { q.o.x = Math.round(q.x + it.x - start.x); q.o.y = Math.round(q.y + it.y - start.y); });
+        if (++checks > 25) return false;
         const after = issues();
         return after.filter((x) => x.id === it.id).length <= own0 && after.length <= all0;
       };
-      let ok = false;
+      let ok = false, checks = 0;
       const a = (start.rot * Math.PI) / 180, ax = [Math.cos(a), Math.sin(a)];
       // ir truputį nuo sienos (iki 10 cm) – jei daiktas stovėjo įlindęs į ją
       const nx0 = -Math.sin(a), ny0 = Math.cos(a);

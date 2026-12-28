@@ -192,7 +192,7 @@
     m.name = group === 'worktop' ? 'Stalviršis – ' + low(r.name.replace(/^Stalviršis /, '')) : r.name;
     m.short = col + ' · ' + base.replace(/ AC\d\/\d\d/, '').replace(/^Vinilinės grindys SPC 4–5 mm/, 'SPC vinilas').replace(/^Parketlentė ąžuolo/, 'Parketlentė').replace(/^Eglutės raštas vinilas/, 'Eglutė, vinilas')
       .replace(/^(Akmens masės|Keraminės sienų) plytelės/, 'Plytelės').replace(/^Terasinės plytelės 60×60×20 mm/, 'Terasinės 60×60').replace(/^Stalviršis /, '');
-    if (group === 'tile' && /metro/.test(r.name)) Object.assign(m, { tex: 'brick', tile: 15 });
+    if (group === 'tile' && /metro/.test(r.name)) Object.assign(m, { tex: 'tile', look: 'metro', tile: 15, tileWH: [15, 7.5], lay: 'offset', tileJoint: 2.5 });
     if (group === 'tile' && /Mozaika/.test(r.name)) Object.assign(m, { tex: 'tile', tile: 10 });
     if (/stiklo/.test(r.name)) Object.assign(m, { tex: 'marble' });
     if (/120×60/.test(r.name)) m.tile = 60;

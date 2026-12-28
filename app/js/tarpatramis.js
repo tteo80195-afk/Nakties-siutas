@@ -504,7 +504,10 @@
       C = C || colCheck(p);
       const groups = tops.map((c) => {
         const under = sup.filter((d) => d.kind === 'column' && d.under === b.id && Math.abs(d.x - c.x) < 2 && Math.abs(d.y - c.y) < 2);
-        return { c, under, all: [c].concat(under), s: sOf(c) };
+        const all = [c].concat(under);
+        // kito aukšto / kitos sijos kolona toje pačioje vietoje – apkrova perduodama žemyn; pastūmus vieną, reikėtų atskiro pamato
+        const fixed = sup.some((d) => d.kind === 'column' && !all.includes(d) && d.x != null && Math.hypot(d.x - c.x, d.y - c.y) < 15);
+        return { c, under, all, fixed, s: sOf(c) };
       });
       const hard = (g, xy) => g.all.some((c) => C.door(c.level, xy) || C.stairs(c.level, xy));
       const cost = (g, xy) => g.all.reduce((n, c) => n + 1000 * C.furn(c.level, xy) + (C.mid(c.level, xy) ? 200 : 0), 0);
@@ -522,7 +525,7 @@
           // esama vieta baudžiama tik už tai, dėl ko ji netinka; pajudinimas kainuoja – kolona, kuriai nieko netrūksta, lieka vietoje
           list.push({ s, xy, v: cur ? g.all.reduce((n, c) => n + 1000 * C.furn(c.level, xy), 0) + (hard(g, xy) ? 1e7 : 0) : cost(g, xy) + 100 + Math.abs(s - g.s) * 0.1 });
         };
-        for (let s = off + 30; s <= end - 30; s += 5) add(s, false);
+        if (!g.fixed) for (let s = off + 30; s <= end - 30; s += 5) add(s, false);
         add(g.s, true); // esama vieta – atsarga, kai geresnės nėra
         return list.sort((x, y) => x.s - y.s);
       });
