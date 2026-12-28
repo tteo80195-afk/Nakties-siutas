@@ -586,7 +586,15 @@
       }
       let x = N.round(pt[0], this.grid), y = N.round(pt[1], this.grid);
       let bx = null, by = null;
+      // e1228: apvalaus kambario daugiakampio tarpiniai kampai nelygiuoja (45 kampai „traukė“ žymeklį iki 8 cm bet kur) – tik kraštiniai taškai
+      const mid = new Set();
+      this.p.rooms.forEach((r) => {
+        if (r.pts.length < 16 || (r.level !== this.li && r.level !== this.li - 1)) return;
+        const xs = r.pts.map((v) => v[0]), ys = r.pts.map((v) => v[1]), X = [Math.min(...xs), Math.max(...xs)], Y = [Math.min(...ys), Math.max(...ys)];
+        r.pts.forEach((v) => { if (!X.includes(v[0]) && !Y.includes(v[1])) mid.add(v); });
+      });
       for (const v of verts) {
+        if (mid.has(v)) continue;
         if (Math.abs(v[0] - pt[0]) < tol && (!bx || Math.abs(v[0] - pt[0]) < Math.abs(bx[0] - pt[0]))) bx = v;
         if (Math.abs(v[1] - pt[1]) < tol && (!by || Math.abs(v[1] - pt[1]) < Math.abs(by[1] - pt[1]))) by = v;
       }
