@@ -65,7 +65,7 @@ export function langai(at, { stiklas, hT }) {
     const S = [...s.angos].sort((a, b) => a.t - b.t); let t = 0.25; const tarpai = []; for (const o of S) { tarpai.push([t, o.t - o.w / 2 - 0.15]); t = o.t + o.w / 2 + 0.15; } tarpai.push([t, s.L - 0.25]);
     for (const [a, b] of tarpai) {
       const L = b - a; if (L < 0.6) continue; const d = (n, w, z0, hh, tp) => { for (let i = 0; i < n; i++) s.angos.push({ t: a + (L * (i + 0.5)) / n, w, z0, h: hh, rusis: 'langas', tipas: tp }); };
-      if (v === 'vitrina') { const dl = Math.min(1, 0.45 + stiklas * 0.6), n = Math.max(1, Math.round(L / 4.8)), w = Math.max(0.6, (L / n) * dl - 0.1), z0 = s.a.r === 'sale' || stiklas > 0.35 ? 0.1 : 0.7; d(n, Math.min(w, Math.max(0.6, L / n - 0.42)), z0, h - z0 - 0.55, 'vitrina'); }
+      if (v === 'vitrina') { const dl = Math.min(1, 0.45 + stiklas * 0.6), n = Math.max(1, Math.round(L / 4.8)), w = Math.max(0.6, (L / n) * dl - 0.1), z0 = s.a.r === 'sale' || stiklas > 0.35 ? 0.1 : 0.7; const wl = Math.min(w, Math.max(0.6, L / n - 0.42)); d(n, wl > 1.5 ? Math.floor(wl * 2 + 1e-6) / 2 : wl /* pločiai kas 0,5 m – mažiau lango tipų */, z0, h - z0 - 0.55, 'vitrina'); }
       else if (v === 'langas') { const n = Math.max(1, Math.floor(L / 2.4)); d(n, Math.min(1.2, L / n - 0.3), 0.85, 1.55, 'langas'); }
       else if (v === 'aukstas') { const n = Math.max(1, Math.round(L / 3.4)); d(n, Math.min(2.6, L / n - 0.5), 2.0, 0.65, 'matinis'); }
       else if (stiklas > 0.3 && L > 1.6) d(1, Math.min(1.8, L - 0.6), 1.0, 0.7, 'langas');

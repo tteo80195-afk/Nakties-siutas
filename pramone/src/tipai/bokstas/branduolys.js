@@ -83,7 +83,7 @@ export function branduolioPatalpos(br, bus) {
       for (let i = 0; i < g.liftu; i++) { const kair = i < pus, j = kair ? i : i - pus; liftai.push({ g, c: T(kair ? c0 - 0.1 - sd / 2 : c1 + 0.1 + sd / 2, 0.1 + (j + 0.5) * (sw + 0.15)), kampas: kair ? (m.siaure ? 90 : 90) : 270, stoja }); }
     } else if (m.rusis === 'gaisrinis') {
       const sd = 2.7; o.push({ id: id('-h'), paskirtis: 'liftu-holas', pav: 'Gaisrinių liftų holas', k: S(0, 0, w, d - sd - 0.2) }, { id: id('-s'), paskirtis: 'liftu-sachta', pav: 'Gaisrinis ir krovininis liftas', k: S(0, d - sd - 0.2, w, d), be: true });
-      dur(w / 2, 0, 1.3, 2.1, 'koridorius', id('-h'));
+      dur(w / 2, 0, 1.2, 2.1, 'koridorius', id('-h'));
       for (let i = 0; i < m.liftu; i++) liftai.push({ gaisrinis: true, c: T(((i + 0.5) * w) / m.liftu, d - 0.1 - sd / 2), kampas: m.siaure ? 0 : 180, stoja: true, dydis: [Math.min(2.2, w / m.liftu - 0.2), 2.6] });
     } else if (m.rusis === 'wc' && ['biurai', 'vestibiulis', 'apzvalga', 'prekyba'].includes(bus.paskirtis)) {
       const a = w * 0.37, b = w * 0.74, pr = 1.5;

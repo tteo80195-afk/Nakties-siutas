@@ -26,7 +26,7 @@ export function branduolioSiena(n, o) {
   const min = +Math.max(0.25, ap(0.22 + n * 0.0095, 0.05)).toFixed(2); if (!o || (n < 25 && o.H / Math.max(1, Math.min(...o.B)) <= 4)) return min;
   const { ca, cb, gilus, H, plotas, B, brS = 1 } = o, E = 37e6, N = plotas * 19.5 * 1.33, q = 1.15 * 1.65;
   for (let t = min; t < 1.1; t = +(t + 0.05).toFixed(2)) { const tv = Math.min(t, 0.45), h = (a, b) => (a * b ** 3 - (a - 2 * t) * (b - 2 * t) ** 3) / 12, Ix = h(2 * ca, 2 * cb) - t * 2.7 ** 3 / 12 + (gilus ? 2 * (2 * ca) * tv * (3.75 - tv / 2) ** 2 : 0), Iy = h(2 * cb, 2 * ca) - 2.7 * t * ca * ca + (gilus ? 2 * tv * (2 * ca) ** 3 / 12 : 0);
-    const tinka = [[Iy, B[1]], [Ix, B[0]]].every(([I, b]) => { const EI = E * I * brS, u1 = q * b * H ** 4 * 0.85 / (8 * EI * 0.49) / (H / 500), u2 = N / (10 * 0.31 * n / (n + 1.6) * (EI / 1.2) / (H * H)) / 0.33; return u1 < 0.95 && u2 < 0.95; }); if (tinka) return t; }
+    const tinka = [[Iy, B[1]], [Ix, B[0]]].every(([I, b]) => { const EI = E * I * brS, u1 = q * b * H ** 4 * 0.85 / (8 * EI * 0.49) / (H / 500), u2 = N / (10 * 0.31 * n / (n + 1.6) * (EI / 1.2) / (H * H)) / 0.33; return u1 < 0.87 && u2 < 0.87; }); if (tinka) return t; }
   return 1.1;
 }
 /** Vėjo įlinkis viršuje: gembė su branduolio ir (jei yra) santvarinės odos standumu. */

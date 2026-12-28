@@ -115,7 +115,7 @@ export class Vaizdas {
   // Viduje akis (ir kamera) prisitaiko: ilgesnis išlaikymas, šviesa nuo lubų ir sienų beveik balta
   sviesa() {
     const d = DANGUS[this.laikas] || DANGUS.diena, vid = this.rez === 'vidus', di = this.laikas === 'diena';
-    this.r.toneMappingExposure = d.eksp * (vid ? (di ? 1.1 : 1.3) : 1); this.pus.intensity = vid ? (di ? 1.05 : 0.9) : di ? 0.55 : 0.18;
+    this.r.toneMappingExposure = d.eksp * (vid ? (di ? 1.1 : 1.3) : 1); this.pus.intensity = vid ? (di ? 1.05 : 0.9) : di ? 0.55 : 0.32;
     this.pus.color.set(vid ? '#ffffff' : '#f4f2ec'); this.pus.groundColor.set(vid ? '#f2f0ea' : '#b8b2a2');
   }
   // pastatai: [{id, modelis, pos, kampas}]; perstatomi tik pasikeitę
@@ -147,7 +147,7 @@ export class Vaizdas {
     if (r === this.aplR) return; this.aplR = r;
     if (this.apl) { ismesk(this.apl); this.apl.traverse((o) => o.userData.savas && o.geometry?.dispose()); }
     this.apl = new THREE.Group();
-    const pp = [...this.pastatai.values()].map((x) => { const f = x.modelis.aukstai.filter((a) => a.nr >= 0)[0] || x.modelis.aukstai[0], t = (k) => (k || []).map((p) => { const q = sukimas(p, [0, 0], x.kampas); return [q[0] + x.pos[0], q[1] + x.pos[1]]; }); return { modelis: x.modelis, kontura: t(f?.kontura), sklypas: t(x.sklypas?.kontura), ivaziavimai: t(x.sklypas?.ivaziavimai?.filter((q) => Array.isArray(q) && q.length === 2)) }; });
+    const pp = [...this.pastatai.values()].map((x) => { const f = x.modelis.aukstai.filter((a) => a.nr >= 0)[0] || x.modelis.aukstai[0], t = (k) => (k || []).map((p) => { const q = sukimas(p, [0, 0], x.kampas); return [q[0] + x.pos[0], q[1] + x.pos[1]]; }); return { modelis: x.modelis, kontura: t(f?.kontura), sklypas: t(x.sklypas?.kontura), duobes: (x.sklypas?.duobes || []).map(t), ivaziavimai: t(x.sklypas?.ivaziavimai?.filter((q) => Array.isArray(q) && q.length === 2)) }; });
     const a = aplinkaPagal(this.aplinka), visi = pp.flatMap((q) => q.sklypas.length ? q.sklypas : q.kontura), rb = visi.length ? [Math.min(...visi.map((q) => q[0])), Math.min(...visi.map((q) => q[1])), Math.max(...visi.map((q) => q[0])), Math.max(...visi.map((q) => q[1]))] : null;
     this.dangus.visible = !a;
     if (!a) try { this.apl.add(sukurkSklypa(pp, M, { laikas: this.laikas })); } catch (e) { console.warn('Sklypas:', e.message); }

@@ -30,3 +30,6 @@ test('lapo formatas parenkamas pagal mastelį, pjūvis neina per tarpą tarp pas
   const { pjuvioVieta } = await import('./rinkinys.js'), m = VISI.bokstas(), a = lapai(m, null, { dalys: ['planai'] }).filter((l) => l.grupe === 'Planai'); assert.ok(a.every((l) => l.mastelis <= 200 || l.formatas === 'A1'));
   const K = (y) => [[0, y], [40, y], [40, y + 15], [0, y + 15]], ap = { ribos: { x0: 0, x1: 40, y0: 0, y1: 32 }, aukstai: [{ a: { kontura: K(0) } }, { a: { kontura: K(17) } }] }, c = pjuvioVieta({ asys: {} }, ap, 0); assert.ok(c < 15 || c > 17, String(c));
 });
+test('patalpų žiniaraštyje numeruoti sandėliukai – viena eilutė, plotas nepakinta', async () => {
+  const { suNumeriais } = await import('./rinkinys.js'), r = suNumeriais([{ pav: 'Holas', n: 1, S: 20 }, ...Array.from({ length: 8 }, (_, i) => ({ pav: `Sandėliukas ${i + 1}`, n: 1, S: 4 + i / 10 })), { pav: 'Laiptinė 1', n: 1, S: 14 }]); assert.equal(r.length, 3); assert.equal(r[1].pav, 'Sandėliukas 1–8'); assert.equal(r[1].n, 8); assert.ok(Math.abs(r[1].sv - 34.8) < 1e-9);
+});

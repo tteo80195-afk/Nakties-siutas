@@ -42,8 +42,13 @@ export function fasadoKolonos(at) {
     for (const o of A) { tarpai.push([nuo, o.t - o.w / 2]); nuo = o.t + o.w / 2; } tarpai.push([nuo, s.L]);
     for (const [a, b] of tarpai) { if (b - a < 0.4) continue; const n = Math.max(1, Math.ceil((b - a) / 4)); for (let i = 0; i < n; i++) {
       const q = a + ((b - a) * (i + 0.5)) / n, x = s.p0[0] + s.u[0] * q, y = s.p0[1] + s.u[1] * q, w = apac.find((v) => ikiAtk(x, y, v.p0, v.p1) < 0.3 && Math.abs(v.u[0] * s.u[0] + v.u[1] * s.u[1]) > 0.9); if (!w) continue;
-      const l = (x - w.p0[0]) * w.u[0] + (y - w.p0[1]) * w.u[1], o = w.angos.find((g) => Math.abs(g.t - l) < g.w / 2 - 0.7); if (!o || o.rusis === 'durys') continue;
-      const c = { x: apv(x - w.n[0] * 0.3), y: apv(y - w.n[1] * 0.3), k: apv(w.k, 2), turis: w.a.turis, aukstai: [0], n: 1, fasado: true }; if (!isv.some((v) => Math.hypot(v.x - c.x, v.y - c.y) < 1)) isv.push(c); } }
+      let l = (x - w.p0[0]) * w.u[0] + (y - w.p0[1]) * w.u[1];
+      // Tikros sienos dalys apačioje; kolona – tik jei artimiausia toliau kaip 0,8 m; durų anga aplenkiama
+      const P = [...w.angos].sort((g, h) => g.t - h.t), M = []; let m0 = 0; for (const g of P) { M.push([m0, g.t - g.w / 2]); m0 = Math.max(m0, g.t + g.w / 2); } M.push([m0, w.L]);
+      if (M.some(([e, f]) => f - e >= 0.42 && l > e - 0.8 && l < f + 0.8)) continue;
+      const dr = P.find((g) => g.rusis === 'durys' && Math.abs(g.t - l) < g.w / 2 + 0.25); if (dr) l = dr.t + Math.sign(l - dr.t || 1) * (dr.w / 2 + 0.25);
+      const x2 = w.p0[0] + w.u[0] * l, y2 = w.p0[1] + w.u[1] * l;
+      const c = { x: apv(x2 - w.n[0] * 0.2), y: apv(y2 - w.n[1] * 0.2), k: apv(w.k, 2), turis: w.a.turis, aukstai: [0], n: 1, fasado: true }; if (!isv.some((v) => Math.hypot(v.x - c.x, v.y - c.y) < 1)) isv.push(c); } }
   }
   return isv;
 }

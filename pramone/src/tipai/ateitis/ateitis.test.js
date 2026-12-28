@@ -17,8 +17,12 @@ test('šablonai: bent 8 ir iš tikrųjų skirtingi – forma, oda arba aukštis'
 });
 test('šablonų laikančios dalys neviršija leistino išnaudojimo daugiau, nei nurodyta būsenoje', () => {
   // ribos – žinomi likučiai (docs/komanda/ateitis.md); naujas viršijimas testą sugriauna
-  const RIBA = { sluoksniai: 1.55, vartai: 1.4, 'dangaus-tiltai': 1.15, 'suktas-bokstas': 1.1 };
+  const RIBA = { sluoksniai: 1.05 };
   for (const [id, m] of M) for (const e of konstrukcija(m, apimtys(m)).elementai) assert.ok(!(e.isnaudojimas > (RIBA[id] || 1.02)), `${id}: ${e.pav} ${Math.round(e.isnaudojimas * 100)} %`);
+});
+test('liftų šablonuose pakanka rytiniam pikui, o „Būstinės“ atriumas neviršija 26,5 m ribos', () => {
+  for (const [id, m] of M) { const S = m.aukstai.reduce((s, a) => s + Math.abs(plotas(a.kontura)) - (a.skyles || []).reduce((q, k) => q + Math.abs(plotas(k)), 0), 0), l = m.branduoliai.reduce((s, b) => s + (b.liftai || 0), 0); assert.ok(l >= 2, id); if (m.aukstai.length > 8) assert.ok(S / l < 4200, `${id}: vienam liftui ${Math.round(S / l)} m²`); }
+  const b = M.find(([i]) => i === 'bustine')[1]; assert.ok(Math.max(...b.aukstai.map((a) => a.z)) <= 26.5);
 });
 test('visos elementų medžiagos yra registre', () => { for (const [id, m] of M) for (const e of m.elementai) assert.ok(!e.medz || MEDZIAGOS[e.medz], `${id}: ${e.medz}`); });
 test('kiekvienas antžeminis aukštas turi grindų dangą, baldų ir branduolį', () => {
