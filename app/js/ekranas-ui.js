@@ -268,11 +268,19 @@
     </section>`;
   }
   const fmtM = (m) => (N.fmtMonths ? N.fmtMonths(m) : (+m).toFixed(1).replace('.', ','));
-  /** R11: tuščio lapo kortelė – į dešinę nuo 3D langelio, kad jis nedengtų mygtukų. */
+  /** R11: tuščio lapo kortelė – virš 3D langelio (jo pločio), kad nedengtų nei jo mygtukų, nei sklypo, kuriame piešiama
+      (uždengus sklypą planą tekdavo nutolinti: Aruodo 21 krito 97,3 → 87,2 %); jei ten netelpa – į dešinę nuo langelio. */
   function blankCard() {
-    const m = $('#main'), cv = $('#cv'), v3 = $('#v3');
+    const m = $('#main'), cv = $('#cv'), v3 = $('#v3'), em = $('#empty');
     if (!m || !cv || !v3) return;
-    m.style.setProperty('--ek-blankl', Math.max(16, Math.round(v3.getBoundingClientRect().right - cv.getBoundingClientRect().left + 12)) + 'px');
+    const c = cv.getBoundingClientRect(), v = v3.getBoundingClientRect(), bar = $('#inbar'), top = Math.max(c.top, bar ? bar.getBoundingClientRect().bottom : 0) + 12;
+    m.classList.add('ek-blanktop');
+    m.style.setProperty('--ek-blankl', Math.max(12, Math.round(v.left - c.left)) + 'px');
+    m.style.setProperty('--ek-blankw', Math.round(v.width) + 'px');
+    m.style.setProperty('--ek-blankt', Math.round(top - c.top) + 'px');
+    if (em && em.offsetHeight + top + 12 <= v.top) return;
+    m.classList.remove('ek-blanktop');
+    m.style.setProperty('--ek-blankl', Math.max(16, Math.round(v.right - c.left + 12)) + 'px');
   }
   function patchDocs() {
     const A = N.App;
