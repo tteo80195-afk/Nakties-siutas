@@ -42,6 +42,7 @@
 .statyb th{font-weight:600;text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .statyb td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .statyb td.n,.statyb th.n{text-align:right;font-variant-numeric:tabular-nums}
+.statyb [data-pay-t] td.n,.statyb [data-pay-m] td.n,.statyb [data-pay-sum] td,.statyb [data-pay-t] td:first-child,.statyb [data-pay-m] td:first-child{white-space:nowrap}
 .statyb tr.off td{opacity:.55}
 .statyb select,.statyb input[type=text]{font:inherit;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--card);color:var(--ink)}
 .statyb td select{max-width:240px;width:100%}

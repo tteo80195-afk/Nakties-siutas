@@ -33,7 +33,9 @@ srv.listen(0, async () => {
       const sum = {}; S.summary(p).forEach((c) => { sum[c.kind] = { U: c.U, preset: c.preset, rows: c.rows.map((r) => ({ name: r.name, t: r.t, kind: r.kind })) }; });
       const L = S.mzSheets(p).map((s) => { const r = N.Drawings.kinds.mz.build(p, s.arg, 10); return { arg: s.arg, mz: r.info.mz, U: r.info.U, txt: r.out.a.filter((e) => e.t === 'tx').map((e) => e.s), nan: r.out.a.some((e) => (e.pts || [[e.x, e.y]]).some((q) => !isFinite(q[0]) || !isFinite(q[1]))) }; });
       const bl = await S.mzPdf(p), last = S.sheetsPdf.last, u = new Uint8Array(await bl.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 8000) s += String.fromCharCode(...u.subarray(i, i + 8000));
-      return { sum, L, last: last.map((x) => [x.num, x.S]), facts: S.facts(p).map((f) => [f.key, f.val]), pdf: btoa(s) };
+      // tie patys mazgai bendrame A4 dokumente (anksčiau lango ir dalies karnizų lapai ten tyliai dingdavo – netilpdavo užrašai)
+      const J = await S.jsPDF(), d4 = new J.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), r4 = S.sheetPages(d4, p, await S.pdfFont(d4), { a4: true, list: S.mzSheets(p) }), a4 = { L: r4.map((x) => [x.num, x.S, x.fmt]), b: btoa(d4.output()) };
+      return { sum, L, a4, last: last.map((x) => [x.num, x.S]), facts: S.facts(p).map((f) => [f.key, f.val]), pdf: btoa(s) };
     }, v);
     const F = Object.fromEntries(R.facts), base = !!R.sum.base; if (v[1] && v[2] !== '+50') ok(R.sum[v[1]].preset === v[2], `${nm}: variantas pritaikytas`, R.sum[v[1]].preset);
     ok(R.L.length === (base ? 4 : 3), `${nm}: lapų ${R.L.length}`); sheets += R.L.length;
@@ -46,6 +48,8 @@ srv.listen(0, async () => {
       Object.keys(s.U).forEach((k) => { const w = s.U[k].toFixed(3).replace('.', ','); ok(s.txt.some((x) => x.includes('U = ' + w)), `${nm} ${s.arg}: lape nėra U ${k} ${w}`); if (T[k] && F[T[k]] != null) ok(w === F[T[k]].toFixed(3).replace('.', ','), `${nm} ${s.arg}: U ${k} ≠ pagrindiniai skaičiai`, [w, F[T[k]]]); }); });
     const f = path.join(TMP, nm.replace(/\W/g, '_') + '.pdf'), buf = Buffer.from(R.pdf, 'base64'); fs.writeFileSync(f, buf); const P = pdfPages(buf), tx = execFileSync('pdftotext', ['-layout', f, '-'], { encoding: 'utf8' }).replace(/\s+/g, ' ');
     ok(P.length === R.L.length, `${nm}: PDF lapų`, P.length); P.forEach((q, i) => { const bar = q.seg.find((x) => x.col === BAR), l = bar ? Math.hypot(bar.pts[1][0] - bar.pts[0][0], bar.pts[1][1] - bar.pts[0][1]) : 0, w = 500 / R.last[i][1]; ok(Math.abs(l - w) < 0.1, `${nm} ${R.last[i][0]}: 50 cm popieriuje ${l.toFixed(2)} mm ≠ ${w.toFixed(2)}`); });
+    const Q4 = pdfPages(Buffer.from(R.a4.b, 'base64')).slice(1); ok(R.a4.L.length === R.L.length && Q4.length === R.L.length && R.a4.L.every((x) => x[2] === 'A4' && x[1] <= 40), `${nm}: A4 dokumente mazgų ${R.a4.L.length} iš ${R.L.length}`, R.a4.L);
+    Q4.forEach((q, i) => { const bar = q.seg.find((x) => x.col === BAR), l = bar ? Math.hypot(bar.pts[1][0] - bar.pts[0][0], bar.pts[1][1] - bar.pts[0][1]) : 0, w = 500 / R.a4.L[i][1]; ok(Math.abs(l - w) < 0.1, `${nm} A4 ${R.a4.L[i][0]}: 50 cm popieriuje ${l.toFixed(2)} mm ≠ ${w.toFixed(2)}`); });
     ok(/Neperžiūrėta specialisto/.test(tx), `${nm}: žyma PDF`); ['wall', 'floor', 'roof', 'found'].forEach((k) => R.sum[k].rows.forEach((r) => ok(tx.includes(r.name.replace(/λ/g, 'lambda').replace(/\s+/g, ' ')), `${nm}: PDF tekste nėra „${r.name}“`)));
   } }));
   // langas programoje: mygtukai ir peržiūra
