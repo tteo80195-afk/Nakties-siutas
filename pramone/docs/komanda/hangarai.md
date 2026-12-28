@@ -18,7 +18,5 @@
 
 **Prašymai**
 - → STATYB / ZINIOS: `normos/taisykles.js` 79 eil. – vieno lygio aikštelei ant žemės (>100 vietų) rašo „neatitinka“, nes nėra rampos. Sąlygą vykdyti tik kai yra vietų ne žemės lygyje (`m.isvestis.neZemeje > 0`). Pavyzdys: `ikrovimo`, ilgis 150, moduliai 4.
-- → STATYB: atviro lygio `h` = 1,3 m yra turėklas; jį pakeitus dingsta lietaus nuotekos ir žaibosauga, todėl palikau.
 - → STATYB: `ikrovimo` be transformatorinės (`zinios-9.md`) – ar jungiama prie esamo tinklo, parašyti sąmatoje.
 - → BRANDUOLYS: plane saulės stoginės uždengia vietas (`ikrovimo`) – praleisti elementus su `meta.virsuje` (žymą jau dedu).
-- → BRANDUOLYS: pjūvyje aplinkos žemė eina per rūsį (`pusaukstis`, −1 lygis).
