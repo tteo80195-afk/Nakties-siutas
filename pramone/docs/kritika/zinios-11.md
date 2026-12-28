@@ -1,6 +1,6 @@
 # ZINIOS kritika 11 – galutinė patikra: ar rodyčiau klientui?
 
-Bandomasis ratas: `kurimas` a6b5b64, 15:12–15:23 UTC. Po vieną pilną kelią kiekvienam tipui telefone (390×844, lietimais) ir kompiuteryje (1440×900): šablonas → pakeistas parametras → „Viduje“ → planas → Santrauka, Kaina, Patikra, Dokumentai → PDF. Ant užšaldytos versijos bus pakartota (skyrius apačioje).
+Bandomasis ratas: `kurimas` a6b5b64, 15:12–15:23 UTC. Po vieną pilną kelią kiekvienam tipui telefone (390×844, lietimais) ir kompiuteryje (1440×900): šablonas → pakeistas parametras → „Viduje“ → planas → Santrauka, Kaina, Patikra, Dokumentai → PDF. Galutinė versija – skyrius apačioje.
 
 ## Atsakymas
 **Gyvai, šalia sėdėdamas – taip**, kaip eskizo ir apytikslės kainos įrankį. **Vieno kliento su nuoroda ar PDF dar nepalikčiau**: skaičiai PDF ir ekrane nesutampa, o dokumentuose matyti mūsų darbinės pastabos.
@@ -38,3 +38,6 @@ Kas veikia: visi 12 kelių praėjo iki PDF, konsolės klaidų nėra, kaina persi
 | Futuristinis | taip, kaip įspūdį | liftų intervalų įspėjimai, pasikartojantys patalpų vardai |
 | Pirtis ir SPA | vidų – taip, sąmatą – dar ne | 74 % prielaidų, aukštis 3,60 m, darbinės pastabos |
 | Dangoraižis | tik su paaiškinimu | visi šablonai su įspėjimais, PDF aukštis kitas |
+
+## Galutinė versija (15:55 UTC)
+Atskiros užšaldytos versijos iki 15:55 UTC repozitorijoje neradau; naujausia `kurimas` tebėra **a6b5b64** (14:03) – ta pati, kurioje atlikti visi 12 kelių. Todėl **šie rezultatai ir atsakymas galioja kaip galutiniai**. Sesijų šakose yra nesulietų pakeitimų: pagal failus, 1, 2 ir 4 punktų vietos (`skydeliai.js`, `dokumentai/rinkinys.js:42`, `scena.js`, darbinės pastabos) jose tebėra. Jei versija po 15:55 bus sulieta, šią lentelę reikia patikrinti iš naujo.

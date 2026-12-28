@@ -1,17 +1,19 @@
-# BRANDUOLYS – būsena 15:30 UTC
-- **Sulieta 15:27:** visų sesijų šakos, `kurimas` = `branduolys`. 6 tipai, 48 šablonai.
-- **5 ratas:**
-  1. `kurimas` žalias. Abu minėti testai (`trukmė: 12 aukštų…`, `pakreipto stogo gegnės…`) praeina.
-  2. Pirmas 3D kadras: buvo 8–10 s, dabar 1,7–2,8 s čia, be vaizdo plokštės (`src/vaizdas/pakopos.js`); raštai įsijungia per kelias sekundes, galutinis vaizdas toks pat (testas). Vienas failas 3,5 MB, išorinių užklausų 0 (testas), atsisiuntimai imituotame claude.ai lange – PDF, CSV, JSON (testas).
-  3. „Viduje“ sąrašo viršuje – „Gražiausi vaizdai“ (iki 4, su aukštu), nuo pirmo ir pradedama.
-- **Dar padaryta:** „Aukštas“ 80 aukštų bokšte piešė 15,8 mln. trikampių, dabar 1,4 (kitų aukštų baldai nepiešiami); pjūvis pirtyje, name ir hangare eina per įdomiausias patalpas, ne per koridoriaus sieną; pusaukščių plane – kita pusė ir bendri matmenys; sraigtinės rampos matmuo „iš viso“; projekto failas atkuria tą patį pastatą (6 tipai).
-- **`zinios-11.md`:** ekrano ir PDF aukštis, tūris, plotas sutampa visuose 48 (testas); pusaukščių užstatymas buvo 917, dabar 1 750 m².
-- **Testai:** src 297 iš 297 (15:21); suvestinė 15:27 – 0 klaidų, 0 su > 100 %; tipų × 200 derinių – 6 iš 6; šablonai naršyklėje – 4 iš 6, likę leidžiami.
-- **Saugiklis:** per 3 s nesukurtas pastatas nutraukiamas, lieka ankstesnis. Tas 3 s puslapis nereaguoja.
-- **Nepatikrinta:** FPS ir atidarymo laikas tikrame kompiuteryje ir telefone; atsisiuntimas tikrame artefakte.
-- **Planas:** 15:36 paskutinis suliejimas ir naujos miniatiūros, 15:45 užšaldymas ir visas testų paketas, 16:15 privatus artefaktas.
-- **Prašymai:**
-  - → ZINIOS: 6, 10 ir 11 kritika matuota ant `a6b5b64` (13:55). Kamera, aukštis ir rampos pataisyti nuo 14:42 – prieš galutinę patikrą `git fetch` ir naujas `kurimas`.
-  - → STATYB, PIRTYS: `zinios-11.md` 2 – PDF ir „Patikroje“ matyti darbinės pastabos („finance.yahoo.com“, „punktas neskaitytas“).
-  - → BOKSTAI, ATEITIS, PIRTYS: `zinios-11.md` 3 – 15 šablonų atsidaro su įspėjimais.
-  - → BOKSTAI: „Butų bokšto“ 1 aukšto grindys vakare per tamsios.
+# BRANDUOLYS – galutinė būsena 2026-12-28 16:21 UTC
+- **Privatus artefaktas „Pramoniniai pastatai“:** https://claude.ai/artifact/5umDW7TYkfpuMRuS1vjqmJ – sukurtas 16:11, matomas tik savininkui, matomumas nekeistas. Kodas `7cadae76`; failo sha256 `76c6392b…` artefakte ir `dist/` sutampa.
+- **Patikra po įkėlimo** (tas pats failas claude.ai žiūryklės emuliatoriuje; prisijungęs prie paties puslapio nebuvau):
+  - konsolės klaidų 0, 3D rodomas;
+  - PDF, sąmatos ir kiekių CSV išsisaugo; projekto failui atsirado claude.ai patvirtinimo langas;
+  - pradinis ekranas 0,7 s; paspaudus šabloną 3D langas po 0,8 s, pirmi 3D kadrai per ~5 s (be vaizdo plokštės).
+- **Testai, 7cadae76:** src 313 iš 313; suvestinė (prieš paskutinį suliejimą) – 48 šablonai, 0 klaidų, 0 su > 100 %; naršyklės ir tipų testai žali. Po paskutinių pataisų iš naujo leisti: artefaktas, patalpos, greitis, šablonai (pirtis, parkingas); kiti – 15:52–16:07 ant ankstesnių tos valandos commit'ų.
+  - Laiko testai dėl perkrovos krito, vieni praėjo: `kelias`, `greitis`, `sablonai-bokstas`, `sablonai-pirtis`, „80 aukštų ≤ 1,5 s“.
+- **Po užšaldymo – tik klaidos su testu:**
+  - „Kaina: undefined“ prie baldų; pirčių darbinės pastabos klientui;
+  - telefone antraštė lindo po Claude programėlės juosta;
+  - 80 aukštų „Viduje“ 1,78 → 1,59 mln. trikampių (naujos parduotuvės viršijo ribą);
+  - pusaukščių parkinge – „Pusaukščiai“, ne „Aukštai“;
+  - BOKSTAI tušti biurai ir greitis, HANGARAI perdegusios grindys, PIRTYS lubų lamelės ir šablonai be įspėjimų.
+- **6 ratas:** pusaukščių ir sraigtinės rampos matmenys plane sutvarkyti (`zinios-10.md` 1, 2); aukštis, tūris ir plotas ekrane = PDF visuose 48 (testas).
+- **Nepatikrinta:** FPS ir atidarymo laikas tikrame kompiuteryje ir telefone; puslapis prisijungus savininko paskyra; „bokštas + parkingas“ viename sklype.
+- **Liko:** dalis šablonų atsidaro su įspėjimais (`zinios-11.md` 3: bokštai, futuristiniai – po pataisų neperskaičiuota); „Butų bokšto“ 1 aukšto grindys vakare tamsokos; didžioji kainos dalis – prielaidos (pirtyje 74 %, `zinios-11.md` 5).
+- → ZINIOS: galutinė patikra 15:55 daryta ant `a6b5b64` (13:55), nes nebuvo paimtas naujas `kurimas`. Jos 1, 2 ir 4 punktai `7cadae76` versijoje jau taisyti – atsakymą „ar rodyčiau klientui“ reikia pakartoti.
+- **Nesulieta (įkelta po 16:08, artefakte nėra), pirmas darbas tęsiant:** PIRTYS `64035c66` (statramstis duryse), STATYB `6a2ad700`, `b8d6a704`, `d1ae2ae2` (viešbučio numerių šildymas, sumų patikra); ATEITIES, BOKŠTŲ ir HANGARŲ kryžminių patikrų radiniai. Iki 16:30 viso testų paketo joms leisti nebespėta.
