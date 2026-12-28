@@ -209,8 +209,8 @@
   "reiksme": 32.5,
   "vienetas": "EUR/m2",
   "taikymas": "Sieninė 100 mm, be PVM, tik medžiaga",
-  "saltinis": "Skelbimas sandwichCentras.lt (skelbiu.lt)",
-  "url": "https://www.skelbiu.lt/skelbimai/46403143.html",
+  "saltinis": "Skelbimas sandwichCentras.lt (skelbiu.lt, kitas)",
+  "url": "https://m.skelbiu.lt/skelbimai/sandwich-plokstes-dirbame-46403103.html",
   "punktas": "skelbimas",
   "data": "nezinoma",
   "patikrinta": "taip"
@@ -221,8 +221,8 @@
   "reiksme": 44,
   "vienetas": "EUR/m2",
   "taikymas": "Sieninė 160 mm, be PVM, tik medžiaga",
-  "saltinis": "Skelbimas sandwichCentras.lt (skelbiu.lt)",
-  "url": "https://www.skelbiu.lt/skelbimai/46403143.html",
+  "saltinis": "Skelbimas sandwichCentras.lt (skelbiu.lt, kitas)",
+  "url": "https://m.skelbiu.lt/skelbimai/sandwich-plokstes-dirbame-46403103.html",
   "punktas": "skelbimas",
   "data": "nezinoma",
   "patikrinta": "taip"
@@ -332,7 +332,7 @@
   "saltinis": "etaplius.lt: seni daugiabučių liftai",
   "url": "https://etaplius.lt/naujiena/seni-daugiabuciu-liftai-dash-brangi-gyventoju-problema-1",
   "punktas": "straipsnis",
-  "data": "2022",
+  "data": "2022-07-01",
   "patikrinta": "taip"
  },
  {
@@ -452,7 +452,7 @@
   "saltinis": "jp.lt: Panevėžio 50 m baseino rangos sutartis (rekonstrukcija)",
   "url": "https://jp.lt/panevezio-modernaus-plaukimo-baseino-statybos-darbams-uzbaigti-i-pagalba-telkiama-ir-salies-valdzia/",
   "punktas": "straipsnis",
-  "data": "2025",
+  "data": "2025-03-05",
   "patikrinta": "taip"
  },
  {
@@ -477,18 +477,6 @@
   "url": "https://www.bonava.lt/apie-mus/naujienos/2026/9/parkavimo-vietos-vilniuje-brangsta-taiau-paklausa-ilieka-didel",
   "punktas": "straipsnis",
   "data": "2026-09",
-  "patikrinta": "taip"
- },
- {
-  "kodas": "KAIN-PARKINGAS-ANTZEMINE",
-  "tema": "kainos/parkingas",
-  "reiksme": "10000-15000",
-  "vienetas": "EUR/vieta",
-  "taikymas": "PARDAVIMO kaina, antžeminė vieta Vilniuje",
-  "saltinis": "madeinvilnius.lt: parkavimo vietų kainos (Citus analitikė)",
-  "url": "https://madeinvilnius.lt/transportas/vilniaus-gatves/parkavimo-vietu-kainos-vilniuje-sokiruoja-uz-viena-praso-net-70-tukst-euru/",
-  "punktas": "straipsnis",
-  "data": "nezinoma",
   "patikrinta": "taip"
  },
  {
@@ -629,10 +617,10 @@
   "reiksme": null,
   "vienetas": "EUR/m2",
   "taikymas": "Oficialūs LT m2 rodikliai pagal paskirtį yra šiame mokamame leidinyje; nepirkta (PLANAS: jokių pirkimų)",
-  "saltinis": "Sistela: statinių statybos skaičiuojamųjų kainų palyginamieji rodikliai XLV (mokamas leidinys)",
+  "saltinis": "Sistela: statinių statybos skaičiuojamųjų kainų palyginamieji rodikliai XLVI 2026-10 (mokamas, 80,85 €)",
   "url": "https://sistela.lt/produktas/statiniu-statybos-skaiciuojamuju-kainu-palyginamieji-ekonominiai-rodikliai-xliii-2026-04/",
   "punktas": "produkto puslapis",
-  "data": "2026-04",
+  "data": "2026-10",
   "patikrinta": "ne"
  },
  {
@@ -704,7 +692,7 @@
   "saltinis": "madeinvilnius.lt: Rudaminos baseino pirkimas (VPSP)",
   "url": "https://madeinvilnius.lt/naujienos/rajonas/vilniaus-rajono-savivaldybe-iesko-kas-statys-rudaminos-baseina/",
   "punktas": "straipsnis",
-  "data": "2025-03",
+  "data": "2025-03-04",
   "patikrinta": "taip"
  },
  {
