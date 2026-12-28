@@ -72,14 +72,13 @@ function vamzdis(id, h, b, t) {
   return { id, rusis: 'SHS', h, b, tw: t, tf: t, A, Iy, Iz, Wel: 2 * Iy / h, Wpl: (b * h * h - (b - 2 * t) * (h - 2 * t) ** 2) / 4 * 0.97, mase: A * PLIENAS };
 }
 const eile = (re) => Object.keys(DVITEJAI).filter((k) => re.test(k));
-const WI = [[700, 300, 10, 20], [800, 300, 10, 22], [900, 320, 12, 25], [1000, 350, 12, 25], [1100, 380, 14, 28], [1200, 400, 14, 30], [1400, 420, 16, 32], [1600, 450, 18, 36], [1800, 500, 20, 40]].map((s) => 'WI' + s.join('x'));
 export const EILES = {
-  rygelis: [...eile(/^IPE/), ...WI],
-  kolona: [...eile(/^HEA/).filter((k) => +k.slice(3) >= 160), ...WI.slice(4)],
-  juosta: [...eile(/^HEA/).filter((k) => +k.slice(3) <= 400 && +k.slice(3) >= 100), ...eile(/^HEB/).filter((k) => +k.slice(3) >= 400 && +k.slice(3) <= 700)],
+  rygelis: [...eile(/^IPE/), 'HEA650', 'HEA700', 'HEA800', 'HEA900', 'HEA1000', 'HEB900', 'HEB1000'],
+  kolona: [...eile(/^HEA/).filter((k) => +k.slice(3) >= 160), 'HEB900', 'HEB1000'],
+  juosta: [...eile(/^HEA/).filter((k) => +k.slice(3) <= 400 && +k.slice(3) >= 100), ...eile(/^HEB/).filter((k) => +k.slice(3) >= 400)],
   tinklelis: KVADRATAI.map(([a, t]) => `SHS${a}x${t}`),
   ilginis: eile(/^IPE/),
-  pokranine: [...eile(/^HEA/).filter((k) => +k.slice(3) >= 200), ...WI],
+  pokranine: [...eile(/^HEA/).filter((k) => +k.slice(3) >= 200), 'HEB900', 'HEB1000'],
   klijuota: [[160, 600], [160, 720], [180, 840], [200, 960], [200, 1080], [220, 1200], [220, 1360], [240, 1520], [240, 1680], [260, 1840], [280, 2000]].map((s) => s.join('x')),
 };
 
@@ -102,18 +101,19 @@ export function skaiciuokRema(mazgai, strypai, atvejai) {
     const k1 = 12 * EI / L ** 3, k2 = 6 * EI / L ** 2, k3 = 4 * EI / L, k4 = 2 * EI / L;
     const kl = [[EA, 0, 0, -EA, 0, 0], [0, k1, k2, 0, -k1, k2], [0, k2, k3, 0, -k2, k4], [-EA, 0, 0, EA, 0, 0], [0, -k1, -k2, 0, k1, -k2], [0, k2, k4, 0, -k2, k3]];
     const T = [[c, d, 0, 0, 0, 0], [-d, c, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0], [0, 0, 0, c, d, 0], [0, 0, 0, -d, c, 0], [0, 0, 0, 0, 0, 1]];
-    const kt = kl.map((r) => T[0].map((_, j) => r.reduce((q, v, m) => q + v * T[m][j], 0)));
-    const g = [0, 1, 2].map((q) => vieta[s.a] * 3 + q).concat([0, 1, 2].map((q) => vieta[s.b] * 3 + q));
-    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { let v = 0; for (let m = 0; m < 6; m++) v += T[m][i] * kt[m][j]; ded(g[i], g[j], v); }
+    // kt = kl·T ir Tᵀ·kt – T blokinė, todėl užtenka dviejų stulpelių
+    const kt = kl.map((r) => [r[0] * c - r[1] * d, r[0] * d + r[1] * c, r[2], r[3] * c - r[4] * d, r[3] * d + r[4] * c, r[5]]);
+    const g = [vieta[s.a] * 3, vieta[s.a] * 3 + 1, vieta[s.a] * 3 + 2, vieta[s.b] * 3, vieta[s.b] * 3 + 1, vieta[s.b] * 3 + 2];
+    for (let j = 0; j < 6; j++) for (const o of [0, 3]) { ded(g[o], g[j], c * kt[o][j] - d * kt[o + 1][j]); ded(g[o + 1], g[j], d * kt[o][j] + c * kt[o + 1][j]); ded(g[o + 2], g[j], kt[o + 2][j]); }
     return { L, c, d, kt, T, g };
   });
   const DID = 1e13;
   mazgai.forEach((m, i) => { const p = vieta[i] * 3; if (m.ux) ded(p, p, DID); if (m.uz) ded(p + 1, p + 1, DID); if (m.fi) ded(p + 2, p + 2, DID); });
   for (let i = 0; i < N3; i++) if (K[i * juosta] < 1e-6) K[i * juosta] += 1;    // sukimasis lankstiniame mazge
   // Choleckio skaidymas juostoje
-  for (let i = 0; i < N3; i++) for (let j = Math.max(0, i - juosta + 1); j <= i; j++) {
-    let s = K[i * juosta + i - j];
-    for (let k = Math.max(0, i - juosta + 1, j - juosta + 1); k < j; k++) s -= K[i * juosta + i - k] * K[j * juosta + j - k];
+  for (let i = 0; i < N3; i++) for (let j = i < juosta ? 0 : i - juosta + 1, k0 = j, ii = i * juosta + i; j <= i; j++) {
+    let s = K[ii - j]; const jj = j * juosta + j;
+    for (let k = k0; k < j; k++) s -= K[ii - k] * K[jj - k];
     if (i === j) { if (!(s > 0)) return null; K[i * juosta] = Math.sqrt(s); } else K[i * juosta + i - j] = s / K[j * juosta];
   }
   return atvejai.map((ap) => {
@@ -128,8 +128,8 @@ export function skaiciuokRema(mazgai, strypai, atvejai) {
       for (let i = 0; i < 6; i++) { let v = 0; for (let m = 0; m < 6; m++) v += g.T[m][i] * f[m]; F[g.g[i]] += v; }
     }
     const u = F.slice();
-    for (let i = 0; i < N3; i++) { let s = u[i]; for (let k = Math.max(0, i - juosta + 1); k < i; k++) s -= K[i * juosta + i - k] * u[k]; u[i] = s / K[i * juosta]; }
-    for (let i = N3 - 1; i >= 0; i--) { let s = u[i]; for (let k = i + 1; k < Math.min(N3, i + juosta); k++) s -= K[k * juosta + k - i] * u[k]; u[i] = s / K[i * juosta]; }
+    for (let i = 0; i < N3; i++) { let s = u[i]; const ii = i * juosta + i; for (let k = i < juosta ? 0 : i - juosta + 1; k < i; k++) s -= K[ii - k] * u[k]; u[i] = s / K[i * juosta]; }
+    for (let i = N3 - 1; i >= 0; i--) { let s = u[i]; const kG = i + juosta < N3 ? i + juosta : N3; for (let k = i + 1; k < kG; k++) s -= K[k * juosta + k - i] * u[k]; u[i] = s / K[i * juosta]; }
     const N = [], Ma = [], Mb = [], Mv = [];
     strypai.forEach((s, i) => {
       const g = G[i], ug = g.g.map((k) => u[k]), f = g.kt.map((r) => r.reduce((q, v, m) => q + v * ug[m], 0));
@@ -179,7 +179,13 @@ export function panaudojimas(p, N, M, Ly, Lz, fy = 355e3) {
  *      vidinisSlegis, kranas:{ keliamoji t, zBegio } | null }
  * z = 0 – grindų viršus. x = 0 – rėmo vidurys.
  */
+const remuAtm = new Map();
 export function rema(p) {
+  const r = JSON.stringify(p); let v = remuAtm.get(r);
+  if (!v) { v = remaSkaiciuok(p); if (remuAtm.size > 60) remuAtm.delete(remuAtm.keys().next().value); remuAtm.set(r, v); }
+  return v;
+}
+function remaSkaiciuok(p) {
   const g = p.karkasas === 'arkinis' ? arkosGeom(p) : p.karkasas === 'santvarinis' ? santvarosGeom(p) : reminioGeom(p);
   const { mazgai, strypai } = g;
   const s = 0.8 * (SNIEGAS[p.sniegas] || 1.6) * (p.navos > 1 ? 1.15 : 1), q = vejoSlegis(g.virsusMax + (p.grindys || 0), VEJAS[p.vejas] || 24), a = p.zingsnis;
@@ -193,7 +199,7 @@ export function rema(p) {
   const E1 = p.medziaga === 'klijuota' ? 12.6e6 : E;
   // pradiniai profiliai
   const grupes = {};
-  for (const e of strypai) { const G0 = grupes[e.grupe] || (grupes[e.grupe] = { eile: g.eiles[e.grupe], i: Math.min(g.eiles[e.grupe].length - 1, g.pradzia?.[e.grupe] ?? 0), eta: 0, L: 0 }); void G0; }
+  for (const e of strypai) { const G0 = grupes[e.grupe] || (grupes[e.grupe] = { eile: g.eiles[e.grupe], i: Math.min(g.eiles[e.grupe].length - 1, p.nuo?.[e.grupe] ?? g.pradzia?.[e.grupe] ?? 0), eta: 0, L: 0 }); void G0; }
   let rez, pan = {}, ilinkis = 0, poslinkis = 0, kart = 0, lapas;
   const derinti = () => {
     for (const e of strypai) {
@@ -230,12 +236,12 @@ export function rema(p) {
     if (!derinti()) break;
     let keista = false;
     const viso = Object.values(grupes);
-    for (const G0 of viso) if (G0.eta > 1 && G0.i < G0.eile.length - 1) { G0.i += G0.eta > 2.5 ? 3 : G0.eta > 1.6 ? 2 : 1; G0.i = Math.min(G0.i, G0.eile.length - 1); keista = true; }
-    if (!keista && ilinkis > ribaV) for (const k of g.standumui) { const G0 = grupes[k]; if (G0.i < G0.eile.length - 1) { G0.i++; keista = true; } }
+    for (const G0 of viso) if (G0.eta > 1 && G0.i < G0.eile.length - 1) { G0.i += G0.eta > 4 ? 6 : G0.eta > 2.5 ? 4 : G0.eta > 1.6 ? 2 : 1; G0.i = Math.min(G0.i, G0.eile.length - 1); keista = true; }
+    if (!keista && ilinkis > ribaV) for (const k of g.standumui) { const G0 = grupes[k]; if (G0.i < G0.eile.length - 1) { G0.i = Math.min(G0.eile.length - 1, G0.i + (ilinkis > ribaV * 1.8 ? 3 : 1)); keista = true; } }
     if (!keista && poslinkis > ribaH) {                    // standinamas lankstesnis: kolona arba rygelis
       const EIL = (k, l) => { const G0 = grupes[k]; return G0 && G0.i < G0.eile.length - 1 ? profilis(G0.eile[G0.i]).Iy / l : Infinity; };
       const kand = p.karkasas === 'reminis' ? [['kolona', EIL('kolona', g.zKolonos)], ['rygelis', EIL('rygelis', p.tarpatramis / 2)]].sort((x, y) => x[1] - y[1]) : p.karkasas === 'arkinis' ? g.standumui.map((k) => [k, EIL(k, 1)]) : [['kolona', EIL('kolona', 1)]];
-      for (const [k, v] of p.karkasas === 'arkinis' ? kand : kand.slice(0, 1)) if (v < Infinity) { grupes[k].i++; keista = true; }
+      for (const [k, v] of p.karkasas === 'arkinis' ? kand : kand.slice(0, 1)) if (v < Infinity) { grupes[k].i = Math.min(grupes[k].eile.length - 1, grupes[k].i + (poslinkis > ribaH * 2 ? 3 : 1)); keista = true; }
     }
     if (!keista) break;
   }
@@ -245,7 +251,7 @@ export function rema(p) {
   const suma = (c) => rez[c].reakcijos.reduce((q0, r) => q0 + r.Fz, 0);
   const reakcijos = rez ? rez[0].reakcijos.map((r, i) => ({ x: mazgai[r.n].x, z: mazgai[r.n].z, Fz: Math.max(rez[0].reakcijos[i].Fz, rez[2].reakcijos[i].Fz), Fx: Math.max(...[0, 1, 2].map((c) => Math.abs(rez[c].reakcijos[i].Fx))), kelia: Math.max(0, -rez[3].reakcijos[i].Fz), eksploat: rez[6].reakcijos[i].Fz })) : [];
   return {
-    ...g, profiliai, panaudojimas: eta, irazos, reakcijos, mase, kart,
+    ...g, indeksai: Object.fromEntries(Object.entries(grupes).map(([k, G0]) => [k, G0.i])), profiliai, panaudojimas: eta, irazos, reakcijos, mase, kart,
     ilinkis, ilinkioRiba: ribaV, poslinkis, poslinkioRiba: ribaH, tinka: !!rez && Object.values(eta).every((v) => v <= 1.0001) && ilinkis <= ribaV * 1.02 && poslinkis <= ribaH * 1.02,
     apkrovos: { sniegas: s, vejas: q, nuolatine: nuol, suma: rez ? suma(6) : 0 },
   };
@@ -275,7 +281,7 @@ function kolonos(p, mazgai, strypai, xs, zVirsus, kraginiai) {
 function reminioGeom(p) {
   const n = p.navos || 1, L = p.tarpatramis, B = n * L, i = p.nuolydis / 100, mazgai = [], strypai = [];
   const vutoL = Math.max(1, L * 0.1), hr = Math.max(0.2, L / 42);           // rygelio aukštis – pirmas spėjimas
-  const zk = p.aukstis + hr * 1.6;                                          // rygelio ašis ties kolona: laisvas aukštis lieka ir po vutu
+  const zk = p.aukstis + (p.rygelioH ? p.rygelioH * 1.5 + 0.03 : hr * 1.6);     // rygelio ašis ties kolona: laisvas aukštis lieka ir po vutu
   const xs = Array.from({ length: n + 1 }, (_, k) => -B / 2 + k * L);
   const { virsus, kranoMazgai } = kolonos(p, mazgai, strypai, xs, zk, false);
   const vien = p.stogas === 'vienslaitis' && n === 1;
@@ -298,8 +304,8 @@ function reminioGeom(p) {
 function santvarosGeom(p) {
   const n = p.navos || 1, L = p.tarpatramis, B = n * L, i = p.nuolydis / 100, mazgai = [], strypai = [], forma = p.forma || 'trapecine';
   const xs = Array.from({ length: n + 1 }, (_, k) => -B / 2 + k * L);
-  const lauk = Math.max(6, 2 * Math.round(L / 3 / 2)), za = p.aukstis + 0.15;           // apatinės juostos ašis
-  const hs = forma === 'lygiagreti' ? L / 14 : forma === 'lenkta' ? Math.max(0.8, L / 32) : Math.max(0.9, L / 18);
+  const lauk = Math.max(6, 2 * Math.round(L / 3 / 2)), za = p.aukstis + (p.rygelioH ? p.rygelioH / 2 + 0.02 : 0.15);           // apatinės juostos ašis
+  const hs = (p.gylis || 1) * (forma === 'lygiagreti' ? L / 14 : forma === 'lenkta' ? Math.max(0.8, L / 32) : Math.max(0.9, L / 18));
   const strele = forma === 'lenkta' ? L / 9 : L / 2 * i;
   const zv = (t) => za + hs + (forma === 'lenkta' ? strele * (1 - (2 * t - 1) ** 2) : (0.5 - Math.abs(t - 0.5)) * 2 * strele);
   const zap = (t) => za + (forma === 'lygiagreti' ? (0.5 - Math.abs(t - 0.5)) * 2 * strele : 0);
@@ -328,8 +334,9 @@ function santvarosGeom(p) {
   return { mazgai, strypai, xs, zKolonos: za, karnizoZ: za + hs, virsusMax: Math.max(...kontura.map((k) => k[1])), asis: kontura, santvaros, lauk, kranoMazgai, karnizai: virsKol,
     eiles: { kolona: EILES.kolona, vidine: EILES.kolona, virsutine: EILES.juosta, apatine: EILES.juosta, spyris: EILES.tinklelis, statramstis: EILES.tinklelis }, standumui: ['virsutine', 'apatine'], pradzia: { kolona: 3, vidine: 3 } };
 }
+const L0 = (p) => p.tarpatramis;
 function arkosGeom(p) {
-  const L = p.tarpatramis, f = p.aukstis + 0.5, R = (L * L / 4 + f * f) / (2 * f), zc = f - R, mazgai = [], strypai = [];
+  const L = p.tarpatramis, f = p.aukstis + (p.rygelioH ? p.rygelioH / 2 + 0.02 + (p.medziaga === 'klijuota' || L0(p) <= 36 ? 0 : Math.max(1, L0(p) / 45) / 2) : 0.5), R = (L * L / 4 + f * f) / (2 * f), zc = f - R, mazgai = [], strypai = [];
   const fi0 = f > R ? Math.PI - Math.asin(L / 2 / R) : Math.asin(L / 2 / R), gr = p.medziaga === 'klijuota' || L <= 36 ? false : true;
   const dal = 2 * Math.max(6, Math.round(R * fi0 / 3)), h = gr ? Math.max(1, L / 45) : 0, kontura = [], V = [], A = [];
   const statumas = (fi) => { const al = Math.abs(fi) * 180 / Math.PI; return al <= 30 ? 1 : al >= 60 ? 0 : (60 - al) / 30; };
