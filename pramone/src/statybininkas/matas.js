@@ -24,6 +24,8 @@ export function medziaga(m) {
   const r = { rusis: k, klase }; mKes.set(m, r); return r;
 }
 
+/** Erdvinio daugiakampio plotas. */
+export const plotas3 = (t) => { let x = 0, y = 0, z = 0; for (let i = 0; i < t.length; i++) { const a = t[i], b = t[(i + 1) % t.length]; x += a[1] * b[2] - a[2] * b[1]; y += a[2] * b[0] - a[0] * b[2]; z += a[0] * b[1] - a[1] * b[0]; } return Math.hypot(x, y, z) / 2; };
 /** → { n, L, A, V, kg, P, prielaida? } VISIEMS pakartojimams kartu (n – vienetai). A – plokštės plotas arba šoninis plotas, P – perimetras. */
 export function matuok(el) {
   const n = Array.isArray(el.kartoti) ? el.kartoti.length : 1;
@@ -31,6 +33,8 @@ export function matuok(el) {
   let L = 0, A = 0, V = 0, kg = null, P = 0, prielaida = null, pr = el.profilis ? profilis(el.profilis) : null;
   if (el.kontura && el.kontura.length > 2) {
     A = plotasSuSkylem(el.kontura, el.skyles); const t = el.storis ?? dz ?? 0; V = A * t; L = perimetras(el.kontura); P = L + (el.skyles || []).reduce((s, h) => s + perimetras(h), 0);
+  } else if (el.plokstuma && el.plokstuma.length > 2) { // pakreiptas daugiakampis: tikrasis plotas
+    A = plotas3(el.plokstuma); V = A * (el.storis || 0.1); L = ilgis([...el.plokstuma, el.plokstuma[0]]); P = L;
   } else if (el.kelias && el.kelias.length > 1) {
     L = ilgis(el.kelias);
     if (pr) { V = pr.A * 1e-6 * L; P = pr.U / 1000; A = P * L; }
@@ -47,7 +51,7 @@ export function matuok(el) {
     else if (el.meta?.kgM > 0) kg = el.meta.kgM * L;
     else { // plieninis elementas be profilio: tuščiaviduris stačiakampis, sienelė b/30, ne mažiau 6 mm
       const kr = el.kelias ? [dx, dy] : ['kolona'].includes(el.rusis) ? [dx, dy] : [Math.min(dx, dy), dz]; const b = Math.min(kr[0] || 0.1, kr[1] || 0.1), t = Math.max(0.006, b / 30);
-      if (el.kontura) kg = V * RO_PLIENO; else { kg = Math.min(V / Math.max(L, 1e-9), 2 * (kr[0] + kr[1]) * t) * L * RO_PLIENO; prielaida = prielaida || 'plieno profilis nenurodytas – imta tuščiavidurė dėžė, sienelė b/30 (≥ 6 mm)'; }
+      if (el.kontura || el.plokstuma) kg = V * RO_PLIENO; else { kg = Math.min(V / Math.max(L, 1e-9), 2 * (kr[0] + kr[1]) * t) * L * RO_PLIENO; prielaida = prielaida || 'plieno profilis nenurodytas – imta tuščiavidurė dėžė, sienelė b/30 (≥ 6 mm)'; }
     }
   }
   return { n, L: L * n, A: A * n, V: V * n, kg: kg == null ? null : kg * n, P, vieno: { L, A, V, kg }, md, pr, prielaida };
