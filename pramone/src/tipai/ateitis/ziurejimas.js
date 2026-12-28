@@ -52,5 +52,6 @@ export function ziurejimoTaskai(K, p, r) {
   // žmogus nestovi prieš pat akis
   const Z = new Map(K.zonos.map((z) => [z.id, z])), kam = T.slice(0, 4).map((q) => { const z = Z.get(q.zona), k = z.kamera, L = Math.hypot(k.i[0] - k.is[0], k.i[1] - k.is[1]) || 1; return [k.is, (k.i[0] - k.is[0]) / L, (k.i[1] - k.is[1]) / L, auk.get(z.aukstas).z]; });
   K.elementai = K.elementai.filter((e) => e.rusis !== 'zmogus' || e.kartoti || !kam.some(([s, c, d, z]) => { const x = e.pos[0] - s[0], y = e.pos[1] - s[1], u = x * c + y * d; return Math.abs(e.pos[2] - z) < 1 && u > -0.6 && u < 5 && Math.abs(-x * d + y * c) < 0.6 + u * 0.35; }));
-  return T.slice(0, 4);
+  // pirmas – įspūdingiausias; laboratorija rodoma paskutinė
+  return T.slice(0, 4).sort((x, y) => (x.pav === 'Laboratorija') - (y.pav === 'Laboratorija'));
 }
