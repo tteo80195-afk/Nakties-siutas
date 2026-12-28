@@ -119,7 +119,7 @@ export function sukurk(param, gylis) {
   const il = parinkSija(EILES.ilginis, st, qIl(zIl), s * zIl, { riba: 200 }), hi = profilis(il.profilis).h;
   const dz = virsP.h / 2 + hi;                             // nuo rygelio ašies iki stogo plokštės apačios (statmenai)
   const bf = Math.max(virsP.b, arka ? 0 : PF('kolona').b), qv = vejoSlegis(F.virsusMax + g, VEJAS[p.vejas]) * 6.5;
-  const fach = parinkSija(['HEA160', 'HEA180', 'HEA200', 'HEA220', 'HEA240', 'HEA260', 'HEA280', 'HEA300', 'HEA340', 'HEA400', 'HEA500', 'HEA600', 'HEA800'], F.virsusMax, 1.5 * qv, qv, { riba: 200, Lz: 2.5 });
+  const fach = parinkSija(['HEA160', 'HEA180', 'HEA200', 'HEA220', 'HEA240', 'HEA260', 'HEA280', 'HEA300', 'HEA340', 'HEA400', 'HEA500', 'HEA600', 'HEA800', 'HEA900', 'HEA1000', 'HEB1000'], F.virsusMax, 1.5 * qv, qv, { riba: 200, Lz: 2.5 });
   const hp = profilis(fach.profilis).h, dG = bf / 2 + hp + 0.03;    // galinės sienos vidinė plokštuma nuo galinio rėmo ašies
   for (const t of taskIl) S.strypas('sija', il.profilis, [t.x + t.nx * (virsP.h / 2 + hi / 2), -Y - dG, g + t.z + t.nz * (virsP.h / 2 + hi / 2)], [t.x + t.nx * (virsP.h / 2 + hi / 2), Y + dG, g + t.z + t.nz * (virsP.h / 2 + hi / 2)], { medz: 'plienas-cinkuotas', prie: id0.virsus, meta: { dalis: 'ilginis', eta: il.eta } });
 
@@ -442,7 +442,7 @@ function kranai(C) {
 }
 /* ───────────── Pamatai ir grindys ───────────── */
 function pamataiGrindys(C) {
-  const { S, p, F, g, X, Y, ys, dX, dG, ts, arka } = C, sg = 200;    // kPa, grunto atsparumas – prielaida
+  const { S, p, F, g, X, Y, ys, dX, dG, ts, arka } = C, sg = p.gruntas;    // kPa, grunto atsparumas – prielaida, tikslina geologija
   C.pamatai = [];
   F.xs.forEach((x) => {
     const r = F.reakcijos.find((q) => Math.abs(q.x - x) < 0.05) || { Fz: 100, Fx: 0, kelia: 0, eksploat: 100 }, stab = r.kelia / 0.9 / 25 / 0.6;

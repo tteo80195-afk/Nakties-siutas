@@ -14,8 +14,8 @@ export { rusioParkingas } from './rusys.js';
 export const T = 0.5, SKERS = 6, GRUPE = 3, RAMPA = 6.8, JUOSTA_KRASTE = 8, PRIEANGIS = 1.5, PLOKSTE = { plokste: 0.3, plienas: 0.14, surenkamas: 0.12 }, DANGTIS = 0.8;
 const SIJOS = ['IPE360', 'IPE400', 'IPE450', 'IPE500', 'IPE550', 'IPE600', 'HEA550', 'HEA600', 'HEA650', 'HEA700', 'HEA800'];
 /** Perdangos aukštis po grindimis (plokštė + sijos), m. */
-export function perdangosAukstis(kons, w, a, L) {
-  if (kons === 'plokste') { const t = GRUPE * w + T > 8.5 || a >= 7 ? 0.32 : 0.3; return { viso: t, plokste: t }; }   // didesnis kolonų žingsnis – storesnė plokštė
+export function perdangosAukstis(kons, w, a, L, storis = 0) {
+  if (kons === 'plokste') { const t0 = GRUPE * w + T > 8.5 || a >= 7 ? 0.32 : 0.3, t = Math.max(t0, storis / 1000); return { viso: t, plokste: t }; }   // didesnis kolonų žingsnis – storesnė plokštė
   const tarpatramis = 2 * L + a, zingsnis = (GRUPE * w + T) / 3, g = PLOKSTE[kons] * 25 + 1, q = (1.35 * g + 1.3 * 2.5) * zingsnis;
   if (kons === 'plienas') { const s = parinkSija(SIJOS, tarpatramis, q, 2.5 * zingsnis, { riba: 250, Lz: 0.1 }); return { viso: 0.14 + profilis(s.profilis).h, plokste: 0.14, sija: s.profilis, eta: s.eta, zingsnis, tarpatramis }; }
   const h = Math.ceil(tarpatramis / 26 * 20) / 20; return { viso: h, plokste: 0.12, briauna: h - 0.12, zingsnis, tarpatramis };
@@ -35,7 +35,7 @@ export function sutvarkyk(param) {
   if (daug && lyja && p.nuolydis > NORMOS.nuolydis.neuzdengta) keisk('nuolydis', NORMOS.nuolydis.neuzdengta, `Nuo lietaus neuždengta rampa – ne statesnė kaip 10 % (${salt('parkingas_rampos_nuolydis')})`);
   const gylis = () => p.pozeminiai * p.aukstis + (p.antzeminiai ? 0 : DANGTIS); if (gylis() > NORMOS.gylis) { let k = p.pozeminiai; while (k > 1 && k * p.aukstis + (p.antzeminiai ? 0 : DANGTIS) > NORMOS.gylis) k--; keisk('pozeminiai', k, `Požeminio parkingo grindys – ne giliau kaip ${NORMOS.gylis} m (${salt('parkingas_pozeminis_gylis')})`); }
   const ap = Math.ceil((reikiamasPravaziavimas(p.vietosPlotis) + 0.35) * 4) / 4; if (p.pravaziavimas < ap) keisk('pravaziavimas', ap, 'Į tokio pločio vietą iš siauresnio pravažiavimo neįsukama');
-  const pr = perdangosAukstis(p.karkasas, p.vietosPlotis, p.pravaziavimas, p.vietosIlgis), reikia = Math.ceil((pr.viso + 2.2 + (p.karkasas === 'plokste' ? 0.12 : 0.05)) * 20) / 20;
+  const pr = perdangosAukstis(p.karkasas, p.vietosPlotis, p.pravaziavimas, p.vietosIlgis, p.plokstesStoris), reikia = Math.ceil((pr.viso + 2.2 + (p.karkasas === 'plokste' ? 0.12 : 0.05)) * 20) / 20;
   if ((viso > 1 || !['vietos', 'saule'].includes(p.virsus) || p.antzeminiai === 0) && p.aukstis < reikia) keisk('aukstis', Math.min(3.4, reikia), 'Po perdanga turi likti 2,2 m laisvo aukščio');
   // rampos ilgis tarpsniais ir mažiausias pastato ilgis
   const g = GRUPE * p.vietosPlotis + T, Lr = tiesiosIlgis(p.aukstis, p.nuolydis), kR = Math.ceil((Lr + PRIEANGIS - T) / g), tiesi = viso > 1 && ['tiesi', 'isorine'].includes(p.rampa);
@@ -257,7 +257,7 @@ function konstrukcija(C) {
     if (dz > 0) { const hk = dz - (plienas ? 0.14 : pr.viso); for (const v of kol) if (turi(q, v)) { if (plienas) K.strypas('kolona', pk, [v.x, v.y, q.z], [v.x, v.y, q.z + hk], { kampas: 90, medz: 'plienas-S355', aukstas: q.id }); else K.d('kolona', 'konstrukcija', [v.x, v.y, q.z], [dx, v.krastine ? Math.min(dy, 0.4) : dy, hk], { medz: 'gelzbetonis-C45', aukstas: q.id, modelis: 'parkingo-kolona' }); } }
     if (kons !== 'plokste' && dz > 0) sijos(C, q, q.z + dz, kol.filter((v) => turi(q, v)), kont);
     // pamatai
-    if (apatine) { const sN = Nk / 1.35, sg = 155, b = Math.max(1.2, Math.ceil(Math.sqrt(sN / sg) * 10) / 10); C.pamatas = b; q.plokste = b > 4.4 || q.z < -h * 1.5 - 0.1; if (q.plokste) S.deti('pamatas', 'konstrukcija', { kontura: kont, storis: Math.max(0.4, Math.min(0.9, 0.25 + 0.07 * sluoksniai)), pos: [0, 0, q.z - 0.2 - Math.max(0.4, Math.min(0.9, 0.25 + 0.07 * sluoksniai))], medz: 'gelzbetonis-C30', prie: 'zeme', meta: { dalis: 'pamatinė plokštė' } }); else if (dz > 0) for (const v of kol) if (turi(q, v)) K.d('pamatas', 'konstrukcija', [v.x, v.y, q.z - (b > 3 ? 1 : 0.8)], [b, b, b > 3 ? 0.8 : 0.6], { medz: 'gelzbetonis-C30', prie: 'zeme', aukstas: q.id }); }
+    if (apatine) { const sN = Nk / 1.35, sg = 155 * p.gruntas / 250, b = Math.max(1.2, Math.ceil(Math.sqrt(sN / sg) * 10) / 10); C.pamatas = b; q.plokste = b > 4.4 || q.z < -h * 1.5 - 0.1; if (q.plokste) S.deti('pamatas', 'konstrukcija', { kontura: kont, storis: Math.max(0.4, Math.min(0.9, 0.25 + 0.07 * sluoksniai)), pos: [0, 0, q.z - 0.2 - Math.max(0.4, Math.min(0.9, 0.25 + 0.07 * sluoksniai))], medz: 'gelzbetonis-C30', prie: 'zeme', meta: { dalis: 'pamatinė plokštė' } }); else if (dz > 0) for (const v of kol) if (turi(q, v)) K.d('pamatas', 'konstrukcija', [v.x, v.y, q.z - (b > 3 ? 1 : 0.8)], [b, b, b > 3 ? 0.8 : 0.6], { medz: 'gelzbetonis-C30', prie: 'zeme', aukstas: q.id }); }
   }
   for (const b of C.branduoliai) S.deti('pamatas', 'konstrukcija', { aukstas: b.plk[0].id, kontura: staciakampis(b.r.x0 - 0.5, b.r.y0 - 0.5, b.r.x1 + 0.5, b.r.y1 + 0.5), storis: 0.5, pos: [0, 0, b.plk[0].z - 0.7], medz: 'gelzbetonis-C30', prie: 'zeme', meta: { dalis: 'laiptinės pamatinė plokštė' } });
   // viršutinė perdanga
