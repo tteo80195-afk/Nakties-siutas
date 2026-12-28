@@ -16,6 +16,11 @@ export const kranoTarpas = (t) => KRANO_TARPAS[t] || 0;
 export function sutvarkyk(param) {
   const past = [], p = pagalAprasa(parametrai, param, past);
   const keisk = (k, v, kodel) => { if (p[k] === v) return; past.push({ param: k, buvo: p[k], tapo: v, kodel }); p[k] = v; };
+  if (p.dokai > 0 && !['sandelis', 'gamykla'].includes(p.paskirtis)) keisk('dokai', 0, 'Krovimo dokai – tik sandėliui ir gamyklai');
+  if (p.paskirtis === 'angaras' && p.tarpatramis >= 14 && (p.vartai !== 'lektuvu' || p.vartuPlotis < 10)) {   // lėktuvas pro sekcinius vartus neįvažiuoja
+    keisk('vartuPlotis', Math.min(80, Math.floor((p.tarpatramis - 2) * 2) / 2), 'Lėktuvo sparnams reikia vartų per visą tarpatramį'); keisk('vartai', 'lektuvu', 'Lėktuvų angarui reikia plačių daugialapių vartų');
+    keisk('vartuPuse', 'galas', 'Lėktuvų vartams reikia viso tarpatramio – galinė siena'); keisk('vartuSkaicius', p.karkasas === 'arkinis' ? 1 : p.navos, 'Po vienus vartus kiekvienam tarpatramiui'); keisk('vartuAukstis', Math.min(20, Math.max(5, Math.floor((p.aukstis - 0.5) * 4) / 4)), 'Lėktuvo uodegai reikia aukštų vartų');
+  }
   if (p.karkasas === 'reminis' && p.tarpatramis > 48) keisk('karkasas', 'santvarinis', 'Virš 48 m rėminis karkasas neekonomiškas – parinkta santvara');
   const arka = p.karkasas === 'arkinis';
   if (arka) {
