@@ -94,12 +94,20 @@ export function modelioKliutys(m) {
   return o;
 }
 
+const beBendro = (a, b) => { const p = rezis(a), q = rezis(b); return p[0] >= q[2] - 0.02 || p[2] <= q[0] + 0.02 || p[1] >= q[3] - 0.02 || p[3] <= q[1] + 0.02; };
+const apima = (K) => { const r = rezis(K.flat()); return [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]]; };
+/** Pastato pėdsakas ant žemės. Pusaukščių pastatui pirmas aukštas – tik viena pusė, kita prasideda pusaukščiu aukščiau, todėl imamos abi. */
+export function pedsakas(m) {
+  const f = (m?.aukstai || []).filter((a) => a.nr >= 0)[0] || m?.aukstai?.[0]; if (!f?.kontura) return [];
+  const k = m.aukstai.filter((b) => b.nr >= 0 && b !== f && b.kontura?.length > 2 && b.z > f.z + 0.3 && b.z < f.z + f.h - 0.3 && beBendro(b.kontura, f.kontura)).map((b) => b.kontura);
+  return k.length ? apima([f.kontura, ...k]) : f.kontura;
+}
 /** Angos sklypo plokštėse: baseinų duobės ir rūsys. Imama tik tai, kas telpa po pirmu aukštu; persidengiančios sujungiamos. */
 export function duobes(m) {
-  const pirmas = (m?.aukstai || []).find((a) => a.nr >= 0), rus = (m?.aukstai || []).filter((a) => a.nr < 0 && a.kontura?.length > 2); if (!pirmas?.kontura) return [];
+  const pirmas = { kontura: (m?.aukstai || []).some((a) => a.nr >= 0) ? pedsakas(m) : null }, rus = (m?.aukstai || []).filter((a) => a.nr < 0 && a.kontura?.length > 2).map((a) => ({ kontura: a.kontura })); if (!pirmas?.kontura) return [];
   const po = (k) => k.every((p) => viduj(p, pirmas.kontura) || atstumas(p, pirmas.kontura) < 0.6), st = (r) => [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]], o = [];
-  const didelis = rus.sort((a, b) => { const r = rezis(a.kontura), q = rezis(b.kontura); return (q[2] - q[0]) * (q[3] - q[1]) - (r[2] - r[0]) * (r[3] - r[1]); })[0]; if (didelis && po(didelis.kontura)) o.push(didelis.kontura);
+  const didelis = rus.sort((a, b) => { const r = rezis(a.kontura), q = rezis(b.kontura); return (q[2] - q[0]) * (q[3] - q[1]) - (r[2] - r[0]) * (r[3] - r[1]); })[0]; if (didelis) { const greta = rus.filter((a) => beBendro(a.kontura, didelis.kontura)).map((a) => a.kontura), v = greta.length ? apima([didelis.kontura, ...greta]) : null; didelis.k = v && po(v) ? v : didelis.kontura; if (po(didelis.k)) o.push(didelis.k); }
   const kertasi = (a, b) => { const p = rezis(a), q = rezis(b); return p[0] < q[2] + 0.02 && p[2] > q[0] - 0.02 && p[1] < q[3] + 0.02 && p[3] > q[1] - 0.02; };
-  for (let k of m.sklypas?.duobes || []) { for (let i = 0; i < o.length; i++) if (k && kertasi(k, o[i])) { if (o[i] === didelis?.kontura) { if (k.every((p) => viduj(p, o[i]))) k = null; else { const b = st(rezis([...k, ...o[i]])); k = po(b) ? b : null; if (k) { o.splice(i, 1); i = -1; } } } else { const b = st(rezis([...k, ...o[i]])); k = b; o.splice(i, 1); i = -1; } } if (k) o.push(k); }
+  for (let k of m.sklypas?.duobes || []) { for (let i = 0; i < o.length; i++) if (k && kertasi(k, o[i])) { if (o[i] === didelis?.k) { if (k.every((p) => viduj(p, o[i]))) k = null; else { const b = st(rezis([...k, ...o[i]])); k = po(b) ? b : null; if (k) { o.splice(i, 1); i = -1; } } } else { const b = st(rezis([...k, ...o[i]])); k = b; o.splice(i, 1); i = -1; } } if (k) o.push(k); }
   return o;
 }

@@ -20,14 +20,14 @@ export const IK = {
   meniu: I('<path d="M3 5.500h14M3 10h14M3 14.500h14"/>'), x: I('<path d="M5 5l10 10M15 5L5 15"/>'), plius: I('<path d="M10 4v12M4 10h12"/>'), minus: I('<path d="M4 10h12"/>'), taikinys: I('<circle cx="10" cy="10" r="5.2"/><circle cx="10" cy="10" r="1" fill="currentColor"/><path d="M10 1.800v3M10 15.200v3M1.800 10h3M15.200 10h3"/>'),
 };
 export function pranesk(t, ms = 4200) { document.querySelector('.pran')?.remove(); const e = h('div', { class: 'pran', role: 'status' }, t); document.body.append(e); setTimeout(() => e.remove(), ms); }
-// claude.ai puslapyje naršyklės atsisiuntimai blokuojami – ten failą išsaugo puslapio „downloads“ galimybė; kitur – įprastas <a download>
+// claude.ai puslapyje naršyklės atsisiuntimai blokuojami – ten failą išsaugo puslapio „downloads“ galimybė; kitur – įprastas <a download>. Grąžina, ar failas atiduotas.
 export async function atsisiusk(pav, turinys, rusis = 'application/json') {
   const data = turinys instanceof Blob ? turinys : new Blob([turinys], { type: rusis });
   if (window.claude?.use) {
     const d = await window.claude.use('downloads').catch(() => null);
-    if (!d) return pranesk('Šiame lange failų išsaugoti neleidžiama.', 6000);
-    try { await d.save({ filename: pav, data }); } catch (e) { console.warn(e); pranesk('Failas neišsaugotas.'); } return;
+    if (!d) { pranesk('Šiame lange failų išsaugoti neleidžiama.', 6000); return false; }
+    try { await d.save({ filename: pav, data }); } catch (e) { console.warn(e); pranesk('Failas neišsaugotas.'); return false; } return true;
   }
-  const a = h('a', { href: URL.createObjectURL(data), download: pav }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  const a = h('a', { href: URL.createObjectURL(data), download: pav }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); return true;
 }
 export const failoVardas = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'projektas';

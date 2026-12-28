@@ -26,3 +26,11 @@ test('svetainė su virtuve: yra ir virtuvė, ir sofa, ir stalas – pagal tikrus
     for (const b of ['v-virtuve', 'v-sofa', 'v-stalas']) assert.ok(m.includes(b), `${w}×${d} ${pav}: nėra ${b} (${m})`);
   }
 });
+
+test('vidaus kamera: stovi patalpoje, ne daikte, ir mato bent trečdalį to, kas joje yra', async () => {
+  const { vidausKamera } = await import('./kamera.js'), pirtis = (await import('../tipai/pirtis/index.js')).default, P = (await import('../tipai/daugiabutis/index.js')).default;
+  const tikr = (m, re) => { let n = 0; for (const z of m.zonos) { if (z.lauke || !re.test(z.paskirtis)) continue; const t0 = performance.now(), k = vidausKamera(m, z), ms = performance.now() - t0; assert.ok(k, `${z.id}: nėra kadro`); n++; assert.ok(viduje(k.taskas, z.kontura) && viduje(k.i, z.kontura), `${z.id}: kamera už patalpos`); assert.ok(k.matosi >= 0.33, `${z.id}: matosi ${k.matosi}`); assert.ok(ms < 600, `${z.id}: ${ms} ms`); assert.deepEqual(vidausKamera(m, z), k); if (n >= 40) break; } return n; };
+  for (const s of pirtis.sablonai.slice(0, 4)) assert.ok(tikr(pirtis.sukurk(s.param), /sauna|garine|rusiska|hamamas|poilsis|kavine|sale|vestibiulis|persirengimo/) >= 6, s.id);
+  assert.ok(tikr(P.sukurk(P.sablonai[0].param), /svetaine|miegamasis/) >= 20);
+  assert.equal(vidausKamera({ zonos: [], elementai: [], aukstai: [{ id: 'a', nr: 0, z: 0, h: 3, kontura: [[0, 0], [4, 0], [4, 4]] }] }, { id: 'x', aukstas: 0, kontura: [[0, 0], [4, 0], [4, 4]] }), null);
+});

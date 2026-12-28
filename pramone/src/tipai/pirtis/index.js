@@ -1,7 +1,7 @@
 // Pirtys, SPA ir baseinai: nuo kaimo pirtelės iki didelių termų. Gryna logika – be DOM ir three.
 import { apv, plotas, ribos } from '../../vidus/geom.js';
 import { planuok, H, H_RUSIO, PIRTYS } from './planas.js';
-import { atkarpos, durys, langai, sulyginkTarpulangius, vidiniaiStiklai, APD, sienuElementai, centrasT, isorine } from './sienos.js';
+import { atkarpos, durys, langai, sulyginkTarpulangius, vidiniaiStiklai, APD, sienuElementai, centrasT, isorine, kraigoVietos } from './sienos.js';
 import { irenkPirti } from './iranga.js';
 import { baseinoSkyle, konstrukcija, KONSTR } from './konstrukcija.js';
 import { anguKolonos, fasadoKolonos, kolonuPlotai, kolonuVietos, piliastrai } from './kolonos.js';
@@ -73,7 +73,7 @@ function statyk(p, kf, tikMatavimui = false) {
   const turH = Object.fromEntries(pl.turiai.map((t) => [t.id, t.h])), hS = (r) => (r.aukstas < 0 ? H_RUSIO : turH[r.turis] || H);
   const viso = [], truksta = [];
   for (const nr of [-1, 0, 1]) {
-    const pat = pl.patalpos.filter((r) => r.aukstas === nr); if (!pat.length) continue; const ids = new Set(pat.map((r) => r.id)), at = atkarpos(pat);
+    const pat = pl.patalpos.filter((r) => r.aukstas === nr); if (!pat.length) continue; const ids = new Set(pat.map((r) => r.id)), at = atkarpos(pat); const namas = pl.turiai.find((t) => t.id === 'namas'); if (namas) kraigoVietos(at, namas.st);
     truksta.push(...durys(at, pl.jungtys.filter(([a]) => ids.has(a)))); vidiniaiStiklai(at); langai(at, { stiklas: p.stiklas / 100, hT: hS }); viso.push(...at);
   }
   sulyginkTarpulangius(viso);
@@ -131,7 +131,7 @@ export function sukurk(param = {}) {
   const lb = pl.patalpos.filter((r) => r.r === 'laiptine' && r.aukstas === 0), iej = zonos.find((z) => z.id === 'vestibiulis').durys.find((d) => d.tipas === 'iejimas');
   const SG = p.tvenkinys ? Math.max(24, (R.x1 - R.x0) * 0.7) : 10;
   const vt = talpa(zonos, pl), oras = zonos.reduce((s, z) => s + (z.lauke ? 0 : z.mikro?.oras || 0), 0), van = pl.baseinai.reduce((s, b) => s + b.plotas, 0), sk = (v) => Math.round(v).toLocaleString('lt-LT');
-  const rodikliai = [['Lankytojų vienu metu', sk(p.lankytojai)], ['Vietų pirtyse', sk(vt.pirtyse)], van && ['Baseinų vandens plotas', `${sk(van)} m²`], van && ['Baseinų vandens tūris', `${sk(pl.pr.turis)} m³`], ['Dušų', sk(vt.dusai)], ['WC kabinų', sk(vt.wc)], ['Krosnių ir garo galia', `${sk(vt.kW)} kW`], ['Ištraukiamas oras (prielaida – tikslinama)', `${sk(Math.max(1, Math.round(oras / 50)) * 50)} m³/h`]].filter(Boolean);
+  const rodikliai = [['Lankytojų vienu metu', sk(p.lankytojai)], ['Vietų pirtyse', sk(vt.pirtyse)], van && ['Baseinų vandens plotas', `${sk(van)} m²`], van && ['Baseinų vandens tūris', `${sk(pl.pr.turis)} m³`], vt.kubilai && ['Kubilų terasoje', `${sk(vt.kubilai)} (plotas atskirai)`], ['Dušų', sk(vt.dusai)], ['WC kabinų', sk(vt.wc)], ['Krosnių ir garo galia', `${sk(vt.kW)} kW`], ['Ištraukiamas oras (prielaida – tikslinama)', `${sk(Math.max(1, Math.round(oras / 50)) * 50)} m³/h`]].filter(Boolean);
   return {
     v: 1, tipas: 'pirtis', rodikliai, param: p, pav: 'Pirtis', pataisyta,
     sklypas: { kontura: [[R.x0 - 10, R.y0 - SG], [R.x1 + 10, R.y0 - SG], [R.x1 + 10, R.y1 + 20], [R.x0 - 10, R.y1 + 20]].map((q) => q.map((v) => apv(v))), ivaziavimai: [[apv((iej?.pos[0] || 0) + 6), apv(R.y1 + 20)]], uzimta: zonos.filter((z) => z.id === 'terasa' || z.lauke).map((z) => z.kontura), duobes: pl.baseinai.map((b) => [[b.x - b.w / 2, b.y - b.d / 2], [b.x + b.w / 2, b.y - b.d / 2], [b.x + b.w / 2, b.y + b.d / 2], [b.x - b.w / 2, b.y + b.d / 2]].map((q) => q.map((v) => apv(v)))) },

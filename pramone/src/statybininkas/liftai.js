@@ -8,7 +8,7 @@ const sv = (x, z = 1) => x.toLocaleString('lt-LT', { maximumFractionDigits: z })
 
 /** Grąžina { liftu, grupes:[{ pav, n, greitis, kg, intervalas, dalis, tikslas, pakanka, stoteles }], reik, gaisriniai, saltinis }. */
 export function liftuSuvestine(m, ap, liftu) {
-  const virs = ap.aukstai.filter((o) => o.nr >= 0), n = virs.length, tikros = (m.skaiciavimai?.liftai || []).filter((g) => g.liftu > 0 && g.intervalas > 0);
+  const virs = ap.aukstai.filter((o) => o.nr >= 0), n = ap.nVirs || virs.length, tikros = (m.skaiciavimai?.liftai || []).filter((g) => g.liftu > 0 && g.intervalas > 0);
   if (tikros.length) {
     const kel = tikros.reduce((s, g) => s + g.liftu, 0), gaisriniai = Math.max(0, liftu - kel), v = Math.max(...tikros.map((g) => g.greitis));
     return { saltinis: 'modelis', liftu: kel + gaisriniai, gaisriniai, vGaisr: Math.min(v, 2.5), reik: tikros.some((g) => !g.pakanka) ? null : kel, pakanka: tikros.every((g) => g.pakanka),
@@ -21,7 +21,9 @@ export function liftuSuvestine(m, ap, liftu) {
   if (gyv) { const L = n > 4 ? daugiabucioLiftai(n).liftu * br : 0; return visi(KABINOS[n >= 10 ? 1 : 0].kg, L, { pagalNorma: true, laiptiniu: br, pakanka: !L || liftu >= L }); }
   if (pramone || n < 2) return visi(1000, n > 3 && !liftu ? Math.max(1, Math.ceil(ap.bendras / 8000)) : 0, { pakanka: true });
   const pask = viesb && S('butas') > S('biuras') ? 'viesbutis' : 'biurai', T = SRAUTAI[pask];
-  const aukstai = virs.slice(1).map((o) => ({ nr: o.nr, z: o.z, h: o.h, zmones: (o.S * DALIS[pask]) / T.m2Zm / br }));
+  // keli bokštai greta: to paties lygio aukštai – vienas sustojimas, žmonės dalijami bokštų branduoliams
+  const lyg = []; for (const o of virs) { const q = lyg.find((x) => Math.abs(x.z - o.z) < 0.6); if (q) q.S += o.S; else lyg.push({ nr: o.nr, z: o.z, h: o.h, S: o.S }); } lyg.sort((a, b) => a.z - b.z);
+  const aukstai = lyg.slice(1).map((o) => ({ nr: o.nr, z: o.z, h: o.h, zmones: (o.S * DALIS[pask]) / T.m2Zm / br }));
   const P = parinkLiftus([{ paskirtis: pask, aukstai }]), reik = P.viso * br, k = liftu ? liftu / reik : 1;
   const grupes = P.grupes.map((g) => ({ id: g.id, pav: `${g.nuo}–${g.iki} a.`, n: g.liftu * br * k, greitis: g.greitis, kg: g.kabina.kg, zmones: g.zmones * br, rtt: g.rtt, intervalas: g.rtt / (g.liftu * k), dalis: g.dalis * k, tikslas: g.tikslas, stoteles: g.aukstai.length + 1 }));
   for (const g of grupes) g.pakanka = g.intervalas <= g.tikslas.intervalas + 0.05 && g.dalis >= g.tikslas.dalis - 5e-4;
