@@ -17,6 +17,12 @@
 | Planas | 2D langelio „+ − ⛶“ dengia kambarius: 21 / 600 taškų (Miegamasis, Koridorius, Prieškambaris) | → VIDUS (2 užduotis) | `1280-zoom-dengia-plana.jpg` |
 | PDF | atsisiunčiamas 390, 1280, 1440, 1920 ✅ (dialogas → peržiūra → atsisiųsti) | – | – |
 
+## Po pirmo suliejimo: naktis-cedreo 3ffdd13e, 2026-12-28 ~08:05 UTC – **227 / 295** (su (N) visuose 4 pločiuose)
+
+Nė vienas aukščiau esantis radinys nedingo: konsolės įspėjimai (po 2 kiekviename plotyje), „Viduje“ žiūrint iš viršaus, po vaikščiojimo „Sąmata“ namo nematyti (0 / 27 – 390, 1440, 1920; 3 / 27 – 1280), `#hint` dengia orus ir slankiklį, 2D langelis dengia „Garsas“ / „Gyventojai“, „+ − ⛶“ dengia planą (21 / 600 ties 1280, 13 / 600 ties 1440, 0 ties 1920).
+
+Krenta pagal rūšį: konsolė 4, žyma 21, uždengta 29, kamera 4, planas 10.
+
 ## Ką testas matuoja ir ko ne
 
 - **Uždengta:** kiekvienas matomas mygtukas, laukas ir teksto eilutė, 5 taškai (`elementsFromPoint`, ir su `pointer-events: none`). Dalykai po vartotojo paties atidarytu skydeliu (Sąmata, telefono lapas) – ne klaida.
