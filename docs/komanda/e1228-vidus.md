@@ -7,7 +7,7 @@
 - „tikrinti“ `ecf73515`: `apdaila-tikrinti` 3/6 → 6/6. Plytelės `711ae7af`,`3fed70f5`: ne plytelės 29/320 → 0; F1 patalpų be apdailos nėra.
 - R17 `2dd54b7c`: vidiniai užrašai „Kieme“ 4 → 0. R18: terasa ant įėjimo 14/36 → 0, atskirai nuo namo 36/36 → 0 (`ekranas-kiemas-radiniai` 3/6 → 6/6).
 - R11, R25 `301d0684`: tuščio lapo 2D 11 % → 56 % srities, PDF mygtukas matomas 0 → 1 (`ekranas-r11-r25` 2/8 → 10/10).
-- R20 (po 10:38): intervalas paprastoje versijoje nebe rodomas (`ekranas-r20` 1/3 → 3/3, `ekranas-kritika` 15/15). Kadras neperžiūrėtas.
+- R20 (po 10:38): intervalas paprastoje versijoje nebe rodomas (`ekranas-r20` 1/3 → 3/3, `ekranas-kritika` 15/15). Kadras peržiūrėtas: 233 518 € ir ≈ 14,0 mėn. sutampa su viršumi.
 - „tikrinti“ mygtukų regresija (mano `ecf73515`): `p-kritikas2` 37/39 → 39/40, kaip `naktis-cedreo`. `test:core` 7/7.
 - Taip pat krenta ir `naktis-cedreo`: `braizymas` 13/14, `e2e-sklypas` (timeout), `p-kritikas4` 1, `ekranas-pagrindai` 2 (atšaukti po „Kiemas: baseinas“).
 **Liko:** `g-2-2-4-2` kolona duryse (netelpa be plano keitimo) · 31 namo vonia 1,6 m² be dušo · „tikrinti“: Išorėje 1–2 žymos (klojimo kryptis, aukščio riba) · 180 cm – laukia `app.js`.
