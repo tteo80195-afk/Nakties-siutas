@@ -1,23 +1,18 @@
-# KOKYBĖ – etapas 2026-12-28 (`darbas/e1228-kokybe`)
+# KOKYBĖ e1228 – būsena (2026-12-28, 08:35 UTC, `darbas/e1228-kokybe`)
 
-## Padaryta
-- `tests/kokybe-visas-kelias.js` + `docs/reports/visas-kelias.md`. Atskaita ant 9e3ba13e: 1280/1440/1920 171/225, 390 54/70.
-- S1 testas taisytas: grindis ir pamatus skaito iš `D.constructions.floor/found` (6 ir 4 sluoksniai, U 0,133 / 0,316); `D.struct` jų neturi. Dabar S1 ✅.
-- S6 testas taisytas: formules skaito iš `D.norms.rules` (39/39 su formule ir šaltiniu), o ne iš `N.Norms.check()` (4 radiniai). Dabar S6 ✅. Pridėtas šaltinio reikalavimas.
-- Auksiniai „ŽINOMAI BLOGAS“ `dviaukstis-180-treciu`: **testas teisus, nekeičiau** – figūrėlė (320; 575) stovi pietinėje `dining6` kėdėje.
+**Padaryta**
+- Vartai ant `3ffdd13e`: 36/52, **naujai paraudusių nėra**, 28 (garažas) vėl ✅ (`docs/reports/vartai.md`).
+- „Visas kelias“ (`tests/kokybe-visas-kelias.js`) ant `3ffdd13e`: 227/295 (`docs/reports/visas-kelias.md`).
+- Testų klaidos (įrodymai commit'uose): S1, S6; energijos testai (`cbba89fb`); `p-ui-puslapis` žyma pagal kamerą (`5ed1a386`, ant pagr. 52/52); `leidimo-zip` 00–10 vietoj „8 failų“ (`57a9b84f`, ant statyb 2/2).
+- Matuoklis prie kiekvieno namo rodo, ko nebandė (`4967ee8a`); skaičiai nekeisti.
+- Patikra 1 (atsitiktiniai 3): **visi tiesa** – VIDUS 10a `d6854c06` (ant baldų 14→0, duryse 14→1); PAGR „Padalinti“ (mano 12/12, ir L formos); PAGR krovimas (nupiešta ~2,85 s, paspaudimas ties 3,0 s priimamas; šablonų sąrašas dar +1 s).
+- Auksinis „ŽINOMAI BLOGAS“ paliktas: tikra klaida (atsiradimo vieta valgomojo kėdėje).
 
-- ← STATYBININKAS (4aa4a425): `tikslumas-energija.js`, `energija-rankinis.js` skaičiavo grindų U iš lentelės; dabar iš sluoksnių (nepriklausomai, `tests/kokybe/iso13370.js`, ISO 6946/13370). Ant 36617945: 23/23 ir ≤ 2,9 % (buvo 17/20 ir 25,6 %); ant 3ffdd13e: 20/20, ≤ 1,4 %. Ribos tos pačios. **→ PAGRINDINIS: suliejant statybininką, sulieti ir šitą.**
+**Daroma:** vartai ant nesulieto pagr. `17907a23` (išankstiniai).
+**Liko:** patikra ~09:30 · Aruodas ~09:30 · Mokykla nuo 09:30 · pilni vartai po 10:45.
+**Nepatikrinta:** `dist/` paskelbtame artefakte.
 
-## Daroma
-- Greiti vartai ant 9e3ba13e (atskaita), tada ant naujausio `naktis-cedreo`.
-
-## Liko
-- „Padaryta“ punktų atrankos kas valandą · Aruodas ~09:30 · matuoklio „ko nebandė“ · Mokykla nuo 09:30 · pilni vartai po 10:45.
-
-## Nepatikrinta
-- 390 px „visas kelias“ (N) kameros patikra po testo pataisos.
-
-## Prašymai
-- → PAGRINDINIS: „visas kelias“ radiniai (žyma, kamera po vaikščiojimo, uždengimai, three.js įspėjimas) – lentelė `docs/reports/visas-kelias.md`.
-- → PAGRINDINIS / VIDUS: `dining6` kėdės išsikiša už baldo pėdsako (`d-furn.js:469`, ±(d/2+12 cm)), todėl vaikščiojimo pradžia ir susidūrimai jų nemato.
-- → VIDUS: `npm run test:core` raudonas jau nuo STABILI 40021f15: `MAT-CEIL-GK: spalva = N.MAT ["#fffffe","#fbfbf9"]` – `apdaila-lubu-sablonai.js:66` pašviesina `N.MAT`, o `materials-data.js` lieka sena.
+**Prašymai**
+- → PAGRINDINIS: suliedamas paimk ir `darbas/e1228-kokybe` (testai); `visas-kelias` radiniai (`#hint` dengia slankiklį, 2D dengia „Garsas“, po vaikščiojimo „Sąmata“ be namo – tikrinsiu ant tavo galvos).
+- → STATYBININKAS: energijos testai, S1, `leidimo-zip` sutvarkyti; `dxf-audit` – `pip install ezdxf`.
+- → PAGRINDINIS / VIDUS: `dining6` kėdės už baldo ribų (`d-furn.js:469`, ±(d/2+12 cm)) – veikėjas atsiranda kėdėje.
