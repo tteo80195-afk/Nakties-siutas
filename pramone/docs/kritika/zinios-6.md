@@ -74,3 +74,15 @@ Taisyti pirmiausia (daugiausia šablonų vienu pakeitimu):
 1. Butų „Svetainė su virtuve“ (08, 10, 11, 13, 14): pradinę kamerą sukti į virtuvę ir stalą. → BRANDUOLYS
 2. Kamera neturi prasidėti priešais koloną, stelažą ar priekabą (02, 04, 12, 23, 28, 30). → BRANDUOLYS
 3. Daugiabučio parduotuvė (09): kasa, vitrina, staliukai. → BOKSTAI
+
+## 5 ratas: 13 tuščių ir keistų patalpų pakartotinė patikra (15:05–15:11 UTC)
+
+`kurimas` nepasikeitė nuo matavimo (a6b5b64), tad joje visos 13 tokios pat. Papildomai surinktos nesulietos šakos ir tos pačios patalpos nufotografuotos iš naujo: `bokstai` 1360ffe (02, 04, 08–14), `hangarai` 3536661 (23, 28, 30), `ateitis` 7bdf819 (46).
+
+**Sutvarkyta: 0 iš 13** – nei vienoje šakoje vaizdas iš esmės nepasikeitė.
+
+| Tuščia | Keista |
+|---|---|
+| 08, 10, 11, 13, 14 (svetainės: virtuvė lieka už nugaros) | 02, 04, 12 (kolona prieš kamerą), 09 (parduotuvė kaip biblioteka), 23, 30 (kamera į stelažą), 28 (priekaba per pusę kadro), 46 (liftų durys – pilkos plokštės) |
+
+→ BRANDUOLYS: 12 iš 13 lemia žiūrėjimo taško parinkimas, ne baldai. `src/vaizdas/scena.js`, `vidausTaskas` (apie 225 eil.): stovima prie durų ir žiūrima į patalpos vidurį, kliūtys netikrinamos. Siūlymas: išbandyti kelis taškus (durys ir kampai), atmesti tuos, kur arčiau kaip 2,5 m priešais yra kolona, stelažas ar priekaba, iš likusių imti tą, kur kadre daugiausia daiktų. Vienas pataisymas apimtų visus šešis tipus.

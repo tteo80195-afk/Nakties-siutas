@@ -3,7 +3,7 @@ import { visiTipai, tipas } from '../tipai/registras.js';
 import { gaukSkydelius } from '../branduolys/registrai.js';
 import { sukurkModeli, aukstoRaktas } from '../branduolys/modelis.js';
 import { suRiba } from '../branduolys/laikas.js';
-import { didziausiaPatalpa, pjuvioVieta } from '../branduolys/patalpos.js';
+import { graziausiVaizdai, pjuvioVieta } from '../branduolys/patalpos.js';
 import { isvesk, papildykRadiniais } from '../branduolys/isvesk.js';
 import { naujasPastatas, naujasProjektas, aktyvus, iJson, isJson, saugykla } from '../branduolys/projektas.js';
 import { istorija } from '../branduolys/istorija.js';
@@ -111,7 +111,8 @@ export function paleisk(app) {
     });
     const pirmas = () => { const m = modelis(aktyvus(P)).m; return (m.aukstai.find((a) => a.nr === 1) || m.aukstai.find((a) => a.nr >= 0) || m.aukstai[0]).id; };
     // „Viduje“ atsidaro didžiausioje įrengtoje patalpoje, kol vartotojas pats nepasirinko aukšto
-    const gerPatalpa = () => { const m = modelis(aktyvus(P)).m, z = didziausiaPatalpa(m); if (z) { S.aukstas = aukstoRaktas(m, z.aukstas).id; S.zona = z.id; } };
+    const vzK = new WeakMap(), vaizdai = (m) => { let v = vzK.get(m); if (!v) vzK.set(m, (v = graziausiVaizdai(m))); return v; };
+    const gerPatalpa = () => { const m = modelis(aktyvus(P)).m, z = vaizdai(m)[0]; if (z) { S.aukstas = aukstoRaktas(m, z.aukstas).id; S.zona = z.zona; } };
     const k = () => { const b = aktyvus(P), x = modelis(b); return { modelis: x.m, D: x.D, visi: P.pastatai.map((q) => ({ id: q.id, pav: q.pav, ...(({ m, D }) => ({ modelis: m, D }))(modelis(q)) })), projektas: P, pastatas: b, statybininkams: P.versija === 'statybininkams', keisk, keiskProjekta, keiskVartotojo, rodyk, formatas, h }; };
     function rodyk({ vaizdas, aukstas, zona, elementai } = {}) { S.rodinys = vaizdas === 'planas' ? 'planas' : '3d'; if (vaizdas && vaizdas !== 'planas') S.rez = vaizdas; if (aukstas != null) { S.aukstas = aukstas; S.zona = null; S.rinkoAuksta = true; } if (zona) S.zona = zona; else if (vaizdas === 'vidus' && !S.zona && !S.rinkoAuksta) gerPatalpa(); S.pazymeti = elementai || null; atnaujinkVaizda(!!vaizdas); }
 
@@ -170,7 +171,7 @@ export function paleisk(app) {
       if (auk) {
         const e = m.aukstai.slice().sort((p, q) => p.nr - q.nr), i = e.findIndex((q) => q.id === S.aukstas), eik = (j) => { S.aukstas = e[Math.max(0, Math.min(e.length - 1, j))].id; S.zona = null; S.rinkoAuksta = true; atnaujinkVaizda(S.rez === 'vidus' || S.rez === 'aukstas'); };
         const s = h('select', { 'aria-label': 'Aukštas', onchange: () => eik(s.selectedIndex) }, e.map((q) => h('option', {}, `${aukstoPav(q)}${q.paskirtis ? ` – ${paskirtiesPav(q.paskirtis).toLowerCase()}` : ''}`))); s.selectedIndex = i;
-        const zz = a3 && S.rez === 'vidus' ? m.zonos.filter((z) => (z.aukstas === S.aukstas || z.aukstas === e[i].nr) && !z.lauke) : [], zs = zz.length ? h('select', { 'aria-label': 'Patalpa', onchange: () => { S.zona = zz[zs.selectedIndex].id; atnaujinkVaizda(true); } }, zz.map((z) => h('option', {}, z.pav || paskirtiesPav(z.paskirtis)))) : null; if (zs) zs.selectedIndex = Math.max(0, zz.findIndex((z) => z.id === S.zona));
+        const zz = a3 && S.rez === 'vidus' ? m.zonos.filter((z) => (z.aukstas === S.aukstas || z.aukstas === e[i].nr) && !z.lauke) : [], vz = zz.length && vaizdai(m).length > 1 ? vaizdai(m) : [], zs = zz.length ? h('select', { 'aria-label': 'Patalpa', onchange: () => { const q = vz[zs.selectedIndex] || { zona: zz[zs.selectedIndex - vz.length].id }; if (q.aukstas != null) { S.aukstas = aukstoRaktas(m, q.aukstas).id; S.rinkoAuksta = true; } S.zona = q.zona; atnaujinkVaizda(true); } }, vz.length ? h('optgroup', { label: 'Gražiausi vaizdai' }, vz.map((q) => { const f = aukstoRaktas(m, q.aukstas); return h('option', {}, `${q.pav || paskirtiesPav(q.paskirtis)}${e.length > 1 && f ? ` – ${aukstoPav(f)}` : ''}`); })) : null, h('optgroup', { label: `Patalpos: ${aukstoPav(e[i])}` }, zz.map((z) => h('option', {}, z.pav || paskirtiesPav(z.paskirtis))))) : null; if (zs) zs.selectedIndex = vz.length + Math.max(0, zz.findIndex((z) => z.id === S.zona));
         valdikliai.replaceChildren(h('button', { class: 'mg ik', 'aria-label': 'Žemesnis aukštas', html: IK.minus, disabled: i <= 0, onclick: () => eik(i - 1) }), s, h('button', { class: 'mg ik', 'aria-label': 'Aukštesnis aukštas', html: IK.plius, disabled: i >= e.length - 1, onclick: () => eik(i + 1) }), ...(zs ? [zs] : []));
       } else if (S.rez === 'pjuvis' && !valdikliai.querySelector('input[type=range]')) {
         const r = h('input', { type: 'range', min: 2, max: 98, value: S.pjuvis.vieta * 100, 'aria-label': 'Pjūvio vieta', oninput: () => { S.pjuvis = { ...S.pjuvis, vieta: r.value / 100 }; r.style.setProperty('--p', `${r.value}%`); V.rezimas('pjuvis', S.pjuvis, false); } });

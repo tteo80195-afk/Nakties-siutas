@@ -5,6 +5,8 @@ import { santechnika } from './iranga.js';
 import { KATEGORIJOS } from './paskirtys.js';
 import { raktas, matuok } from './matas.js';
 
+/** Dalį (zonoms padalytų) liftų – sveikais skaičiais, kurių suma nepakinta (didžiausių liekanų būdas). */
+export const sveikai = (N) => { const v = N.map((x) => Math.floor(x + 1e-9)), liko = Math.round(N.reduce((a, b) => a + b, 0)) - v.reduce((a, b) => a + b, 0); N.map((x, i) => [x - v[i], i]).sort((a, b) => b[0] - a[0]).slice(0, Math.max(0, liko)).forEach(([, i]) => v[i]++); return v; };
 const f = (x, d = 0) => (Number.isFinite(x) ? x.toLocaleString('lt-LT', { maximumFractionDigits: d, minimumFractionDigits: 0 }) : '–');
 const virsun = (x, eil) => eil.find((e) => e >= x - 1e-9) ?? eil[eil.length - 1];
 export const TRAFO = [100, 160, 250, 400, 630, 1000, 1600, 2000, 2500]; // kVA, standartinė eilė
@@ -52,9 +54,11 @@ export function inzinerija(m, ap) {
     E(s1, 'savitoji-galia', 'Savitoji šildymo galia', Qsil * 1000 / sildoma, 'W/m²', 'Φ / A', [['A šildoma', f(sildoma) + ' m²']], 'kontrolinis dydis');
     const vesA = Z.filter((z) => z.vesa >= 20).reduce((s, z) => s + z.S, 0), Qves = Z.filter((z) => z.vesa >= 20).reduce((s, z) => s + z.S * z.vesa, 0) / 1000, Qsaul = vesA ? stiklo * 0.25 * 350 * 0.45 / 1000 * Math.min(1, vesA / sildoma) : 0;
     const Qc = vesA ? E(s1, 'saltio-galia', 'Vėsinimo galia', (Qves + Qsaul) * 0.85, 'kW', 'Φc = (Σ(A·q) + Astiklo·g·I·k)·0,85', [['Σ(A·q)', f(Qves) + ' kW'], ['Astiklo', f(stiklo) + ' m²'], ['g', '0,25'], ['I', '350 W/m²'], ['k', '0,45 – vienu metu apšviesta dalis'], ['0,85', 'vienalaikiškumas']], 'supaprastinta pagal LST EN 16798-11 logiką; dydžiai – prielaida', 'prielaida') : 0;
-    Q('INZ-SIL-PUN', 'Šilumos punktas', Qsil, 'kW', 'iš inžinerijos: šilumos punkto galia');
+    const maza = Qsil < 10; // kelioms mažoms patalpoms šilumos punktas ir vamzdynas nedaromi
+    if (maza) E(s1, 'elektrinis-sildymas', 'Šildymas elektriniais šildytuvais', Qsil, 'kW', 'Φ < 10 kW', [['Φ', f(Qsil, 1) + ' kW']], 'poreikis per mažas atskiram šilumos punktui; šildytuvai – elektros instaliacijos dalyje', 'prielaida');
+    else Q('INZ-SIL-PUN', 'Šilumos punktas', Qsil, 'kW', 'iš inžinerijos: šilumos punkto galia');
     const gyvS = Z.filter((z) => z.gyv).reduce((s, z) => s + z.S, 0), koncS = Z.filter((z) => !z.gyv && !z.pramone && !z.pirtis && z.ti >= 15 && z.k !== 'laiptine').reduce((s, z) => s + z.S, 0);
-    Q('INZ-SIL-GYV', 'Šildymo sistema butuose ir bendrose patalpose', gyvS, 'm2', 'butų plotas'); Q('INZ-SIL-KON', 'Šildymo ir vėsinimo sistema (ventiliatoriniai konvektoriai, vamzdynai)', koncS, 'm2', 'viešųjų patalpų plotas');
+    Q('INZ-SIL-GYV', 'Šildymo sistema butuose ir bendrose patalpose', gyvS, 'm2', 'butų plotas'); if (!maza) Q('INZ-SIL-KON', 'Šildymo ir vėsinimo sistema (ventiliatoriniai konvektoriai, vamzdynai)', koncS, 'm2', 'viešųjų patalpų plotas');
     Q('INZ-SIL-PRA', 'Pramoninių patalpų šildymas (oro šildytuvai)', pramS, 'm2', 'gamybos ir sandėlių plotas'); Q('INZ-SAL', 'Šalčio gamyba (aušintuvai, aušinimo kontūras)', Qc, 'kW', 'iš inžinerijos: vėsinimo galia');
   }
   // ---------- Vėdinimas ----------
@@ -113,7 +117,7 @@ export function inzinerija(m, ap) {
     const RTT = 'INT = RTT / n (rytinis pikas)', salt = 'ISO 8100-32:2020 2 lentelė; žmonių tankis – prielaida', G = LS.grupes;
     if (LS.reik) E(s5, 'liftu-poreikis', LS.saltinis === 'modelis' ? 'Keleivinių liftų' : 'Reikalingas liftų skaičius', LS.reik, 'vnt.', LS.pagalNorma ? 'n = laiptinės · liftai laiptinei' : 'n – mažiausias, kai INT ir 5 min. dalis telpa į tikslą', LS.pagalNorma ? [['laiptinių su liftu', String(LS.laiptiniu)], ['aukštų', String(ap.nVirs)]] : G.filter((g) => g.id).map((g) => [`grupė ${g.id}, ${g.pav}`, `${f(g.zmones)} žm.`]), LS.pagalNorma ? 'STR 2.02.01:2004 202 p. 12 lentelė' : salt, LS.pagalNorma ? 'norma' : 'prielaida');
     const sr = G.filter((g) => g.intervalas > 0);
-    if (sr.length) { const b = sr.reduce((a, g) => (g.intervalas > a.intervalas ? g : a)); E(s5, 'liftu-intervalas', 'Ilgiausias liftų intervalas', b.intervalas, 's', RTT, [['riba', `≤ ${b.tikslas.intervalas} s`], ...sr.map((g) => [`${g.id} (${g.pav})`, `${f(g.intervalas, 1)} s, ${f(g.n, g.n % 1 ? 1 : 0)} vnt., ${f(g.greitis, 1)} m/s`])], salt, 'prielaida'); }
+    if (sr.length) { const b = sr.reduce((a, g) => (g.intervalas > a.intervalas ? g : a)); E(s5, 'liftu-intervalas', 'Ilgiausias liftų intervalas', b.intervalas, 's', RTT, [['riba', `≤ ${b.tikslas.intervalas} s`], ...sr.map((g, i) => [`${g.id} (${g.pav})`, `${f(g.intervalas, 1)} s, ${sveikai(sr.map((q) => q.n))[i]} vnt., ${f(g.greitis, 1)} m/s`])], salt, 'prielaida'); }
     if (G.length) E(s5, 'lifto-greitis', 'Didžiausias lifto greitis', Math.max(...G.map((g) => g.greitis)), 'm/s', 'v ≥ H / 28 s', [['H', f(virsutinis, 1) + ' m']], 'kelionės trukmės praktika – prielaida', 'prielaida');
     // apie bokšto grupes įspėja pats tipas – antro, kitaip skambančio radinio nededame
     if (LS.saltinis !== 'modelis' && liftu && !LS.pakanka) {
@@ -123,7 +127,7 @@ export function inzinerija(m, ap) {
           : { lygis: 'ispejimas', kodas: 'liftu-per-mazai', tekstas: `${kiek}, rytiniam pikui reikia ${LS.reik}. Didinkite liftų skaičių arba skirstykite zonomis.`, vieta: 'branduoliai' });
     }
     const dalys = [...G.map((g) => ({ ...g, pv: 'kel' })), ...(LS.gaisriniai ? [{ n: LS.gaisriniai, greitis: LS.vGaisr, kg: 1000, stoteles: ap.aukstai.length, pav: 'gaisriniai' }] : [])];
-    const grei = dalys.filter((g) => g.greitis > 2.5), kel = dalys.filter((g) => !(g.greitis > 2.5)), nS = (a) => Math.round(a.reduce((q, g) => q + g.n, 0)), apr = (a) => a.filter((g) => g.n > 0).map((g) => `${f(g.n, g.n % 1 ? 1 : 0)} × ${f(g.greitis, 1)} m/s, ${g.kg} kg (${g.pav})`).join('; ');
+    const grei = dalys.filter((g) => g.greitis > 2.5), kel = dalys.filter((g) => !(g.greitis > 2.5)), nS = (a) => Math.round(a.reduce((q, g) => q + g.n, 0)), apr = (a) => { const B = a.filter((g) => g.n > 0), sv = sveikai(B.map((g) => g.n)); return B.map((g, i) => `${sv[i]} × ${f(g.greitis, 1)} m/s, ${g.kg} kg (${g.pav})`).filter((_, i) => sv[i] > 0).join('; '); };
     const isEl = liftEl.map((e) => e.id); let liko = Math.round(dalys.reduce((q, g) => q + g.n, 0)); const nG = Math.min(liko, nS(grei)); liko -= nG;
     if (nG) Q('LIF-GRE', 'Greitaeigis liftas', nG, 'vnt', `${liftu ? 'modelio liftai' : 'iš inžinerijos'}: ${apr(grei)}`, !liftu, isEl);
     if (liko) Q('LIF-KEL', 'Keleivinis liftas', liko, 'vnt', `${liftu ? 'modelio liftai' : 'iš inžinerijos'}: ${apr(kel)}`, !liftu, isEl);
@@ -140,6 +144,7 @@ export function inzinerija(m, ap) {
   if (Pvisa > 0) E(s6, 'vienalaikiskumas', 'Bendras vienalaikiškumo koeficientas', Ps / Pvisa, '', 'k = Ps / Pi,viso', [['Ps', f(Ps) + ' kW'], ['Pi,viso', f(Pvisa) + ' kW']], 'kontrolinis dydis');
   const Sk = E(s6, 'pilnutine-galia', 'Pilnutinė galia', Ps / 0.95, 'kVA', 'S = Ps / cos φ', [['cos φ', '0,95']], 'elektrotechnikos formulė');
   E(s6, 'ivado-srove', 'Įvado srovė 400 V pusėje', Sk * 1000 / (Math.sqrt(3) * 400), 'A', 'I = S / (√3·U)', [['U', '400 V']], 'elektrotechnikos formulė');
+  if (Sk > 0 && Sk <= 200) E(s6, 'prijungimas-0-4', 'Prijungimas prie esamo 0,4 kV tinklo', Sk, 'kVA', 'S ≤ 200 kVA', [['S', f(Sk) + ' kVA'], ['transformatorinė', 'nenumatyta ir į sumą neįskaičiuota']], 'prielaida: skirstomasis tinklas šalia turi laisvos galios – tikslina ESO prijungimo sąlygos', 'prielaida');
   if (Sk > 200) { const n = aukstybinis || Sk > 1600 ? Math.max(2, Math.ceil(Sk / 0.8 / 2500)) : 1, S1 = virsun(Sk / 0.8 / n, TRAFO); E(s6, 'transformatoriai', 'Transformatorinė', n * S1, 'kVA', 'n·Sn ≥ S / 0,8', [['n', n + ' vnt.'], ['Sn', S1 + ' kVA'], ['0,8', 'apkrovimas'], ['įvadas', '10 kV – derinama su ESO']], 'standartinė galių eilė; apkrovimas – prielaida', 'prielaida'); Q('ELE-TRA', 'Transformatorinė (transformatoriai, 10 kV ir 0,4 kV skydai)', n * S1, 'kVA', `iš inžinerijos: ${n} × ${S1} kVA`); if (Sk / 0.8 / n > 2500) radiniai.push({ lygis: 'ispejimas', kodas: 'transformatoriu-galia', tekstas: 'Transformatorių galia viršija standartinę eilę – numatyti daugiau transformatorinių.', vieta: 'elektra' }); }
   const pralS = ap.bendras - parkS - pramS; Q('ELE-VID', 'Elektros instaliacija, skydai ir apšvietimas', Math.max(0, pralS), 'm2', 'bendras plotas be parkingo ir gamybos'); Q('ELE-PAR', 'Parkingo elektra ir apšvietimas', parkS, 'm2', 'parkingo plotas'); Q('ELE-PRA', 'Pramoninių patalpų elektra ir apšvietimas', pramS, 'm2', 'gamybos ir sandėlių plotas');
   if (ev) Q('ELE-EV', 'Elektromobilių įkrovimo stotelės 11 kW', ev, 'vnt', 'EV vietos modelyje', false, ids(arEV));

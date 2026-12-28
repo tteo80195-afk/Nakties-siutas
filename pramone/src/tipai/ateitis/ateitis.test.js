@@ -10,6 +10,7 @@ import { apimtys } from '../../statybininkas/apimtys.js';
 import { santvaruStrypai } from './strypai.js';
 import { matuok } from '../../statybininkas/matas.js';
 import { konstrukcija } from '../../statybininkas/konstrukcija.js';
+import { medziaga } from '../../statybininkas/matas.js';
 
 const M = T.sablonai.map((s) => [s.id, T.sukurk(s.param)]), viduj = ([x, y], k) => { let r = false; for (let i = 0, j = k.length - 1; i < k.length; j = i++) if (k[i][1] > y !== k[j][1] > y && x < (k[j][0] - k[i][0]) * (y - k[i][1]) / (k[j][1] - k[i][1]) + k[i][0]) r = !r; return r; };
 
@@ -46,7 +47,9 @@ test('kiekvienas antžeminis aukštas turi grindų dangą, baldų ir branduolį'
     const b = m.elementai.filter((e) => e.rusis === 'baldas').reduce((s, e) => s + (e.kartoti?.length || 1), 0); assert.ok(b > m.aukstai.length * 3, `${id}: baldų ${b}`); }
 });
 test('baldai yra savo aukšto kontūre ir ne kolonose', () => {
-  for (const [id, m] of M) { const A = new Map(m.aukstai.map((a) => [a.id, a])); for (const e of m.elementai) if (e.rusis === 'baldas' && A.has(e.aukstas)) for (const k of e.kartoti || [[0, 0, 0]]) assert.ok(viduj([e.pos[0] + k[0], e.pos[1] + k[1]], A.get(e.aukstas).kontura), `${id}: ${e.id} lauke`); }
+  for (const [id, m] of M) { const A = new Map(m.aukstai.map((a) => [a.id, a])); for (const e of m.elementai) if (e.rusis === 'baldas' && A.has(e.aukstas)) for (const k of e.kartoti || [[0, 0, 0]]) { const q = [e.pos[0] + k[0], e.pos[1] + k[1]], a = A.get(e.aukstas); if (!e.meta?.lauke) { assert.ok(viduj(q, a.kontura), `${id}: ${e.id} lauke`); continue; }
+    // lauko baldas: visi keturi kampai ant apatinio aukšto stogo ir už viršutinio aukšto sienos
+    const z = m.aukstai.find((x) => x.nr === a.nr - 1), f = (e.kampas || 0) * Math.PI / 180, c = Math.cos(f), s = Math.sin(f); for (const u of [-1, 1]) for (const v of [-1, 1]) { const x = u * e.dydis[0] / 2, y = v * e.dydis[1] / 2, w = [q[0] + x * c - y * s, q[1] + x * s + y * c]; assert.ok(viduj(w, z.kontura) && !viduj(w, a.kontura), `${id}: ${e.id} ne ant terasos`); } } }
 });
 test('perdangos nekyšo pro suktą fasadą', () => {
   const m = M.find(([i]) => i === 'suktas-bokstas')[1], A = m.aukstai; for (const e of m.elementai) if (e.rusis === 'perdanga' && e.sluoksnis === 'konstrukcija' && e.kontura?.length > 20 && !e.meta?.grindys) { const v = e.pos[2] + e.storis, a = A.find((q) => Math.abs(q.z - v) < 0.02); if (a) for (const p of e.kontura) assert.ok(viduj(p, a.kontura), `${e.id} ${a.id}`); }
@@ -106,4 +109,24 @@ test('Kiekvienas šablonas turi 4 gražiausius žiūrėjimo taškus: laisva viet
       }
     }
   }
+});
+
+test('laikančios dalys – iš tikrų konstrukcinių medžiagų su klase: ne „balta“, ne „teracas“', () => {
+  for (const [id, m] of M) for (const e of m.elementai) { if (e.sluoksnis !== 'konstrukcija' || !['perdanga', 'siena', 'kolona', 'sija', 'pamatas', 'polis'].includes(e.rusis) || (e.rusis === 'siena' && e.medz === 'kompozitas-baltas') /* parapeto apkala */) continue; const q = medziaga(e.medz); assert.ok(q.rusis === 'plienas' || (q.rusis === 'betonas' && q.klase), `${id}: ${e.rusis} iš „${e.medz}“`); }
+});
+
+test('mažas suktas bokštas (3–5 aukštai): patalpų kontūrai nekerta patys savęs', async () => {
+  const { tikrinkModeli } = await import('../../branduolys/tikrink.js'), s = T.sablonai.find((q) => q.id === 'suktas-bokstas'); for (const aukstai of [3, 4, 5]) assert.deepEqual(tikrinkModeli(T.sukurk({ ...s.param, aukstai })).filter((q) => q.lygis === 'klaida').map((q) => q.tekstas), []);
+});
+
+test('žmonės greta (iki 6 m) niekada nevilki tais pačiais drabužiais, o kupolo terasose yra baldų', () => {
+  for (const [id, m] of M) { const Z = m.elementai.filter((e) => e.rusis === 'zmogus' && e.meta?.vaizdui?.nr != null); for (let i = 0; i < Z.length; i++) for (let j = 0; j < i; j++) { const a = Z[i], b = Z[j]; if (a.meta.vaizdui.nr === b.meta.vaizdui.nr && Math.abs(a.pos[2] - b.pos[2]) < 1) assert.ok(Math.hypot(a.pos[0] - b.pos[0], a.pos[1] - b.pos[1]) > 6, `${id}: du vienodi žmonės ties ${a.pos}`); } }
+  const b = M.find(([i]) => i === 'biosfera')[1]; for (const a of b.aukstai.filter((q) => q.nr > 1)) assert.ok(b.elementai.filter((e) => e.rusis === 'baldas' && e.aukstas === a.id).reduce((s, e) => s + (e.kartoti?.length || 1), 0) >= 8, `${a.pav} tuščia`);
+});
+test('beveik visos patalpos prie fasado turi baldų: kolona baldą pastumia, o ne panaikina', () => {
+  for (const [id, m] of M) { const B = m.elementai.filter((e) => e.rusis === 'baldas').flatMap((e) => (e.kartoti || [[0, 0, 0]]).map((q) => [e.pos[0] + q[0], e.pos[1] + q[1], Math.round((e.pos[2] + (q[2] || 0)) * 10)])), a = m.aukstai.reduce((g, q) => (q.nr > g.nr ? q : g)), Z = m.zonos.filter((z) => z.aukstas === a.id && / \d+\.\d+$/.test(z.pav)); if (Z.length < 4) continue; const su = Z.filter((z) => B.some((q) => q[2] === Math.round(a.z * 10) && viduj(q, z.kontura))).length; assert.ok(su >= Z.length * 0.7, `${id}: ${su} iš ${Z.length} viršutinio aukšto patalpų su baldais`); }
+});
+test('„Sluoksnių“ terasoje – lauko baldai ant medinės dangos, virš jų nėra lubų šviestuvų', () => {
+  const m = M.find(([i]) => i === 'sluoksniai')[1], L = m.elementai.filter((e) => e.rusis === 'baldas' && e.meta?.lauke); assert.ok(L.length >= 4, `baldų ${L.length}`);
+  for (const b of L) for (const e of m.elementai) if (e.rusis === 'sviestuvas') { const t = e.kelias?.[0] || e.pos; if (!t || t[2] < b.pos[2] || t[2] > b.pos[2] + 4) continue; assert.ok(Math.hypot(t[0] - b.pos[0], t[1] - b.pos[1]) > 1.8, `šviestuvas virš lauko baldo ties ${b.pos}`); }
 });

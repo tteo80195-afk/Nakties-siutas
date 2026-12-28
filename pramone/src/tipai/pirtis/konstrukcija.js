@@ -1,6 +1,6 @@
 // Laikančioji dalis: pamatai, grindų ir perdangų plokštės, stogai, sijos su kolonomis, laiptinės, baseinų vonios, šachtos ir ortakiai.
 // Skerspjūviai – preliminarūs, iš tarpatramio ir žingsnio; neperžiūrėta konstruktoriaus.
-import { apv, itrauk, plotas, ribos, viduje } from '../../vidus/geom.js';
+import { apv, itrauk, plotas, plotasZ, ribos, viduje } from '../../vidus/geom.js';
 import { H, H_RUSIO } from './planas.js';
 import { isorine } from './sienos.js'; import { rusioKampai, rusyje } from './kolonos.js';
 
@@ -58,9 +58,9 @@ export function konstrukcija(pl, at, K, p, zonos, kol = []) {
     else { const sk = bas.filter((b) => b.r === z.id).map(baseinoSkyle); el.push(Plo(`terasa-${z.id}`, z.id === 'terasa' ? z.kontura : itrauk(z.kontura, 0.01), -0.12, 0.15, 'p-terasa', { rusis: 'perdanga', sluoksnis: 'aplinka', ...(sk.length ? { skyles: sk } : {}), meta: { terasa: true } })); }
 
   // Pirčių pakabinamos lubos ir šviestuvai
-  const LUBOS = { sauna: [2.4, K.pirtis], infra: [2.3, 'p-sienos-kedras'], rusiska: [2.6, 'p-sienos-liepa'], garine: [2.6, 'p-garines-lubos'] };
+  const LUBOS = { sauna: [2.4, K.pirtis], infra: [2.3, 'p-sienos-kedras'], rusiska: [2.6, 'p-sienos-liepa'], garine: [2.6, 'p-garines-lubos'], hamamas: [3.1, 'p-hamamo-lubos'] };
   for (const z of zonos) {
-    if (z.lauke) continue; const L = z.z < 0 ? (/laipt/.test(z.id) ? null : [2.62, 'p-dazai']) : LUBOS[z.paskirtis], tr = T.find((t) => t.id === pl.patalpos.find((r) => r.id === z.id).turis) || {}, kup = tr.kupolai || tr.kupolas, h = L ? L[0] : z.z < 0 ? -0.2 - z.z : z.h;
+    if (z.lauke) continue; const tr = T.find((t) => t.id === pl.patalpos.find((r) => r.id === z.id).turis) || {}, kup = tr.kupolai || tr.kupolas, L = z.z < 0 ? (/laipt/.test(z.id) ? null : [2.62, 'p-dazai']) : kup && z.paskirtis === 'hamamas' ? undefined : LUBOS[z.paskirtis], h = L ? L[0] : z.z < 0 ? -0.2 - z.z : z.h;
     if (L && !(kup && z.paskirtis === 'garine')) el.push(Plo(`lubos-${z.id}`, itrauk(z.kontura, 0.03), z.z + h, 0.05, L[1], { aukstas: z.nr0, sluoksnis: 'vidus', prie: `danga-${z.id}`, meta: { lubos: true } }));
     if ((tr.sale || kup || tr.id === 'namas' || tr.paviljonas) && !L) continue; const r = ribos(z.kontura), zv = ['garine', 'hamamas'].includes(z.paskirtis), zg = z.z < 0 ? 4 : zv ? 1.5 : L ? 3.4 : 2.6, nx = Math.max(1, Math.round(r.w / zg)), ny = Math.max(1, Math.round(r.d / zg)), P = [];
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const q = [r.x0 + (r.w * (i + 0.5)) / nx, r.y0 + (r.d * (j + 0.5)) / ny]; if (viduje(q, itrauk(z.kontura, 0.3)) && !(svietl.some((v) => v[2] === z.nr0 && Math.abs(v[0] - q[0]) < 0.9 && Math.abs(v[1] - q[1]) < 0.9))) P.push(q); }
@@ -199,6 +199,32 @@ export function konstrukcija(pl, at, K, p, zonos, kol = []) {
     const [x0, y0, x1] = pl.ter, cx = (x0 + x1) / 2, R = Math.max(11, (x1 - x0) * 0.75), cy = y0 - R * 0.55 - 1.2, kr = Array.from({ length: 44 }, (_, i) => { const f = (i * 2 * Math.PI) / 44, q = 1 + 0.10 * Math.sin(2 * f + 1) + 0.06 * Math.sin(3 * f) + 0.03 * Math.sin(5 * f + 2); return [cx + R * q * Math.cos(f), Math.min(y0 - 1.1, cy + R * 0.6 * q * Math.sin(f))]; });
     el.push(Plo('tvenkinio-krastas', itrauk(kr, -0.7), -0.1, 0.06, 'p-krantas', { sluoksnis: 'aplinka', rusis: 'perdanga', skyles: [kr.map((q) => q.map((v) => apv(v)))] }), Plo('tvenkinys', kr, -0.1, 0.08, 'p-tvenkinys', { sluoksnis: 'aplinka', rusis: 'iranga', meta: { naturalus: true, plotas: apv(plotas(kr), 0) } }));
     el.push(E('lieptas', 'perdanga', [cx, y0 - 4.4, 0], [2, 8.8, 0.35], 'p-terasa', { sluoksnis: 'aplinka', modelis: 'p-lieptas' }));
+  }
+
+  /* terasos girlianda: stulpeliai palei išorinį kraštą (už lentų, kad netrukdytų gultams ir kubilams), tarp jų – lempučių laidas */
+  const ter = zonos.find((z) => z.id === 'terasa');
+  if (ter) {
+    const K = ter.kontura, A = plotasZ(K) > 0 ? 1 : -1, vidus = zonos.filter((z) => !z.lauke && z.nr0 === 0), lx = p.tvenkinys && pl.ter ? (pl.ter[0] + pl.ter[2]) / 2 : null; let nr = 0;
+    K.forEach((a, i) => {
+      const b = K[(i + 1) % K.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 3) return; const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [u[1] * A, -u[0] * A];   // n – į lauką
+      if ([0.1, 0.5, 0.9].some((q) => vidus.some((z) => viduje([a[0] + u[0] * L * q + n[0] * 0.9, a[1] + u[1] * L * q + n[1] * 0.9], z.kontura)))) return;
+      // laisvos krašto dalys: lieptas lieka tarp stulpelių
+      let m = Math.max(1, Math.round(L / 4.2)); if (lx !== null && Math.abs(u[0]) > 0.9 && m % 2 === 0) m += 1;
+      // kampe stulpelis bendras su gretimu kraštu, prie pastato – už sienos storio
+      const gal = (P, sg) => ([0.3, 0.6].some((q) => [0.09, -0.5].some((g) => vidus.some((z) => viduje([P[0] + sg * u[0] * q + n[0] * g, P[1] + sg * u[1] * q + n[1] * g], z.kontura)))) ? ts + 0.1 : -0.09), g0 = gal(a, -1), s = (L - g0 - gal(b, 1)) / m, t = (k) => [apv(u[0] * s * k), apv(u[1] * s * k), 0, 0];
+      const p0 = [a[0] + u[0] * (s / 2 + g0) + n[0] * 0.09, a[1] + u[1] * (s / 2 + g0) + n[1] * 0.09], vanduo = (k) => bas.some((q) => q.lauke && Math.hypot(Math.max(0, Math.abs(p0[0] + u[0] * s * k - n[0] * 1.5 - q.x) - q.w / 2), Math.max(0, Math.abs(p0[1] + u[1] * s * k - n[1] * 1.5 - q.y) - q.d / 2)) < 2.4);
+      // prie pakelto baseino – be šviesos dėmės ant lentų (ji prasišviestų per vandenį)
+      for (const v of [false, true]) { const T2 = Array.from({ length: m }, (_, k) => k).filter((k) => vanduo(k) === v); if (T2.length) el.push(E(`girlianda-${nr++}`, 'sviestuvas', [p0[0] + u[0] * s * T2[0], p0[1] + u[1] * s * T2[0], 0], [s, 0.08, 2.75], 'v-antracitas', { sluoksnis: 'aplinka', modelis: 'p-girlianda', kampas: apv((Math.atan2(u[1], u[0]) * 180) / Math.PI, 2), prie: 'zeme', kartoti: T2.map((k) => t(k - T2[0])), meta: { pav: 'Terasos šviesų girlianda', vaizdui: { i: A, ...(v ? { beDemes: true } : {}) } } })); }
+    });
+  }
+
+  /* sieniniai šviestuvai abipus terasos ir kiemo durų: tarpulangyje, kuris prie durų lieka visada (≥ 0,25 m) */
+  let sn = 0;
+  for (const z of zonos) if (!z.lauke && z.nr0 === 0) for (const q of z.durys || []) {
+    if (q.tipas !== 'terasa') continue; const K = z.kontura; let u = null, bd = 0.1;
+    K.forEach((a, i) => { const b = K[(i + 1) % K.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1) return; const v = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], t = (q.pos[0] - a[0]) * v[0] + (q.pos[1] - a[1]) * v[1], d = Math.abs((q.pos[0] - a[0]) * v[1] - (q.pos[1] - a[1]) * v[0]); if (d < bd && t > 0 && t < L) { bd = d; u = v; } });
+    if (!u) continue; const A = plotasZ(K) > 0 ? 1 : -1, n = [u[1] * A, -u[0] * A], r = q.plotis / 2 + 0.125, P = (g) => [q.pos[0] + u[0] * r * g + n[0] * (ts + 0.055), q.pos[1] + u[1] * r * g + n[1] * (ts + 0.055)], p1 = P(-1), p2 = P(1);
+    el.push(E(`sieninis-${sn++}`, 'sviestuvas', [...p1, 1.85], [0.09, 0.11, 0.3], 'v-antracitas', { sluoksnis: 'iranga', modelis: 'p-sieninis', kampas: apv((Math.atan2(-n[0], n[1]) * 180) / Math.PI, 2), prie: `s0-${z.id}`, kartoti: [[0, 0, 0, 0], [apv(p2[0] - p1[0]), apv(p2[1] - p1[1]), 0, 0]], meta: { pav: 'Sieninis lauko šviestuvas' } }));
   }
 
   /* laiptinės: dviejų maršų laiptai ir liftas toje pačioje šachtoje */

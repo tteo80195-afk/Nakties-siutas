@@ -4,6 +4,7 @@ import T from './index.js';
 import { evakuacija } from './tikrink.js';
 import { plotas, viduje } from './statyklis.js';
 import { maisa } from '../../bendra/masinos.js';
+import { skaiciuok as skaiciuokKonstr } from '../../statybininkas/index.js';
 
 const atsitiktinis = (i) => { const p = {}; T.parametrai.forEach((a, j) => { const r = maisa(i * 97 + 13, j + 100); p[a.id] = a.rusis === 'skaicius' ? Math.round((a.min + r * (a.max - a.min)) / a.zingsnis) * a.zingsnis : a.rusis === 'jungiklis' ? r < 0.5 : a.pasirinkimai[Math.floor(r * a.pasirinkimai.length)].v; }); return p; };
 const skaiciai = (o, kelias = '') => { if (typeof o === 'number') { if (!Number.isFinite(o)) throw new Error('NaN/Infinity: ' + kelias); } else if (Array.isArray(o)) o.forEach((v, i) => skaiciai(v, kelias + '[' + i + ']')); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) skaiciai(v, kelias + '.' + k); };
@@ -61,4 +62,14 @@ test('kelių aukštų priestatas – visada dvi laiptinės; plati sporto salė s
     const m = T.sukurk(p); if (m.param.priestatas > 1) assert.ok(m.branduoliai.filter((b) => b.laiptines).length >= 2, JSON.stringify(m.param));
   }
   const m = T.sukurk({ paskirtis: 'sportas', karkasas: 'santvarinis', tarpatramis: 56, navos: 3, ilgis: 210, aukstis: 13.5 }); assert.equal(m.param.navos, 1); assert.ok(m.pataisyta.some((q) => q.param === 'navos'));
+});
+
+test('aukščiausia gamykla: rėmo poslinkis telpa į ribą', () => {
+  const m = T.sukurk({ ...T.sablonai.find((s) => s.id === 'gamykla').param, aukstis: 24 }), k = m.isvestis.karkasas;
+  assert.ok(k.poslinkis <= k.poslinkioRiba, `${k.poslinkis} > ${k.poslinkioRiba}`);
+  assert.deepEqual(skaiciuokKonstr(m).konstrukcija.elementai.filter((e) => e.isnaudojimas > 1).map((e) => e.pav), []);
+});
+test('sporto salė turi žiūrėjimo vietą prie aikštės', () => {
+  const m = T.sukurk(T.sablonai.find((s) => s.id === 'arka-mediena').param), z = m.zonos.find((q) => q.paskirtis === 'sportas');
+  assert.ok(z.kamera && Math.abs(z.kamera.is[0]) < 22 && Math.abs(z.kamera.is[1]) < 33);
 });
