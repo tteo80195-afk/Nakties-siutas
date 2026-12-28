@@ -33,7 +33,7 @@ export default (B) => {
       if (D.danga === 'zole') { const r = rezis(kontura), cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2; deze('plokstes-lauko', cx, (cy + S[3]) / 2, -0.4, 6, S[3] - cy, 0.345, 0, null, false); deze('plokstes-lauko', (cx + S[2]) / 2, cy, -0.4, S[2] - cx, 4, 0.345, 0, null, false); } }
     for (const t of D.takai) deze('plokstes-lauko', (t[0][0] + t[1][0]) / 2, (t[0][1] + t[2][1]) / 2, -0.4, t[1][0] - t[0][0] - 0.5, t[2][1] - t[0][1], 0.37, 0, null, false);
     // ženklinimas aplink sklypo kvartalą: ašis ir perėjos
-    const br = (x, y, dx, dy) => deze('zenklinimas', x, y, -0.2, dx, dy, 0.03, 0, null, false);
+    const br = (x, y, dx, dy) => deze('zenklinimas', x, y, -0.2, dx, dy, 0.008, 0, null, false);
     for (let x = Q[0] + 7; x < Q[2] - 7; x += 6) { br(x, Q[3] + W / 2, 3, 0.14); br(x, Q[1] - W / 2, 3, 0.14); } for (let y = Q[1] + 7; y < Q[3] - 7; y += 6) { br(Q[2] + W / 2, y, 0.14, 3); br(Q[0] - W / 2, y, 0.14, 3); }
     for (let i = 0.6; i < W - 0.5; i += 1.1) for (const y of [Q[3], Q[1] - W]) for (const x of [Q[0] + 3, Q[2] - 3]) br(x, y + i, 3, 0.5);
     for (const k of D.kaimynai) deze('kaimynai', k.x, k.y, -0.1, k.w, k.g, k.h + 0.1, 0, k.spalva, k.ziedas <= 2);

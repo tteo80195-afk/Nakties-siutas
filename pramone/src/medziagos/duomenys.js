@@ -81,7 +81,7 @@ export const MEDZIAGOS = {
   'lapija-pilkoka': m('Pilkšva lapija', 'žaluma', '#7f9478', 0.8, 0, { rastas: 'lapija', side: 2 }),
   'zole': m('Žolė', 'žaluma', '#74875a', 0.95, 0, { rastas: 'zole' }),
   'dirvozemis': m('Dirvožemis', 'žaluma', '#4c3c2f', 0.97, 0, { rastas: 'zole' }),
-  'zieve': m('Medžio žievė', 'žaluma', '#66564a', 0.95, 0, { rastas: 'medis' }),
+  'zieve': m('Medžio žievė', 'žaluma', '#6d6156', 0.95, 0, { rastas: 'zieve' }),
   // ── grindys ir danga
   'terrazzo': m('Teraco grindys', 'grindys', '#e6e4de', 0.22, 0, { rastas: 'terrazzo' }),
   'grindys-baltos': m('Baltos poliruotos grindys', 'grindys', '#f0f0ed', 0.16, 0, { rastas: 'plyteles' }),
@@ -90,7 +90,7 @@ export const MEDZIAGOS = {
   'trinkeles': m('Betono trinkelės', 'danga', '#b9b6af', 0.88, 0, { rastas: 'trinkeles' }),
   'plokstes-lauko': m('Lauko akmens plokštės', 'danga', '#cfccc4', 0.8, 0, { rastas: 'lauko-plokstes' }),
   'bortas': m('Granito bortas', 'danga', '#96969a', 0.85),
-  'zenklinimas': m('Kelio ženklinimas', 'danga', '#eeeeea', 0.8),
+  'zenklinimas': m('Kelio ženklinimas', 'danga', '#eeeeea', 0.8, 0, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }),
   'vanduo': m('Vanduo', 'danga', '#3f7f8c', 0.04, 0, { rastas: 'vanduo', f0: 0.05 }),
   // ── kita
   'figuros': m('Žmonės ir automobiliai', 'aplinka', '#ffffff', 0.55, 0, { vertexColors: true }),
