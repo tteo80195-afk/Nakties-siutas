@@ -225,6 +225,16 @@
   if (pt0) P.renderPathTraced = async function () { restoreAll(this); unmerge(this); this._glCullKey = null; this._glPT = true; try { return await pt0.apply(this, arguments); } finally { this._glPT = false; this._glMergeAt = performance.now() + 500; } };
   N.GL = N.GL || { hooks: [] };
   N.GL.hooks = N.GL.hooks || [];
+  /* Suliejimo originalai nepiešiami (visible = false), o e-view spindulys nematomus praleidžia – iš lauko spustelėjus langą buvo
+     pažymima patalpa už jo. Spustelėjimo metu originalai trumpam matomi (suliejimo tinklas spindulio negaudo). */
+  ['_pickAt', '_ray'].forEach((k) => {
+    const f0 = P[k]; if (!f0) return;
+    P[k] = function () {
+      const src = (this._glMSrc || []).filter((o) => !o.visible && o.userData.viewVis !== false && !(o.isInstancedMesh && o.count === 0));
+      src.forEach((o) => { o.visible = true; });
+      try { return f0.apply(this, arguments); } finally { src.forEach((o) => { o.visible = false; }); }
+    };
+  });
   N.GL.hooks.push((view, now) => { if (!view._glCulled) view._glCulled = []; try { lowLights(view); cull(view); mergeTick(view, now); } catch (e) { console.error('GRAFIKA-L našumas', e); } });
   N.GL.nasumas = { cull, restoreAll, lowLights, merge, unmerge };
 })();
