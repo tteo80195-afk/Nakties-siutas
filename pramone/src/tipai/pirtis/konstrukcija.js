@@ -58,9 +58,9 @@ export function konstrukcija(pl, at, K, p, zonos, kol = []) {
     else { const sk = bas.filter((b) => b.r === z.id).map(baseinoSkyle); el.push(Plo(`terasa-${z.id}`, z.id === 'terasa' ? z.kontura : itrauk(z.kontura, 0.01), -0.12, 0.15, 'p-terasa', { rusis: 'perdanga', sluoksnis: 'aplinka', ...(sk.length ? { skyles: sk } : {}), meta: { terasa: true } })); }
 
   // Pirčių pakabinamos lubos ir šviestuvai
-  const LUBOS = { sauna: [2.4, K.pirtis], infra: [2.3, 'p-sienos-kedras'], rusiska: [2.6, 'p-sienos-liepa'], garine: [2.6, 'p-garines-lubos'] };
+  const LUBOS = { sauna: [2.4, K.pirtis], infra: [2.3, 'p-sienos-kedras'], rusiska: [2.6, 'p-sienos-liepa'], garine: [2.6, 'p-garines-lubos'], hamamas: [3.1, 'p-hamamo-lubos'] };
   for (const z of zonos) {
-    if (z.lauke) continue; const L = z.z < 0 ? (/laipt/.test(z.id) ? null : [2.62, 'p-dazai']) : LUBOS[z.paskirtis], tr = T.find((t) => t.id === pl.patalpos.find((r) => r.id === z.id).turis) || {}, kup = tr.kupolai || tr.kupolas, h = L ? L[0] : z.z < 0 ? -0.2 - z.z : z.h;
+    if (z.lauke) continue; const tr = T.find((t) => t.id === pl.patalpos.find((r) => r.id === z.id).turis) || {}, kup = tr.kupolai || tr.kupolas, L = z.z < 0 ? (/laipt/.test(z.id) ? null : [2.62, 'p-dazai']) : kup && z.paskirtis === 'hamamas' ? undefined : LUBOS[z.paskirtis], h = L ? L[0] : z.z < 0 ? -0.2 - z.z : z.h;
     if (L && !(kup && z.paskirtis === 'garine')) el.push(Plo(`lubos-${z.id}`, itrauk(z.kontura, 0.03), z.z + h, 0.05, L[1], { aukstas: z.nr0, sluoksnis: 'vidus', prie: `danga-${z.id}`, meta: { lubos: true } }));
     if ((tr.sale || kup || tr.id === 'namas' || tr.paviljonas) && !L) continue; const r = ribos(z.kontura), zv = ['garine', 'hamamas'].includes(z.paskirtis), zg = z.z < 0 ? 4 : zv ? 1.5 : L ? 3.4 : 2.6, nx = Math.max(1, Math.round(r.w / zg)), ny = Math.max(1, Math.round(r.d / zg)), P = [];
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const q = [r.x0 + (r.w * (i + 0.5)) / nx, r.y0 + (r.d * (j + 0.5)) / ny]; if (viduje(q, itrauk(z.kontura, 0.3)) && !(svietl.some((v) => v[2] === z.nr0 && Math.abs(v[0] - q[0]) < 0.9 && Math.abs(v[1] - q[1]) < 0.9))) P.push(q); }
@@ -216,6 +216,15 @@ export function konstrukcija(pl, at, K, p, zonos, kol = []) {
       // prie pakelto baseino – be šviesos dėmės ant lentų (ji prasišviestų per vandenį)
       for (const v of [false, true]) { const T2 = Array.from({ length: m }, (_, k) => k).filter((k) => vanduo(k) === v); if (T2.length) el.push(E(`girlianda-${nr++}`, 'sviestuvas', [p0[0] + u[0] * s * T2[0], p0[1] + u[1] * s * T2[0], 0], [s, 0.08, 2.75], 'v-antracitas', { sluoksnis: 'aplinka', modelis: 'p-girlianda', kampas: apv((Math.atan2(u[1], u[0]) * 180) / Math.PI, 2), prie: 'zeme', kartoti: T2.map((k) => t(k - T2[0])), meta: { pav: 'Terasos šviesų girlianda', vaizdui: { i: A, ...(v ? { beDemes: true } : {}) } } })); }
     });
+  }
+
+  /* sieniniai šviestuvai abipus terasos ir kiemo durų: tarpulangyje, kuris prie durų lieka visada (≥ 0,25 m) */
+  let sn = 0;
+  for (const z of zonos) if (!z.lauke && z.nr0 === 0) for (const q of z.durys || []) {
+    if (q.tipas !== 'terasa') continue; const K = z.kontura; let u = null, bd = 0.1;
+    K.forEach((a, i) => { const b = K[(i + 1) % K.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1) return; const v = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], t = (q.pos[0] - a[0]) * v[0] + (q.pos[1] - a[1]) * v[1], d = Math.abs((q.pos[0] - a[0]) * v[1] - (q.pos[1] - a[1]) * v[0]); if (d < bd && t > 0 && t < L) { bd = d; u = v; } });
+    if (!u) continue; const A = plotasZ(K) > 0 ? 1 : -1, n = [u[1] * A, -u[0] * A], r = q.plotis / 2 + 0.125, P = (g) => [q.pos[0] + u[0] * r * g + n[0] * (ts + 0.055), q.pos[1] + u[1] * r * g + n[1] * (ts + 0.055)], p1 = P(-1), p2 = P(1);
+    el.push(E(`sieninis-${sn++}`, 'sviestuvas', [...p1, 1.85], [0.09, 0.11, 0.3], 'v-antracitas', { sluoksnis: 'iranga', modelis: 'p-sieninis', kampas: apv((Math.atan2(-n[0], n[1]) * 180) / Math.PI, 2), prie: `s0-${z.id}`, kartoti: [[0, 0, 0, 0], [apv(p2[0] - p1[0]), apv(p2[1] - p1[1]), 0, 0]], meta: { pav: 'Sieninis lauko šviestuvas' } }));
   }
 
   /* laiptinės: dviejų maršų laiptai ir liftas toje pačioje šachtoje */
