@@ -1,4 +1,6 @@
-# IŠORĖ (e1228) – šaka darbas/e1228-isore (atnaujinta 23:55 UTC)
+# IŠORĖ (e1228) – šaka darbas/e1228-isore (atnaujinta 00:35 UTC)
+## Kitai versijai (dar niekur nesulieta)
+- Šablonų tekstai pagal planą: miegamieji (iš viso ir pagal aukštus), garažas, balkonas, erkeris, dienos zonos aukštas, stogas – `tests/isore-sablonu-tekstai.js` 323 šablonuose 18 → 0 (14 `inf-` + 4 baziniai; planai, stogai, kainos nepakito). Plotai tekstuose nepatikrinti. 4 bazinių aprašai keičiami iš `p-sablonai.js`, `templates.js` neliestas.
 ## Aruodo pataisos PAGRINDINIO prašymu (ant `naktis-cedreo` po laiptų pataisos; matuoklis nekeistas; visi 44 namai)
 - 05: 93,2 → 100, 11: 94,9 → 100, 15: 91,6 → 100 `6861f362` (erkeris / pergolė ties svetaine; prieangis 5–6 m, pergolė 9–11 m); 39: 91,8 → 100 `5e97ec82` (stogelis ties karnizu); 03: 92,5 → 100; 30: 92,6 → 96,8.
 - 02: 92,2 → 96,0 (priestato kraigas nebekyla virš pagrindinio). Lieka: durys įstrižoje sienoje prieš prieškambario sieną (plane už jų uždara 2,25 m² kišenė).
