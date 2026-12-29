@@ -119,7 +119,7 @@ Patikrinta visose 44 specifikacijose: pataisos paliečia tik šias 3 angas, tod�
 
 ## Galutinis kandidatas `1bed919f` (matuota 2026-12-29 naktį, tas pats matuoklis)
 
-44/44 išmatuoti. **Žemiau nei `3c80`: 1 namas (21-trobele-priestatai).** Su daugiau blogų paspaudimų – 0. Blogų paspaudimų 42 palyginamuose namuose: 352 → 149; gerų 6057 → 6030. Vidurkis (44 namai) – 97.63173475429248 %. 38 ir 40 ant `3c80` neišmatuojami. 21 namas – tas pats vaizdo paspaudimų raštas kaip aukščiau; sprendžia savininkas.
+44/44 išmatuoti. **Žemiau nei `3c80`: 1 namas (21-trobele-priestatai).** Su daugiau blogų paspaudimų – 0. Blogų paspaudimų 42 palyginamuose namuose: 352 → 149; gerų 6057 → 6030. Vidurkis (44 namai) – 97,63 %. 38 ir 40 ant `3c80` neišmatuojami. 21 namas – tas pats vaizdo paspaudimų raštas kaip aukščiau; sprendžia savininkas.
 
 | Namas | 3c80: geri / blogi / % | `1bed919f`: geri / blogi / % |
 |---|---|---|
