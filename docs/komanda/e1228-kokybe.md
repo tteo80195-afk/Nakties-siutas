@@ -11,7 +11,8 @@
 
 **Tas įspėjimas – ne gedimas:** `4d06` po 98 šablonų neįrašo projektų ir tyli; `1bed919f` įrašo 209 ir pasako.
 **Raudoni ir paskelbtoje:** laiptų anga (`inf-ma-0r-1m-02`), „spustelėk ir eik“ 1/52, vedlys 2/864, galerija, pilnumas, plokštumos, mažos vonios, 3 golden.
-**Naujo turinio atvejai tose eilutėse (kitam kartui):** 3 naujų garažų lubų nėra sąmatoje; plokštumos `inf-2a-0r-3m-09` (atraminė sienutė), `g-2-0-6-2`.
+**Naujo turinio atvejai tose eilutėse (kitam kartui):** plokštumos `inf-2a-0r-3m-09` (atraminė sienutė), `g-2-0-6-2`.
+**Atšaukta:** „garažuose nėra lubų“ – mano testo klaida (sąmatoje yra, kitu kodu); testas pataisytas, pilnas F1 perleidžiamas.
 **Vartų eiga:** bendrą paleidimą sustabdė 2 val. riba, `ribos` paleistas atskirai; `vartai.md` nesugeneruotas, lyginta rankomis.
 **Mokykla** (`89b07fe`): telefonas 14 pamokų, 2 ekranai, tikri prisilietimai – 0 blogų.
 **Po skelbimo:** `kokybe-artefaktas` („pasenę 0“).
