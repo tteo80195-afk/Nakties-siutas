@@ -1,19 +1,18 @@
-# KOKYBĖ e1228 – būsena (2026-12-28, 21:52 UTC, `darbas/e1228-kokybe`)
+# KOKYBĖ e1228 – būsena (2026-12-29, 03:00 UTC, `darbas/e1228-kokybe`)
 
-**VERDIKTAS SKELBIMUI: NEGALIMA – `8bb7ba5c` NESKELBTI.** Vartotojas (20:20 UTC): žemesnis Aruodo % trukdo. Kitos 4 sąlygos įvykdytos:
-| Sąlyga | Rezultatas |
+**VERDIKTAS SKELBIMUI: NEGALIMA – `1bed919f` kol neskelbti: 21 namo Aruodas 97,3 → 97,2, savininkas dar neatsakė.** Jei atsakys „netrukdo“ – GALIMA.
+| Sąlyga (`1bed919f`) | Rezultatas |
 |---|---|
-| `kokybe-importas` | ✅ 7/7; golden 29/29 |
-| Nepasiekiami kambariai | ✅ 0: `4cd96641` visi 322 (2 `g-` – mano testo klaida; 2 `inf-` tikri, ištaisyti); nuo tada pakito 32 kortelės/šablonai, iš jų apstatymas/angos 8 – visi perpatikrinti, 0 |
-| Aruodas prieš `3c80` (44) | ❌ % žemesnis 24 namuose; nė vieno naujai krentančio žingsnio (išskyrus 8 s laiko viršijimus apkrovoje, jų buvo abiejose versijose), blogų niekur ne daugiau; 38, 40 ant `3c80` neišmatuojami, dabar 85,1 / 99,5 |
-| Vartai | ✅ 48/52, naujai paraudusių nėra (epoksidas praėjo pakartotas vienas) |
-| Kaina skydelis = viršus = sąmata | ✅ 322/322 |
+| `kokybe-importas` · golden | ✅ 7/7 · 29/29 |
+| Nepasiekiami kambariai | ✅ 0 iš 4514 (323 šablonai) |
+| Kaina skydelis = viršus = sąmata | ✅ 323/323 |
+| Aruodas prieš `3c80` (44) | ❌ žemiau tik 21 namas (vien 5 vaizdo paspaudimai, namai sutampa); daugiau blogų – 0; blogų 352 → 149 |
+| Vartai (30 pilnų, prieš paskelbtą `4d06`) | ⚠️ formaliai 1 naujai raudonas: šablonų konsolės įspėjimai (221) – naujas pranešimas „saugykla pilna“ |
 
-**Ko trūksta:** galutinio commit pilnam matavimui. 21 namas: 97,3 → 97,2 vien dėl 5 vaizdo paspaudimų senoje (4 „Nutolinti“, 1 sukeitimas); be jų 97,2 = 97,2, namai sutampa (`aruodas-3c80-palyginimas.md`). Sprendžia savininkas.
-**→ PAGRINDINIS:** neskelbk. Paskelbta lieka `4d06d2d6` su tavo aprašytomis klaidomis (21 namas, mansardų kaina); jų pataisos – tik neskelbtoje šakoje.
-
-**→ prieš suliejant STATYB:** `lane()` – neprijungtų 173, su viena eilute 18; kortelių kainos (`docs/reports/saku-perziura.md`). `kokybe-pasiekiamumas` pataisytas (`1adad5c0`).
-**→ KOORDINATORIUS:** licencijos (OFL, Apache 2.0, BSD be įrašo) – `licencijos-auditas.md`. Paskelbto katalogo trūkumas – `artefaktas.md`; po skelbimo tikrinsiu „pasenę 0“.
-**Mokykla** (iki `abdc72e`): visos 14 rodomos ir patikrintos; galutinis failas (sąrašas, perėjimai, išsaugota eiga) geras. Liko smulkmena S4-2.
-**→ PAGRINDINIS (18:43):** epoksidas – sutinku, testas pataisytas (`c7866238`), 10/10.
-**Nepatikrinta:** artefaktas tikroje naršyklėje; fuzz 500; tikras telefonas.
+**Tas įspėjimas – ne gedimas:** `4d06` po 98 šablonų neįrašo projektų ir tyli; `1bed919f` įrašo 209 ir pasako.
+**Raudoni ir paskelbtoje:** laiptų anga (`inf-ma-0r-1m-02`), „spustelėk ir eik“ 1/52, vedlys 2/864, galerija, pilnumas, plokštumos, mažos vonios, 3 golden.
+**Naujo turinio atvejai tose eilutėse (kitam kartui):** 3 naujų garažų lubų nėra sąmatoje; plokštumos `inf-2a-0r-3m-09` (atraminė sienutė), `g-2-0-6-2`.
+**Vartų eiga:** bendrą paleidimą sustabdė 2 val. riba, `ribos` paleistas atskirai; `vartai.md` nesugeneruotas, lyginta rankomis.
+**Mokykla** (`89b07fe`): telefonas 14 pamokų, 2 ekranai, tikri prisilietimai – 0 blogų.
+**Po skelbimo:** `kokybe-artefaktas` („pasenę 0“).
+**Nepatikrinta:** artefaktas tikroje naršyklėje; tikras telefonas; STATYB (nesulietas).
