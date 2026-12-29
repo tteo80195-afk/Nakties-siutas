@@ -117,3 +117,53 @@ Patikrinta visose 44 specifikacijose: pataisos paliečia tik šias 3 angas, tod�
 - Tas pats raštas (perdanga −4, pirmas kambarys −1) visuose 9 namuose, kurių `3c80` žingsniai išsaugoti (02, 14, 21, 28, 36, 41–44). Ankstesnis mano paaiškinimas „perdanga jau numatyta“ buvo neteisingas: tie 4 paspaudimai – „Nutolinti“, matuoklio priskirti kitam žingsniui. Kitų namų atskirai netikrinau.
 - Matuoklio nekeičiau: ar vaizdo paspaudimus skaičiuoti „gerais“, sprendžia savininkas.
 
+## Galutinis kandidatas `1bed919f` (matuota 2026-12-29 naktį, tas pats matuoklis)
+
+44/44 išmatuoti. **Žemiau nei `3c80`: 1 namas (21-trobele-priestatai).** Su daugiau blogų paspaudimų – 0. Blogų paspaudimų 42 palyginamuose namuose: 352 → 149; gerų 6057 → 6030. Vidurkis (44 namai) – 97.63173475429248 %. 38 ir 40 ant `3c80` neišmatuojami. 21 namas – tas pats vaizdo paspaudimų raštas kaip aukščiau; sprendžia savininkas.
+
+| Namas | 3c80: geri / blogi / % | `1bed919f`: geri / blogi / % |
+|---|---|---|
+| 01-split-level | 142 / 4 / 97.3 | 138 / 0 / 100.0 |
+| 02-L-istriza | 99 / 8 / 92.5 | 97 / 4 / 96.0 |
+| 03-mansarda-stoglangiai | 140 / 11 / 92.7 | 146 / 0 / 100.0 |
+| 04-antra-sviesa | 126 / 4 / 96.9 | 122 / 0 / 100.0 |
+| 05-ketursl-priestatas | 115 / 8 / 93.5 | 118 / 0 / 100.0 |
+| 06-plokscias-konsoles | 151 / 6 / 96.2 | 148 / 4 / 97.4 |
+| 07-sublokuotas | 86 / 7 / 92.5 | 85 / 5 / 94.4 |
+| 08-slaitas-cokolis | 174 / 0 / 100.0 | 165 / 0 / 100.0 |
+| 09-medinis-verandos | 131 / 2 / 98.5 | 130 / 0 / 100.0 |
+| 10-dvibutis | 205 / 16 / 92.8 | 202 / 8 / 96.2 |
+| 11-T-erkeris-balkonas | 152 / 8 / 95.0 | 157 / 0 / 100.0 |
+| 12-U-atriumas | 123 / 0 / 100.0 | 118 / 0 / 100.0 |
+| 13-bokstelis-apvali | 138 / 2 / 98.6 | 144 / 0 / 100.0 |
+| 14-mansardinis-rusio-garazas | 141 / 2 / 98.6 | 136 / 2 / 98.6 |
+| 15-barnhouse-antresole | 103 / 9 / 92.0 | 107 / 0 / 100.0 |
+| 16-miesto-3a | 103 / 13 / 88.8 | 106 / 12 / 89.8 |
+| 17-Z-vienslaiciai | 93 / 9 / 91.2 | 92 / 8 / 92.0 |
+| 18-A-formos | 85 / 4 / 95.5 | 81 / 0 / 100.0 |
+| 19-ziemos-sodas-astuonkampis | 136 / 26 / 84.0 | 142 / 15 / 90.4 |
+| 20-murinis-priestatai | 166 / 15 / 91.7 | 162 / 11 / 93.6 |
+| 21-trobele-priestatai | 145 / 4 / 97.3 | 140 / 4 / 97.2 |
+| 22-kiemas-mansardos | 185 / 19 / 90.7 | 189 / 4 / 97.9 |
+| 23-kampai-30-60 | 130 / 9 / 93.5 | 129 / 5 / 96.3 |
+| 24-laiptu-rusys | 202 / 0 / 100.0 | 197 / 0 / 100.0 |
+| 25-zemos-pastoges | 162 / 15 / 91.5 | 155 / 11 / 93.4 |
+| 26-garazas-antresole | 132 / 4 / 97.1 | 128 / 0 / 100.0 |
+| 27-terasos-lygiai | 168 / 1 / 99.4 | 163 / 1 / 99.4 |
+| 28-tvartas-rekonstruotas | 210 / 0 / 100.0 | 205 / 0 / 100.0 |
+| 29-du-turiai-15 | 130 / 0 / 100.0 | 125 / 0 / 100.0 |
+| 30-dvarelis-portikas | 179 / 14 / 92.7 | 184 / 6 / 96.8 |
+| 31-mazos-patalpos | 102 / 0 / 100.0 | 97 / 0 / 100.0 |
+| 32-didziosios-erdves | 84 / 0 / 100.0 | 79 / 0 / 100.0 |
+| 33-sala-pravaziavimas-pirtis | 99 / 32 / 75.6 | 108 / 14 / 88.5 |
+| 34-zemos-lubos-195 | 70 / 17 / 80.5 | 75 / 0 / 100.0 |
+| 35-bokstas-7-lygiai | 162 / 1 / 99.4 | 158 / 0 / 100.0 |
+| 36-ribos-ilgi-siauri-smailus | 103 / 18 / 85.1 | 104 / 12 / 89.7 |
+| 37-kabantis-kubas | 242 / 18 / 93.1 | 246 / 5 / 98.0 |
+| 38-dvaras-oficinos | 0 / 0 / 0.0 | 373 / 11 / 97.1 |
+| 39-dvaras-mansarda | 217 / 20 / 91.6 | 232 / 0 / 100.0 |
+| 40-perstumti-kubai | 0 / 0 / 0.0 | 193 / 0 / 100.0 |
+| 41-kubas-slaite | 149 / 3 / 98.0 | 149 / 0 / 100.0 |
+| 42-pakopines-terasos | 206 / 1 / 99.5 | 204 / 0 / 100.0 |
+| 43-du-barnhouse | 123 / 1 / 99.2 | 119 / 0 / 100.0 |
+| 44-vila-bokstelis | 248 / 21 / 92.2 | 248 / 18 / 93.2 |
