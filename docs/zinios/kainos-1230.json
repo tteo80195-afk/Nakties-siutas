@@ -1,0 +1,423 @@
+{
+ "atnaujinta": "2026-12-30",
+ "autorius": "ŽINIOS",
+ "paaiskinimas": "Kainos iš viešų Lietuvos puslapių. 'skaityta tiesiogiai' = puslapis atidarytas (įrankio išrašas); 'santrauka' = paieškos ištrauka ar antrinis šaltinis. 'mano_apibendrinimas' – ŽINIŲ skaičiavimas, ne šaltinio teiginys. PVM 21 %.",
+ "pozicijos": [
+  {
+   "raktas": "betonas_C20_25_C25_30_m3",
+   "kam": "STATYBININKAS (PAM-02 C25/30, GRI-01)",
+   "saltiniai": [
+    {
+     "url": "https://betonasplius.lt/betono-kaina/",
+     "kas": "Gamintojo kaina C20/25 (grindų)",
+     "vienetas": "m³",
+     "kaina_eur": 112.53,
+     "pvm": "su PVM",
+     "iskaita": "pristatymo sąlygos puslapyje nenurodytos",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    },
+    {
+     "url": "https://betonasplius.lt/betono-kaina/",
+     "kas": "Gamintojo kaina C25/30",
+     "vienetas": "m³",
+     "kaina_eur": 117.37,
+     "pvm": "su PVM",
+     "iskaita": "pristatymo sąlygos puslapyje nenurodytos",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    },
+    {
+     "url": "https://betonavimas24.lt/duk/",
+     "kas": "Rangovo DUK, C20/25",
+     "vienetas": "m³",
+     "kaina_eur": "85–100",
+     "pvm": "be PVM",
+     "iskaita": "su pristatymu; toliau 25 km ar mažas kiekis brangiau",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    },
+    {
+     "url": "https://skaiciuokle24.lt/betono-skaiciuokle",
+     "kas": "Skaičiuoklė (antrinis), C20/25",
+     "vienetas": "m³",
+     "kaina_eur": "90–110",
+     "pvm": "su PVM",
+     "iskaita": "su pristatymu; C25/30 +5–10 €",
+     "patikimumas": "santrauka",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    },
+    {
+     "url": "https://statybuskaiciuokle.lt/betono-kaina",
+     "kas": "Skaičiuoklė (antrinis), C25/30",
+     "vienetas": "m³",
+     "kaina_eur": "110–130",
+     "pvm": "su PVM",
+     "iskaita": "be pristatymo (40–90 €/reisas) ir siurblio (150–300 €)",
+     "patikimumas": "santrauka",
+     "skaityta": "2026-12-30",
+     "kainos_data": "2026-10"
+    }
+   ],
+   "mano_apibendrinimas": "C25/30 su PVM apie 110–130 €/m³; vienas konkretus gamintojo skaičius 117,37 €. Pristatymas ir siurblys skaičiuotini atskirai.",
+   "pastabos": "Puslapyje betonasplius vienetas neįrašytas; m³ – prielaida pagal prekės kortelę."
+  },
+  {
+   "raktas": "smelis_t",
+   "kam": "STATYBININKAS (GRI-01 smėlio pagrindas 200 mm)",
+   "saltiniai": [
+    {
+     "url": "https://www.savivartisvilniuje.lt/produktai/",
+     "kas": "Smėlis 10 t reisas",
+     "vienetas": "10 t",
+     "kaina_eur": 130,
+     "pvm": "be PVM",
+     "iskaita": "pristatymas Vilniuje ir Vilniaus r.",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    },
+    {
+     "url": "https://www.savivartisvilniuje.lt/produktai/",
+     "kas": "Smėlis 13 t reisas",
+     "vienetas": "13 t",
+     "kaina_eur": 140,
+     "pvm": "be PVM",
+     "iskaita": "pristatymas Vilniuje ir Vilniaus r.",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    },
+    {
+     "url": "https://www.gasta.lt/wp-content/uploads/2026/08/Kainininkas-2026.08.17.pdf",
+     "kas": "Smėlis pagrindams 0/5",
+     "vienetas": "t",
+     "kaina_eur": 8.0,
+     "pvm": "su PVM",
+     "iskaita": "be pristatymo; transportas 4–5 €/km (10–15 t)",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "nuo 2026-08-17"
+    },
+    {
+     "url": "https://smelis-vilnius.lt/",
+     "kas": "Smėlis",
+     "vienetas": "t",
+     "kaina_eur": "8–12",
+     "pvm": "nenurodyta",
+     "iskaita": "pristatymas nuo 30 € atskirai",
+     "patikimumas": "santrauka",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    },
+    {
+     "url": "https://skaiciuokle24.lt/smelio-skaiciuokle",
+     "kas": "Skaičiuoklė (antrinis)",
+     "vienetas": "t",
+     "kaina_eur": "12–18",
+     "pvm": "nenurodyta",
+     "iskaita": "su pristatymu iki 30 km",
+     "patikimumas": "santrauka",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    }
+   ],
+   "mano_apibendrinimas": "Su pristatymu ir PVM ≈ 13–16 €/t (iš savivartis: 130/10×1,21 = 15,73; 140/13×1,21 = 13,03); tankį 1,6 t/m³ ėmus ≈ 21–25 €/m³ birus, prieš tankinimą (+15 %).",
+   "pastabos": "Perskaičiavimai mano."
+  },
+  {
+   "raktas": "xps_m2",
+   "kam": "STATYBININKAS (PAM-06, 24 cm = 2 × 120 mm)",
+   "saltiniai": [
+    {
+     "url": "https://lemora.lt/izoliacija-sandarinimas/silumos-garso-izoliacija/xps-putplastis",
+     "kas": "Finnfoam FI-300XX 100 / 150 / 200 mm",
+     "vienetas": "m²",
+     "kaina_eur": "14,43 / 22,76 / 30,36",
+     "pvm": "su PVM",
+     "iskaita": "tik medžiaga",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    },
+    {
+     "url": "https://www.bauen.lt/ekstruzinis-polistirolas-xps",
+     "kas": "Finnfoam 120 mm (FL-300P 10,85 €/0,723 m²; FI-300P 13,75 €/0,75 m²)",
+     "vienetas": "vnt",
+     "kaina_eur": "10,85 / 13,75",
+     "pvm": "nenurodyta",
+     "iskaita": "tik medžiaga",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    },
+    {
+     "url": "https://bikuva.lt/73-ekstruzinis-polistirenas",
+     "kas": "Finnfoam 100×585×1235",
+     "vienetas": "vnt (0,723 m²)",
+     "kaina_eur": 9.31,
+     "pvm": "nenurodyta",
+     "iskaita": "tik medžiaga",
+     "patikimumas": "santrauka",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    }
+   ],
+   "mano_apibendrinimas": "240 mm: ≈ 30–37 €/m² medžiagos (bauen 2×120: 30,0–36,7 €/m²; lemora ~152 €/m³ → 36,4 €/m²). Be klijų ir darbo.",
+   "pastabos": "PVM bauen ir bikuva nenurodytas."
+  },
+  {
+   "raktas": "blokeliai_silikatiniai_SIE06",
+   "kam": "STATYBININKAS (SIE-06)",
+   "saltiniai": [
+    {
+     "url": "https://arko.lt/kainininkas.htm",
+     "kas": "Gamintojas ARKO M12 / M18 / M24",
+     "vienetas": "vnt",
+     "kaina_eur": "1,27–1,48 / 1,83–2,19 / 2,40–2,79",
+     "pvm": "su PVM",
+     "iskaita": "tik blokeliai; 14,7 vnt/m²",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "2026-09"
+    },
+    {
+     "url": "https://lemora.lt/blokai-plytos-aplinka/blokai-plytos-tinklai/blokeliai",
+     "kas": "ARKO M12 / M18 / M24",
+     "vienetas": "vnt",
+     "kaina_eur": "1,32 / 1,91 / 2,49",
+     "pvm": "su PVM",
+     "iskaita": "tik blokeliai",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    },
+    {
+     "url": "https://lemora.lt/blokai-plytos-aplinka/blokai-plytos-tinklai/blokeliai",
+     "kas": "SILROC 250×238, 120 / 180 / 240 mm",
+     "vienetas": "vnt",
+     "kaina_eur": "1,09 / 1,60 / 2,10",
+     "pvm": "su PVM",
+     "iskaita": "tik blokeliai",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    },
+    {
+     "url": "https://www.perkistatai.lt/blokeliai",
+     "kas": "SILROC M24 (akcija)",
+     "vienetas": "vnt",
+     "kaina_eur": "1,95–1,99",
+     "pvm": "su PVM",
+     "iskaita": "pristatymo įtraukimas neaiškus",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    },
+    {
+     "url": "https://bikuva.lt/9947-silikatiniai-blokeliai",
+     "kas": "SILROC M18 / ARKO M18",
+     "vienetas": "vnt",
+     "kaina_eur": "1,49 / 2,00",
+     "pvm": "nenurodyta",
+     "iskaita": "tik blokeliai",
+     "patikimumas": "santrauka",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    }
+   ],
+   "mano_apibendrinimas": "180 mm: ARKO 26,9–32,2 €/m² su PVM (14,7 vnt/m²). Modelyje (app/js/core/assemblies-data.js, ASM-INT-SIL175) šerdis 175 mm + 2×15 mm tinkas = 205 mm, o recepte 11,5 cm blokelis – artimiausias gaminys yra 180 mm.",
+   "pastabos": "115 mm blokelio nerasta – rinkoje 120 mm."
+  },
+  {
+   "raktas": "pado_ir_pamatu_darbai",
+   "kam": "STATYBININKAS (rūsio sienų padas)",
+   "saltiniai": [
+    {
+     "url": "https://www.ekspertai.lt/juostiniai_pamatai/patarimai/juostiniu_pamatu_irengimo_kaina",
+     "kas": "Juostiniai pamatai su medžiagomis (rangovų atsakymai)",
+     "vienetas": "m³",
+     "kaina_eur": "250–350",
+     "pvm": "nenurodyta",
+     "iskaita": "medžiagos ir darbai",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "2026 (lentelės antraštė)"
+    },
+    {
+     "url": "https://www.ekspertai.lt/juostiniai_pamatai/patarimai/juostiniu_pamatu_irengimo_kaina",
+     "kas": "Vieno rangovo įkainis: su medžiagomis / tik darbas",
+     "vienetas": "m",
+     "kaina_eur": "49 / 25",
+     "pvm": "be PVM",
+     "iskaita": "armatūra, betonas, klojiniai, polistirolas, transportas",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    },
+    {
+     "url": "https://namstatyba.lt/pamatu-irengimas/",
+     "kas": "Juostinių pamatų betonavimas; armavimas atskirai 6–12 €/m",
+     "vienetas": "m",
+     "kaina_eur": "180–320",
+     "pvm": "be PVM",
+     "iskaita": "su klojiniais, be armatūros",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "2026-05-24"
+    },
+    {
+     "url": "https://statybuapzvalga.lt/%F0%9F%8F%97%EF%B8%8F-pamatu-kaina-2026-m-greztiniai-juostiniai-poliniai-ir-plokstuminiai-pamatai/",
+     "kas": "Juostinių pamatų vidurkis (antrinis, cituoja Paslaugos.lt)",
+     "vienetas": "m³",
+     "kaina_eur": 234,
+     "pvm": "be PVM",
+     "iskaita": "neaišku",
+     "patikimumas": "santrauka",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    }
+   ],
+   "mano_apibendrinimas": "Atskiro įkainio būtent pado darbams NERASTA. Artimiausia: juostiniai pamatai su medžiagomis ≈ 230–350 €/m³. Pado receptui: betonas (žr. betonas) + armatūra + klojiniai + darbas; darbo dalis – prielaida, tikslinama.",
+   "pastabos": "namstatyba m.b. kaina skirta visam juostiniam pamatui, ne padui – tiesiogiai netaikyti."
+  },
+  {
+   "raktas": "baseinas_8x4",
+   "kam": "VIDUS (R48)",
+   "saltiniai": [
+    {
+     "url": "https://baseinudarbai.lt/product/lauko-vidaus-betoninis-baseinas-40-x-80-m/",
+     "kas": "Betoninis 8×4×1,5: betoninė dalis 14 500 + įranga 6 200",
+     "vienetas": "komplektas",
+     "kaina_eur": 20700,
+     "pvm": "be PVM",
+     "iskaita": "kas įeina, neišvardyta (šildymas, uždengimas, žemės darbai – neaišku)",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    },
+    {
+     "url": "https://baseinuiranga.eu/betoniniai-baseinai/lauko-vidaus-betoninis-baseinas-8_0x4_0m/",
+     "kas": "8×4 įranga 3 675 + PVC danga 2 805",
+     "vienetas": "komplektas",
+     "kaina_eur": 6480,
+     "pvm": "su PVM",
+     "iskaita": "BE statybos ir montavimo darbų, šiltinimo, apvado, terasos, transporto, šildymo, uždengimo",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    },
+    {
+     "url": "https://aquaspektras.lt/bwlm-shop/baseinai/plastikiniu-baseinu-is-polipropileno-korpusai/staciakampiai/polipropileninis-staciakampio-baseino-korpusas-dydzio-ir-spalvos-pasirinkimas/",
+     "kas": "PP korpusas; 9 dydžių rėžis, tarp jų 8×3,9 (8×4 nėra)",
+     "vienetas": "vnt",
+     "kaina_eur": "3 531,69–7 562,50",
+     "pvm": "nenurodyta",
+     "iskaita": "tik korpusas, be įrangos, transporto, žemės ir statybos darbų",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    }
+   ],
+   "mano_apibendrinimas": "Betoninis 8×4 su įranga: 20 700 € be PVM ≈ 25 047 € su PVM (vienas šaltinis, mano perskaičiavimas). Įrangos ir dangos komplektas be darbų 6 480 € su PVM. Trijų šaltinių „su darbais“ NERASTA.",
+   "pastabos": "Kortelės 26 180–40 040 € rėžio apatinė dalis atitinka vieną šaltinį; +15 700 € namo pokytis yra mažesnis už bet kurį rastą betoninio baseino su darbais skaičių."
+  },
+  {
+   "raktas": "kubilas_su_krosnele",
+   "kam": "VIDUS (R48)",
+   "saltiniai": [
+    {
+     "url": "https://www.kubile.lt/kubilai-su-integruota-krosnele/",
+     "kas": "9 modeliai su integruota krosnele",
+     "vienetas": "vnt",
+     "kaina_eur": "2 117,50–4 719,00",
+     "pvm": "su PVM",
+     "iskaita": "komplektacija ir dydžiai sąraše nenurodyti",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    },
+    {
+     "url": "https://kubilas.lt/plastikiniai-kubilai/194-296636-kubilas-su-integruota-krosnele-skersmuo-18-m-5-6-zmonems",
+     "kas": "Ø1,8 m, 5–6 žm.",
+     "vienetas": "vnt",
+     "kaina_eur": 4550,
+     "pvm": "nenurodyta",
+     "iskaita": "dangtis, laiptai, vandens ir oro masažas, LED, krosnelė, nemokamas pristatymas; filtras atskirai (puslapio lentelėje dar įrašyta 3 850)",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    },
+    {
+     "url": "https://www.maudis.lt/vandens-kubilai/",
+     "kas": "Stiklo pluošto / 3D Granite su integruota krosnele",
+     "vienetas": "vnt",
+     "kaina_eur": "1 300–2 150",
+     "pvm": "nenurodyta",
+     "iskaita": "nemokamas pristatymas; komplektacija įvairi",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    }
+   ],
+   "mano_apibendrinimas": "Rėžis 1 300–4 719 €; 5–6 vietų su priedais ≈ 3 000–4 550 €. Kortelės 2 560–2 830 € telpa; namo pokytis +8 010 € viršija visus rastus gaminius.",
+   "pastabos": "Įrengimo darbų (pagrindas, prijungimas) įkainių neieškota."
+  },
+  {
+   "raktas": "terasa_medine_m2",
+   "kam": "VIDUS (R35)",
+   "saltiniai": [
+    {
+     "url": "https://mdsterasos.lt/terasos-irengimo-kaina/",
+     "kas": "Medžiagų komplektas 15 m²: imp. pušis / termo pušis / WPC",
+     "vienetas": "m²",
+     "kaina_eur": "67 / 93 / 117–256",
+     "pvm": "su PVM",
+     "iskaita": "poliai, karkasas, lentos, tvirtinimai; be darbo ir pristatymo; montavimo orientyras 25–65 €/m²",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "2026-12-29"
+    },
+    {
+     "url": "https://statykprotingai.lt/blog/terasos-statyba-lietuvoje-2026",
+     "kas": "Raktas į rankas: pušis / maumedis / termo / WPC",
+     "vienetas": "m²",
+     "kaina_eur": "80–130 / 140–200 / 150–230 / 110–170",
+     "pvm": "nenurodyta",
+     "iskaita": "su darbu ir pamatais; darbas atskirai 25–50 €/m²",
+     "patikimumas": "skaityta tiesiogiai",
+     "skaityta": "2026-12-30",
+     "kainos_data": "2026-04, peržiūrėta 2026-12"
+    },
+    {
+     "url": "https://mtmediena.lt/terasos-irengimas-etapai-medziagos-kaina/",
+     "kas": "Su medžiagomis ir darbais: pušis / maumedis-termo",
+     "vienetas": "m²",
+     "kaina_eur": "50–80 / 80–130",
+     "pvm": "nenurodyta",
+     "iskaita": "medžiagos ir darbai (tame pat puslapyje yra ir 40–70 / 70–120)",
+     "patikimumas": "santrauka",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    },
+    {
+     "url": "https://paslaugos.lt/staliai/terasu-irengimas",
+     "kas": "Tik montavimo pasiūlymai",
+     "vienetas": "m²",
+     "kaina_eur": "20–30 (nuo)",
+     "pvm": "nenurodyta",
+     "iskaita": "darbas",
+     "patikimumas": "santrauka",
+     "skaityta": "2026-12-30",
+     "kainos_data": "puslapyje nenurodyta"
+    }
+   ],
+   "mano_apibendrinimas": "Imp. pušis su darbais ≈ 80–130 €/m²; termomediena 130–230 €/m². Darbas 25–50 €/m².",
+   "pastabos": ""
+  }
+ ]
+}
