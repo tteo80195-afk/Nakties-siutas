@@ -17,7 +17,7 @@ function surinkti(app, dist) {
   let html = fs.readFileSync(path.join(app, 'index.html'), 'utf8');
   const RE = /<script src="([^"]+)"><\/script>/g, src = [...html.matchAll(RE)].map((m) => m[1]);
   if (new Set(src).size !== src.length) throw new Error('index.html tas pats scenarijus du kartus');
-  if (/<script(?! src="[^"]+"><\/script>)/.test(html)) throw new Error('index.html yra kitokių <script> žymų – surinkimas jų nemoka');
+  if (/<script(?! src="[^"]+"><\/script>)(?! data-pk>)/.test(html)) throw new Error('index.html yra kitokių <script> žymų – surinkimas jų nemoka');
   const rd = (f) => fs.readFileSync(path.join(app, f), 'utf8');
   /* Failai, kurie kitus įkelia per document.write arba skaičiuoja kelią pagal currentScript: ryšulyje jų elgsena kitokia, todėl čia – aiškiai aprašyti; naujas toks failas sustabdo surinkimą. */
   const WRITE = new Set(['js/i18n.js', 'js/kat-import.js', 'js/apdaila-lubu-sablonai.js', 'js/statyb-konstrukcijos.js']), CUR = new Set(['js/kat-import.js', 'js/isore-data.js']);
@@ -57,7 +57,7 @@ function surinkti(app, dist) {
   // pirmas ryšulys (three.min.js, i18n.js) – ten pat, kiti – paskutinio scenarijaus vietoje (visas puslapis jau yra)
   let n = 0;
   html = html.replace(RE, () => { n++; return n === src.length ? vardai.map((v) => `<script src="${v}"></script>`).join('\n') : ''; }).replace(/\n{2,}/g, '\n');
-  html = html.replace('</head>', vardai.map((v) => `<link rel="preload" as="script" href="${v}">`).join('\n') + '\n</head>');
+  html = html.replace('</head>', vardai.map((v, i) => `<link rel="preload" as="script" href="${v}" data-k="${Math.round(R[i].reduce((s, k) => s + k.z, 0) / 1e3)}">`).join('\n') + '\n</head>');
   fs.writeFileSync(path.join(dist, 'index.html'), html);
   return { iskelta: isk.length, scenariju: src.length, rysuliai: vardai.map((v) => ({ v, b: fs.statSync(path.join(dist, v)).size, gz: zlib.gzipSync(fs.readFileSync(path.join(dist, v))).length })) };
 }

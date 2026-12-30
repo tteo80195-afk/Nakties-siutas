@@ -503,6 +503,13 @@
     }
     return pp;
   };
+  /** Taikinys, į kurį piešiama pagrindinė scena (šešėliuoklių paruošimui, a-pbr.js): „Žema“ – ekranas, kitur – apdorojimo buferis. */
+  P._mainRT = function () {
+    const q = Q[this.gfxLevel];
+    if (!q || !q.post || this._noPost) return null;
+    const sz = this.renderer.getDrawingBufferSize(new T.Vector2());
+    return this._postInit(sz.x, sz.y).rt;
+  };
   P._post = function (q) {
     const r = this.renderer, cam = this.cam;
     const sz = r.getDrawingBufferSize(new T.Vector2());

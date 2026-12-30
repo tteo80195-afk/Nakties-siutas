@@ -199,14 +199,9 @@
       try {
         const cut = v.cutaway;
         if (cut) { v.cutaway = false; v._updateVisibility && v._updateVisibility(); }
-        const png = v.snapshot(400, 250);
+        const c = v.miniature(400, 250);
         if (cut) { v.cutaway = true; v._updateVisibility && v._updateVisibility(); }
-        const img = new Image();
-        img.onload = () => {
           try {
-            const c = document.createElement('canvas');
-            c.width = 400; c.height = 250;
-            c.getContext('2d').drawImage(img, 0, 0);
             const url = c.toDataURL('image/jpeg', 0.7);
             const IDX = 'nk-th3d-idx';
             let idx = [];
@@ -219,8 +214,6 @@
             localStorage.setItem('nk-th3d-' + id, url);
             localStorage.setItem(IDX, JSON.stringify(idx));
           } catch (e) { if (!(e && /quota/i.test(e.name + e.message))) console.warn('3D miniatiūra', e); } // vieta baigėsi – miniatiūra tiesiog neišsaugoma (ne klaida)
-        };
-        img.src = png;
       } catch (e) { console.warn('3D miniatiūra', e); }
     },
 

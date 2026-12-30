@@ -551,7 +551,7 @@
     const fw = Math.max(hw * 2, H * 0.5), fh = fw * 2; // 1:2 kadras
     const lm = new T.MeshBasicMaterial({ map: S.tex(), alphaTest: 0.42, side: T.DoubleSide, vertexColors: true });
     const bm = new T.MeshBasicMaterial({ color: new T.Color(S.bark || '#5f5144').multiplyScalar(0.9), vertexColors: true });
-    const sc = new T.Scene(), mesh = new T.Mesh(geo, S.noBark ? lm : [bm, lm]); sc.add(mesh);
+    const sc = new T.Scene(), mesh = new T.Mesh(geo, S.noBark ? lm : [bm, lm]); sc.add(mesh); sc.userData.bePBR = true; // a-pbr.js: šiam vaizdui namo tekstūrų užbaigti nereikia (0,6 s)
     const cam = new T.OrthographicCamera(-fw / 2, fw / 2, fh, 0, -50, 50); cam.position.set(0, 0, 20); cam.lookAt(0, 0, 0);
     const rt = new T.WebGLRenderTarget(256, 512, { depthBuffer: true });
     rt.texture.generateMipmaps = true; rt.texture.minFilter = T.LinearMipmapLinearFilter; rt.texture.magFilter = T.LinearFilter;

@@ -1966,6 +1966,7 @@
       if (this._pbrV !== PBR_V) { this._pbrV = PBR_V; this.dirty = true; } // a-pbr.js: baigta foninė tekstūra
       if (this._ftSync) this._ftPoll();
       if (this._lampBusy) this.dirty = true; // šviestuvų stiprumas dar keičiasi
+      if (this.dirty && this._compiling && this._draft && !this._hold && now - (this._draftAt || 0) > 60) { this.dirty = false; this._draft(); } // kol ruošiamos medžiagos, kamera sukama juodraščiu (a-pbr.js)
       if (!this.dirty || this._compiling || this._hold) { this._idleT = (this._idleT || 0) + 1; return; } // _idleT – kadrai be piešimo (FPS matuoklei: pertrauka ≠ lėtas kadras); a-pbr.js: kol kompiliuojama – ankstesnis kadras; _hold – PDF vaizdų serija (tarpinių kadrų nereikia)
       this.dirty = false;
       if (this.lampLights.length && now - (this._lampT || 0) > 250) { this._lampT = now; this._assignLamps(); }
@@ -2008,6 +2009,18 @@
       this.cam.updateProjectionMatrix();
       this.dirty = true;
       this._tick();
+    }
+    /** Miniatiūra w × h iš įprasto kadro (tas pats taikinys ir kokybė): snapshot() piešia tiesiai į ekraną, todėl „Vidutinėje“ ir „Aukštoje“ visos
+        šešėliuoklės būdavo kompiliuojamos dar kartą – langas sustingdavo keletą sekundžių iškart atidarius šabloną (e1230). Grąžina drobę. */
+    miniature(w, h) {
+      const loop0 = PBR_LOOP, src = this.renderer.domElement;
+      this.sky.position.copy(this.cam.position);
+      try { PBR_LOOP = true; if (this._renderMain) this._renderMain(); else this.renderer.render(this.scene, this.cam); } finally { PBR_LOOP = loop0; }
+      const c = document.createElement('canvas'), k = Math.min(src.width / w, src.height / h);
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(src, (src.width - w * k) / 2, (src.height - h * k) / 2, w * k, h * k, 0, 0, w, h);
+      this.dirty = true;
+      return c;
     }
     snapshot(w, h) {
       const r = this.renderer;

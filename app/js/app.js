@@ -136,6 +136,7 @@
         setInterval(() => this.tick(), 100);
       };
       this.afterPaint(rest);
+      setTimeout(() => { if (window.__pk) window.__pk.ready(); }, 0); // e1230: statinė pradžia (index.html) perduoda valdymą; anksčiau paspaustas pasirinkimas įvykdomas (po visų DOMContentLoaded)
     },
     /** Vykdo fn, kai pradžios ekranas jau parodytas (ne tik suplanuotas): du kadrai ir 150 ms.
      *  Vien requestAnimationFrame neužtenka – WebGL kūrimas užimdavo vaizdo procesą ir kadras pasirodydavo ~1,5 s vėliau. Fone (rAF neveikia) – laikmatis. */
@@ -195,7 +196,7 @@
       const f0 = v.renderer.info.render.frame;
       clearInterval(this._v3b);
       this._v3b = setInterval(() => {
-        const dt = performance.now() - t0, wait = v._compiling || v._busy || v.renderer.info.render.frame <= f0 + 1;
+        const dt = performance.now() - t0, wait = v._draftAt > t0 ? false : v._compiling || v._busy || v.renderer.info.render.frame <= f0 + 1; // juodraštis nupieštas – namas jau matomas (a-pbr.js)
         if (!wait || dt > 60000) { clearInterval(this._v3b); el.classList.add('off'); el.classList.remove('busy'); return; }
         if (dt > 300 && !el.classList.contains('busy')) { el.innerHTML = `<span role="status">${N.t('Namas kraunasi…')}</span>`; el.classList.add('busy'); el.classList.remove('off'); }
       }, 150);

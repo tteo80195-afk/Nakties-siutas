@@ -1225,7 +1225,7 @@
     const orig = r.render;
     r.render = function (scene, cam) {
       const t0 = pbrNow();
-      if (!PBR_LOOP && PBR_Q.length) pbrFlush();
+      if (!PBR_LOOP && PBR_Q.length && !(scene.userData && scene.userData.bePBR)) pbrFlush();
       const t1 = pbrNow();
       const res = orig.call(this, scene, cam);
       const t2 = pbrNow();
@@ -1240,7 +1240,77 @@
   const PBR_WARM = new WeakSet();
   function pbrAfterBuild(v) {
     if ((N.View3D && N.View3D.syncCompile) || !v || !v.renderer || !v.renderer.compile) return;
+    // e1230: ruošiama kitame žingsnyje – kai visi sluoksniai (medžiai, žolė, lauko šviesos: vėlesni rebuild apvalkalai) jau sukurti ir kamera pastatyta
+    const tk = (v._pbrTok = (v._pbrTok || 0) + 1);
+    v._compiling = true;
+    setTimeout(() => { if (v._pbrTok !== tk) return; v._compiling = false; if (v.scene) pbrPrepare(v); }, 0);
+  }
+  /* ---- Juodraštinis kadras (e1230) ----
+     Kol ruošiamos tikros medžiagos (programiniame GPU ~8 s, tikrame – 1–5 s), namas parodomas iškart: visa scena piešiama paprastomis Lamberto
+     medžiagomis – spalva iš medžiagos (vidutinė tekstūros spalva), be šešėlių ir atspindžių. Tai 5–8 mažos programos vietoj ~50. */
+  const DRAFT = new WeakMap(), DRAFT_AVG = new WeakMap();
+  let draftCx = null;
+  function draftAvg(map) { // vidutinė tekstūros spalva (sRGB → tiesinė); null – paveikslo dar nėra
+    if (DRAFT_AVG.has(map)) return DRAFT_AVG.get(map);
+    const im = map.image; let c = null;
+    if (!im || im.data || !(im.width > 0) || (im.tagName === 'IMG' && !im.complete)) return null;
+    try {
+      if (!draftCx) draftCx = makeCanvas(4).getContext('2d', PBR_2D);
+      draftCx.clearRect(0, 0, 4, 4); draftCx.drawImage(im, 0, 0, 4, 4);
+      const d = draftCx.getImageData(0, 0, 4, 4).data; let r = 0, g = 0, b = 0, a = 0;
+      for (let i = 0; i < 64; i += 4) { const w = d[i + 3]; r += d[i] * w; g += d[i + 1] * w; b += d[i + 2] * w; a += w; }
+      if (a > 0) c = new T.Color().setRGB(r / a / 255, g / a / 255, b / a / 255, T.SRGBColorSpace);
+    } catch (e) { /* svetimas ar tuščias paveikslas – lieka medžiagos spalva */ }
+    DRAFT_AVG.set(map, c); return c;
+  }
+  function draftMat(m) {
+    let d = DRAFT.get(m);
+    if (d !== undefined) return d;
+    d = null;
+    const vis = m.visible && (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshBasicMaterial);
+    const glass = m.transmission > 0, op = glass ? 0.35 : m.transparent ? m.opacity : 1, cut = m.alphaTest > 0 && m.map;
+    if (vis && op > 0.05 && m.colorWrite !== false && m.blending === T.NormalBlending && !(m.transparent && (m.map || m.alphaMap) && !cut)) {
+      d = new T.MeshLambertMaterial({ side: m.side, transparent: op < 1, opacity: op, vertexColors: m.vertexColors, depthWrite: m.depthWrite, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits });
+      if (m.color) d.color.copy(m.color);
+      if (cut) { d.map = m.map; d.alphaTest = m.alphaTest; } else if (m.map) { const c = draftAvg(m.map); if (c) d.color.multiply(c); }
+      if (m.clippingPlanes) d.clippingPlanes = m.clippingPlanes;
+    }
+    DRAFT.set(m, d); return d;
+  }
+  /** Nupiešia dabartinę sceną juodraščio medžiagomis tiesiai į ekraną; scena, šviesos ir atvaizduoklio būsena grąžinama. */
+  function pbrDraft(v) {
+    const r = v.renderer, back = [], sm = r.shadowMap, a0 = sm.autoUpdate, n0 = sm.needsUpdate, rt0 = r.getRenderTarget(), fog0 = v.scene.fog;
+    const ts = pbrNow();
+    v.scene.traverseVisible((o) => {
+      if (o.isLight) { if ((o.isPointLight || o.isSpotLight)) back.push(o, 'visible', true); else if (o.castShadow) back.push(o, 'castShadow', true); return; } // aplinkos atspindžių (scene.environment) Lamberto medžiaga neturi – vietoj jų stipresnė dangaus šviesa
+      if (!o.material || o === v.sky) return;
+      const ms = o.material, one = Array.isArray(ms) ? ms : [ms];
+      if (one.every((m) => PBR_WARM.has(m)) && !o.isMesh) return;
+      const dm = o.isMesh ? one.map(draftMat) : [null];
+      if (dm.every((d) => !d)) back.push(o, 'visible', true); else { back.push(o, 'material', ms); o._dm = Array.isArray(ms) ? dm.map((d) => d || DRAFT_NONE) : dm[0]; }
+    });
+    for (let i = 0; i < back.length; i += 3) back[i][back[i + 1]] = back[i + 1] === 'material' ? back[i]._dm : false;
+    const loop0 = PBR_LOOP, h0 = v.hemi ? v.hemi.intensity : 0;
+    if (v.hemi) v.hemi.intensity = h0 + 2.2;
+    try {
+      PBR_LOOP = true; sm.autoUpdate = false; sm.needsUpdate = false;
+      if (v.sky) v.sky.position.copy(v.cam.position);
+      r.setRenderTarget(null); r.render(v.scene, v.cam);
+    } catch (e) { /* juodraštis neprivalomas – tikras kadras bus nupieštas paruošus medžiagas */ } finally {
+      for (let i = 0; i < back.length; i += 3) { back[i][back[i + 1]] = back[i + 2]; delete back[i]._dm; }
+      if (v.hemi) v.hemi.intensity = h0;
+      PBR_LOOP = loop0; sm.autoUpdate = a0; sm.needsUpdate = n0; r.setRenderTarget(rt0); v.scene.fog = fog0;
+    }
+    v._draftAt = pbrNow(); v._draftCtx = v.ctx;
+    pbrLog({ k: 'draft', ms: Math.round(pbrNow() - ts) });
+  }
+  const DRAFT_NONE = new T.MeshBasicMaterial({ visible: false });
+  function pbrPrepare(v) {
     const r = v.renderer, props = r.properties;
+    // e1230: ruošiama TOMIS PAČIOMIS sąlygomis, kuriomis bus piešiamas kadras: „Žema“ išjungia šešėlius ir taškines šviesas, kitos kokybės piešia
+    // į tarpinį buferį. Anksčiau tai įvykdavo tik pirmame kadre – visos programos būdavo kompiliuojamos antrą kartą (34 → 68, + 4,5 s).
+    if (v._prepScene) { try { v._prepScene(); } catch (e) { /* neprivaloma – kadras tai padarys pats */ } }
+    const mainRT = () => { try { return v._mainRT ? v._mainRT() : null; } catch (e) { return null; } };
     const reps = [], seen = new Set();
     v.scene.traverse((o) => {
       const ms = o.material;
@@ -1259,11 +1329,16 @@
     const tok = (v._pbrTok = (v._pbrTok || 0) + 1);
     const t0 = pbrNow();
     v._compiling = true;
-    const finish = () => { if (v._pbrTok !== tok) return; if (par || (N.View3D && N.View3D.noWarm)) reps.forEach((o) => [].concat(o.material).forEach((m) => PBR_WARM.add(m))); v._compiling = false; v.dirty = true; v.compileMs = pbrNow() - t0; pbrProgress(v, 1); };
+    const finish = () => { if (v._pbrTok !== tok) return; if (par || (N.View3D && N.View3D.noWarm)) reps.forEach((o) => [].concat(o.material).forEach((m) => PBR_WARM.add(m))); v._compiling = false; v._draft = null; v.dirty = true; v.compileMs = pbrNow() - t0; pbrProgress(v, 1); };
+    // daug naujų medžiagų (atidarytas namas, ne vienas pakeistas daiktas) – iškart juodraštis; kol ruošiama, juo rodomas ir kameros judėjimas (e-view.js _tick)
+    v._draft = reps.length >= 8 && v.mode === 'orbit' ? () => pbrDraft(v) : null;
+    if (v._draft) v._draft();
     const par = r.extensions && r.extensions.has && r.extensions.has('KHR_parallel_shader_compile'); // has() – be įspėjimo konsolėje
     if (par && r.compileAsync) {
       pbrProgress(v, 0);
-      r.compileAsync(v.scene, v.cam).then(finish, finish);
+      const rt0 = r.getRenderTarget(); r.setRenderTarget(mainRT());
+      let pr; try { pr = r.compileAsync(v.scene, v.cam); } finally { r.setRenderTarget(rt0); }
+      pr.then(finish, finish);
       setTimeout(finish, 15000);
       return;
     }
@@ -1276,6 +1351,7 @@
     warm.matrixWorldAutoUpdate = true;
     const lights = [];
     let w = 0;
+    const warmed = new Set();
     const px = new Uint8Array(4);
     // GPU laukiama be blokavimo: WebGL2 fenceSync + getSyncParameter (tikrinama kas 16 ms); WebGL1 – readPixels iš mažo buferio
     let syncRT = null;
@@ -1295,8 +1371,9 @@
       const sm = r.shadowMap, smNeeds = sm.needsUpdate, smAuto = sm.autoUpdate;
       const sc = new T.Vector4(), vp = new T.Vector4();
       r.getScissor(sc); r.getViewport(vp);
-      const scT = r.getScissorTest(), fc = o.frustumCulled;
+      const scT = r.getScissorTest(), fc = o.frustumCulled, rt0 = r.getRenderTarget();
       try {
+        r.setRenderTarget(mainRT());
         warm.fog = v.scene.fog; warm.environment = v.scene.environment; warm.background = null;
         r.setScissorTest(true); r.setScissor(0, 0, 1, 1);
         o.frustumCulled = false;
@@ -1305,7 +1382,7 @@
         PBR_LOOP = true; // ne eksportas – tekstūrų neužbaiginėti
         r.render(warm, v.cam);
       } finally {
-        PBR_LOOP = false; o.frustumCulled = fc; warm.children = [];
+        PBR_LOOP = false; o.frustumCulled = fc; warm.children = []; r.setRenderTarget(rt0);
         r.setScissorTest(scT); r.setScissor(sc); r.setViewport(vp);
         sm.autoUpdate = smAuto; sm.needsUpdate = smNeeds;
       }
@@ -1316,7 +1393,15 @@
       // (pvz. stiklas su „transmission“ rastrui nesikompiliuoja), be to, neatimame procesoriaus laiko (C1)
       if (v._busy) { setTimeout(warmStep, 250); return; }
       if (w >= reps.length) { if (syncRT) syncRT.dispose(); r.shadowMap.needsUpdate = true; return finish(); }
-      const o = reps[w++], ts = pbrNow();
+      // ta pati programa ir ta pati piešimo būsena – GPU jau paruošta: pakanka vieno pavyzdžio (216 → ~40 žingsnių)
+      let o = reps[w++];
+      for (; o; o = w < reps.length ? reps[w++] : null) {
+        const k = [].concat(o.material).map((m) => { const pr = props.get(m).currentProgram; return pr ? [pr.id, m.side, m.transparent, m.blending, m.depthWrite, m.depthTest, m.polygonOffset].join() : m.uuid; }).join('|') + (o.isInstancedMesh ? 'i' : o.isLine ? 'l' : o.isPoints ? 'p' : '') + (o.castShadow && r.shadowMap.enabled ? 's' : '') + Object.keys((o.geometry && o.geometry.attributes) || {}).join();
+        if (!warmed.has(k)) { warmed.add(k); break; }
+        [].concat(o.material).forEach((m) => PBR_WARM.add(m));
+      }
+      if (!o) return setTimeout(warmStep, 0);
+      const ts = pbrNow();
       try { drawOne(o); [].concat(o.material).forEach((m) => PBR_WARM.add(m)); } catch (e) { w = reps.length; }
       const dt = pbrNow() - ts;
       if (dt > 50) pbrLog({ k: 'warm', ms: Math.round(dt), o: o.name || o.type });
@@ -1327,14 +1412,15 @@
     const fullWarm = () => {
       if (v._pbrTok !== tok) return;
       if (v._busy) { setTimeout(fullWarm, 250); return; }
-      const ts = pbrNow(), sc = new T.Vector4(), vp = new T.Vector4(), scT = r.getScissorTest();
+      const ts = pbrNow(), sc = new T.Vector4(), vp = new T.Vector4(), scT = r.getScissorTest(), rt0 = r.getRenderTarget();
       r.getScissor(sc); r.getViewport(vp);
       try {
+        r.setRenderTarget(mainRT());
         r.setScissorTest(true); r.setScissor(0, 0, 1, 1);
         r.shadowMap.needsUpdate = true;
         PBR_LOOP = true;
         r.render(v.scene, v.cam);
-      } catch (e) { /* GPU išankstinis paruošimas neprivalomas – nepavykus tai atliks pirmas kadras */ } finally { PBR_LOOP = false; r.setScissorTest(scT); r.setScissor(sc); r.setViewport(vp); }
+      } catch (e) { /* GPU išankstinis paruošimas neprivalomas – nepavykus tai atliks pirmas kadras */ } finally { PBR_LOOP = false; r.setRenderTarget(rt0); r.setScissorTest(scT); r.setScissor(sc); r.setViewport(vp); }
       pbrLog({ k: 'full', ms: Math.round(pbrNow() - ts) });
       gpuWait(() => { r.shadowMap.needsUpdate = true; finish(); });
     };
@@ -1360,7 +1446,9 @@
         while (i < reps.length && pbrNow() < end) {
           const o = reps[i++], ts = pbrNow();
           tmp.children = [o];
-          r.compile(tmp, v.cam, v.scene).forEach((m) => { const pr = props.get(m).currentProgram; if (pr) pr.getUniforms(); });
+          const rt0 = r.getRenderTarget(); r.setRenderTarget(mainRT());
+          let cm; try { cm = r.compile(tmp, v.cam, v.scene); } finally { r.setRenderTarget(rt0); }
+          cm.forEach((m) => { const pr = props.get(m).currentProgram; if (pr) pr.getUniforms(); });
           const dt = pbrNow() - ts;
           if (dt > 50) pbrLog({ k: 'compile', ms: Math.round(dt), o: o.name || o.type, m: [].concat(o.material).map((m) => m.type + (m.name ? ':' + m.name : '')).join(',') });
         }
@@ -14341,6 +14429,7 @@ function isoMetal(color, o) {
       if (this._pbrV !== PBR_V) { this._pbrV = PBR_V; this.dirty = true; } // a-pbr.js: baigta foninė tekstūra
       if (this._ftSync) this._ftPoll();
       if (this._lampBusy) this.dirty = true; // šviestuvų stiprumas dar keičiasi
+      if (this.dirty && this._compiling && this._draft && !this._hold && now - (this._draftAt || 0) > 60) { this.dirty = false; this._draft(); } // kol ruošiamos medžiagos, kamera sukama juodraščiu (a-pbr.js)
       if (!this.dirty || this._compiling || this._hold) { this._idleT = (this._idleT || 0) + 1; return; } // _idleT – kadrai be piešimo (FPS matuoklei: pertrauka ≠ lėtas kadras); a-pbr.js: kol kompiliuojama – ankstesnis kadras; _hold – PDF vaizdų serija (tarpinių kadrų nereikia)
       this.dirty = false;
       if (this.lampLights.length && now - (this._lampT || 0) > 250) { this._lampT = now; this._assignLamps(); }
@@ -14383,6 +14472,18 @@ function isoMetal(color, o) {
       this.cam.updateProjectionMatrix();
       this.dirty = true;
       this._tick();
+    }
+    /** Miniatiūra w × h iš įprasto kadro (tas pats taikinys ir kokybė): snapshot() piešia tiesiai į ekraną, todėl „Vidutinėje“ ir „Aukštoje“ visos
+        šešėliuoklės būdavo kompiliuojamos dar kartą – langas sustingdavo keletą sekundžių iškart atidarius šabloną (e1230). Grąžina drobę. */
+    miniature(w, h) {
+      const loop0 = PBR_LOOP, src = this.renderer.domElement;
+      this.sky.position.copy(this.cam.position);
+      try { PBR_LOOP = true; if (this._renderMain) this._renderMain(); else this.renderer.render(this.scene, this.cam); } finally { PBR_LOOP = loop0; }
+      const c = document.createElement('canvas'), k = Math.min(src.width / w, src.height / h);
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(src, (src.width - w * k) / 2, (src.height - h * k) / 2, w * k, h * k, 0, 0, w, h);
+      this.dirty = true;
+      return c;
     }
     snapshot(w, h) {
       const r = this.renderer;
@@ -16719,6 +16820,13 @@ function isoMetal(color, o) {
       pp.black = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); pp.black.needsUpdate = true;
     }
     return pp;
+  };
+  /** Taikinys, į kurį piešiama pagrindinė scena (šešėliuoklių paruošimui, a-pbr.js): „Žema“ – ekranas, kitur – apdorojimo buferis. */
+  P._mainRT = function () {
+    const q = Q[this.gfxLevel];
+    if (!q || !q.post || this._noPost) return null;
+    const sz = this.renderer.getDrawingBufferSize(new T.Vector2());
+    return this._postInit(sz.x, sz.y).rt;
   };
   P._post = function (q) {
     const r = this.renderer, cam = this.cam;
@@ -29705,7 +29813,7 @@ void main() {
     const fw = Math.max(hw * 2, H * 0.5), fh = fw * 2; // 1:2 kadras
     const lm = new T.MeshBasicMaterial({ map: S.tex(), alphaTest: 0.42, side: T.DoubleSide, vertexColors: true });
     const bm = new T.MeshBasicMaterial({ color: new T.Color(S.bark || '#5f5144').multiplyScalar(0.9), vertexColors: true });
-    const sc = new T.Scene(), mesh = new T.Mesh(geo, S.noBark ? lm : [bm, lm]); sc.add(mesh);
+    const sc = new T.Scene(), mesh = new T.Mesh(geo, S.noBark ? lm : [bm, lm]); sc.add(mesh); sc.userData.bePBR = true; // a-pbr.js: šiam vaizdui namo tekstūrų užbaigti nereikia (0,6 s)
     const cam = new T.OrthographicCamera(-fw / 2, fw / 2, fh, 0, -50, 50); cam.position.set(0, 0, 20); cam.lookAt(0, 0, 0);
     const rt = new T.WebGLRenderTarget(256, 512, { depthBuffer: true });
     rt.texture.generateMipmaps = true; rt.texture.minFilter = T.LinearMipmapLinearFilter; rt.texture.magFilter = T.LinearFilter;
@@ -31296,6 +31404,7 @@ void main() {
     if (r && r.shadowMap.enabled === low) { r.shadowMap.enabled = !low; if (view._recompile) view._recompile(); }
     view.scene.traverse((o) => { if (o.isPointLight || o.isSpotLight) { if (low) { if (o.visible) { o.visible = false; o.userData.glLowHid = true; } } else if (o.userData.glLowHid) { o.visible = true; delete o.userData.glLowHid; } } });
   }
+  P._prepScene = function () { lowLights(this); }; // prieš ruošiant šešėliuokles (a-pbr.js) – šviesos jau tokios, kokios bus kadre
   const _rebuild = P.rebuild;
   P.rebuild = function (...a) {
     this._glCulled = []; this._glExtWin = null; this._glCullKey = null; this._glCullRev = (this._glCullRev || 0) + 1; this._glMerged = []; this._glMSrc = [];

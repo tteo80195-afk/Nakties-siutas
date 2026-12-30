@@ -216,6 +216,7 @@
     if (r && r.shadowMap.enabled === low) { r.shadowMap.enabled = !low; if (view._recompile) view._recompile(); }
     view.scene.traverse((o) => { if (o.isPointLight || o.isSpotLight) { if (low) { if (o.visible) { o.visible = false; o.userData.glLowHid = true; } } else if (o.userData.glLowHid) { o.visible = true; delete o.userData.glLowHid; } } });
   }
+  P._prepScene = function () { lowLights(this); }; // prieš ruošiant šešėliuokles (a-pbr.js) – šviesos jau tokios, kokios bus kadre
   const _rebuild = P.rebuild;
   P.rebuild = function (...a) {
     this._glCulled = []; this._glExtWin = null; this._glCullKey = null; this._glCullRev = (this._glCullRev || 0) + 1; this._glMerged = []; this._glMSrc = [];
