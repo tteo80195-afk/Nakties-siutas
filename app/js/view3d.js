@@ -12935,10 +12935,16 @@ function isoMetal(color, o) {
         const cur = this.daylight;
         if (first || d.hour !== cur.hour || d.month !== cur.month || north !== cur.north) this.setDaylight({ hour: d.hour != null ? d.hour : 14, month: d.month || 6, north });
       }
-      clearTimeout(this._deb);
+      clearTimeout(this._deb); this._debT = null;
       // pirmas projektas: scena kuriama kitame žingsnyje, kad pirma būtų nupieštas 2D planas (a-pbr.js, greitis-sablonas)
-      if (!this.ctx) { if (N.View3D.syncFirstBuild) { this.rebuild(); this.fitView(); } else this._deb = setTimeout(() => { this.rebuild(); this.fitView(); }, 40); return; } // 40 ms – kad spėtų pasirodyti ir užrašas „Statomas namas…“ (app.js v3Busy)
-      this._deb = setTimeout(() => this.rebuild(), 120);
+      if (!this.ctx) { if (N.View3D.syncFirstBuild) { this.rebuild(); this.fitView(); } else this._poKadro(() => { this.rebuild(); this.fitView(); }); return; }
+      if (first) this._poKadro(() => this.rebuild()); else this._deb = setTimeout(() => this.rebuild(), 120);
+    }
+    /** Statyti sceną, kai jau parodytas kadras su užrašu „Statomas namas…“ (app.js v3Busy): statant langas užimtas ~1 s ir užrašas pasirodytų tik po to.
+        Fone (requestAnimationFrame neveikia) – po 400 ms. */
+    _poKadro(fn) {
+      const t = this._debT = {}, go = () => { if (this._debT === t) { this._debT = null; fn(); } };
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 0))); this._deb = setTimeout(go, 400);
     }
     _clearRoot() {
       const ownMats = this.ctx ? this.ctx.ownMats : [];
@@ -12960,7 +12966,7 @@ function isoMetal(color, o) {
       this.root.clear();
     }
     rebuild() {
-      clearTimeout(this._deb);
+      clearTimeout(this._deb); this._debT = null;
       if (!this.p) return;
       const t0 = performance.now();
       this._clearRoot();
@@ -14430,7 +14436,7 @@ function isoMetal(color, o) {
       if (this._ftSync) this._ftPoll();
       if (this._lampBusy) this.dirty = true; // šviestuvų stiprumas dar keičiasi
       if (this.dirty && this._compiling && this._draft && !this._hold && now - (this._draftAt || 0) > 60) { this.dirty = false; this._draft(); } // kol ruošiamos medžiagos, kamera sukama juodraščiu (a-pbr.js)
-      if (!this.dirty || this._compiling || this._hold) { this._idleT = (this._idleT || 0) + 1; return; } // _idleT – kadrai be piešimo (FPS matuoklei: pertrauka ≠ lėtas kadras); a-pbr.js: kol kompiliuojama – ankstesnis kadras; _hold – PDF vaizdų serija (tarpinių kadrų nereikia)
+      if (!this.dirty || this._compiling || this._hold || this._debT) { this._idleT = (this._idleT || 0) + 1; return; } // _idleT – kadrai be piešimo (FPS matuoklei: pertrauka ≠ lėtas kadras); a-pbr.js: kol kompiliuojama – ankstesnis kadras; _hold – PDF vaizdų serija (tarpinių kadrų nereikia)
       this.dirty = false;
       if (this.lampLights.length && now - (this._lampT || 0) > 250) { this._lampT = now; this._assignLamps(); }
       if (this.lampLights.length && this._lampLerp(dt)) this._lampBusy = true; else this._lampBusy = false;
@@ -15713,7 +15719,7 @@ function isoMetal(color, o) {
       if (this._fixMats) { this._fixMats.body.dispose(); this._fixMats.glow.dispose(); }
       if (this._litGlass) this._litGlass.dispose();
       if (this._pm) this._pm.dispose();
-      clearTimeout(this._deb);
+      clearTimeout(this._deb); this._debT = null;
       this.ro.disconnect();
       const el = this.renderer.domElement;
       el.removeEventListener('pointerdown', this._h.down);
