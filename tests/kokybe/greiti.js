@@ -12,12 +12,17 @@ const PART_MIN = 10, N_PAR = Math.max(2, +process.env.VARTAI_N || os.cpus().leng
 const arg = (k) => { const a = process.argv.find((x) => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : null; };
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, maxBuffer: 1 << 26 }).toString().trim();
 /* Aruodo 10 namų imtis (nekeičiama): 01, 07, 10, 16, 21, 33, 34, 36 (žemiausi ir 3c80 sprendęs 21) + 15, 44 */
-const ARUODAS10 = '01-split-level,07-sublokuotas,10-dvibutis,15-barnhouse-antresole,16-miesto-3a,21-trobele-priestatai,33-sala-pravaziavimas-pirtis,34-zemos-lubos-195,36-ribos-ilgi-siauri-smailus,44-vila-bokstelis';
+const ARUODAS_A = '01-split-level,07-sublokuotas,10-dvibutis,15-barnhouse-antresole,16-miesto-3a';
+const ARUODAS_B = '21-trobele-priestatai,33-sala-pravaziavimas-pirtis,34-zemos-lubos-195,36-ribos-ilgi-siauri-smailus,44-vila-bokstelis';
+/* failai, kurių pakeitimas reiškia kainos (ne modelio) pokytį – tada golden-changes privalo turėti šaltinį (URL) */
+const PRICE_FILES = /(^|\/)(prices[^/]*\.js|site-prices\.js|core\/(pricebook|assemblies-data)\.js|data\/(assemblies|products|catalog|katalogas|selections|orders)\/)/;
 
 /* ---------- dalys: [vardas, [argumentai], env, apytikslė trukmė s] – ilgiausios pirmos ---------- */
 const T = (name, s, args, env) => ({ name, s, cmd: ['tests/' + name + '.js'].concat(args || []), env: env || {} });
 const JOBS = [
-  { name: 'aruodas10', s: 700, cmd: ['tests/kokybe-aruodo-kopija.js', ARUODAS10], env: { ARUODAS_N: '2' }, limit: 20 },
+  { name: 'aruodas-a', s: 500, cmd: ['tests/kokybe-aruodo-kopija.js', ARUODAS_A], env: { ARUODAS_N: '1' } },
+  { name: 'aruodas-b', s: 500, cmd: ['tests/kokybe-aruodo-kopija.js', ARUODAS_B], env: { ARUODAS_N: '1' } },
+  { name: 'kokybe/kainos5', s: 120, cmd: ['tests/kokybe/kainos5.js'], env: {} },
   T('kokybe-vaikscioti', 530),
   ...[0, 1, 2, 3].map((i) => ({ name: 'sweep' + i, s: 450, cmd: ['tests/kokybe/sweep.js', i + '/4'], env: {} })),
   T('kokybe-variantai', 320), T('kokybe-aruodas', 290), T('kokybe-namas-matomas', 285), T('kokybe-katalogas-dialogas', 280), T('kokybe-garazas', 240),
@@ -58,15 +63,18 @@ function parse(tr, r) {
   if (r.name.startsWith('sweep')) { x.tpl = readJ(path.join(r.out, `sweep-${r.name.slice(5)}.json`)) || {}; if (!/SWEEP \d+:/.test(r.txt)) x.lost = x.lost || 'praėjimas nebaigtas: ' + r.txt.trim().split('\n').pop(); return x; }
   if (r.name === 'golden') { const m = r.txt.match(/AUKSINIAI VAIZDAI: (\d+)\/(\d+) be skirtumų/); if (!m) x.lost = x.lost || 'nėra suvestinės'; else { x.ok = +m[1]; x.n = +m[2]; x.fails = r.txt.split('\n').filter((l) => /skirtumų;|nėra auksinio/.test(l)).map((l) => l.slice(0, 120)); if (/klaidų puslapyje/.test(r.txt)) x.fails.push('klaidų puslapyje'); } return x; }
   if (r.name === 'core') { const m = r.txt.match(/CORE \(node\): \S+ (\d+)\/(\d+)/); if (!m) x.lost = x.lost || 'nėra suvestinės'; else { x.ok = +m[1]; x.n = +m[2]; x.fails = x.ok === x.n ? [] : r.txt.split('\n').filter((l) => /^KRENTA|^FAIL/.test(l)).slice(0, 5); } return x; }
-  if (r.name === 'aruodas10') {
-    const j = readJ(path.join(tr.dir, 'docs', 'reports', 'aruodo-kopija.json'));
-    if (!j || j.namai.length < 10) { x.lost = x.lost || 'ne visi namai (' + (j ? j.namai.length : 0) + '/10)'; return x; }
-    x.namai = Object.fromEntries(j.namai.map((h) => [h.id, { pct: Math.round((h.pctA != null ? h.pctA : h.pct) * 10) / 10, bad: h.bad, imp: h.imp || 0, err: h.err || null }])); x.pct = Math.round(j.pct * 100) / 100; return x;
+  if (r.name.startsWith('aruodas-')) { // iš išvesties (dvi dalys rašytų į tą patį docs/reports failą)
+    x.namai = {};
+    for (const m of r.txt.matchAll(/^(\d\d-[\w-]+): A ([\d.]+) % \/ B [\d.]+ % \(paspaudimų \d+: geri (\d+), blogi (\d+), neįmanomi kambariai (\d+)/gm)) x.namai[m[1]] = { pct: +m[2], good: +m[3], bad: +m[4], imp: +m[5] };
+    if (Object.keys(x.namai).length < 5) x.lost = x.lost || 'ne visi namai (' + Object.keys(x.namai).length + '/5): ' + r.txt.trim().split('\n').pop().slice(0, 120);
+    return x;
   }
-  const j = readJ(path.join(r.out, r.name + '.json')) || readJ(path.join(r.out, r.name.toUpperCase() + '.json'));
+  const base = r.name.split('/').pop(), nm = r.name.includes('/') ? 'kokybe-' + base : base;
+  const j = readJ(path.join(r.out, nm + '.json')) || readJ(path.join(r.out, nm.toUpperCase() + '.json'));
   if (!j) { x.lost = x.lost || 'nėra rezultato: ' + (r.txt.trim().split('\n').pop() || '').slice(0, 160); return x; }
   x.ok = j.ok; x.n = j.ok + j.fail.length; x.fails = j.fail.map((f) => f.msg.slice(0, 240)); return x;
 }
+const aruodas = (res) => { const a = res['aruodas-a'], b = res['aruodas-b'], old = res.aruodas10; if (old) return old; if (!a && !b) return null; const lost = [a, b].map((x) => (x ? x.lost : 'nepaleista')).filter(Boolean)[0]; if (lost) return { lost }; const namai = Object.assign({}, a.namai, b.namai), v = Object.values(namai); return { namai, pct: Math.round((v.reduce((s, h) => s + h.pct, 0) / v.length) * 100) / 100 }; };
 const sweepAll = (res) => Object.assign({}, ...[0, 1, 2, 3].map((i) => (res['sweep' + i] || {}).tpl || {}));
 
 async function pool(tr, jobs, outDir, res) {
@@ -105,8 +113,9 @@ function rows(m) {
   simple('GO', 'golden (sąmata, plotai, klasė, konstrukcijos)', 'golden');
   simple('CORE', 'test:core', 'core');
   simple('IMP', 'importas (svetimas / sugadintas projektas)', 'kokybe-importas');
-  const ar = res.aruodas10;
-  if (ar) { if (ar.lost) put('AR', 'Aruodas, 10 namų imtis (%)', 'nematuota', 1, ar.lost, ['lost'], 'aruodas10'); else { const e = Object.entries(ar.namai); put('AR', 'Aruodas, 10 namų imtis (%)', `${ar.pct} % (${e.map(([k, v]) => k.slice(0, 2) + ' ' + v.pct).join(', ')})`, e.reduce((a, [, v]) => a + v.bad + v.imp * 100 + (v.err ? 1 : 0), 0), '', [], 'aruodas10'); R[R.length - 1].namai = ar.namai; } }
+  const ar = aruodas(res);
+  if (ar) { if (ar.lost) put('AR', 'Aruodas, 10 namų imtis (vid. %)', 'nematuota', 1, ar.lost, ['lost'], 'aruodas-a'); else { const e = Object.entries(ar.namai); put('AR', 'Aruodas, 10 namų imtis (vid. %)', `${ar.pct} % (${e.map(([k, v]) => k.slice(0, 2) + ' ' + v.pct).join(', ')})`, e.reduce((a, [, v]) => a + v.bad + v.imp * 100, 0), '', [], 'aruodas-a'); R[R.length - 1].namai = ar.namai; } }
+  simple('KS', 'kaina: sąmata = viršus = CSV = PDF (6 namai)', 'kokybe/kainos5');
   for (const [id, name, job] of [['V', 'vaikščiojimas: kiaurai sienas, spustelėk ir eik, durys, figūra, laiptai', 'kokybe-vaikscioti'], ['KLI', 'kiaurai baldų / laiptų / tvorų', 'kokybe-kliutys'], ['TEL', 'telefonas 390 px', 'kokybe-telefonas'], ['KAT', 'katalogo langas neblokuoja', 'kokybe-katalogas-dialogas'], ['GAL', 'šablonų galerija: visi rodomi, derinių ≥ 5', 'kokybe-sablonu-galerija'], ['VAR', 'variantai programoje', 'kokybe-variantai'], ['NM', 'namas matomas 3D', 'kokybe-namas-matomas'], ['GAR', 'garažo grindys ir vartai', 'kokybe-garazas'], ['ARX', 'architektūra: yra / kuriama', 'kokybe-architektura'], ['ARU', 'Aruodo radiniai (fasadas, stogas, vonia)', 'kokybe-aruodas'], ['BE', 'baseinas ir epoksidinės grindys', 'kokybe-baseinas-epoksidas'], ['K31', 'kritika 31 (slaptos durys, 0 m², trikampis)', 'kokybe-kritika31'], ['LANG', 'langai ir lauko durys matomi', 'kokybe-kritika-langai'], ['PM', 'nėra pliko mūro / GK', 'kritika-plikas-muras'], ['APD', 'sienų apdaila – savo kambario', 'kritika-apdaila-kambario'], ['LV', 'lietvamzdžiai ne per angas', 'kokybe-kritika-lietvamzdziai'], ['STB', 'statybininko versija', 'kokybe-statybininkas']]) simple(id, name, job);
   return R;
 }
@@ -154,7 +163,7 @@ function prices(bm, dm) {
   const B = rows(bm), D = rows(dm), byB = Object.fromEntries(B.map((r) => [r.id, r]));
   let red = D.map((d) => ({ d, why: cmp(byB[d.id], d) })).filter((x) => x.why);
   // naujai raudona pakartojama viena, be lygiagrečios apkrovos
-  const again = [...new Set(red.map((x) => x.d.job).filter((j) => j && j !== 'sweep'))];
+  const again = [...new Set([].concat(...red.map((x) => (x.d.id === 'AR' ? ['aruodas-a', 'aruodas-b'] : [x.d.job]))).filter((j) => j && j !== 'sweep'))];
   for (const name of again) {
     if (Date.now() - t1 > 40 * 60000) break;
     const job = JOBS.find((j) => j.name === name); if (!job) continue;
@@ -162,18 +171,31 @@ function prices(bm, dm) {
     const r = await runJob(dm.tr, job, dm.outDir); dm.res[name] = parse(dm.tr, r);
   }
   const D2 = rows(dm); red = D2.map((d) => ({ d, why: cmp(byB[d.id], d) })).filter((x) => x.why);
-  const pr = prices(bm, dm), min = Math.round((Date.now() - t1) / 6000) / 10;
+  const pr = prices(bm, dm);
+  // kainos pokytis: be naujo golden-changes įrašo – NEGALIMA; pakeisti kainų failai – įraše turi būti šaltinis (URL) ir „buvo → yra“
+  const gcAdd = git('diff', '--unified=0', bm.sha, dm.sha, '--', 'docs/golden-changes.md').split('\n').filter((l) => /^\+[^+]/.test(l)).map((l) => l.slice(1));
+  const priceFiles = git('diff', '--name-only', bm.sha, dm.sha).split('\n').filter((f) => PRICE_FILES.test(f));
+  const gcTxt = gcAdd.join('\n'), why = [];
+  if (pr.n && !gcAdd.length) why.push(`sumos pasikeitė ${pr.n} šabl., golden-changes be naujo įrašo`);
+  if (pr.n && priceFiles.length && !/https?:\/\//.test(gcTxt)) why.push(`pakeisti kainų failai (${priceFiles.slice(0, 3).join(', ')}), golden-changes be šaltinio (URL)`);
+  if (pr.n && priceFiles.length && !/→|->/.test(gcTxt)) why.push('golden-changes be „buvo → yra“');
+  const kv = { id: 'KP', name: 'sąmatos pokytis prieš paskelbtą – su įrašu ir šaltiniu', val: `pasikeitė ${pr.n} šabl.; golden-changes +${gcAdd.length} eil., kainų failų ${priceFiles.length}`, bad: why.length, detail: why.join('; '), keys: why };
+  D2.push(kv); if (why.length) red.push({ d: kv, why: why.join('; ') });
+  const min = Math.round((Date.now() - t1) / 6000) / 10;
   const head = (() => { try { return git('log', '-1', '--format=%h %s', dm.sha); } catch (e) { return dm.sha.slice(0, 8); } })();
   const verdict = red.length ? 'NEGALIMA' : 'GALIMA';
   const esc = (s) => String(s).replace(/\|/g, '/').replace(/\n/g, ' ');
+  const same = !git('diff', '--name-only', bm.sha, dm.sha, '--', 'app', 'parts3d');
   const md = [`# Greiti vartai (KOKYBĖ)`, ``,
+    same ? `*Programa (app/, parts3d/) nepakitusi nuo paskelbtos – tai matuoklio savitikra, ne verdiktas naujai versijai.*\n` : '',
     `**VERDIKTAS: ${verdict}** – dabar \`${head.slice(0, 120)}\`, prieš – paskelbta \`${bm.sha.slice(0, 8)}\`. ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC, ${min} min (${N_PAR} lygiagrečiai).`, ``,
     red.length ? `**Naujai raudona (${red.length}):**\n${red.map((x) => `- ${x.d.id} ${x.d.name}: ${esc(x.why)}`).join('\n')}` : 'Naujai raudonų eilučių nėra.', ``,
     again.length ? `Pakartota viena: ${again.join(', ')}.` : '',
     `Sąmatos sumos prieš paskelbtą: pasikeitė ${pr.n} iš ${pr.total} šablonų${pr.n ? ` (suma ${pr.sum > 0 ? '+' : ''}${pr.sum} €; ${pr.ex.join('; ')})` : ''}${pr.new ? `, naujų ${pr.new}` : ''}${pr.gone ? `, dingo ${pr.gone}` : ''}.`, ``,
+    gcAdd.length ? `Nauji golden-changes įrašai (pirmos eilutės):\n${gcAdd.filter((l) => l.trim()).slice(0, 8).map((l) => '> ' + l.slice(0, 200)).join('\n')}\n` : '',
     `| Eilutė | Kriterijus | Prieš (paskelbta) | Dabar | Naujai raudona | Kas krenta dabar |`, `|---|---|---|---|---|---|`,
-    ...D2.map((d) => { const b = byB[d.id], w = cmp(b, d); return `| ${d.id} | ${d.name} | ${esc(b ? b.val : '–')} | ${esc(d.val)}${d.bad ? ' ❌' : ' ✅'} | ${w ? '**taip**' : 'ne'} | ${esc(d.detail).slice(0, 260)} |`; }), ``,
-    `Trukmės (s): ${JOBS.filter((j) => dm.res[j.name]).map((j) => `${j.name.replace('kokybe-', '')} ${dm.res[j.name].sec}`).join(', ')}.`].join('\n');
+    ...D2.map((d) => { const b = byB[d.id], w = d.id === 'KP' ? d.keys.join('; ') : cmp(b, d); return `| ${d.id} | ${d.name} | ${esc(b ? b.val : '–')} | ${esc(d.val)}${d.bad ? ' ❌' : ' ✅'} | ${w ? '**taip**' : 'ne'} | ${esc(d.detail).slice(0, 260)} |`; }), ``,
+    `Trukmės (s): ${JOBS.filter((j) => dm.res[j.name]).map((j) => `${j.name.replace(/kokybe[-/]/, '')} ${dm.res[j.name].sec}`).join(', ')}.`].join('\n');
   if (!only) fs.writeFileSync(path.join(REP, 'vartai.md'), md + '\n');
   fs.writeFileSync(path.join(dm.outDir, 'vartai.md'), md + '\n');
   fs.writeFileSync(path.join(dm.outDir, 'res.json'), JSON.stringify({ sha: dm.sha, at: dm.at, min: dm.min, res: dm.res }) + '\n');
