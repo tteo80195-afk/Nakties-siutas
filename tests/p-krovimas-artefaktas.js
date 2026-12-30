@@ -3,7 +3,7 @@
    Imituojama claude.ai: programa – kitos kilmės <iframe sandbox> viduje, failai siunčiami BE suspaudimo ir su gzip (abu variantai – kaip siunčia tikras serveris, iš čia nematyti),
    bendra 10 Mb/s linija, 150 ms delsa kiekvienai užklausai, window.claude saugykla atsako po 1,5 s, tuščia talpykla.
    Ribos: „Kraunama…“ ≤ 0,5 s po HTML atsiuntimo pradžios; pradžios ekranas matomas ≤ 3 s, veikia ≤ 3 s (gzip); sulėtintas procesorius (4×) ≤ 8 s; šablonas nupieštas ≤ 5 s, o iki tol matomas užrašas.
-   Laikai – naršyklės kadrų (PerformanceObserver paint / element), ne JS laikmačių.
+   Laikai – naršyklės kadrų (PerformanceObserver paint / element), ne JS laikmačių (kol statoma scena, langas užimtas ir laikmatis rodytų per vėlai).
    APP_KROV=<aplankas> – matuoti jau surinktą; TIK=gzip,cpu,… – tik nurodyti atvejai; KADRAI=<aplankas> – ekrano nuotraukos kas 250 ms */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), os = require('os');
 const L = require('./kokybe/lib.js'), R = L.checker('p-krovimas-artefaktas');
@@ -44,7 +44,7 @@ async function matuoti(b, dir, o) {
     window.claude = { use: (k) => W(k === 'db' ? { collection: () => col } : k === 'user' ? { id: () => W('u1') } : null) };
     window.__lt = []; try { new PerformanceObserver((l) => l.getEntries().forEach((e) => __lt.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({ entryTypes: ['longtask'] }); } catch (e) { /* nėra */ }
     new PerformanceObserver((l) => l.getEntries().forEach((e) => { const x = e.element; if (!x) return; const t = e.renderTime || e.startTime; if (!window.__paint && x.closest('#start')) window.__paint = t; })).observe({ type: 'largest-contentful-paint', buffered: true });
-    new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (e.identifier === 'pk' && !window.__krauna) window.__krauna = e.renderTime || e.startTime; })).observe({ type: 'element', buffered: true });
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => { const t = e.renderTime || e.startTime; if (e.identifier === 'pk' && !window.__krauna) window.__krauna = t; if (e.identifier === 'v3load' && !window.__uzr) window.__uzr = t; })).observe({ type: 'element', buffered: true });
     const f = () => { const s = document.getElementById('start'), h = s && !s.hidden && [...s.querySelectorAll('.us-home button, .us-bar button')].find((x) => x.offsetParent), k = document.getElementById('pk'); if (h && h.getBoundingClientRect().width > 0 && window.N && N.App && !k) { if (!window.__dom) window.__dom = performance.now(); requestAnimationFrame(() => setTimeout(() => { window.__start = performance.now(); }, 0)); } else setTimeout(f, 15); }; f();
   });
   if (o.cpu) await c.send('Emulation.setCPUThrottlingRate', { rate: o.cpu });
@@ -64,9 +64,9 @@ async function matuoti(b, dir, o) {
     // namas matomas – nupieštas juodraštinis arba tikras kadras (a-pbr.js) IR nuimtas užrašas; laikas nuo paspaudimo
     const s = await fr.evaluate(() => new Promise((res) => {
       const t0 = window.__klik, o = { uzr: 0 }, el = document.getElementById('v3load');
-      const f = () => { const dt = performance.now() - t0, a = N.App, v = a.v3, off = el.classList.contains('off'); if (!o.uzr && !off && el.offsetParent) o.uzr = Math.max(1, Math.round(dt));
+      const f = () => { const dt = performance.now() - t0, a = N.App, v = a.v3, off = el.classList.contains('off');
         if (!o.t && off && a.p && v && v.ctx && v.ctx.p === a.p && (v._draftAt > t0 || (!v._compiling && !v.dirty))) o.t = Math.round(dt);
-        if (o.t && !v._compiling && !v.dirty) { o.g = Math.round(dt); return res(o); }
+        if (o.t && !v._compiling && !v.dirty) { o.uzr = window.__uzr ? Math.round(window.__uzr - t0) : 0; o.g = Math.round(dt); return res(o); }
         if (dt > 60000) return res(Object.assign({ t: 60000, g: 60000 }, o)); setTimeout(f, 20); }; f();
     }));
     r.galut = s.g;
@@ -79,6 +79,7 @@ module.exports = { matuoti, serveris };
 if (require.main === module) (async () => {
   let dir = process.env.APP_KROV; const savas = !dir;
   if (savas) { dir = path.join(os.tmpdir(), 'namas-dist-' + process.pid); require('../tools/surinkti.js').surinkti(L.APP, dir); }
+  if (!process.env.TIK) { const k = require('child_process').spawnSync(process.execPath, [path.join(__dirname, '../tools/pradzia.js'), '--check'], { encoding: 'utf8' }); R.chk(k.status === 0, 'statinė pradžia index.html sutampa su programos', 'P', (k.stdout + k.stderr).slice(0, 200)); }
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const A = [{ k: 'gzip', gz: true, sabl: true, veikia: 3000 }, { k: 'be-gzip', gz: false, anksti: true, veikia: 9000 }, { k: 'cpu4', gz: true, cpu: 4, veikia: 8000 }, { k: 'telefonas', gz: true, w: 390, h: 844, veikia: 3000 }].filter((a) => !process.env.TIK || process.env.TIK.split(',').includes(a.k));
   await matuoti(b, dir, { gz: true, k: 'apsilimas' }); // naršyklės ir serverio apšilimas – nevertinama

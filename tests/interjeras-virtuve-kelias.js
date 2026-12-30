@@ -28,7 +28,7 @@ const R = L.checker('interjeras-virtuve-kelias');
   await A.pg.waitForTimeout(2500);
   let f = await facing();
   R.chk(f.n > 0 && f.deg <= 25, `R8: suplanavus kamera žiūri į virtuvę (nuokrypis ${f.deg}°, modulių ${f.n})`, 'INTERJERAS');
-  if (process.env.KADRAS) { await A.pg.waitForFunction(() => !/Namas kraunasi/.test(document.body.innerText), null, { timeout: 90000 }).catch(() => {}); await A.pg.waitForTimeout(6000); }
+  if (process.env.KADRAS) { await A.pg.waitForFunction(() => !/Statomas namas/.test(document.body.innerText), null, { timeout: 90000 }).catch(() => {}); await A.pg.waitForTimeout(6000); }
   await A.pg.screenshot({ path: process.env.KADRAS || require('path').join(require('os').tmpdir(), 'virtuve.png') });
   s = await seen();
   R.chk(s.vis, `R7: ir suplanavus mygtukas į planuotoją matomas neslenkant (y ${s.y})`, 'INTERJERAS');

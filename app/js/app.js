@@ -117,7 +117,7 @@
       const rest = () => {
         if (started) return; started = true;
         this.initView3D();
-        if (this.v3 && this.p) { this.v3.setProject(this.p); this.v3.setFocusLevel(this.level); this.v3.fitView(); } // projektas atidarytas dar prieš 3D
+        if (this.v3 && this.p) { this.v3.setProject(this.p); this.v3.setFocusLevel(this.level); this.v3.fitView(); this.v3Busy(); } // projektas atidarytas dar prieš 3D
         N.Store.init().then(async (mode) => {
           this.wallet = await N.Store.wallet();
           if (N.Pro) { try { await N.Pro.load(); } catch (e) { console.warn(e); } }
@@ -185,21 +185,24 @@
       $('#pname').value = this.p.name;
       this.fitName();
       this.locked = !!(this.p.sim && this.p.sim.status === 'running') || !!this.viewOnly;
-      if (this.v3) { this.v3.setProject(this.p); this.v3.setFocusLevel(this.level); setTimeout(() => this.v3 && this.v3.fitView(), 250); this.v3Busy(); }
+      if (this.v3) { this.v3.setProject(this.p); this.v3.setFocusLevel(this.level); setTimeout(() => this.v3 && this.v3.fitView(), 250); }
+      this.v3Busy();
       this.setStep(this.p.sim && this.p.sim.status && this.p.sim.status !== 'idle' ? 'build' : 'plan');
       requestAnimationFrame(() => this.plan.fit());
       if (fresh) this.save();
     },
-    /** Naujokas R26: atidarius projektą 3D lange kelias sekundes matėsi tik dangus – kol namas nenupieštas, rodoma „Namas kraunasi…“. */
+    /** Naujokas R26, e1230: atidarius projektą kelias sekundes matėsi tik tuščias dangus. Užrašas „Statomas namas…“ rodomas iškart (dar prieš statant sceną,
+     *  nes statant langas nepersipiešia) ir nuimamas, kai nupieštas pirmas namo vaizdas – juodraštis arba tikras kadras (a-pbr.js). */
     v3Busy() {
-      const el = $('#v3load'), v = this.v3, t0 = performance.now(); if (!el || !v || !v.renderer) return;
+      const el = $('#v3load'), v = this.v3, t0 = performance.now(); clearInterval(this._v3b);
+      if (!el || (v && !v.renderer)) return;
+      if (this.p && this.p.rooms.length) { el.innerHTML = `<span role="status" elementtiming="v3load">${N.t('Statomas namas…')}</span>`; el.classList.add('busy'); el.classList.remove('off'); }
+      if (!v) return; // 3D variklis dar kuriamas – init() pakvies dar kartą
       const f0 = v.renderer.info.render.frame;
-      clearInterval(this._v3b);
       this._v3b = setInterval(() => {
-        const dt = performance.now() - t0, wait = v._draftAt > t0 ? false : v._compiling || v._busy || v.renderer.info.render.frame <= f0 + 1; // juodraštis nupieštas – namas jau matomas (a-pbr.js)
-        if (!wait || dt > 60000) { clearInterval(this._v3b); el.classList.add('off'); el.classList.remove('busy'); return; }
-        if (dt > 300 && !el.classList.contains('busy')) { el.innerHTML = `<span role="status">${N.t('Namas kraunasi…')}</span>`; el.classList.add('busy'); el.classList.remove('off'); }
-      }, 150);
+        const wait = v._draftAt > t0 ? false : v._compiling || v._busy || v.renderer.info.render.frame <= f0 + 1;
+        if (!wait || performance.now() - t0 > 60000) { clearInterval(this._v3b); el.classList.add('off'); el.classList.remove('busy'); }
+      }, 60);
     },
     changed(live) {
       this.p._rev = (this.p._rev || 0) + 1;

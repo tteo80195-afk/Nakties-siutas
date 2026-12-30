@@ -2933,7 +2933,7 @@
   "Paketas statybininkui": "Package for the builder",
   "Kai būsite pasiruošę, atsisiųskite PDF ir brėžinius: meniu ☰ viršuje dešinėje → „Atsisiųsti PDF“. Nepatiko pakeitimas? Ctrl+Z jį atšaukia.": "When you are ready, download the PDF and drawings: menu ☰ at the top right → “Download PDF”. Don't like a change? Ctrl+Z undoes it.",
   "Atidaryti PDF meniu": "Open the PDF menu",
-  "Namas kraunasi…": "Loading the house…",
+  "Statomas namas…": "Building the house…",
   "Toliau": "Next",
   "Atgal": "Back",
   "Parodyk už mane": "Show me",

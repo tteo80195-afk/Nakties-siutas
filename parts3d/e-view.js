@@ -474,7 +474,7 @@
       }
       clearTimeout(this._deb);
       // pirmas projektas: scena kuriama kitame žingsnyje, kad pirma būtų nupieštas 2D planas (a-pbr.js, greitis-sablonas)
-      if (!this.ctx) { if (N.View3D.syncFirstBuild) { this.rebuild(); this.fitView(); } else this._deb = setTimeout(() => { this.rebuild(); this.fitView(); }, 0); return; }
+      if (!this.ctx) { if (N.View3D.syncFirstBuild) { this.rebuild(); this.fitView(); } else this._deb = setTimeout(() => { this.rebuild(); this.fitView(); }, 40); return; } // 40 ms – kad spėtų pasirodyti ir užrašas „Statomas namas…“ (app.js v3Busy)
       this._deb = setTimeout(() => this.rebuild(), 120);
     }
     _clearRoot() {

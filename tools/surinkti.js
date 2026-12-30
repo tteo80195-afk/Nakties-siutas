@@ -3,10 +3,11 @@
    Šaltiniai app/ lieka atskiri; čia iš jų sudaroma kopija dist/, kurioje index.html scenarijai sujungti į kelis sumažintus failus js/b<n>-<maiša>.js (aplanke js/, nes dalis failų kelią skaičiuoja pagal document.currentScript).
    – Eilės tvarka nekeičiama; kiekvienas failas mažinamas atskirai (esbuild, be modulių formato – viršutinio lygio vardai lieka), licencijų komentarai (/*! … *​/) paliekami.
    – Ryšuliai pažymimi <link rel="preload">, kad siųstųsi lygiagrečiai dar prieš pasiekiant kūno pabaigą.
+   – Didelės duomenų lentelės sutraukiamos (tools/sutraukti.js), naršyklėje atstatomos tos pačios.
    – Kiti failai (duomenys, tingiai kraunami scenarijai, paveikslai) kopijuojami nepakeisti.
    node tools/surinkti.js [<app>] [<dist>] */
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
-const esbuild = require('esbuild');
+const esbuild = require('esbuild'), sutraukti = require('./sutraukti.js');
 const ROOT = path.join(__dirname, '..');
 /* Ryšulių ribos (dalis viso suspausto dydžio): pirmieji mažesni – siunčiant lygiagrečiai jie baigiasi anksčiau ir yra vykdomi, kol siunčiami likę. */
 const RIBOS = [0.13, 0.32, 0.6, 0.8];
@@ -32,9 +33,16 @@ function surinkti(app, dist) {
     if (f === 'js/apdaila-lubu-sablonai.js') eile.push({ f: 'js/fable-tekstura.js' }); // būtų įkelta per document.write
     eile.push({ f, riba: f === 'js/i18n.js' }); // po i18n.js – ryšulio riba: kitos kalbos žodynas (document.write) turi įsikelti prieš kitus failus
   });
+  /* Didelės duomenų lentelės (medžiagos, prekės) – sutrauktos (tools/sutraukti.js): kai svetainė failus siunčia nesuspaustus, tai ~1,6 MB mažiau iki pradžios. */
+  const SUTR = { 'js/core/materials-data.js': ['"materials": [\n', '\n  ]'], 'js/ik-data-baldai.js': [' rows: [\n', '\n]'], 'js/ik-data-sviestuvai.js': [' rows: [\n', '\n]'], 'js/ik-data-dekoras.js': [' rows: [\n', '\n]'] };
+  const sutr = (f, t) => {
+    if (!SUTR[f]) return t;
+    const [a, b] = SUTR[f], i = t.indexOf(a), j = t.indexOf(b, i); if (i < 0 || j < 0) throw new Error(f + ': pasikeitė sandara – pataisyti SUTR (tools/surinkti.js)');
+    const i0 = i + a.lastIndexOf('['), j1 = j + b.length; return t.slice(0, i0) + sutraukti.kodas((0, eval)(t.slice(i0, j1))) + t.slice(j1);
+  };
   const isk = [];
   const kodas = eile.map(({ f, t: t0, riba }) => {
-    let t = t0 || rd(f);
+    let t = t0 || sutr(f, rd(f));
     if (/^\s*['"]use strict['"]/.test(t)) throw new Error(f + ': viršutinio lygio „use strict“ sujungus galiotų ir kitiems');
     // tekstu įrašyti paveikslai (> 2 kB) – į atskirus failus: siunčiami tik parodžius
     if (!/\.min\.js$/.test(f)) t = t.replace(/(["'])data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]{2700,})\1/g, (m, q, e, d) => {
