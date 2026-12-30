@@ -526,6 +526,20 @@
     if (id !== 'along' && id !== 'across') return id;
     const R = RG().roofObj(p, roofId || 'main'); if (!R) return id;
     const opp = id === 'along' ? 'across' : 'along';
+    // abi kryptys išbandomos ant kopijos: imama ta, kuri ilgiausią kraigą tikrai pasuka (Aruodas 36: L formos namui „Skersai“ iš „auto“ kraigo nepasukdavo)
+    const longDir = (val) => {
+      const c = JSON.parse(JSON.stringify(p)), o = RG().roofObj(c, roofId || 'main');
+      if (!o) return null;
+      if (val) o.ridge = val; else delete o.ridge;
+      const rec = RG().model(c).roofs.find((r) => r.id === (roofId || 'main')), L = ((rec && rec.lines) || {}).ridge || [];
+      const k = L.reduce((m, x) => (!m || Math.hypot(x.b[0] - x.a[0], x.b[1] - x.a[1]) > Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1]) ? x : m), null);
+      return k ? (Math.abs(k.b[0] - k.a[0]) >= Math.abs(k.b[1] - k.a[1]) ? 'x' : 'y') : null;
+    };
+    const cur = longDir(R.ridge);
+    if (cur) {
+      if (R.ridge !== id && longDir(id) !== cur) return id;
+      if (longDir(opp) !== cur) return opp;
+    }
     if (R.ridge === id) return opp;
     if (!R.ridge) {
       const rec = RG().model(p).roofs.find((r) => r.id === (roofId || 'main')), rs = (rec && rec.rects) || [];

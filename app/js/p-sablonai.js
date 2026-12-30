@@ -1148,6 +1148,14 @@
     return `<button class="tc${wizOn && t._fit < -5 ? ' dim' : ''}${t.d.src ? ' real' : ''}" data-tpl="${esc(t.id)}"><div class="tv">${badge}${thumb}</div><div class="tb"><b>${esc(t.name)}</b>${priceSpan(t.id, furn)}${src}<p>${esc(st)}${t.desc ? '<br>' + esc(t.desc) : ''}</p><div class="tags">${(t.tags || []).slice(0, 4).map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></button>`;
   }
 
+  // KOKYBĖ 12-28: bazinių šablonų (templates.js) aprašai žadėjo ne tiek miegamųjų, kiek pastatoma – tekstas pagal planą (tests/isore-sablonu-tekstai.js)
+  const DESC = {
+    'mansarda-130': 'Namas su gyvenama mansarda ir laužtiniu stogu: dienos zona ir svečių kambarys apačioje, miegamieji viršuje.',
+    'klasika-mansarda': 'Klasikinis dvišlaitis namas su stačiu stogu ir keturiais miegamaisiais mansardoje.',
+    'keturslaitis-140': 'Tradicinis klinkerio namas su keturšlaičiu čerpių stogu, trimis miegamaisiais ir kabinetu.',
+    'su-kabinetu-garazu': 'Dviejų aukštų namas su dvivietčiu garažu, kabinetu ir penkiais miegamaisiais.',
+  };
+  (N.TEMPLATES || []).forEach((t) => { if (DESC[t.id]) t.desc = DESC[t.id]; });
   N.TplPlus = { slopeFor, stairWallHit, doorBlock, doorZones, doorSides, _hit: convexHit, applyFix, afterFurn, fixOf, capOpenings, roofClash, fmeta, statsOf, filter, filterHTML, card, price, priceTxt, priceSpan, pricesSoon, pricesKey, computePrice, refreshPrices: refresh, interleave, sketch, hasThumb, thumbImg, build, specOf, mirror, stripFurniture, keepItem, all, find, meta, metaOfProject, wizard, FORM_NAME, ROOF, ROOF_NAME, FL_NAME, wizardPlan, wizardOk, wizard: wizardUser, wizardRaw: (o) => wizard(o) };
   Object.defineProperty(N, 'TEMPLATES_PLUS', { get: all, configurable: true });
 })();
