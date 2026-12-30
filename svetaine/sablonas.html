@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Namo konfigūratorius – namo planas, 3D vaizdas ir brėžiniai naršyklėje</title>
+<style>
+:root{--ink:#1c2127;--ink2:#56606c;--bg:#f4f5f7;--card:#fff;--line:#e1e5ea;--acc:#3557c8;--acc2:#e98a15}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.w{max-width:1080px;margin:0 auto;padding:0 20px}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header .w{display:flex;align-items:center;gap:16px;min-height:56px}
+header b{font-size:17px;margin-right:auto}
+header a{color:var(--ink2);text-decoration:none;font-size:14px;padding:12px 4px}
+header a:hover,header a:focus-visible{color:var(--acc)}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.15;margin:0 0 14px}
+h2{font-size:clamp(22px,3.5vw,30px);margin:0 0 18px;line-height:1.2}
+h3{margin:0 0 8px;font-size:18px}
+p{margin:0 0 12px}
+section{padding:52px 0}
+.lead{font-size:18px;color:var(--ink2);max-width:640px}
+.btn{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;border-radius:10px;padding:13px 22px;font-weight:600}
+.btn:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+img{display:block;max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#dde}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--ink2);margin-top:8px}
+.hero{padding-top:40px}
+.hero figure{margin-top:28px}
+.g2,.g4{display:grid;gap:18px;grid-template-columns:1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card ul{margin:0;padding-left:18px}
+.card li{margin:4px 0}
+.alt{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:14px}
+ol.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 18px 62px;position:relative}
+ol.steps li::before{content:counter(s);position:absolute;left:16px;top:18px;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.phone{max-width:260px;margin:0 auto}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;padding:16px 0}
+details p{padding-bottom:6px}
+.limits{border-left:5px solid var(--acc2)}
+footer{padding:28px 0 40px;color:var(--ink2);font-size:14px}
+@media(min-width:760px){.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:1fr 1fr}ol.steps{grid-template-columns:1fr 1fr}.split{display:grid;grid-template-columns:2fr 1fr;gap:28px;align-items:start}}
+@media(max-width:560px){header a.opt{display:none}}
+</style>
+</head>
+<body>
+<header><div class="w"><b>Namo konfigūratorius</b><a class="opt" href="#kam">Kam skirta</a><a href="#kaip">Kaip veikia</a><a href="#duk">DUK</a><a class="opt" href="#ribos">Ribos</a></div></header>
+
+<main>
+<section class="hero"><div class="w">
+<h1>Susiplanuokite namą ir pamatykite jį 3D</h1>
+<p class="lead">Naršyklėje nubraižote planą arba pasirenkate paruoštą namą, keičiate kambarius, apdailą, stogą ir aplinką, o programa iš karto parodo, kaip tai atrodo, ir apytikslę sąmatą bei statybos trukmę.</p>
+<p><a class="btn" href="#kaip">Kaip tai veikia</a></p>
+<figure><img src="kadrai/main.jpg" width="1200" height="750" alt="Programos langas: vieno aukšto namas su sklypu 3D vaizde, šalia 2D planas ir įrankiai"><figcaption>Paruoštas namas: 3D vaizdas, 2D planas ir įrankiai viename lange.</figcaption></figure>
+</div></section>
+
+<section class="alt"><div class="w">
+<h2>Ką daro programa</h2>
+<div class="g2">
+<div class="card"><h3>Planas ir 3D</h3><ul><li>Kambariai, sienos, durys, langai, laiptai; iki 3 aukštų ir rūsių</li><li>Vaizdas iš viršaus, be stogo, trečiu ir pirmu asmeniu</li><li>Paruošti namų šablonai, kuriuos galima keisti</li></ul></div>
+<div class="card"><h3>Išvaizda ir kiemas</h3><ul><li>Grindys, sienos, lubos, baldai</li><li>Stogo formos, fasado dangos</li><li>Sklypas, reljefas, takai, augalai, terasa, baseinas</li></ul></div>
+<div class="card"><h3>Skaičiai</h3><ul><li>Plotai ir medžiagų kiekiai iš plano</li><li>Apytikslė sąmata ir statybos grafikas</li><li>Supaprastinta normų patikra ir energinis įvertis</li></ul></div>
+<div class="card"><h3>Failai</h3><ul><li>PDF su planais ir vaizdais</li><li>Brėžiniai, DXF; BIM (IFC) ir 3D modeliai</li><li>Atskira 3D peržiūra (HTML), kurią galima nusiųsti</li></ul></div>
+</div></div></section>
+
+<section id="kam"><div class="w">
+<h2>Kam skirta</h2>
+<div class="g4">
+<div class="card"><h3>Planuojate namą</h3><p>Išbandykite, kiek kambarių telpa, kaip atrodo stogas ir kiemas, kol dar nieko nereikia keisti statybvietėje.</p><p>Nuo ko pradėti: šablonas → kambariai → sąmata → PDF.</p></div>
+<div class="card"><h3>Architektams ir projektuotojams</h3><p>Greitas eskizas su klientu: planas, tūris, variantai. Brėžinius perkelsite į savo įrankius per DXF ir IFC.</p><p>Versija „Statybininkams“.</p></div>
+<div class="card"><h3>Statybos įmonėms</h3><p>Aptarkite namą su užsakovu vaizduose: plotai, medžiagų kiekiai, jūsų įkainiai ir įmonės duomenys pasiūlyme.</p><p>Versija „Statybininkams“.</p></div>
+<div class="card"><h3>Skydinių ir modulinių namų gamintojams</h3><p>Parodykite klientui jūsų namų variantus ir apdailos pasirinkimus, palyginkite iki trijų variantų ir nusiųskite 3D peržiūrą. Atskiras gamintojo režimas dar ruošiamas.</p></div>
+</div></div></section>
+
+<section class="alt" id="kaip"><div class="w">
+<h2>Kaip veikia</h2>
+<ol class="steps">
+<li><h3>Pradėkite</h3><p>Paruoštas namas, tuščias lapas, „Greitas namas“ pagal dydį arba trys planai pagal jūsų norus.</p></li>
+<li><h3>Keiskite planą</h3><p>Tempkite sienas, pridėkite kambarį, duris, langus. 3D vaizdas atsinaujina iš karto.</p></li>
+<li><h3>Rinkitės išvaizdą</h3><p>Stogas, fasadas, grindys, sienos, baldai, kiemas.</p></li>
+<li><h3>Pasiimkite rezultatą</h3><p>Sąmata, PDF, brėžiniai. Pasikeitus planui, viskas perskaičiuojama.</p></li>
+</ol>
+</div></section>
+
+<section><div class="w">
+<h2>Vaizdai iš programos</h2>
+<div class="g2">
+<figure><img src="kadrai/nostog.jpg" loading="lazy" width="1200" height="750" alt="Namas be stogo iš viršaus: matyti kambariai ir baldai"><figcaption>„Be stogo“ – visi kambariai iš viršaus.</figcaption></figure>
+<figure><img src="kadrai/planas.jpg" loading="lazy" width="1200" height="750" alt="Didelis 2D planas su kambarių plotais"><figcaption>2D planas su kambarių plotais.</figcaption></figure>
+<figure><img src="kadrai/vila.jpg" loading="lazy" width="1200" height="750" alt="Dviejų aukštų namas su baseinu ir garažu"><figcaption>Dviejų aukštų namas su garažu ir baseinu.</figcaption></figure>
+<figure><img src="kadrai/isore.jpg" loading="lazy" width="1200" height="750" alt="Stogo formų pasirinkimas šalia 3D vaizdo"><figcaption>Stogo formos pasirinkimas.</figcaption></figure>
+</div>
+<div class="split" style="margin-top:18px">
+<figure><img src="kadrai/breziniai.jpg" loading="lazy" width="1200" height="750" alt="Fasado brėžinys su matmenimis"><figcaption>Brėžiniai: fasadai, pjūviai, planai; atsisiuntimas SVG, PNG, JPG ir DXF.</figcaption></figure>
+<figure class="phone"><img src="kadrai/telefonas.jpg" loading="lazy" width="390" height="844" alt="Programa telefone: namas 3D ir mygtukai apačioje"><figcaption>Veikia ir telefone.</figcaption></figure>
+</div>
+</div></section>
+
+<section class="alt" id="duk"><div class="w">
+<h2>Dažni klausimai</h2>
+<details><summary>Ar reikia ką nors įdiegti?</summary><p>Ne. Programa veikia naršyklėje. 3D vaizdui reikia kiek naujesnio kompiuterio ar telefono.</p></details>
+<details><summary>Kur saugomi mano projektai?</summary><p>Jūsų naršyklėje, o atidarius programą claude.ai aplinkoje – ir jūsų paskyros saugykloje. Projektą galite nusikopijuoti (meniu → „Projekto JSON“), kad turėtumėte atsarginę kopiją.</p></details>
+<details><summary>Ar kaina yra tiksli?</summary><p>Ne. Tai apytikslis įvertis iš jūsų plano ir tipinių įkainių. Galutinę kainą pasako tik rangovo pasiūlymas pagal projektą.</p></details>
+<details><summary>Ar pagal šiuos brėžinius galima statyti?</summary><p>Ne. Tai eskizas pokalbiui su architektu ir rangovu. Statybai reikia projektuotojo parengto projekto.</p></details>
+<details><summary>Ar galiu įkelti savo plano nuotrauką ar DXF?</summary><p>Taip: nuotrauką ar PDF galima perpiešti, DXF linijas – įkelti kaip pagrindą.</p></details>
+<details><summary>Ar veikia anglų kalba?</summary><p>Dalis sąsajos išversta į anglų kalbą; pagrindinė kalba – lietuvių.</p></details>
+</div></section>
+
+<section id="ribos"><div class="w">
+<h2>Ribos</h2>
+<div class="card limits">
+<p><b>Programa nepakeičia projektuotojo, konstruktoriaus, energinio naudingumo eksperto ar teisininko.</b></p>
+<ul>
+<li>Normų patikra supaprastinta; ji neįrodo, kad namas atitinka visus reikalavimus.</li>
+<li>Konstrukcijas (sijas, sąramas, pamatus) turi patikrinti konstruktorius pagal jūsų sklypo duomenis.</li>
+<li>Sąmata, trukmė ir energinė klasė – apytikslės.</li>
+<li>Sklypo ribas ir apribojimus patikrinkite oficialiuose registruose.</li>
+</ul>
+</div></div></section>
+</main>
+<footer><div class="w">Namo konfigūratorius. Juodraštinis pristatymo puslapis – nepaskelbtas.</div></footer>
+</body>
+</html>

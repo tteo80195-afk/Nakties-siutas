@@ -1,0 +1,44 @@
+failas,eilutės,kam,dabar,siūloma,kodėl
+app/js/mission.js,41,PAGRINDINIS,"Viskas nemokama, o darbas išsaugomas automatiškai.",Darbas išsaugomas automatiškai.,kainodara nenuspręsta – teiginio apie nemokamumą neturi būti
+app/js/mission.js,384,PAGRINDINIS,Pirmą kartą? Pastatyk savo pirmą namą,Pirmą kartą? Pastatykite savo pirmą namą,vienoda „jūs“ forma
+app/js/app.js,1721,PAGRINDINIS,"Vyksta statybos: planas užrakintas. Atšaukite statybas 5 žingsnyje, jei norite keisti.","Vyksta statybos, todėl planas užrakintas. Norėdami keisti, atidarykite „Statyba“ ir atšaukite statybas.","skirtukas „Statyba“ yra 6-as, numeris klaidina"
+app/js/app.js,2317,PAGRINDINIS,Netinkamas JSON.,Tai ne projekto failas. Nukopijuokite visą projekto JSON tekstą ir įklijuokite dar kartą.,"„JSON“ – žargonas, nėra ką daryti"
+app/js/siteui.js,539,PAGRINDINIS,Netinkamas JSON.,Tai ne kiemo nustatymų tekstas. Nukopijuokite visą tekstą ir įklijuokite dar kartą.,žargonas
+app/js/app.js,665,PAGRINDINIS,toast('Nepavyko: ',"toast('Veiksmas nepavyko. Pabandykite dar kartą; jei nepadės, perkraukite puslapį – projektas lieka išsaugotas.'",rodomas neapdorotas klaidos tekstas (dažnai angliškas); jį palikti tik console
+app/js/app.js,1897,PAGRINDINIS,Nepavyko atidaryti PDF: ,"Nepavyko atidaryti PDF. Patikrinkite, ar failas neapsaugotas slaptažodžiu, arba įkelkite plano nuotrauką (PNG, JPG).",neapdorota klaida
+app/js/app.js,1916,PAGRINDINIS,Nepavyko perskaityti DXF: ,Nepavyko perskaityti DXF failo. Išsaugokite jį kaip ASCII DXF (R2000 ar naujesnį) ir įkelkite iš naujo.,neapdorota klaida
+app/js/planrec-ui.js,87,PAGRINDINIS,Nepavyko atpažinti plano: ,"Plano atpažinti nepavyko. Įkelkite ryškesnę nuotrauką, kurioje sienos tamsios, arba nubraižykite planą patys.",neapdorota klaida
+app/js/planrec-ui.js,90,PAGRINDINIS,Nepavyko perskaityti fono paveikslėlio.,Nepavyko perskaityti paveikslėlio. Įkelkite PNG arba JPG failą.,ką daryti
+app/js/planrec-ui.js,81,PAGRINDINIS,Sienų paveikslėlyje neradau. Ar tai plano brėžinys su tamsiomis sienomis?,Paveikslėlyje sienų nerasta. Įkelkite plano brėžinį su tamsiomis sienomis arba nubraižykite planą patys.,"ne „aš“, ką daryti"
+app/js/app.js,1904,PAGRINDINIS,"DXF faile neradau linijų (palaikomos LINE, POLYLINE, LWPOLYLINE, CIRCLE, ARC, TEXT).","DXF faile nerasta linijų. Įsitikinkite, kad planas nubraižytas linijomis, lankais ar apskritimais (ne tik blokais).",žargonas
+app/js/app.js,2266,PAGRINDINIS,Sąmatos failo sukurti nepavyko.,"Sąmatos failo sukurti nepavyko. Pabandykite dar kartą; jei nepadės, perkraukite puslapį – projektas lieka išsaugotas.",ką daryti
+app/js/app.js,2304,PAGRINDINIS,PDF sukurti nepavyko.,"PDF sukurti nepavyko. Pabandykite dar kartą; jei nepadės, perkraukite puslapį – projektas lieka išsaugotas.",ką daryti
+app/js/app.js,2430,PAGRINDINIS,Projekto atidaryti nepavyko.,"Projekto atidaryti nepavyko. Perkraukite puslapį; jei vis tiek nepavyks, įkelkite atsarginę projekto kopiją (meniu ☰ → „Projekto JSON“).",ką daryti
+app/js/app.js,2183,PAGRINDINIS,Šios versijos atidaryti nepavyko.,Šios versijos atidaryti nepavyko. Pasirinkite kitą versiją sąraše.,ką daryti
+app/js/app.js,2515,PAGRINDINIS,Pirkinių sąrašas dar kraunamas,Pirkinių sąrašas dar kraunamas. Palaukite kelias sekundes ir spauskite dar kartą.,ką daryti
+app/js/app.js,2579,PAGRINDINIS,Video įrankis dar kraunamas,Video įrankis dar kraunamas. Palaukite kelias sekundes ir spauskite dar kartą.,ką daryti
+app/js/app.js,682,PAGRINDINIS,Pirmo aukšto ištrinti negalima.,Pirmo aukšto ištrinti negalima – tai namo pagrindas. Ištrinkite jo kambarius arba pradėkite naują projektą.,ką daryti
+app/js/drawings-ui.js,16,STATYBININKAS,"Jei atsisiuntimas neprasidėjo, ši naršyklės vieta jo neleidžia.","Jei failas neatsisiuntė, leiskite atsisiuntimus naršyklėje arba atidarykite programą atskirame naršyklės skirtuke.",„ši naršyklės vieta“ nesuprantama
+app/js/app.js,2265;2296,PAGRINDINIS,"Jei atsisiuntimas neprasidėjo, ši naršyklės vieta jo neleidžia.","Jei failas neatsisiuntė, leiskite atsisiuntimus naršyklėje arba atidarykite programą atskirame naršyklės skirtuke.",tas pats
+app/js/drawings-ui.js,338,STATYBININKAS,Failo paruošti nepavyko.,"Failo paruošti nepavyko. Pabandykite dar kartą; jei nepadės, perkraukite puslapį – projektas lieka išsaugotas.",ką daryti
+app/js/ekranas-palyginimas.js,220,VIDUS,PDF sukurti nepavyko.,"PDF sukurti nepavyko. Pabandykite dar kartą; jei nepadės, perkraukite puslapį – projektas lieka išsaugotas.",ką daryti
+app/js/changes.js,288,PAGRINDINIS,PDF sukurti nepavyko.,"PDF sukurti nepavyko. Pabandykite dar kartą; jei nepadės, perkraukite puslapį – projektas lieka išsaugotas.",ką daryti
+app/js/permit-zip.js,211,STATYBININKAS,Paketo sukurti nepavyko.,"Paketo sukurti nepavyko. Pabandykite dar kartą; jei nepadės, perkraukite puslapį – projektas lieka išsaugotas.",ką daryti
+app/js/trades.js,208,PAGRINDINIS,Paketo sukurti nepavyko.,"Paketo sukurti nepavyko. Pabandykite dar kartą; jei nepadės, perkraukite puslapį – projektas lieka išsaugotas.",ką daryti
+app/js/xlsx.js,227,PAGRINDINIS,Excel failo sukurti nepavyko.,"Excel failo sukurti nepavyko. Pabandykite dar kartą; jei nepadės, perkraukite puslapį – projektas lieka išsaugotas.",ką daryti
+app/js/qbasis.js,207,PAGRINDINIS,Kiekių pagrindimo PDF sukurti nepavyko.,"Kiekių pagrindimo PDF sukurti nepavyko. Pabandykite dar kartą; jei nepadės, perkraukite puslapį – projektas lieka išsaugotas.",ką daryti
+app/js/sklypo-lapas.js,241,PAGRINDINIS,Lapo paruošti nepavyko.,"Sklypo lapo paruošti nepavyko. Pabandykite dar kartą; jei nepadės, perkraukite puslapį – projektas lieka išsaugotas.",koks lapas; ką daryti
+app/js/site2d.js,190,IŠORĖ,Pirkinių sąrašo sukurti nepavyko.,"Pirkinių sąrašo sukurti nepavyko. Pabandykite dar kartą; jei nepadės, perkraukite puslapį – projektas lieka išsaugotas.",ką daryti
+app/js/fable-viskas.js,238,PAGRINDINIS,Katalogas neįkeltas.,Katalogas dar neįkeltas. Palaukite kelias sekundes ir spauskite dar kartą.,ką daryti
+app/js/pano-ui.js,504,PAGRINDINIS,Ekskursijos išsaugoti nepavyko.,Ekskursijos išsaugoti nepavyko. Atsilaisvinkite vietos naršyklėje ir bandykite dar kartą.,ką daryti
+app/js/photo.js,451,PAGRINDINIS,Atsisiųsti nepavyko.,Nuotraukos atsisiųsti nepavyko. Leiskite atsisiuntimus naršyklėje ir bandykite dar kartą.,ką daryti
+app/js/photo.js,530,PAGRINDINIS,Video įrašyti nepavyko.,Video įrašyti nepavyko. Ši naršyklė gali nepalaikyti įrašymo – bandykite „Chrome“ ar „Edge“.,ką daryti
+app/js/photo.js,538,PAGRINDINIS,Video išsaugoti nepavyko.,Video išsaugoti nepavyko. Leiskite atsisiuntimus naršyklėje ir bandykite dar kartą.,ką daryti
+app/js/variantai-integracija.js,71,PAGRINDINIS,Nepavyko įkelti variantų katalogo.,Variantų katalogo įkelti nepavyko. Patikrinkite ryšį ir perkraukite puslapį.,ką daryti
+app/js/statyb-eiga.js,421,STATYBININKAS,3D vaizdas dar neparuoštas.,3D vaizdas dar kraunamas. Palaukite kelias sekundes ir bandykite dar kartą.,ką daryti
+app/js/statyb-eiga.js,423,STATYBININKAS,Statybų grafiko duomenų nėra.,Statybų grafiko dar nėra – atidarykite „Statyba“ ir spauskite „▶ Statyti“.,ką daryti
+app/js/rfi.js,549,PAGRINDINIS,Peržiūros nuorodos atidaryti nepavyko.,Peržiūros nuorodos atidaryti nepavyko. Paprašykite siuntėjo atsiųsti nuorodą iš naujo.,ką daryti
+app/js/rfi.js,439,PAGRINDINIS,Pastaba tuščia – neišsaugota.,"Pastaba tuščia, todėl neišsaugota. Įrašykite tekstą.",ką daryti
+app/js/ui-kelios.js,257,PAGRINDINIS,Netinkama reikšmė.,Netinkama reikšmė. Įrašykite skaičių centimetrais.,ką daryti (vnt. patikrinti vietoje)
+app/js/ui-start.js,162,PAGRINDINIS,Nepavyko sukurti – pabandykite kitą dydį ar formą.,Tokio namo sukurti nepavyko. Padidinkite plotą arba rinkitės kitą formą.,ką daryti
+app/js/plan2d.js,428,PAGRINDINIS,'Netinkami matmenys.',"'Netinkami matmenys. Įrašykite, pvz., 5x4 (metrais).'",ką daryti
