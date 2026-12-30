@@ -41,7 +41,9 @@ const QUICK = ['jaukus-80', 'dviaukstis-180', 'klasika-mansarda', 'seimos-100', 
         else if (!has(fl)) miss.push('grindų danga' + (fl ? ` (${fl.name})` : ' (nėra)'));
         const wallLine = ls.some((l) => l.id === 'SAP-04' || (/^SAP-/.test(l.id) && /plytel/i.test(l.name))); /* šlapiose patalpose sienas dengia automatinės plytelės (SAP-04), ne patalpos sienų medžiaga */
         if (!has(wl) && !wallLine) miss.push('sienų apdaila' + (wl ? ` (${wl.name})` : ' (nėra)'));
-        if (!has(cl)) miss.push('lubos' + (cl ? ` (${cl.name})` : ' (nėra)') + (T.garage ? ' – garaže (kritikas S3)' : ''));
+        /* garažo lubos – ne iš patalpos lubų medžiagos: takeoff.js S3 rašo „Garažo lubos …“ kodu NAM-LGA-01 (su -E/-O/-P) arba LUB-01; testas jų neįskaitydavo */
+        const garCeil = T.garage && ls.some((l) => /^(NAM-LGA-01|LUB-01)/.test(l.id) && /^Garažo lubos/.test(l.name));
+        if (!has(cl) && !garCeil) miss.push('lubos' + (cl ? ` (${cl.name})` : ' (nėra)') + (T.garage ? ' – garaže (kritikas S3)' : ''));
         const prep = ls.some((l) => /tinkav|glaist|gruntav|plytel|apdail|dail|lentel|GK|gipso/i.test(l.name) && /sien|SAP|SIE/i.test(l.id + ' ' + l.name));
         if (!prep && !(wl && /tile|wood|stone|brick|concrete/.test(wl.tex || ''))) miss.push('sienų paruošimas (tinkavimas / glaistymas)');
         if (miss.length) out.F1.push(`${nm(r)}: nėra ${miss.join(', ')}`);
@@ -142,6 +144,7 @@ const QUICK = ['jaukus-80', 'dviaukstis-180', 'klasika-mansarda', 'seimos-100', 
   });
   agg.F7 = f7.out; agg.n.tileMat = f7.n.all;
   const show = (k) => agg[k].slice(0, 5).join(' | ');
+  console.log("F1VISI " + JSON.stringify(agg.F1));
   R.chk(!agg.F1.length, `(F1) sąmatoje kiekviena patalpa su grindų, sienų (su paruošimu) ir lubų apdaila: trūksta ${agg.F1.length} iš ${agg.n.rooms} patalpų`, 'P', show('F1'));
   R.chk(!agg.F2.length, `(F2) 3D kiekvienoje patalpoje grindys, lubos ir 4 sienos: trūksta ${agg.F2.length} iš ${agg.n.surf}`, 'P', show('F2'));
   R.chk(!agg.F3.length, `(F3) plytelės realaus mastelio (tekstūra ≥ plytelės, ≤ 2,5 m): netinka ${agg.F3.length} iš ${agg.n.tiles}`, 'A', show('F3'));
