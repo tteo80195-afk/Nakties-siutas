@@ -136,6 +136,7 @@
         setInterval(() => this.tick(), 100);
       };
       this.afterPaint(rest);
+      setTimeout(() => { if (window.__pk) window.__pk.ready(); }, 0); // e1230: statinė pradžia (index.html) perduoda valdymą; anksčiau paspaustas pasirinkimas įvykdomas (po visų DOMContentLoaded)
     },
     /** Vykdo fn, kai pradžios ekranas jau parodytas (ne tik suplanuotas): du kadrai ir 150 ms.
      *  Vien requestAnimationFrame neužtenka – WebGL kūrimas užimdavo vaizdo procesą ir kadras pasirodydavo ~1,5 s vėliau. Fone (rAF neveikia) – laikmatis. */
