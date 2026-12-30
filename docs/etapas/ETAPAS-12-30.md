@@ -2,6 +2,22 @@
 
 Koordinatorius, 2026-12-30 22:50 UTC. Pradžia ~23:00 UTC, naujų darbų pabaiga 05:50 UTC (12-31), galutinė patikra 06:50 UTC. Koordinatorius tikrina kas 1,5 val.: 00:20, 01:50, 03:20, 04:50, 06:20 UTC. Po kiekvienos patikros – `docs/etapas/PATIKRA-N.md` šioje šakoje (`darbas/koordinatorius`) su naujomis užduotimis.
 
+## !!! LAIKAS PAKEISTAS (savininkas, 12-30 23:02 UTC) – galioja vietoj visų kitų laikų šiame faile
+- Iš viso liko **4 valandos**: darbo pabaiga **03:00 UTC (12-31)**. Po to visi ilsisi – naujų darbų nepradėti.
+- Koordinatoriaus patikros ir naujos užduotys **kas valandą: 00:00, 01:00, 02:00, 03:00 UTC** (paskutinė – galutinė).
+- Suliejimo langai: **23:50, 00:50, 01:50 UTC**. Po 01:50 nauji darbai nesuliejami – tik klaidų pataisos; galutinis kandidatas 02:15, KOKYBĖS verdiktas iki 02:45.
+- **Tempas ramesnis:** viena užduotis vienu metu, be lygiagrečių pilnų patikrų; geriau mažiau, bet iki galo. Nebaigta užduotis nesuliejama – įrašoma, kas liko.
+- 02:45 UTC visi įkelia viską ir būsenoje parašo: padaryta / nebaigta / nuo ko tęsti.
+
+**Eilės šioms 4 valandoms (likę darbai – kitam etapui):**
+- **PAGRINDINIS:** 2 (atidarymas) → 4 (suliejimai) → 3 (laiptai) → iš 5 tik R10, R12, R42.
+- **STATYBININKAS:** 1 (vamzdžiai) → Kainų darbai (a)–(g) → 2 (2027 m. normos) → jei lieka laiko, 4 (DXF ir IFC, 6 namai).
+- **VIDUS:** 1 (vonios) → Kainų darbai (R48, R16, R35, R49) → 3 (virtuvė) → jei lieka laiko, 5 (telefonas).
+- **IŠORĖ:** 1 (tekstai) → 2 (žolė) → 3 (šlaitas ir rūsys) → jei lieka laiko, plokštumos iš 4.
+- **KOKYBĖ:** greiti vartai po kiekvieno lango → 4 (keturi pirkėjo keliai) → galutinis kandidatas; pilnas Aruodas tik ant jo, jei telpa iki 02:45.
+- **PRODUKTAS:** 1 (pirmos 5 minutės) → 2 (tekstai) → 3 (pristatymo puslapis).
+- **ŽINIOS:** STR lentelė → kainų šaltiniai → 4 (leidimo paketas); klausimus tikrinti kas valandą.
+
 ## Tikslas
 Savininkas: „kad ateičiau ir neturėčiau prie ko prisikabinti, galutinis produktas, tinkamas paleisti į rinką“. Pirkėjai: žmonės, planuojantys namą; statybos įmonės; architektai ir projektuotojai; skydinių ir modulinių namų gamintojai.
 
