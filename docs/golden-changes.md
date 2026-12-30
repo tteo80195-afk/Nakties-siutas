@@ -5,39 +5,39 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 838 976 € (**+27,65 %**; šablonų pokytis +20,83 % … +43,12 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 863 770 € (**+28,01 %**; šablonų pokytis +20,93 % … +43,40 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,2 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 331 326 | +28,67 % | 19,8 % |
-| barn-15 | 248 894 | 303 134 | +21,79 % | 17,5 % |
+| atriumas-170 | 257 501 | 333 190 | +29,39 % | 19,7 % |
+| barn-15 | 248 894 | 304 294 | +22,26 % | 17,5 % |
 | barn-90 | 195 642 | 237 859 | +21,58 % | 14,6 % |
-| cabin-40 | 122 224 | 154 690 | +26,56 % | 17,6 % |
+| cabin-40 | 122 224 | 155 576 | +27,29 % | 17,3 % |
 | drugelis-110 | 206 824 | 255 133 | +23,36 % | 16,8 % |
-| dviaukstis-180 | 292 600 | 385 193 | +31,65 % | 25,3 % |
-| dviaukstis-terasa | 249 009 | 312 085 | +25,33 % | 18,3 % |
-| dvibutis | 327 747 | 410 533 | +25,26 % | 18,7 % |
-| erdvus-120 | 218 822 | 274 476 | +25,43 % | 20,9 % |
+| dviaukstis-180 | 292 600 | 385 386 | +31,71 % | 25,3 % |
+| dviaukstis-terasa | 249 009 | 313 841 | +26,04 % | 18,2 % |
+| dvibutis | 327 747 | 412 392 | +25,83 % | 18,6 % |
+| erdvus-120 | 218 822 | 276 367 | +26,30 % | 20,9 % |
 | jaukus-80 | 158 862 | 203 198 | +27,91 % | 22,1 % |
-| keturslaitis-140 | 241 578 | 310 926 | +28,71 % | 19,7 % |
-| klasika-mansarda | 248 898 | 300 744 | +20,83 % | 23,0 % |
-| kompaktiskas-110 | 187 515 | 238 155 | +27,01 % | 21,0 % |
-| kubas-160 | 279 994 | 340 945 | +21,77 % | 20,3 % |
-| l-150 | 245 908 | 314 984 | +28,09 % | 20,2 % |
-| mansarda-130 | 243 807 | 303 312 | +24,41 % | 24,3 % |
-| miesto-3 | 252 416 | 317 067 | +25,61 % | 23,5 % |
+| keturslaitis-140 | 241 578 | 311 751 | +29,05 % | 19,6 % |
+| klasika-mansarda | 248 898 | 300 999 | +20,93 % | 23,0 % |
+| kompaktiskas-110 | 187 515 | 239 094 | +27,51 % | 21,0 % |
+| kubas-160 | 279 994 | 341 809 | +22,08 % | 20,3 % |
+| l-150 | 245 908 | 316 658 | +28,77 % | 20,1 % |
+| mansarda-130 | 243 807 | 303 294 | +24,40 % | 24,3 % |
+| miesto-3 | 252 416 | 317 945 | +25,96 % | 23,4 % |
 | mini-barn-60 | 151 209 | 198 406 | +31,21 % | 15,7 % |
-| pusantro-160 | 276 411 | 340 857 | +23,32 % | 25,5 % |
-| seimos-100 | 180 689 | 233 518 | +29,24 % | 21,1 % |
-| skandinaviskas-120 | 225 792 | 289 086 | +28,03 % | 15,0 % |
+| pusantro-160 | 276 411 | 341 472 | +23,54 % | 25,4 % |
+| seimos-100 | 180 689 | 234 352 | +29,70 % | 21,0 % |
+| skandinaviskas-120 | 225 792 | 289 024 | +28,00 % | 15,0 % |
 | sodyba-pirtis | 214 193 | 273 037 | +27,47 % | 14,8 % |
-| su-garazu-120 | 193 824 | 256 866 | +32,53 % | 22,2 % |
-| su-garazu-180 | 306 709 | 415 744 | +35,55 % | 26,1 % |
-| su-kabinetu-garazu | 328 477 | 470 129 | +43,12 % | 24,8 % |
-| su-rusiu | 305 044 | 374 845 | +22,88 % | 20,1 % |
+| su-garazu-120 | 193 824 | 257 741 | +32,98 % | 22,1 % |
+| su-garazu-180 | 306 709 | 417 587 | +36,15 % | 26,0 % |
+| su-kabinetu-garazu | 328 477 | 471 038 | +43,40 % | 24,8 % |
+| su-rusiu | 305 044 | 375 751 | +23,18 % | 20,0 % |
 | vienslaitis-100 | 185 833 | 232 386 | +25,05 % | 21,5 % |
-| vila-220 | 388 237 | 515 678 | +32,83 % | 22,7 % |
-| zalias-130 | 189 753 | 244 665 | +28,94 % | 14,7 % |
+| vila-220 | 388 237 | 517 794 | +33,37 % | 22,6 % |
+| zalias-130 | 189 753 | 246 398 | +29,85 % | 14,7 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
@@ -919,3 +919,8 @@ Poveikis: tik `mansarda-130`, svetainėje vietoj trumpo žemų spintelių ruožo
 ### 2026-12-28 VIDUS (e1228): sieniniai baldai nebeatitraukiami nuo sienos – 6 šablonai
 Priežastis: praeinamumo taisymas lovą, klozetą ar spintelę nustumdavo iki 130 cm nuo sienos (kritika-baldai-prie-sienos: 20 „pakibusių“ baldų, iš jų 15 lovų). Dabar jie lieka prie sienos arba perkeliami prie kitos.
 Poveikis: `kubas-160`, `dviaukstis-terasa` – po vieną lovą 180 cm → 160 cm prie sienos (furniture −198,00 €), `dvibutis` – dvi (−396,00 €); šiuose ir `klasika-mansarda`, `kompaktiskas-110`, `pusantro-160` keičiasi rozečių vietos ir laidų ilgiai (mep nuo −6 iki +16 €). Sumos: nuo −388,70 iki +15,48 € (−0,09 … +0,01 %).
+
+### 2026-12-30 VIDUS (e1230): vonios ir WC – unitazas, praustuvas, dušas ar vonia, 60 cm takas, durys atsidaro
+Priežastis: WC (plotis < 150 cm) neturėjo praustuvo, mažos vonios – praustuvo ar unitazo (`cabin-40`), dalyje prietaisai stovėjo vienas ant kito ar durų kelyje. `tests/interjeras-vonios.js` (323 šablonai): 680 trūkumų → 0. Sprendiklis `autofurnish.js` (N.fixBathrooms); įkainiai nekeisti.
+Poveikis: 23 šablonai, pridėti praustuvai (VON-02), veidrodžiai (VON-09), `cabin-40` unitazas (VON-01) ir pailgėjusios vandens, nuotekų, elektros trasos. Sumos nuo −19 € (`mansarda-130`, tik trasos) iki +2 115 € (`vila-220`):
+atriumas-170 +1 863; skandinaviskas-120 −61 (tik trasos); barn-15 +1 160; cabin-40 +886; dviaukstis-180 +193; dviaukstis-terasa +1 756; dvibutis +1 859; erdvus-120 +1 891; keturslaitis-140 +824; klasika-mansarda +255; kompaktiskas-110 +940; kubas-160 +865; l-150 +1 674; mansarda-130 −19; miesto-3 +878; pusantro-160 +615; seimos-100 +834; su-garazu-120 +875; su-garazu-180 +1 843; su-kabinetu-garazu +909; su-rusiu +906; vila-220 +2 115; zalias-130 +1 733 €.

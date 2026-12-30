@@ -1570,6 +1570,7 @@
       try { for (const r of p.rooms) if (r.level === l.idx && !N.isOutdoor(r) && r.pts.length >= 3) res.removed += N.reachFix(p, r, { any: !!opt.any }).length; } catch (e) { console.error('Pasiekiamumas', e); }
       try { const f2 = fcFix(p, l.idx, p.rooms.filter((r) => r.level === l.idx).map((r) => r.id), opt); res.moved += f2.moved; res.removed += f2.removed.length; } catch (e) { console.error('Baldų patikra', e); }
     }
+    try { N.fixBathrooms(p, { all: !!opt.any }); } catch (e) { console.error('Vonios', e); } // e1230: WC ir vonios – privalomi prietaisai, durys, 60 cm takas
     return res;
   };
 
@@ -1958,6 +1959,7 @@
     let fc = null;
     if (!opt.noCheck) { try { fc = fcFix(p, r.level, [r.id]); } catch (e) { console.error('Baldų patikra', e); } }
     if (fc && fc.removed.length) items = items.filter((it) => !fc.removed.includes(it));
+    if (!opt.noCheck && /^(bath|wc)$/.test(r.type)) { try { N.fixBathrooms(p, { rooms: [r.id] }); items = N.roomItems(p, r).filter((it) => it.auto); } catch (e) { console.error('Vonios', e); } }
     return { added: items, removed: drop, missing: R.missing, moved, fixed: fc };
   };
   /**
@@ -2127,6 +2129,7 @@
     for (const li of [...new Set((res._done || []).map((r) => r.level))]) { // perstumti baldai – pakartotinė patikra (priėjimas prie smulkių daiktų)
       try { const f = fcFix(p, li, res._done.filter((r) => r.level === li).map((r) => r.id)); res.fixMoved += f.moved; res.fixRemoved += f.removed.length; res.added -= f.removed.length; } catch (e) { console.error('Baldų patikra', e); }
     }
+    try { N.fixBathrooms(p, { rooms: (res._done || []).map((r) => r.id) }); } catch (e) { console.error('Vonios', e); }
     // staliniai šviestuvai, kurių atramos (naktinės spintelės / stalo) nebeliko po perstūmimo ar pašalinimo – šalinami (nekabo ore)
     for (const li of [...new Set((res._done || []).map((r) => r.level))]) {
       const lamps = p.items.filter((it) => it.auto && it.level === li && it.cat === 'lamp-table' && it.z != null);
@@ -2342,6 +2345,8 @@
           try { if (this.p && N.pushFromWalls && N.pushFromWalls(this.p) && N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(this.p); } catch (e) { console.error('Sienos', e); }
           // kolonos – paskutinės: kai baldai jau galutinėse vietose (10a: ne durų angoje, ne per baldus)
           try { if (this.p && N.settleSupports(this.p) && N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(this.p); } catch (e) { console.error('Kolonos', e); }
+          // vonios ir WC – po visų perstūmimų (idempotentiška: tvarkingų neliečia)
+          try { if (this.p && N.fixBathrooms(this.p, { all: true }) && N.Core && N.Core.derive && N.Core.derive.invalidate) N.Core.derive.invalidate(this.p); } catch (e) { console.error('Vonios', e); }
           return r;
         };
         // Ištrynus kambarį jo baldai ir šviestuvai nebekaba lauke: prieš istorijos įrašą pašalinami daiktai be kambario (kritika 31 a)
@@ -2364,5 +2369,338 @@
       } else if (Date.now() - t0 > 30000) clearInterval(iv);
     }, 100);
   })();
+  /* ---------- Vonios ir WC (e1230 VIDUS, 1 užd.): privalomi prietaisai, durys atsidaro, 60 cm takas ----------
+     WC – unitazas ir praustuvas; vonia – praustuvas ir dušas ar vonia (unitazas vonioje, jei name nėra WC su unitazu).
+     Veikia tik tada, kai dabartinis išdėstymas to netenkina: prietaisai perdedami prie sienų (pirmiausia – toje pačioje vietoje),
+     netelpant mažinami, kraštutiniu atveju durys pasukamos varstytis į išorę. Matas toks pat kaip tests/interjeras-vonios.js. */
+  const SAN_WC = /^toilet/, SAN_SINK = /^(sink|laundry-sink)/, SAN_WASH = /^(shower|bathtub|bath-free)/;
+  const isSan = (c) => SAN_WC.test(c) || SAN_SINK.test(c) || SAN_WASH.test(c);
+  const BR = 29.5, BC = 4; // žmogaus spindulys (≥ 60 cm takas) ir tinklelio žingsnis
+  const bathBox = (o, dm) => { const a = (o.rot || 0) * RAD; return { x: o.x, y: o.y, c: Math.cos(a), s: Math.sin(a), hw: dm.w / 2, hd: dm.d / 2 }; };
+  const bxLocal = (b, x, y) => [(x - b.x) * b.c + (y - b.y) * b.s, -(x - b.x) * b.s + (y - b.y) * b.c];
+  const bxDist = (b, x, y) => { const [lx, ly] = bxLocal(b, x, y); return Math.hypot(Math.max(0, Math.abs(lx) - b.hw), Math.max(0, Math.abs(ly) - b.hd)); };
+  const bathSolid = (it) => {
+    const d = DEF(it.cat);
+    if (!d || d.stairs || d.ceiling || d.outdoor || /rug|kilim|mirror|curtain|art\b|lamp-wall/.test(it.cat) || /^(rug|ikRug|mirror|ikMirror|art|ikArt|curtain|ikCurtain)/.test(d.model || '')) return false;
+    if ((it.z != null ? it.z : d.z || 0) >= 60) return false;
+    const dm = N.itemDims(it);
+    return dm.h >= 25 && dm.w >= 15 && dm.d >= 15;
+  };
+  const isSwing = (o) => { const st = (N.DOOR_TYPES && N.DOOR_TYPES[o.type] && N.DOOR_TYPES[o.type].style) || ''; return o.kind === 'door' && o.type !== 'opening' && !/sliding|garage|hst|opening/.test(st); };
+  /** Zonos prie durų, kuriose negali būti daiktų: varstymo kvadratas (kaip FurnCheck, tik į tą pusę, į kurią atsidaro) ir
+      45 cm prieš angą iš šios pusės (kaip N.reachRoom voniai). */
+  function doorZonesOf(d) {
+    const { fr, o, t, sg } = d, st = (N.DOOR_TYPES && N.DOOR_TYPES[o.type] && N.DOOR_TYPES[o.type].style) || '';
+    const rect = (hw, a, b, side) => { const n = [fr.n[0] * side, fr.n[1] * side]; return [[-hw, a], [hw, a], [hw, b], [-hw, b]].map(([x, y]) => [fr.c[0] + fr.u[0] * x + n[0] * y, fr.c[1] + fr.u[1] * x + n[1] * y]); };
+    const out = { reach: rect(o.w / 2 + 5, 0, t / 2 + 45, sg), swing: null };
+    const s = o.flip ? -1 : 1;
+    if (s === sg && isSwing(o)) { const L = /double/.test(st) ? o.w / 2 : o.w; out.swing = rect(o.w / 2, t / 2 + 1, t / 2 + 1 + L, sg); }
+    return out;
+  }
+  /** Ar daiktas (daugiakampis P, z, dm) kliūva prie durų. */
+  const doorHit = (zones, P, z, dm, flat) => !flat && zones.some((Z) => (Z.swing && z < 200 && overlap(P, Z.swing, 0.5)) || (z < 100 && overlap(P, Z.reach, 1)));
+  const flatItem = (it, dm) => dm.h <= 3 || dm.d <= 6 || /mirror|rug|curtain/i.test(it.cat);
+  function bathCtx(p, r) {
+    const g = N.levelGeom(p, r.level);
+    const RC = roomCtx(p, r, { skip: new Set(N.roomItems(p, r).map((i) => i.id)) });
+    const doors = [], wins = [];
+    for (const at of g.openings) {
+      if (!at.wall) continue;
+      const fr = N.openingFrame(at), o = at.o, t = at.wall.t || 10, k = t / 2 + 30;
+      for (const sg of [1, -1]) {
+        const q = [fr.c[0] + fr.n[0] * sg * k, fr.c[1] + fr.n[1] * sg * k];
+        if (!G.inPoly(q, r.pts)) continue;
+        if (o.kind !== 'window' && (o.kind === 'door' || (o.sill || 0) < 40)) doors.push({ at, o, fr, sg, q, t });
+        else { // langas: aukšti baldai jo neuždengia
+          const hw = o.w / 2, n = [fr.n[0] * sg, fr.n[1] * sg];
+          wins.push([[-hw, 0], [hw, 0], [hw, t / 2 + 8], [-hw, t / 2 + 8]].map(([a, b]) => [fr.c[0] + fr.u[0] * a + n[0] * b, fr.c[1] + fr.u[1] * a + n[1] * b]));
+        }
+      }
+    }
+    // tinklelis: laisva nuo sienų (durų angose – praėjimas)
+    const bb = G.bbox(r.pts), M = 70, x0 = bb.x0 - M, y0 = bb.y0 - M, nx = Math.ceil((bb.w + 2 * M) / BC), ny = Math.ceil((bb.h + 2 * M) / BC);
+    const segs = [];
+    for (const w of g.walls) {
+      if (w.kind === 'fence' || w.kind === 'rail') continue;
+      const Lw = G.dist(w.a, w.b); if (Lw < 1) continue;
+      const u = [(w.b[0] - w.a[0]) / Lw, (w.b[1] - w.a[1]) / Lw];
+      const gaps = g.openings.filter((at) => at.wall === w && (at.o.kind !== 'window' || (at.o.sill || 0) < 40)).map((at) => [at.along - at.o.w / 2, at.along + at.o.w / 2]).sort((a, b) => a[0] - b[0]);
+      let s0 = 0;
+      const push = (a, b) => { if (b - a > 1) segs.push({ a: [w.a[0] + u[0] * a, w.a[1] + u[1] * a], b: [w.a[0] + u[0] * b, w.a[1] + u[1] * b], t: w.t || 10 }); };
+      for (const gp of gaps) { push(s0, gp[0]); s0 = Math.max(s0, gp[1]); }
+      push(s0, Lw);
+    }
+    const base = new Uint8Array(nx * ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const x = x0 + (i + 0.5) * BC, y = y0 + (j + 0.5) * BC;
+      const inDoor = doors.some((d) => { const dx = x - d.fr.c[0], dy = y - d.fr.c[1]; return Math.abs(dx * d.fr.u[0] + dy * d.fr.u[1]) <= Math.max(4, d.o.w / 2 - BR) && Math.abs(dx * d.fr.n[0] + dy * d.fr.n[1]) <= d.t / 2 + BR + 6; });
+      if (!inDoor && (!G.inPoly([x, y], r.pts) || segs.some((s) => G.proj(s.a, s.b, [x, y]).d < s.t / 2 + BR))) continue;
+      base[j * nx + i] = 1;
+    }
+    const cols = [];
+    for (const sc of p.supports || []) {
+      if (sc.kind !== 'column' || sc.level !== r.level || sc.x == null) continue;
+      const hs = N.colHalf ? N.colHalf(sc) : 7;
+      cols.push({ box: { x: sc.x, y: sc.y, c: 1, s: 0, hw: hs, hd: hs }, P: [[sc.x - hs, sc.y - hs], [sc.x + hs, sc.y - hs], [sc.x + hs, sc.y + hs], [sc.x - hs, sc.y + hs]] });
+    }
+    return { p, r, g, RC, doors, wins, x0, y0, nx, ny, base, walls: segs, cols };
+  }
+  /** Ar nuo kiekvienų durų prieinamas kiekvienas prietaisas (fix: [{box, cat}]; solid – visos kliūtys). Grąžina nepasiektų sąrašą. */
+  function bathReach(C, fix, solid) {
+    const { nx, ny, x0, y0, base } = C;
+    if (!C.doors.length || !fix.length) return [];
+    const free = base.slice();
+    for (const b of solid) {
+      const ext = Math.hypot(b.hw, b.hd) + BR + BC;
+      const i0 = Math.max(0, Math.floor((b.x - ext - x0) / BC)), i1 = Math.min(nx - 1, Math.ceil((b.x + ext - x0) / BC));
+      const j0 = Math.max(0, Math.floor((b.y - ext - y0) / BC)), j1 = Math.min(ny - 1, Math.ceil((b.y + ext - y0) / BC));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (free[j * nx + i] && bxDist(b, x0 + (i + 0.5) * BC, y0 + (j + 0.5) * BC) < BR) free[j * nx + i] = 0;
+    }
+    const miss = [];
+    const st = new Int32Array(nx * ny);
+    for (let di = 0; di < C.doors.length; di++) {
+      const d = C.doors[di], seen = new Uint8Array(nx * ny), cells = [];
+      let top = 0;
+      const ci0 = Math.floor((d.q[0] - x0) / BC), cj0 = Math.floor((d.q[1] - y0) / BC);
+      for (let j = cj0 - 8; j <= cj0 + 8; j++) for (let i = ci0 - 8; i <= ci0 + 8; i++) {
+        if (i < 0 || j < 0 || i >= nx || j >= ny) continue;
+        const k = j * nx + i;
+        if (free[k] && Math.hypot(x0 + (i + 0.5) * BC - d.q[0], y0 + (j + 0.5) * BC - d.q[1]) < 30) { seen[k] = 1; st[top++] = k; }
+      }
+      while (top) {
+        const c = st[--top], ci = c % nx, cj = (c - ci) / nx;
+        cells.push(c);
+        if (ci + 1 < nx && free[c + 1] && !seen[c + 1]) { seen[c + 1] = 1; st[top++] = c + 1; }
+        if (ci > 0 && free[c - 1] && !seen[c - 1]) { seen[c - 1] = 1; st[top++] = c - 1; }
+        if (cj + 1 < ny && free[c + nx] && !seen[c + nx]) { seen[c + nx] = 1; st[top++] = c + nx; }
+        if (cj > 0 && free[c - nx] && !seen[c - nx]) { seen[c - nx] = 1; st[top++] = c - nx; }
+      }
+      if (!cells.length) { miss.push({ door: di, cat: '*' }); continue; }
+      for (const f of fix) {
+        const b = f.box, front = SAN_WC.test(f.cat) || SAN_SINK.test(f.cat);
+        const ok = cells.some((c) => { const ci = c % nx, x = x0 + (ci + 0.5) * BC, y = y0 + ((c - ci) / nx + 0.5) * BC; if (!front) return bxDist(b, x, y) <= BR + 10; const [lx, ly] = bxLocal(b, x, y); return ly > b.hd && ly <= b.hd + BR + 10 && Math.abs(lx) <= b.hw + 6; });
+        if (!ok) miss.push({ door: di, cat: f.cat });
+      }
+    }
+    return miss;
+  }
+  /** Vonios / WC trūkumai (tušti – gerai). need – {toilet, sink, wash}. */
+  function bathIssues(C, items, need) {
+    const out = [];
+    const fix = items.filter((it) => isSan(it.cat));
+    if (need.sink && !fix.some((i) => SAN_SINK.test(i.cat))) out.push('nėra praustuvo');
+    if (need.toilet && !fix.some((i) => SAN_WC.test(i.cat))) out.push('nėra unitazo');
+    if (need.wash && !fix.some((i) => SAN_WASH.test(i.cat))) out.push('nėra dušo ar vonios');
+    const solid = items.filter(bathSolid), boxes = solid.map((it) => bathBox(it, N.itemDims(it)));
+    const zs = C.doors.map(doorZonesOf);
+    for (const it of items) { const def = DEF(it.cat) || {}, dm = N.itemDims(it); if (!def.ceiling && doorHit(zs, G.itemPts(it, dm.w, dm.d), it.z != null ? it.z : def.z || 0, dm, flatItem(it, dm))) out.push('durys neatsidaro: ' + it.cat); }
+    for (const it of fix) {
+      const dm = N.itemDims(it), P = G.itemPts(it, dm.w - 4, dm.d - 4);
+      if (P.some((q) => !G.inPoly(q, C.r.pts) || C.walls.some((w) => { const pr = G.proj(w.a, w.b, q); return pr.t > 0.001 && pr.t < 0.999 && pr.d < w.t / 2 - 1; }))) out.push('sienoje: ' + it.cat);
+      else if (it.cat !== 'bath-free' && !C.walls.some((w) => G.itemPts(it, dm.w, dm.d).filter((q) => G.proj(w.a, w.b, q).d <= w.t / 2 + 6).length >= 2)) out.push('ne prie sienos: ' + it.cat);
+    }
+    for (let i = 0; i < solid.length; i++) for (let j = i + 1; j < solid.length; j++) {
+      if (!isSan(solid[i].cat) && !isSan(solid[j].cat)) continue;
+      const A = solid[i], B = solid[j], a = N.itemDims(A), b = N.itemDims(B);
+      if (overlap(G.itemPts(A, a.w - 3, a.d - 3), G.itemPts(B, b.w - 3, b.d - 3), 0)) out.push('persidengia: ' + A.cat + '+' + B.cat);
+    }
+    for (const it of fix) { const dm = N.itemDims(it), P = G.itemPts(it, dm.w, dm.d); if (C.cols.some((c) => overlap(P, c.P, 1))) out.push('kolonoje: ' + it.cat); }
+    const miss = bathReach(C, fix.map((it) => ({ cat: it.cat, box: bathBox(it, N.itemDims(it)) })), boxes.concat(C.cols.map((c) => c.box)));
+    miss.forEach((m) => out.push('nėra 60 cm tako: ' + m.cat));
+    return out;
+  }
+  /** Galimos vietos prie sienų: nugara į sieną, kas 7 cm ir abiejuose galuose; atmetamos sienos, durų lankas, langas (aukštiems), kitos kliūtys. */
+  function bathCands(C, spec, other, keep) {
+    const { RC } = C;
+    const out = [];
+    for (const e of RC.ie) {
+      const rot = rotFromBack([-e.n[0], -e.n[1]]);
+      const lo = spec.w / 2 + 0.3, hi = e.L - spec.w / 2 - 0.3;
+      if (hi < lo) continue;
+      const ts = [lo, hi];
+      for (let t = lo + 7; t < hi - 3; t += 7) ts.push(t);
+      if (keep) { const t = dot(sub([keep.x, keep.y], e.a), e.u); if (t > lo && t < hi) ts.push(t); }
+      for (const t of ts) {
+        const x = e.a[0] + e.u[0] * t + e.n[0] * (spec.d / 2 + 0.3), y = e.a[1] + e.u[1] * t + e.n[1] * (spec.d / 2 + 0.3);
+        const o = { x, y, rot };
+        const P = G.itemPts(o, spec.w, spec.d);
+        if (!insidePoly(P, RC.inner)) continue;
+        const box = bathBox(o, spec);
+        const def = DEF(spec.cat) || {};
+        if (doorHit(C.zs, P, def.z || 0, { w: spec.w, d: spec.d, h: def.h || 50 }, false)) continue;
+        const onWin = C.wins.some((W) => overlap(P, W, 1));
+        if (onWin && /^(shower|towel)/.test(spec.cat)) continue;
+        if (other.some((B) => overlap(P, B, 1))) continue;
+        // unitazui – bent 30 cm nuo ašies iki šoninės sienos ar kito daikto
+        let side = null;
+        if (SAN_WC.test(spec.cat)) { side = localRect(o, -30, -spec.d / 2, 30, spec.d / 2); if (!insidePoly(side, RC.inner) || other.some((B) => overlap(side, B, 1))) continue; }
+        const dd = C.doors.length ? Math.min(...C.doors.map((d) => Math.hypot(x - d.fr.c[0], y - d.fr.c[1]))) : 0;
+        const end = Math.abs(t - lo) < 1 || Math.abs(t - hi) < 1;
+        let sc = SAN_WASH.test(spec.cat) ? dd + (end ? 120 : 0) - (onWin ? 80 : 0)
+          : SAN_WC.test(spec.cat) ? dd * 0.4 + (end ? 25 : 0) - (C.doors.some((d) => Math.abs((x - d.fr.c[0]) * d.fr.u[0] + (y - d.fr.c[1]) * d.fr.u[1]) < 25) ? 50 : 0)
+          : -dd * 0.5 - (onWin ? 100 : 0) + (end ? 10 : 0);
+        if (keep && Math.hypot(x - keep.x, y - keep.y) < 8 && Math.abs(((rot - (keep.rot || 0)) % 360 + 360) % 360) < 2) sc += 400;
+        else if (keep) sc -= Math.hypot(x - keep.x, y - keep.y) * 0.1;
+        out.push({ o, P, side, box, sc, end });
+      }
+    }
+    return out.sort((a, b) => b.sc - a.sc);
+  }
+  /** Ieško išdėstymo visiems specs (atbulinė paieška; po kiekvieno prietaiso tikrinamas takas). */
+  function bathSearch(C, specs, others) {
+    const otherPolys = others.filter(bathSolid).map((it) => { const dm = N.itemDims(it); return G.itemPts(it, dm.w, dm.d); }).concat(C.cols.map((c) => c.P));
+    const otherBoxes = others.filter(bathSolid).map((it) => bathBox(it, N.itemDims(it))).concat(C.cols.map((c) => c.box));
+    const cands = specs.map((s) => bathCands(C, s, otherPolys, s.keep));
+    if (cands.some((c) => !c.length)) return null;
+    let best = null, leaves = 0, calls = 0;
+    const chosen = [];
+    const dfs = (i, score) => {
+      if (leaves >= 6 || calls > 1500) return;
+      if (i === specs.length) { leaves++; if (!best || score > best.score) best = { score, pick: chosen.slice() }; return; }
+      let tried = 0;
+      for (const c of cands[i]) {
+        if (leaves >= 6 || calls > 1500 || (leaves && tried > 14)) return;
+        if (chosen.some((q) => overlap(c.P, q.P, 1) || (c.side && overlap(c.side, q.P, 1)) || (q.side && overlap(q.side, c.P, 1)))) continue;
+        chosen.push(c);
+        calls++;
+        const miss = bathReach(C, chosen.map((q, k) => ({ cat: specs[k].cat, box: q.box })), otherBoxes.concat(chosen.map((q) => q.box)));
+        if (!miss.length) { tried++; dfs(i + 1, score + c.sc); }
+        chosen.pop();
+      }
+    };
+    dfs(0, 0);
+    return best && best.pick;
+  }
+  // savi id (ne N.uid): auksiniuose vaizduose N.uid numeriai rakina kambarius – papildomi daiktai jų neturi pastumti
+  const bathId = () => 'ib' + Math.random().toString(36).slice(2, 10);
+  /** Vienos vonios / WC sutvarkymas. Grąžina true, jei pakeista. */
+  function solveBath(p, r, need, opt = {}) {
+    let C = bathCtx(p, r);
+    const items = N.roomItems(p, r);
+    if (!bathIssues(C, items, need).length) return false;
+    if (!opt.all && items.some((i) => isSan(i.cat) && !i.auto)) return false; // vartotojo sudėtų prietaisų neliečiame
+    const san = items.filter((it) => isSan(it.cat));
+    const others = items.filter((it) => !isSan(it.cat));
+    const byKind = (re) => san.filter((it) => re.test(it.cat));
+    const washes = byKind(SAN_WASH).sort((a, b) => (/^shower/.test(a.cat) ? 0 : 1) - (/^shower/.test(b.cat) ? 0 : 1));
+    const oSink = byKind(SAN_SINK)[0], oWc = byKind(SAN_WC)[0], oWash = washes[0];
+    const area = N.roomArea(r);
+    const specOfIt = (it) => { const dm = N.itemDims(it); return { cat: it.cat, w: dm.w, d: dm.d, keep: it, src: it }; };
+    const mk = (cat, w, d, it) => ({ cat, w, d, keep: it, src: it });
+    const big = r.type === 'bath' && area >= 5;
+    const sink0 = oSink ? specOfIt(oSink) : r.type === 'wc' ? mk('sink', 50, 35) : mk('sink', big ? 80 : 60, 48);
+    const wc0 = oWc ? specOfIt(oWc) : mk('toilet', 40, 55);
+    const wash0 = oWash ? specOfIt(oWash) : mk(big ? 'shower' : 'shower-sq', big ? 120 : 90, 90);
+    const bathOnly = oWash && !/^shower/.test(oWash.cat);
+    const sinkSm = (w, d) => mk('sink', w, d, oSink);
+    const washSm = (w) => mk('shower-sq', w, w, oWash);
+    const tiers = [
+      { sink: sink0, wc: wc0, wash: wash0, extra: true },
+      { sink: sink0, wc: wc0, wash: wash0 },
+      { sink: sinkSm(60, 48), wc: wc0, wash: bathOnly ? mk('bathtub', 150, 70, oWash) : wash0 },
+      { sink: sinkSm(60, 48), wc: wc0, wash: washSm(90) },
+      { sink: sinkSm(50, 35), wc: wc0, wash: washSm(90) },
+      { sink: sinkSm(50, 35), wc: mk('toilet', 36, 48, oWc), wash: washSm(80) },
+      { sink: sinkSm(45, 30), wc: mk('toilet', 36, 48, oWc), wash: washSm(70) },
+      { sink: sinkSm(40, 22), wc: mk('toilet', 36, 48, oWc), wash: washSm(70) }, // siauram WC – rankų plovimo praustuvėlis
+      { sink: sinkSm(40, 22), wc: mk('toilet', 36, 48, oWc), wash: washSm(70), bare: true },
+    ];
+    const flippable = () => C.doors.filter((d) => isSwing(d.o) && (d.o.flip ? -1 : 1) === d.sg);
+    for (const flip of [false, true]) {
+      let flipped = [];
+      if (flip) { // durys į išorę – tik jei kitoje pusėje varčiai nieko nestovi
+        for (const d of flippable()) {
+          const Z = doorZonesOf(Object.assign({}, d, { o: Object.assign({}, d.o, { flip: !d.o.flip }), sg: -d.sg }));
+          if (Z.swing && p.items.some((it) => { if (it.level !== r.level || items.includes(it) || !bathSolid(it)) return false; const dm = N.itemDims(it); return overlap(G.itemPts(it, dm.w, dm.d), Z.swing, 2); })) continue;
+          d.o.flip = !d.o.flip; flipped.push(d.o);
+        }
+        if (!flipped.length) break;
+        p._rev = (p._rev || 0) + 1;
+      }
+      C.zs = C.doors.map(doorZonesOf);
+      for (const T of tiers) {
+        const keepOthers = T.bare ? others.filter((it) => !bathSolid(it)) : others;
+        const specs = [];
+        if (need.wash || oWash) specs.push(T.wash);
+        if (T.extra) washes.slice(1).forEach((it) => specs.push(specOfIt(it)));
+        if (need.toilet || oWc) specs.push(T.wc);
+        if (need.sink || oSink) specs.push(T.sink);
+        const pick = bathSearch(C, specs, keepOthers);
+        if (!pick) continue;
+        applyBath(C, p, r, specs, pick, san, keepOthers, items);
+        return true;
+      }
+      flipped.forEach((o) => { o.flip = !o.flip; });
+    }
+    return false;
+  }
+  /** Įrašo rastą išdėstymą: prietaisai, veidrodis virš praustuvo, sieniniai daiktai, kurie dabar užstotų. */
+  function applyBath(C, p, r, specs, pick, san, others, before) {
+    const used = new Set();
+    const oldSink = san.find((i) => SAN_SINK.test(i.cat));
+    const oldAt = oldSink && { x: oldSink.x, y: oldSink.y, rot: oldSink.rot || 0 };
+    const out = specs.map((s, k) => {
+      let it = s.src && !used.has(s.src.id) ? s.src : null;
+      const dm = it && it.cat === s.cat ? N.itemDims(it) : null;
+      if (it) used.add(it.id);
+      if (!it) it = { id: bathId(), level: r.level, cat: s.cat, auto: true };
+      if (it.cat !== s.cat) { it.cat = s.cat; delete it.w; delete it.d; delete it.h; delete it.size; delete it.product; }
+      const def = DEF(s.cat);
+      if (dm ? dm.w !== s.w || dm.d !== s.d : def.w !== s.w || def.d !== s.d) { delete it.size; it.w = s.w; it.d = s.d; }
+      const o = pick[k].o;
+      it.x = Math.round(o.x * 10) / 10; it.y = Math.round(o.y * 10) / 10; it.rot = o.rot;
+      return it;
+    });
+    const drop = new Set(before.filter((i) => isSan(i.cat) && !used.has(i.id)).map((i) => i.id));
+    before.forEach((i) => { if (!isSan(i.cat) && !others.includes(i)) drop.add(i.id); });
+    // veidrodžiai – iš naujo virš praustuvų; kiti sieniniai, kuriuos dabar dengia prietaisas, – pašalinami
+    const newSink = out.find((i) => SAN_SINK.test(i.cat));
+    before.forEach((i) => {
+      if (used.has(i.id) || drop.has(i.id) || isSan(i.cat) || (DEF(i.cat) || {}).ceiling) return;
+      if (/^(mirror|ik-mirror)/.test(i.cat)) { drop.add(i.id); return; }
+      if (bathSolid(i)) return;
+      const hits = (o) => { const dm = N.itemDims(i), P = G.itemPts(o, dm.w, dm.d); return out.some((f) => { const d2 = N.itemDims(f); return d2.h > (i.z || (DEF(i.cat) || {}).z || 0) && overlap(P, G.itemPts(f, d2.w, d2.d), 1); }); };
+      const def = DEF(i.cat) || {}, dmi = N.itemDims(i);
+      if (!hits(i) && !doorHit(C.zs, G.itemPts(i, dmi.w, dmi.d), i.z != null ? i.z : def.z || 0, dmi, flatItem(i, dmi))) return;
+      // džiovintuvas ir kiti sieniniai – į kitą laisvą sienos vietą; netelpant – šalinami
+      const obst = out.concat(p.items.filter((q) => q !== i && q.level === r.level && bathSolid(q) && !isSan(q.cat) && G.inPoly([q.x, q.y], r.pts)));
+      const dm = N.itemDims(i), c = bathCands(C, { cat: i.cat, w: dm.w, d: dm.d }, obst.map((f) => { const d2 = N.itemDims(f); return G.itemPts(f, d2.w, d2.d); }).concat(C.cols.map((q) => q.P)), i)[0];
+      if (c) { i.x = Math.round(c.o.x * 10) / 10; i.y = Math.round(c.o.y * 10) / 10; i.rot = c.o.rot; } else drop.add(i.id);
+    });
+    // sieninis šviestuvas prie praustuvo juda kartu su juo
+    if (oldAt && newSink) for (const i of p.items) {
+      if (i.level !== r.level || !/lamp-wall|^ik-l-wall/.test(i.cat) || Math.hypot(i.x - oldAt.x, i.y - oldAt.y) >= 90 || !G.inPoly([i.x, i.y], r.pts)) continue;
+      const v = G.rot([i.x - oldAt.x, i.y - oldAt.y], (newSink.rot - oldAt.rot) * RAD);
+      i.x = newSink.x + v[0]; i.y = newSink.y + v[1]; i.rot = (i.rot || 0) + newSink.rot - oldAt.rot;
+    }
+    p.items = p.items.filter((i) => !drop.has(i.id));
+    out.forEach((i) => { if (!p.items.includes(i)) p.items.push(i); });
+    if (DEF('mirror')) for (const s of out.filter((i) => i.cat === 'sink' || i.cat === 'sink2')) {
+      const dm = N.itemDims(s), md = DEF('mirror'), fw = fwdOf(s.rot);
+      const w = Math.min(dm.w, 80), back = dm.d / 2 - md.d / 2;
+      const m = { id: bathId(), level: r.level, cat: 'mirror', x: Math.round((s.x - fw[0] * back) * 10) / 10, y: Math.round((s.y - fw[1] * back) * 10) / 10, rot: s.rot, auto: true };
+      if (w !== md.w) m.w = w;
+      const g = N.levelGeom(p, r.level);
+      const onWin = g.openings.some((at) => at.wall && at.o.kind === 'window' && Math.hypot(N.openingFrame(at).c[0] - m.x, N.openingFrame(at).c[1] - m.y) < at.o.w / 2 + w / 2 && G.lineDist(at.wall.a, at.wall.b, [m.x, m.y]) < (at.wall.t || 10) / 2 + 8);
+      if (!onWin) p.items.push(m);
+    }
+    p._rev = (p._rev || 0) + 1;
+  }
+  /** Visos namo vonios ir WC. opt.all – ir vartotojo sudėti prietaisai; opt.rooms – tik šios. Grąžina sutvarkytų patalpų skaičių. */
+  N.fixBathrooms = (p, opt = {}) => {
+    if (!p || !p.rooms) return 0;
+    const rooms = p.rooms.filter((r) => /^(bath|wc)$/.test(r.type) && !N.isOutdoor(r) && r.pts.length >= 3);
+    if (!rooms.length) return 0;
+    const wcHasToilet = () => p.rooms.some((r) => r.type === 'wc' && !N.isOutdoor(r) && N.roomItems(p, r).some((i) => SAN_WC.test(i.cat)));
+    let n = 0;
+    rooms.sort((a, b) => (a.type === 'wc' ? 0 : 1) - (b.type === 'wc' ? 0 : 1)); // pirma WC – nuo jų priklauso, ar vonioje būtinas unitazas
+    for (const r of rooms) {
+      if (opt.rooms && !opt.rooms.includes(r.id)) continue;
+      const need = r.type === 'wc' ? { toilet: true, sink: true } : { sink: true, wash: true, toilet: !wcHasToilet() };
+      try { if (solveBath(p, r, need, opt)) n++; } catch (e) { console.error('Vonia', e); }
+    }
+    return n;
+  };
+  N.bathIssues = (p, r) => bathIssues(bathCtx(p, r), N.roomItems(p, r), r.type === 'wc' ? { toilet: true, sink: true } : { sink: true, wash: true });
   N._furnishDebug = { bayNooks, bayNook, roomCtx, overlap, insidePoly, localRect, PLANS, kitchenSet, loungeSet, diningSet, context, compCands, cornersOf, cornerTry, legList, decorRoom, curtains };
 })();

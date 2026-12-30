@@ -1043,7 +1043,7 @@
   /** Šablono kaina taip, kaip ją rodys juostelė po newFromTemplate (furn: 'keep' | 'off'). */
   function computePrice(t, furn) {
     const p = slopeFor(N.normalize(t.build()), t);
-    if (furn === 'off') stripFurniture(p);
+    if (furn === 'off') { stripFurniture(p); if (N.fixBathrooms) N.fixBathrooms(p, { all: true }); } // VIDUS e1230: kaip newFromTemplate – vonioje prietaisai lieka
     else if (N.furnCheckFix) { N.furnCheckFix(p, { any: true }); afterFurn(p, t.id); }
     if (N.MatPicker) N.MatPicker.ensure(p);
     return Math.round(N.Core.derive(p).cost.total);
