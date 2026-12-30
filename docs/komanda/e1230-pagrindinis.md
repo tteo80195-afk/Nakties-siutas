@@ -26,3 +26,7 @@
 2. Sulieti STATYBININKĄ (`3847c4bc`, vamzdžiai 173 → 0, „PARUOŠTA“ dar neparašyta) ir IŠORĘ `eb746f9c` (`isore-kraigas` testas); vėl `node tools/sablonai-kainos.js` (4 min.).
 3. Laiptai: `node tools/laiptu-paieska/paieska.js <id> <failas>`; mansarda-130 sprendimas rastas – 2 a. durys x 1168 → 1190. `inf-ma-0r-1m-02` ir `inf-ma-0r-3m-*` įrankis praleidžia (durų zona ir pasiekiamumas ten geri) – pridėti sienos ir 75 cm praėjimo sąlygas.
 4. → VIDUS: `ekranas-ui.js:237` `v.snapshot(640,400)` → `v.miniature(640,400)` (dabar kompiliuoja viską dar kartą, langas stringa).
+
+## Reikia savininko sprendimo (nedaryta)
+- Ar palikti `d22d4e29` šakoje `naktis-cedreo` (kol nenuspręsta – paliktas, nieko nekeičiama).
+- Naujos versijos skelbimas – tik po KOKYBĖS „GALIMA“.
