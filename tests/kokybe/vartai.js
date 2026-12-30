@@ -2,9 +2,11 @@
 /* KOKYBĖ – vartai: greitas BAIGTA patikrinimas po kiekvieno P suliejimo (tikslas ≤ 15 min).
    Paleidžia BAIGTA testus greita imtimi (KOKYBE_GREITAI=1, 3 lygiagrečiai), susieja kiekvieną kritimą su BAIGTA eilute,
    palygina su ankstesniu paleidimu (docs/reports/vartai.json) ir išveda:
-     – lentelę „eilutė | žalia / raudona | kas krenta“ → docs/reports/vartai.md (su bazės commit'u);
+     – lentelę „eilutė | žalia / raudona | kas krenta“ → docs/reports/vartai-pilni.md (su bazės commit'u);
      – „PARAUDO: <eilutė> … (buvo žalia)“ – tada → P: NESKELBTI.
    Naudojimas: node tests/kokybe/vartai.js   (pilnai: KOKYBE_VISI=1 node tests/kokybe/vartai.js – ~30 min, galutinei versijai) */
+/* e1230: greiti vartai (≤ 30 min, palyginimas su paskelbta) – atskiras failas */
+if (process.argv.includes('--greiti')) { require('./greiti.js'); return; }
 const { spawn, execSync } = require('child_process'), path = require('path'), fs = require('fs'), os = require('os');
 const ROOT = path.join(__dirname, '..', '..'), T = path.join(ROOT, 'tests');
 const OUT = process.env.OUT || path.join(os.tmpdir(), 'namas-vartai');
@@ -55,7 +57,7 @@ const pool = async (list, n) => { const q = list.slice(), out = []; await Promis
   const res = await pool(TESTS.filter(exists), FULL ? Math.max(1, os.cpus().length) : Math.max(1, Math.min(3, os.cpus().length - 1)));
   const rdJ = (t) => { for (const nm of [t, t.toUpperCase()]) { try { return JSON.parse(fs.readFileSync(path.join(OUT, nm + '.json'), 'utf8')); } catch (e) { /* kitas vardas */ } } return null; }; /* kritiko testai rašo DIDŽIOSIOMIS */
   const J = {}; for (const a of TESTS) J[a[0]] = rdJ(a[0]);
-  const prevF = path.join(ROOT, 'docs', 'reports', 'vartai.json');
+  const prevF = path.join(ROOT, 'docs', 'reports', 'vartai-pilni.json');
   let prev = {}; try { prev = JSON.parse(fs.readFileSync(prevF, 'utf8')).rows || {}; } catch (e) { /* pirmas kartas */ }
   /* P 17:50: kritimas kartojamas prieš „PARAUDO“ – paraudusios / pablogėjusios eilutės testas paleidžiamas dar kartą vienas (be lygiagrečios apkrovos); lieka tik pasikartojęs */
   const calc = () => { const rows = {}, red = [], bad = new Set();
@@ -78,7 +80,7 @@ const pool = async (list, n) => { const q = list.slice(), out = []; await Promis
     `| BAIGTA | Kriterijus | Būsena | Kas krenta |`, `|---|---|---|---|`,
     ...ROWS.map(([id, name]) => `| ${id} | ${name} | ${rows[id].s === 'žalia' ? '✅' : rows[id].s === 'lūžo' ? '💥 lūžo' : rows[id].s === 'nėra' ? '➖' : '❌'} | ${String(rows[id].why).replace(/\|/g, '/')} |`), ``,
     `Testai: ${res.map((r) => `${r.t.replace('kokybe-', '')} ${r.code === 0 ? 'OK' : 'KRENTA'} (${r.s} s)`).join(', ')}.`].join('\n');
-  fs.writeFileSync(path.join(ROOT, 'docs', 'reports', 'vartai.md'), md + '\n');
+  fs.writeFileSync(path.join(ROOT, 'docs', 'reports', 'vartai-pilni.md'), md + '\n');
   fs.writeFileSync(prevF, JSON.stringify({ head, base, at: new Date().toISOString(), rows }, null, 1) + '\n');
   console.log(md);
   console.log(red.length ? `VARTAI: PARAUDO ${red.length} – NESKELBTI` : `VARTAI: naujai paraudusių nėra (${Object.values(rows).filter((r) => r.s === 'žalia').length}/${ROWS.length} žalia)`);
