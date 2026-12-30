@@ -77,7 +77,7 @@
     let cp = 0, cc = 0;
     const months = K.months.map((m) => { cp += m.pay; cc += m.cost; return { ym: m.year + '-' + String(m.month + 1).padStart(2, '0'), pay: m.pay, cost: m.cost, net: m.net, payCum: cp, costCum: cc, gap: m.cum }; });
     const sum = (k) => real.filter((x) => x.kind === k).reduce((a, x) => a + x.amount, 0), paidSum = real.filter((x) => x.paid).reduce((a, x) => a + x.amount, 0);
-    const stages = src.map((s) => { const e = pays.find((x) => x.id === s.key + ':stage'); return { key: s.key, kind: s.kind, step: s.step, name: s.name, d0: s.d0, d1: s.d1, cost: s.cost, pay: e ? e.amount : 0, date: e ? e.date : '', qc: qcOf(s.key) }; });
+    const stages = src.map((s) => { const e = pays.find((x) => x.id === s.key + ':stage'); return { key: s.key, kind: s.kind, step: s.step, name: s.name, d0: s.d0, d1: s.d1, cost: s.costX, pay: e ? e.amount : 0, date: e ? e.date : '', qc: qcOf(s.key) }; });
     const srcs = ['advance', 'stagePayment', 'retention', 'loan'].map((k) => (TT[k] && TT[k].sources) || []).reduce((a, x) => a.concat(x), []);
     return { terms: o, kterms: K.terms, presets: Object.keys(presets()).map((k) => ({ id: k, name: presets()[k].name || k })), stages, pays, months, buy,
       total: K.total, advance: sum('advance'), stage: sum('stage'), retention: sum('retention'), prepay: pays.filter((x) => x.info).reduce((a, x) => a + x.amount, 0), paid: paidSum, left: K.total - paidSum, peakGap: K.peakGap,

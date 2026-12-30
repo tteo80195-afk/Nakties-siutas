@@ -60,12 +60,19 @@
     let est, sim, plan;
     try { est = N.estimate(p); sim = N.Schedule.simulate(p, est, N.Core.Price.startOf(p), Object.assign({ events: false }, N.Core.Price.argsOf ? N.Core.Price.argsOf(p) : {})); plan = N.Schedule.animPlan(sim); } catch (e) { if (N.reportError) N.reportError('statyb.eiga.progress', e); return null; }
     if (!sim || !sim.stages || !sim.stages.length) return null;
+    // etapų kainos – sveikais eurais, bet suapvalintos kartu (didžiausių liekanų būdu), kad jų suma būtų sąmatos suma: atskirai apvalinant 13 etapų suma nukrypdavo 1–3 €
+    const exact = {}; ((sim.detail || {}).stages || []).forEach((x) => { exact[x.id] = x.cost; });
+    const ex = sim.stages.map((x) => (exact[x.key] != null && Math.abs(exact[x.key] - (x.cost || 0)) <= 0.51 ? exact[x.key] : x.cost || 0)), whole = ex.map(Math.floor);
+    let left = Math.round(ex.reduce((a, v) => a + v, 0)) - whole.reduce((a, v) => a + v, 0);
+    ex.map((v, i) => [v - whole[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach((q) => { if (left > 0) { whole[q[1]]++; left--; } });
+    const single = sim.stages.map((x) => x.cost || 0);
+    sim = Object.defineProperties({}, Object.getOwnPropertyDescriptors(sim)); sim.stages = sim.stages.map((s, i) => Object.assign({}, s, { cost: whole[i], cost1: single[i] }));
     const date = (wd) => { try { return dstr(N.Schedule.wdDate(sim.startDate, Math.round(wd))); } catch (e) { return ''; } };
     const stages = plan.map((a) => {
       const s = sim.stages.find((x) => x.key === a.key) || {}, st = stepOf(a.kind), pour = a.kind === 'found' && (a.phases || []).find((f) => f.id === 'pour');
       // rep – būdinga etapo diena (rodoma paspaudus etapą): pamatams – betonavimo vidurys (iki tol – tik klojiniai), kitiems – etapo vidurys
       return { rep: pour ? (pour.t0 + pour.t1) / 2 : (a.t0 + a.t1) / 2, key: a.key, name: a.name, kind: a.kind, step: st[0], layer: st[1], col: st[2], t0: a.t0, t1: a.t1, release: Math.max(a.release || a.t1, a.t1), d0: date(a.t0), d1: date(a.t1),
-        crew: s.crew || null, workers: a.workers || null, machines: (a.machines || []).slice(), hours: s.hrs || 0, cost: s.cost || 0, extra: s.extra || 0, phases: a.phases || [], est: s.est || [], view: s.view || [], wait: s.waitKind || null, mats: [], matCost: 0, matEst: [], matLines: [] };
+        crew: s.crew || null, workers: a.workers || null, machines: (a.machines || []).slice(), hours: s.hrs || 0, cost: s.cost1 || 0, costX: s.cost || 0, extra: s.extra || 0, phases: a.phases || [], est: s.est || [], view: s.view || [], wait: s.waitKind || null, mats: [], matCost: 0, matEst: [], matLines: [] };
     });
     // sąmatos eilutės kodas → sąmatos etapas → grafiko etapas
     const lineStage = {};
@@ -88,7 +95,7 @@
       st.matCost += l.m; if (!st.matEst.includes(l.stage)) st.matEst.push(l.stage);
       st.matLines.push({ id: String(l.id || ''), name: String(l.name || ''), lt, m: l.m, est: l.stage });
     });
-    const total = sim.total, cost = stages.reduce((a, s) => a + s.cost, 0);
+    const total = sim.total, cost = stages.reduce((a, s) => a + s.costX, 0);
     const P = { sim, est, plan, stages, total, weeks: Math.ceil(total / WEEK), cost, extra: stages.reduce((a, s) => a + s.extra, 0), start: date(0), end: date(total), date, startDate: sim.startDate, system: sim.system, unassigned, matUn, rev: sig };
     P.slots = slots(P);
     cache = { p, sig, P };
@@ -182,7 +189,7 @@
     const done = P.stages.filter((s) => day >= s.t1).map((s) => s.key);
     const curing = P.stages.filter((s) => day >= s.t1 && day < s.release && s.wait === 'concrete').map((s) => ({ key: s.key, step: s.step, until: P.date(s.release) }));
     const next = P.stages.filter((s) => s.t0 > day).sort((a, b) => a.t0 - b.t0)[0] || null;
-    const cost = P.stages.reduce((a, s) => a + s.cost * frac(s), 0);
+    const cost = P.stages.reduce((a, s) => a + s.costX * frac(s), 0);
     // savaitė: etapai, kurie persidengia su [w0, w1)
     const week = P.stages.map((s) => ({ s, ov: Math.max(0, Math.min(w1, s.t1) - Math.max(w0, s.t0)) })).filter((x) => x.ov > 1e-6).map(({ s, ov }) => {
       const share = ov / Math.max(1e-6, s.t1 - s.t0);

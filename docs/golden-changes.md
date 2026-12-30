@@ -5,39 +5,39 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 836 412 € (**+27,61 %**; šablonų pokytis +20,82 % … +43,12 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 836 077 € (**+27,61 %**; šablonų pokytis +20,97 % … +43,11 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 331 326 | +28,67 % | 19,8 % |
-| barn-15 | 248 894 | 303 134 | +21,79 % | 17,5 % |
-| barn-90 | 195 642 | 237 859 | +21,58 % | 14,6 % |
-| cabin-40 | 122 224 | 154 690 | +26,56 % | 17,6 % |
-| drugelis-110 | 206 824 | 255 133 | +23,36 % | 16,8 % |
-| dviaukstis-180 | 292 600 | 385 193 | +31,65 % | 25,3 % |
-| dviaukstis-terasa | 249 009 | 312 272 | +25,41 % | 18,3 % |
-| dvibutis | 327 747 | 410 922 | +25,38 % | 18,7 % |
-| erdvus-120 | 218 822 | 274 476 | +25,43 % | 20,9 % |
-| jaukus-80 | 158 862 | 203 198 | +27,91 % | 22,1 % |
-| keturslaitis-140 | 241 578 | 310 926 | +28,71 % | 19,7 % |
-| klasika-mansarda | 248 898 | 300 728 | +20,82 % | 23,0 % |
-| kompaktiskas-110 | 187 515 | 238 161 | +27,01 % | 21,0 % |
-| kubas-160 | 279 994 | 341 144 | +21,84 % | 20,3 % |
-| l-150 | 245 908 | 314 984 | +28,09 % | 20,2 % |
-| mansarda-130 | 243 807 | 299 977 | +23,04 % | 24,6 % |
-| miesto-3 | 252 416 | 317 067 | +25,61 % | 23,5 % |
-| mini-barn-60 | 151 209 | 198 406 | +31,21 % | 15,7 % |
-| pusantro-160 | 276 411 | 340 863 | +23,32 % | 25,5 % |
-| seimos-100 | 180 689 | 233 518 | +29,24 % | 21,1 % |
-| skandinaviskas-120 | 225 792 | 289 086 | +28,03 % | 15,0 % |
-| sodyba-pirtis | 214 193 | 273 037 | +27,47 % | 14,8 % |
-| su-garazu-120 | 193 824 | 256 866 | +32,53 % | 22,2 % |
-| su-garazu-180 | 306 709 | 415 744 | +35,55 % | 26,1 % |
-| su-kabinetu-garazu | 328 477 | 470 129 | +43,12 % | 24,8 % |
-| su-rusiu | 305 044 | 374 845 | +22,88 % | 20,1 % |
-| vienslaitis-100 | 185 833 | 232 386 | +25,05 % | 21,5 % |
-| vila-220 | 388 237 | 515 678 | +32,83 % | 22,7 % |
-| zalias-130 | 189 753 | 244 665 | +28,94 % | 14,7 % |
+| atriumas-170 | 257 501 | 331 270 | +28,65 % | 19,8 % |
+| barn-15 | 248 894 | 302 594 | +21,58 % | 17,4 % |
+| barn-90 | 195 642 | 237 802 | +21,55 % | 14,6 % |
+| cabin-40 | 122 224 | 154 523 | +26,43 % | 17,5 % |
+| drugelis-110 | 206 824 | 255 116 | +23,35 % | 16,8 % |
+| dviaukstis-180 | 292 600 | 385 292 | +31,68 % | 25,3 % |
+| dviaukstis-terasa | 249 009 | 312 771 | +25,61 % | 18,5 % |
+| dvibutis | 327 747 | 410 642 | +25,29 % | 18,7 % |
+| erdvus-120 | 218 822 | 274 427 | +25,41 % | 21,0 % |
+| jaukus-80 | 158 862 | 203 186 | +27,90 % | 22,1 % |
+| keturslaitis-140 | 241 578 | 310 946 | +28,71 % | 19,7 % |
+| klasika-mansarda | 248 898 | 301 101 | +20,97 % | 23,1 % |
+| kompaktiskas-110 | 187 515 | 238 084 | +26,97 % | 21,0 % |
+| kubas-160 | 279 994 | 340 947 | +21,77 % | 20,3 % |
+| l-150 | 245 908 | 314 959 | +28,08 % | 20,2 % |
+| mansarda-130 | 243 807 | 299 883 | +23,00 % | 24,6 % |
+| miesto-3 | 252 416 | 316 441 | +25,37 % | 23,4 % |
+| mini-barn-60 | 151 209 | 198 336 | +31,17 % | 15,7 % |
+| pusantro-160 | 276 411 | 340 600 | +23,22 % | 25,5 % |
+| seimos-100 | 180 689 | 233 500 | +29,23 % | 21,1 % |
+| skandinaviskas-120 | 225 792 | 289 087 | +28,03 % | 15,0 % |
+| sodyba-pirtis | 214 193 | 272 998 | +27,45 % | 14,8 % |
+| su-garazu-120 | 193 824 | 256 850 | +32,52 % | 22,2 % |
+| su-garazu-180 | 306 709 | 415 590 | +35,50 % | 26,1 % |
+| su-kabinetu-garazu | 328 477 | 470 093 | +43,11 % | 24,8 % |
+| su-rusiu | 305 044 | 374 954 | +22,92 % | 20,1 % |
+| vienslaitis-100 | 185 833 | 232 390 | +25,05 % | 21,5 % |
+| vila-220 | 388 237 | 517 055 | +33,18 % | 22,6 % |
+| zalias-130 | 189 753 | 244 640 | +28,93 % | 14,7 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
@@ -911,3 +911,23 @@ Poveikis: 27 šablonai, keičiasi laidų ilgiai (ELE-40, ELE-41, kubas-160 ELE-6
 ### 2026-12-28 PAGRINDINIS (dviejų užrašytų pokyčių suma po suliejimo) – `mansarda-130`
 Priežastis: STATYB ortakių trasa (88,8 → 87,1 m) ir IŠORĖS varčios pusė (ELE-41 364) galioja kartu; kiekviena šaka etaloną buvo įrašiusi atskirai.
 Poveikis: tik `mansarda-130`: mep −19,46 €; total 299 996,51 → 299 977,05 € (−0,01 %).
+
+### 2026-12-28 STATYB (e1228): stovai, ortakių šachta ir lauko čiaupas – ne prieš langą ar duris; `vila-220` antras aukštas prijungtas prie rekuperatoriaus
+Priežastis: `engineering.js` vertikalių trasų vietą rinko netikrindamas angų: 29 šablonuose nuotekų stovas, ortakių šachta, rekuperatorius ar lauko čiaupas stovėjo prieš langą ar duris 28 šablonuose (miesto-3, kubas-160 – stovas lauko durų angoje); `vila-220` 2 aukšto 8 difuzoriai neturėjo nei vieno ortakio (šachtai vietos nerasta ir nepranešta); vandens stovas buvo tame pačiame taške kaip nuotekų stovas; pirmo aukšto prietaisai jungti tik prie S1, nors šalia yra S2. Dabar vieta tikrinama visuose aukštuose, per kuriuos trasa eina, unitazo atšaka matuojama palei sienas (≤ 4 m), prietaisas jungiamas prie artimiausio stovo. Testas `tests/statyb-angos-trasos.js`: senas kodas 102/204, dabar 204/204; 3D kolizijų 0.
+Poveikis: 28 šablonai, keičiasi vamzdžių, ortakių ir tranšėjų ilgiai (INZ-60…63, INZ-71 / 72, INZ-81 / 82 / 84, APL-ZEM-01, PAR-06): vila-220 +1 452,08 € (+0,28 %, trūkę 2 aukšto ortakiai), barn-15 −728,30 € (−0,24 %), pusantro-160 −198,27 €, kiti nuo −83,58 iki +70,14 €.
+
+### 2026-12-28 STATYB (e1228): nuotekų atšakos jungiamos į esantį vamzdį; vandens įvadas pirmame aukšte ir ≥ 1 m nuo nuotekų išvado
+Priežastis: `engineering.js` kiekvieną prietaisą prie stovo vedė atskira trumpiausia trasa, todėl šalia esančio vamzdžio nenaudojo (`vila-220` svečių vonia – 10 m aplink per holą, nors dušo vamzdis už 2,7 m). Dabar prietaisas jungiamas į jau esantį vamzdį, jei taip trumpiau; unitazų trasos nesikeičia. `dvibutis` vandens įvadas buvo nupieštas per 2 aukšto sieną – dabar pirmame aukšte su Ø32 stovu iki kolektoriaus; dar 2 šablonuose įvadas buvo arčiau kaip 1 m nuo nuotekų išvado. Nuotekų vamzdžių plane 29 šablonuose iš viso 941 → 858 m. Testas `tests/statyb-angos-trasos.js`: senas kodas 156/262, dabar 262/262.
+Poveikis: 20 šablonų, tik lines.mep (vamzdžių ir tranšėjų ilgiai), nuo −137,36 € (dvibutis) iki +12,39 €.
+
+### 2026-12-28 STATYB (e1228): vamzdžių ir ortakių ilgis – nubraižytos trasos ilgis
+Priežastis: `engineering.js mergeLines` ilgį skaičiavo prieš galų sujungimą kampuose, o lūžtančios linijos (vandens įvadas, nuotekų išvadas, lauko oro ortakiai) ilgio neturėjo: statybininko žiniaraštis nuo trasų plane skyrėsi 2–14 % visuose 29 šablonuose. Dabar ilgis imamas iš galutinės trasos – lange, plane ir sąmatoje tie patys metrai (`tests/statyb-angos-trasos.js`: 262/291 → 291/291).
+Poveikis: 29 šablonai, tik INZ-60…63 ir INZ-71 metrai, nuo −25,37 € (miesto-3) iki +28,58 € (su-garazu-180).
+
+### 2026-12-28 STATYB (e1228): stovai ir šachtos ne baldų ar durų varstymo vietoje; nuotekų vamzdžiai be aplinkkelių
+Priežastis: `engineering.js` stovo vietą rinko pagal tiesius atstumus ir baldų nematė: `dvibutis` šachta stovėjo lovos vietoje, stovai – virtuvės spintelėse, duše. Dabar lyginamas visų to stovo prietaisų vamzdžių ilgis, vengiama baldų, praėjimo prieš duris ir gyvenamųjų kambarių. Nuotekos po pirmo aukšto grindimis (grunte, namai be rūsio) koridorių kerta tiesiai, o ne eina aplink jį sienomis: vamzdžių 858 → 722 m (29 šablonai), didžiausias aplinkkelis 2,76 → 1,29 karto trumpiausio tinklo. Trumpos vamzdžių ir ortakių atkarpos sankryžose nebesusitraukia į tašką (`joinEnds`), todėl jų metrai atsirado ir sąmatoje (+6…+33 € namui). `tests/statyb-angos-trasos.js`: 562/562, 29 šablonai ir 4 generuoti.
+Poveikis: 29 šablonai, vamzdžių, ortakių ir tranšėjų ilgiai; nuo −627,50 € (miesto-3, −0,20 %; daugiausia laikino šildymo priedas GRF-SIL) iki +521,52 € (dviaukstis-terasa, +0,17 %).
+
+### 2026-12-28 STATYB (e1228): kabelių trasos neina per kiemą
+Priežastis: `engineering.js` kabelį tarp dviejų taškų visada vedė viena „L“ trasa, todėl L ir U formos namuose ji ėjo per kiemą (`l-150` 16 m, `su-garazu-180` 16 m, `atriumas-170` 12 m). Dabar trasa lieka po stogu; tas pats kelias plane, 3D ir kabelio ilgyje (`tests/statyb-angos-trasos.js` 14 taisyklė, 595/595).
+Poveikis: 8 šablonai, tik ELE-40 / ELE-41 (kabelio metrai), nuo +2,54 € iki +28,52 € (atriumas-170, +0,01 %).
