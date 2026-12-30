@@ -2932,6 +2932,7 @@ vec3 NamasAgX( vec3 color ) {
       const r = orig.apply(this, arguments);
       try { ap3StairFinish(ctx); } catch (e) { console.error('3D: laiptų apdaila', e); }
       try { ap3Guards(ctx); } catch (e) { console.error('3D: aptvarai', e); }
+      try { ap3WinderSegs(ctx.p); } catch (e) { console.error('3D: pasukamų laiptų aptvarai', e); }
       try { ap3RoofSpirals(ctx); } catch (e) { console.error('3D: stogo laiptai', e); }
       return r;
     };
@@ -3028,6 +3029,19 @@ vec3 NamasAgX( vec3 color ) {
   }
   const ap3W = (it, q, nOut) => { const a = ((it.rot || 0) * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a), x = q[0] * 100 + (nOut ? nOut[0] * 6 : 0), y = q[1] * 100 + (nOut ? nOut[1] * 6 : 0); return [it.x + x * ca - y * sa, it.y + x * sa + y * ca]; };
 
+  /** Pasukamų laiptų (Lw / Uw) turėklus piešia b3 – čia tik jų atkarpos susidūrimams (tos pačios pusės, kaip b3 buildWinderStairs). */
+  function ap3WinderSegs(p) {
+    for (const it of p.items || []) {
+      const def = N.ITEMS[it.cat]; if (!def || (def.stairs !== 'Lw' && def.stairs !== 'Uw') || !N.stairWinder) continue;
+      let sg = null; try { sg = N.stairGeom(it, p); } catch (e) { sg = null; }
+      const RL = sg && sg.rail; if (!RL || !RL.rails || !RL.rails.length || (!RL.need && RL.mode !== 'both')) continue;
+      const dm = N.itemDims(it), Wl = N.stairWinder(def.stairs, dm.w, dm.d, sg.n), W = (q) => ap3W(it, [q[0] / 100, q[1] / 100]);
+      const lines = [];
+      if (RL.rails.includes('inner')) lines.push({ P: Wl.inner, id: () => 'inner' });
+      lines.push({ P: Wl.outer, id: (e, n) => (e === 1 ? 'left' : e === n - 1 && def.stairs === 'Uw' ? 'right' : 'back') });
+      for (const ln of lines) for (let e = 1; e < ln.P.length; e++) if (RL.rails.includes(ln.id(e, ln.P.length))) ap3SegAdd(it.level || 0, W(ln.P[e - 1]), W(ln.P[e]), 'stair');
+    }
+  }
   /** Eilutė aptvaro (stovai, balustrai / stiklas / trosai, rankena) pagal taškus pts [{x,z,s,vtx}] ir aukščio funkcijas. */
   function ap3GuardPoly(g, S, pts, F) {
     if (pts.length < 2) return;

@@ -349,6 +349,7 @@
       const r = orig.apply(this, arguments);
       try { ap3StairFinish(ctx); } catch (e) { console.error('3D: laiptų apdaila', e); }
       try { ap3Guards(ctx); } catch (e) { console.error('3D: aptvarai', e); }
+      try { ap3WinderSegs(ctx.p); } catch (e) { console.error('3D: pasukamų laiptų aptvarai', e); }
       try { ap3RoofSpirals(ctx); } catch (e) { console.error('3D: stogo laiptai', e); }
       return r;
     };

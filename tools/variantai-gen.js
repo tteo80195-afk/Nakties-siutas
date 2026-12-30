@@ -57,6 +57,7 @@ function frameSpalvos() {
     Object.keys(ST).forEach((sk) => {
       if (BIG.includes(sk) && !BIGFR.includes(fk)) return;
       SP[fk].forEach((cn) => {
+        if (!SASH[sk]) return; // naujiems programos stiliams (arch, vitrina) katalogo variantai dar neaprašyti – praleidžiami, ne lūžtama
         const [sashes, opening, transom] = SASH[sk], st = ST[sk];
         const kodas = sk === 'hst' ? st.price : fr.price;
         mk('langai', 'Langas', `${fr.name}, ${st.name.toLowerCase()}, ${cn.toLowerCase()}`, { frame: fk, style: sk, spalva: cn }, { spalva: FC[cn], parametrai: { frame: fm, profileMM: { pvc: 70, pvcl: 70, pvc2: 70, pvcA: 82, pvcAnt: 82, wood: 78, woodal: 90, alu: 70 }[fk], sashes, transom: !!transom, opening, glass: fk === 'pvc2' ? 2 : 3, floor: !!st.floor } }, [[kodas, fr.mult || 1]], STY[fk], 'Dydis ir montavimas neįskaičiuoti; spalvų paletė – pagal įprastą gamintojų pasiūlą (prielaida – tikslinama)', { objektas: 'langas', laukai: { frame: fk, style: sk, color: FC[cn] } });
