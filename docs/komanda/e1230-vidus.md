@@ -6,3 +6,5 @@
 - Pakeitimas svetimame faile (1 eilutė): `p-sablonai.js computePrice` „be baldų“ → `N.fixBathrooms`.
 - → PAGRINDINIS: kortelės kaina ≠ atidaryto namo (~−500 €, taip buvo ir prieš mane: `computePrice` neleidžia `newFromTemplate` kabliukų grandinės).
 Kadrai 1440×900 ir 390×844 peržiūrėti (`cabin-40`, `seimos-100` WC).
+**→ PAGRINDINIS (23:58 UTC, kainų darbai R48):** `app.js panelItem` antraštė ima vieno kainyno kodo kainą (222 iš 6443 daiktų ≠ sąmata, pvz., `ik-pool-rect` 8 800 € vietoj 1 100 €). Eilutę `const price = c.price ? N.unitPrice(...).t * q : 0;` keisti į `const price = c.price ? (N.catalogQuote ? N.catalogQuote(o.cat, o) : N.unitPrice(c.price, N.itemMult ? N.itemMult(o) : c.mult).t * q) : 0;` – po 30 min. be atsakymo pakeisiu pats ir pažymėsiu.
+
