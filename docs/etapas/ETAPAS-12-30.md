@@ -6,7 +6,7 @@ Koordinatorius, 2026-12-30 22:50 UTC. Pradžia ~23:00 UTC, naujų darbų pabaiga
 Savininkas: „kad ateičiau ir neturėčiau prie ko prisikabinti, galutinis produktas, tinkamas paleisti į rinką“. Pirkėjai: žmonės, planuojantys namą; statybos įmonės; architektai ir projektuotojai; skydinių ir modulinių namų gamintojai.
 
 ## Savininko ribos
-1. **Su kainomis kol kas nieko nedaryti:** nekeisti įkainių, kainynų, kainų lygių, sąmatos receptų, nekurti mokėjimo ir produkto kainodaros. Suma gali pasikeisti tik todėl, kad ištaisyta klaida modelyje (pvz. vamzdžio ilgis, pridėtas praustuvas) – kiekvienas toks pokytis įrašomas `docs/golden-changes.md` su skaičiumi.
+1. **Kainos (savininko patikslinimas 12-30 22:56 UTC, pakeičia ankstesnį „su kainomis nieko nedaryti“):** sąmatos įkainius ir produktų (medžiagų, gaminių, katalogo) kainas taisyti **galima**. **Neliesti** kainos klientui ir nieko, kas susiję su tikrais pinigais: mokėjimo, sąskaitų, pirkimų, konfigūratoriaus pardavimo kainos. Kiekviena pakeista kaina – su šaltiniu (URL, data, vienetas, su PVM ar be), „buvo → yra“ ir pokyčiu 29 šablonų sumoms `docs/golden-changes.md`. Be šaltinio – nekeisti, įrašyti „nėra šaltinio“. Skydelis = viršus = sąmata = PDF = CSV.
 2. Skelbti – tik tame pačiame privačiame artefakte (https://claude.ai/artifact/9ZE2sMGC8ztxGBnSUjhrKM), tik PAGRINDINIS, tik KOKYBEI parašius „GALIMA“. Matomumo nekeisti. Savininkas tai leido 12-30.
 3. Repozitorijos viešos: jokių slaptažodžių, raktų, asmens duomenų. Istorijos neperrašyti, force push draudžiamas, į `main` nepushinti, repozitorijų nustatymų neliesti.
 4. Nieko nepirkti, paskyrų nekurti, išorinių paslaugų nejungti.
@@ -43,8 +43,8 @@ Perimi pagrindinio programuotojo darbą (ankstesnė būsena `docs/komanda/e1228-
 2. **Normos nuo 2027-01-01.** Su ŽINIOMIS: kurie STR keičiasi (STR 2.02.12:2026, langų ir grindų santykis 1:8 ↔ 1:6 ir kt.). Programoje – norma pagal numatomą statybos pradžios datą, abi redakcijos, aiškus tekstas, kuri taikoma. Ko nepatvirtina šaltinis – „tikslinama“. Testas: tas pats namas 2026-12 ir 2027-02.
 3. **Skaičiavimai prie normų:** kiekvienoje „Patikros“ eilutėje – formulė, dydžiai, riba, punktas (`statyb-normu-skaiciavimai` 4374/4374 išlaikyti), lange, PDF ir CSV vienodai; `kokybe-statybininkas` S1, S6, S7 žali.
 4. **Architektui:** DXF ir IFC patikra. Kiekvienam iš 29 bazinių šablonų: DXF atsidaro (ezdxf auditas 0 klaidų), sluoksniai ir pavadinimai lietuviškai, matmenys = planas ±1 mm; IFC (ifcopenshell) – aukštai, sienos, angos, patalpos, plotai = programa ±1 %. Klaidas taisyti.
-5. **Brėžinių rinkinys kaip projektuotojo:** 6 namai (`seimos-100`, `su-rusiu`, `vila-220`, `barn-15`, `mansarda-130`, `miesto-3`), visi PDF lapai akimis: tekstų persidengimai, matmenų grandinės, ašys, pjūvio aukščiai, rodyklės, mastelis. Sąrašas prieš → 0. R23, R24, R50 (PDF klientui prieštarauja pats sau; „P50/P90“; tuščias QR; baseino ir kiemo nėra pristatyme) – teksto ir sandaros klaidos, ne kainos.
-6. **Kiekiai:** pamatų ilgis su rūsiu 21,9 ↔ 22,6 m; kiemo kiekiai priklauso nuo kambarių eilės (`tikslumas-determinizmas` 18); `leidimo-zip` 0/2; `tikslumas-energija` 17/20. Įkainių nekeisti.
+5. **Brėžinių rinkinys kaip projektuotojo:** 6 namai (`seimos-100`, `su-rusiu`, `vila-220`, `barn-15`, `mansarda-130`, `miesto-3`), visi PDF lapai akimis: tekstų persidengimai, matmenų grandinės, ašys, pjūvio aukščiai, rodyklės, mastelis. Sąrašas prieš → 0. R23, R24, R50 (PDF klientui prieštarauja pats sau; „P50/P90“; tuščias QR; baseino ir kiemo nėra pristatyme) – teksto ir sandaros klaidos.
+6. **Kiekiai:** pamatų ilgis su rūsiu 21,9 ↔ 22,6 m; kiemo kiekiai priklauso nuo kambarių eilės (`tikslumas-determinizmas` 18); `leidimo-zip` 0/2; `tikslumas-energija` 17/20. 
 7. **Jei liko laiko:** statybos eigos kortelės brigadai – dar 5 namai kaip meistras; laikančių elementų sąrašas konstruktoriui (apkrovos, tarpatramiai, ką jis turi patvirtinti).
 
 ## VIDUS – Sonnet 5.6 high, `darbas/e1230-vidus`
@@ -90,7 +90,7 @@ Failai – tik nauji: `app/js/pagalba-*.js`, `app/css/pagalba-*.css`, aplankas `
 7. **Jei liko laiko:** šriftas Inter – vietinis failas vietoj Google (privatumas), su OFL įrašu.
 
 ## ŽINIOS – pokalbis, Sonnet 5.6 high, `darbas/e1230-zinios`
-Kodo nerašo. Failai `docs/zinios/*.md` ir `*.json`: teiginys, šaltinis (URL), data, punktas, patikimumas (skaityta tiesiogiai / santrauka / nerasta). Kainų nerinkti.
+Kodo nerašo. Failai `docs/zinios/*.md` ir `*.json`: teiginys, šaltinis (URL), data, punktas, patikimumas (skaityta tiesiogiai / santrauka / nerasta). 
 1. STR ir kitų aktų pakeitimai nuo 2027-01-01, svarbūs gyvenamajam namui (STATYBININKUI, 2 užd.).
 2. Vonių, WC, virtuvių, laiptų, durų, garažų mažiausi matmenys ir praėjimai: norma ir geroji praktika atskirai (VIDUI, PAGRINDINIUI).
 3. DXF ir IFC lūkesčiai: sluoksniai, IFC versija, privalomos savybės Lietuvoje (STATYBININKUI).
@@ -98,3 +98,12 @@ Kodo nerašo. Failai `docs/zinios/*.md` ir `*.json`: teiginys, šaltinis (URL), 
 5. Skydinių ir modulinių namų ribos: skydo ir modulio matmenys, transporto gabaritai (PRODUKTUI, 5 užd.).
 6. BDAR ir vartotojų teisės internetinei programai: privalomi punktai (PRODUKTUI, 6 užd.).
 7. Klausimai iš sesijų: tikrinti `→ ŽINIOS:` būsenose kas 30 min.
+
+---
+
+## Kainų darbai (pridėta 12-30 23:00 UTC; imti po dabartinės užduoties)
+**STATYBININKAS – sąmatos įkainiai ir receptai.** (a) GRI-01: trūksta betono pagrindo 100 mm ir smėlio 200 mm; (b) nėra rūsio sienų pado; (c) PAM-02 betonas 0,13 m³/m², o sluoksnis 250 mm; (d) SIE-06 blokeliai 11,5 cm, siena 20,5 cm; (e) PAM-06 XPS 15 cm (U 0,173), reikia 24 cm; (f) pamatų ilgis su rūsiu 21,9 ↔ 22,6 m; (g) etapų verčių suma = sąmata ±0,5 €. Kiekvienam receptui: sluoksniai modelyje = sluoksniai recepte = kiekis; naujas testas `tests/statyb-receptai.js` visiems įkainiams, ne tik šiems. Įrodymas: 3 namai ranka, skirtumas ≤ 2 %.
+**VIDUS – produktų kainos kataloge.** R48: kortelės kaina ir dydis = tai, kas pridedama = sąmatos pokytis (baseinas 8 × 4 m: kortelė 26 180–40 040 €, skydelis 22 880 €, namas +15 700 €; kubilas: kortelė 2 560–2 830 €, namas +8 010 €); R16 (pridėjus baseiną kitų kainos staiga krinta), R35 (terasa 1 625 ↔ 1 540 €), R49 (8 eilutės tuo pačiu pavadinimu „Lauko baseinas“). Testas: po 5 gaminius iš kiekvienos kategorijos – kortelė = skydelis = sąmatos pokytis ±1 €, arba kortelėje aiškiai parašyta, kas į kainą neįeina.
+**ŽINIOS – kainų šaltiniai (po 1 darbo).** STATYBININKUI: betonas, smėlis, XPS 24 cm, blokeliai, pado darbai. VIDUI: baseinas 8 × 4 m su įranga ir darbais, kubilas, terasa. Po ≥ 3 Lietuvos šaltinius, data, vienetas, PVM, kas įeina; `docs/zinios/kainos-1230.json`. Tik faktai, tekstų nekopijuoti.
+**KOKYBĖ:** golden sumų pokytis dėl kainos leidžiamas tik su šaltiniu ir įrašu; be jo – NEGALIMA.
+**PRODUKTAS:** konfigūratoriaus pardavimo kainos, mokėjimo ir pasiūlymų su kaina nerašyti.
