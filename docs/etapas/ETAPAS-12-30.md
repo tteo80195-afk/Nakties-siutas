@@ -2,6 +2,9 @@
 
 Koordinatorius, 2026-12-30 22:50 UTC. Pradžia ~23:00 UTC, naujų darbų pabaiga 05:50 UTC (12-31), galutinė patikra 06:50 UTC. Koordinatorius tikrina kas 1,5 val.: 00:20, 01:50, 03:20, 04:50, 06:20 UTC. Po kiekvienos patikros – `docs/etapas/PATIKRA-N.md` šioje šakoje (`darbas/koordinatorius`) su naujomis užduotimis.
 
+## !!! STOP PO DABARTINĖS UŽDUOTIES (savininkas, 12-30 23:07 UTC) – pakeičia viską žemiau
+Kiekviena sesija pabaigia tik tą užduotį, kurią jau pradėjo, ir sustoja. Kitų užduočių iš eilės neimti. Patikrų ir naujų užduočių šiandien nebebus. Nesulieti į `naktis-cedreo` ir neskelbti – paskelbta lieka `1798670166-1dd0`. Įkelti viską į savo šaką, būsenoje: padaryta / nebaigta / nuo ko tęsti. Tęsime 12-31, kai savininkas parašys. Savininko nebus – leidimų neprašyti; kas jų reikalauja, palikti ir įrašyti.
+
 ## !!! LAIKAS PAKEISTAS (savininkas, 12-30 23:02 UTC) – galioja vietoj visų kitų laikų šiame faile
 - Iš viso liko **4 valandos**: darbo pabaiga **03:00 UTC (12-31)**. Po to visi ilsisi – naujų darbų nepradėti.
 - Koordinatoriaus patikros ir naujos užduotys **kas valandą: 00:00, 01:00, 02:00, 03:00 UTC** (paskutinė – galutinė).
