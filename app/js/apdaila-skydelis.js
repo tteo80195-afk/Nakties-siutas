@@ -27,7 +27,7 @@
     'Atidaryti knygų lentyną': 'Open the bookcase', 'Uždaryti knygų lentyną': 'Close the bookcase', 'Slaptų durų lentyna sukasi apie vyrį': 'The secret-door bookcase swings on its hinge',
     'Taikyti': 'Apply', 'Grindjuostė': 'Skirting board', 'Karnizas': 'Cornice', 'be': 'none', 'Rodoma {n} iš {m}': 'Showing {n} of {m}', 'Nieko nerasta – keiskite filtrus': 'Nothing found – change the filters',
     'Dydis': 'Size', 'Rėmas': 'Frame', 'Varstymas': 'Opening type', 'Durų gaminys': 'Door product', 'Kaina': 'Price', 'Taikyti visiems panašiems': 'Apply to all similar',
-    'Langas': 'Window', 'Durys': 'Door', 'Plotis, cm': 'Width, cm', 'Aukštis, cm': 'Height, cm', 'Pokytis': 'Change', 'Pasirinkta: ': 'Selected: ', 'Gamintojas': 'Maker', 'Kambarių: {n}': 'Rooms: {n}', 'Langas / durys': 'Window / door', 'Plytelių zona': 'Tile zone', 'Apvadas': 'Border (listello)', 'Išvalyti zonas': 'Clear zones', 'Skirtuke „Plytelės“ pasirinkite plytelę': 'Pick a tile on the Tiles tab', 'Virtuvės prijuostė': 'Kitchen backsplash', 'Dušo zona': 'Shower area', 'Vonios sienos iki 120 cm': 'Bath walls up to 120 cm', 'Sienos iki lubų': 'Walls to ceiling', 'be apvado': 'no border', 'auksinis': 'gold', 'juodas': 'black', 'baltas': 'white', 'sidabrinis': 'silver', 'žalias': 'green', 'Vidaus palangė': 'Interior sill', 'Išorės palangė': 'Exterior sill', 'Laiptų apdaila': 'Stair finish', 'Pakopos': 'Treads', 'Pakopų danga / profiliai': 'Tread covering / profiles', 'Turėklas': 'Handrail', 'Pakopų: {n}': 'Steps: {n}',
+    'Langas': 'Window', 'Durys': 'Door', 'Plotis, cm': 'Width, cm', 'Aukštis, cm': 'Height, cm', 'Pokytis': 'Change', 'Pasirinkta: ': 'Selected: ', 'Gamintojas': 'Maker', 'Kambarių: {n}': 'Rooms: {n}', 'Langas / durys': 'Window / door', 'Plytelių zona': 'Tile zone', 'Apvadas': 'Border (listello)', 'Išvalyti zonas': 'Clear zones', '(į bendrą namo sumą dar neįskaičiuota)': '(not yet included in the house total)', 'Plytelių zonos šiame kambaryje: ≈ {x}. Į bendrą namo sumą dar neįskaičiuota.': 'Tile zones in this room: ≈ {x}. Not yet included in the house total.', 'Plytelių zonos į bendrą namo sumą dar neįskaičiuojamos.': 'Tile zones are not yet included in the house total.', 'Skirtuke „Plytelės“ pasirinkite plytelę': 'Pick a tile on the Tiles tab', 'Virtuvės prijuostė': 'Kitchen backsplash', 'Dušo zona': 'Shower area', 'Vonios sienos iki 120 cm': 'Bath walls up to 120 cm', 'Sienos iki lubų': 'Walls to ceiling', 'be apvado': 'no border', 'auksinis': 'gold', 'juodas': 'black', 'baltas': 'white', 'sidabrinis': 'silver', 'žalias': 'green', 'Vidaus palangė': 'Interior sill', 'Išorės palangė': 'Exterior sill', 'Laiptų apdaila': 'Stair finish', 'Pakopos': 'Treads', 'Pakopų danga / profiliai': 'Tread covering / profiles', 'Turėklas': 'Handrail', 'Pakopų: {n}': 'Steps: {n}',
   });
 
   const S = { slot: 'floor', q: '', type: '', colour: '', maker: '', min: '', max: '', sort: 'price', cand: null, scope: 'room', trim: { skirting: '', cornice: '' }, scopeT: 'room', dq: '', zone: '', zb: '' };
@@ -81,7 +81,7 @@
         const lst = T.list(kind), v = S.trim[kind] || (T.of(r, kind) || {}).id || '';
         const q = T.quote(p, r.id, kind, v || 'none', S.scopeT);
         return `<label>${esc(t(kind === 'skirting' ? 'Grindjuostė' : 'Karnizas'))}<select data-ap-trim="${kind}"><option value="none">${esc(t('be'))}</option>${lst.map((x) => `<option value="${esc(x.id)}"${x.id === v ? ' selected' : ''}>${esc(x.n.slice(0, 60))} – ${money(x.eurM)}/m</option>`).join('')}</select></label>` +
-          (v && q.ok && q.delta ? `<div class="q">${esc(t('Pokytis'))}: <b>${sgn(q.delta)}</b></div>` : '');
+          (v && q.ok && q.delta ? `<div class="q">${esc(t('Pokytis'))}: <b>${sgn(q.delta)}</b> <span class="mu">${esc(t('(į bendrą namo sumą dar neįskaičiuota)'))}</span></div>` : '');
       }).join('') + `<label>${esc(t('Taikyti'))}: <select data-ap="scopeT">${SCOPES.map(([k, n]) => `<option value="${k}"${S.scopeT === k ? ' selected' : ''}>${esc(t(n))}</option>`).join('')}</select></label>` +
         `<button class="btn" data-ap-trimapply="1">${esc(t('Taikyti'))}</button>`;
     }
@@ -94,6 +94,9 @@
         `<label>${esc(t('Apvadas'))}<select data-ap="zb">${Zn.borders.map((x) => `<option value="${esc(x.id)}"${S.zb === x.id ? ' selected' : ''}>${esc(t(x.name))}</option>`).join('')}</select></label>` +
         (tileCand ? `<div class="q">${esc(t('Pasirinkta: '))}${esc(t(N.MAT[tileCand].colName || N.MAT[tileCand].name))} · ${qz && qz.ok ? esc(t('Pokytis')) + ': <b>' + sgn(qz.delta) + '</b> (' + String(Math.round(qz.area * 10) / 10).replace('.', ',') + ' m²)' : esc(qz ? qz.reason : '')}</div>` : `<div class="mu">${esc(t('Skirtuke „Plytelės“ pasirinkite plytelę'))}</div>`) +
         `<button class="btn" data-ap-zone="apply"${tileCand && qz && qz.ok ? '' : ' disabled'}>${esc(t('Taikyti'))}</button> <button class="btn" data-ap-zone="clear"${(r.tileZones || []).length ? '' : ' disabled'}>${esc(t('Išvalyti zonas'))}</button>`;
+      // bendra namo suma zonų eilučių dar neapima (estimate.js) – pasakoma atvirai, kad „Pokytis: 0 €“ neklaidintų
+      const zs = Zn.lines(p).filter((l) => l.room === r.id).reduce((n, l) => n + l.total, 0);
+      if (tileCand || zs > 0) h += `<div class="mu ap-neiskaiciuota">${esc(zs > 0 ? t('Plytelių zonos šiame kambaryje: ≈ {x}. Į bendrą namo sumą dar neįskaičiuota.', { x: money(Math.round(zs)) }) : t('Plytelių zonos į bendrą namo sumą dar neįskaičiuojamos.'))}</div>`;
     }
     const RW = N.Apdaila.roofWin;
     if (RW && RW.wins(p, r).length) {
