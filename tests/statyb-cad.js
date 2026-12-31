@@ -1,15 +1,19 @@
 /* STATYB e1230: 6 namų DXF (brėžiniai ir statybininko inžinerija) ir IFC = planas. DXF – ezdxf auditas 0 klaidų, lietuviški sluoksniai, matmenys ±1 mm;
    IFC – schema, aukštai, sienos (ilgis, storis, laikanti), angos, patalpos ±1 % (ir savybė, ir tūrio pagrindas). Tikrina tests/statyb-cad.py.
-   Reikia Python su ezdxf ir ifcopenshell: python3 -m venv v && v/bin/pip install ezdxf ifcopenshell; PY=v/bin/python node tests/statyb-cad.js [šablonai]
+   Reikia Python su ezdxf ir ifcopenshell: python3 -m venv v && v/bin/pip install ezdxf ifcopenshell; PY=v/bin/python node tests/statyb-cad.js [šablonai per kablelį | visi]  („visi“ – 29 baziniai, su PILNAI=1 – 323)
    Be jų – PRALEISTA (kodas 0), ne „OK“. listen(0). */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), { spawn, spawnSync } = require('child_process');
-const ROOT = process.env.APP_ROOT || path.join(__dirname, '..', 'app'), PY = process.env.PY || 'python3', IDS = (process.argv[2] || 'seimos-100,su-rusiu,vila-220,barn-15,mansarda-130,miesto-3').split(',');
+let IDS;
+const ROOT = process.env.APP_ROOT || path.join(__dirname, '..', 'app'), PY = process.env.PY || 'python3', ARG = process.argv[2] || 'seimos-100,su-rusiu,vila-220,barn-15,mansarda-130,miesto-3';
 if (spawnSync(PY, ['-I', '-c', 'import ezdxf, ifcopenshell']).status) { console.log('STATYB CAD: PRALEISTA – nėra Python modulių ezdxf ir ifcopenshell (žr. failo antraštę)'); process.exit(0); }
 const srv = http.createServer((q, s) => { let p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, x) => { if (e) { s.writeHead(404); s.end(); return; } s.writeHead(200); s.end(x); }); });
 srv.listen(0, async () => {
-  const O = fs.mkdtempSync(path.join(os.tmpdir(), 'cad-')), b = await chromium.launch(), pg = await b.newPage(), errs = []; pg.on('pageerror', (e) => errs.push(e.message));
-  await pg.goto('http://localhost:' + srv.address().port + '/'); await pg.waitForFunction(() => window.N && N.App && N.TEMPLATES && N.IFC && N.DXF && N.Statyb && N.Statyb.dxf, null, { timeout: 60000 });
+  const O = fs.mkdtempSync(path.join(os.tmpdir(), 'cad-')), b = await chromium.launch(), errs = []; let pg, n = 0;
+  const open = async () => { if (pg) await pg.close(); pg = await b.newPage(); pg.on('pageerror', (e) => errs.push(e.message)); await pg.goto('http://localhost:' + srv.address().port + '/'); await pg.waitForFunction(() => window.N && N.App && N.TEMPLATES && N.IFC && N.DXF && N.Statyb && N.Statyb.dxf, null, { timeout: 60000 }); };
+  await open();
+  IDS = ARG === 'visi' ? await pg.evaluate((all) => [...new Set(N.TEMPLATES.concat(all ? N.TplPlus.all() : []).map((t) => t.id))], !!process.env.PILNAI) : ARG.split(',');
   for (const id of IDS) {
+    if (n++ && n % 40 === 0) await open(); // naujas puslapis kas 40 namų (senų projektų duomenys nesikaupia)
     const r = await pg.evaluate((id) => {
       N.App.newFromTemplate(id); const p = N.App.p, C = N.Core.areas, G = N.G;
       const b64 = (u) => { let s = ''; u = u instanceof Uint8Array ? u : new TextEncoder().encode(u); for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
