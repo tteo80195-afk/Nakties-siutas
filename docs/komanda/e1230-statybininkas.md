@@ -2,17 +2,26 @@
 
 Šaka `darbas/e1230-statybininkas`. Žyma „neperžiūrėta specialisto – tik pagalbinė priemonė“ lieka.
 
-**Padaryta**
-1. Vamzdžiai ir ortakiai vientisi: neprijungtų 173 (KOKYBĖ) → 0 per 323 šablonus. Mano matavimu tarpų > 1 cm nuotekose 2201, vandenyje 3803, ortakiuose 1898 → 0. Priežastis – `engineering.js lane()` atgal einančią atkarpą trumpino iš abiejų galų, o jungčių iki stovo, šachtos ir kolektoriaus nebraižė. Testas `tests/statyb-trasos-vientisos.js` (senas kodas krenta, naujas 0; `PILNAI=1` – visi 323). Sąmata: −169…+535 €, tik inžinerija, įrašyta golden.
+**Padaryta** (prieš → po)
+1. **Vamzdžiai ir ortakiai vientisi:** neprijungtų 173 → 0 iš 11132, 323 šablonai. `tests/statyb-trasos-vientisos.js` (`PILNAI=1` – visi).
+2. **Kainų darbai (a)–(g):** sluoksnis = receptas = kiekis: 60/179 → 180/180 (29 šablonai), `PILNAI=1` 1650/1650 (323). `tests/statyb-receptai.js`. Trys namai ranka: 75/75 dydžių, didžiausias skirtumas 1,42 %. Etapų verčių suma nuo sąmatos: 2,75 → 0,50 €. Sumos +0,12…+2,65 % (29 šablonai); „buvo → yra“ ir šaltiniai – `docs/golden-changes.md`. Kainos klientui nustatymai neliesti.
+3. **2027 m. normos pagal datą:** iki 2026-12-31 – STR 2.02.09:2005, nuo 2027-01-01 – STR 2.02.12:2026. Lange „Normos“ – datos laukas, sakinys, kuri redakcija taikoma, ir lentelė „kas keičiasi“; tas pats ataskaitoje ir CSV. `tests/statyb-normos-2027.js`: 1/4 → 82/82. Pakeliui: tankio riba lange visada buvo 20 %, dabar – pagal sklypą.
+4. **DXF ir IFC (6 namai):** neatitikimų 98 → 0. DXF auditas 0 klaidų, matmenys ±1 mm. IFC patalpų tūriai ėjo iki sienų ašių (plotas iš geometrijos iki 31 % per didelis) – dabar 0,00 %; laikančios vidinės sienos ir praėjimai be durų pažymėti teisingai. `tests/statyb-cad.js` (reikia Python `ezdxf`, `ifcopenshell`; be jų rašo „PRALEISTA“).
 
-   PARUOŠTA: 3847c4bc + naktis-cedreo įlieta (13016a05). Patikrinta: 323 šablonai 0 neprijungtų, golden 29/29, test:core 7/7, mep-3d 29/29 be kolizijų, statyb-pdf 85/85, statyb-lapai 1073/1073, statyb-angos-trasos 595/595.
+**Sprendimai**
+- Redakciją lemia specialiųjų reikalavimų (arba leidimo prašymo) data, ne statybos pradžia – pagal ŽINIAS. Data nenurodyta – nauja redakcija, ir tai parašyta.
+- Naujoje redakcijoje langų santykis ir laiptų pakopa – rekomendacija; labai statūs laiptai (> 22 cm aukščio ar < 22 cm gylio) lieka klaida dėl saugos.
 
-**Daroma:** kainų darbai (a)–(g), po jų – 2027 m. normos.
+**Tikslinama / nėra šaltinio**
+- PAM-10 kainos šaltinis PVM nenurodo; PAM-11 / PAM-12 darbas – „nuo“ kainos be datos; pado armatūra 60 kg/m³ – prielaida.
+- Senosios redakcijos tankio interpoliacija (e-seimas atmetė skaitymą, 403) – imama griežtesnė pakopa. Insoliacija vienbučiui – neaišku.
 
-**Žinomi likučiai**
-- 3D kolizijos: 29 baziniai šablonai – 0; iš visų 323 – 21 (18 papildomų namų), prieš mano darbą 20.
-- `vila-220`: šalto vandens trasa eina dviem keliais aplink holą – teisinga, bet ilgesnė nei reikia.
-- `virtuve-inzinerija` 1 iš 38 krenta ir be mano pakeitimų.
+**Likučiai**
+- IFC stogas yra tik kai prieš eksportą atidarytas 3D vaizdas; šeši tikrinti failai – be stogo.
+- 3D kolizijos: 29 baziniai – 0; iš 323 – 21 (buvo 20). `vila-220` šalto vandens trasa ilgesnė nei reikia.
+- Krenta ir be mano pakeitimų: `virtuve-inzinerija`, `kainos-trukmes` (M12), `regresija-t3` (ELE-06), `sablonu-laiptai`, `tikslumas-invariantai` (TK-303), `tikslumas-zinarastis`, `tikslumas-vienetai`, `tikslumas-likutis`, `tikslumas-konstrukcijos` ir `-etalonai`, `pamatai-laikancios`, `p-kritikas2`, `p-erdves`.
+- Baigtumo nepatvirtinau: `laiptai` ir `scenarijai-08-10` (krito, bazė dar nepalyginta), `p-greitas-namas` (viršijo 15 min.).
 
 **Prašymai**
-- → PAGRINDINIS: po suliejimo paleisti `node tools/sablonai-kainos.js` (kortelių kainos).
+- → PAGRINDINIS: po suliejimo `node tools/sablonai-kainos.js` (kortelių kainos).
+- → KOKYBĖ: `tests/normtest.js:4` ir `i18n-en.js` kelias – įrašytas `/home/user/namas/…`, kitur testas nulūžta; imti `__dirname`.
