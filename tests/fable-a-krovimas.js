@@ -45,7 +45,7 @@ async function run(b, port, stale) {
   await pg.waitForFunction(() => window._tStart, null, { timeout: 120000, polling: 50 });
   const tStart = await pg.evaluate(() => Math.round(window._tStart));
   await pg.waitForFunction(() => document.querySelectorAll('#start [data-tpl]').length > 100, null, { timeout: 60000, polling: 50 }); // kortelės sukuriamos po pirmo kadro
-  if (stale) await pg.evaluate(() => N.App.renderStart()); // kortelės – jau su pasenusiu raktu (be kainų)
+  if (stale) await pg.evaluate(() => { N.TPL_PRICES.key = 'pasenes'; N.App.renderStart(); }); // (raktas dar kartą: statinė pradžia matoma dar neatsiuntus kainų – e1230) kortelės – jau su pasenusiu raktu (be kainų)
   await pg.evaluate(() => { window._lt = []; window._t1 = performance.now(); });
   await pg.waitForTimeout(4000);
   const idle = await pg.evaluate(() => ({ lt: Math.round(window._lt.filter((x) => x[0] > window._t1 + 300).reduce((s, x) => s + x[1], 0)), max: Math.round(Math.max(0, ...window._lt.filter((x) => x[0] > window._t1 + 300).map((x) => x[1]))), tpp: document.querySelectorAll('#start [data-tpl] [data-tpp]').length, cards: document.querySelectorAll('#start [data-tpl]').length }));
