@@ -170,12 +170,10 @@ function prices(bm, dm) {
   const bazeAgain = []; // Aruodo matas ta pačia programa svyruoja (kadro laikas) – jei pakartojus vis dar žemiau, ta pati dalis permatuojama ir paskelbtoje
   if (jobs.length && Date.now() - t1 < 25 * 60000) {
     console.log('  kartojama: ' + again.join(', '));
-    await pool(dm.tr, jobs, dm.outDir, dm.res);
-    const low = jobs.filter((j) => j.houses && dm.res[j.name].namai && bad(j.name));
-    if (low.length && byB.AR && byB.AR.namai) {
-      const tr = tree(bazeSha), b2 = await pool(tr, low, path.join(WORK, 'out-baze-pakartota'), {});
-      for (const j of low) { bazeAgain.push(j.name); for (const [k, v] of Object.entries(b2[j.name].namai || {})) if (byB.AR.namai[k] && v.pct < byB.AR.namai[k].pct) byB.AR.namai[k] = v; }
-    }
+    // Aruodo dalys tuo pat metu permatuojamos ir paskelbtoje (ne po to – kitaip vartai netelpa į 30 min.)
+    const low = byB.AR && byB.AR.namai ? jobs.filter((j) => j.houses) : [], b2 = {};
+    await Promise.all([pool(dm.tr, jobs, dm.outDir, dm.res), low.length ? pool(tree(bazeSha), low, path.join(WORK, 'out-baze-pakartota'), b2) : null]);
+    for (const j of low) { bazeAgain.push(j.name); for (const [k, v] of Object.entries(b2[j.name].namai || {})) if (byB.AR.namai[k] && v.pct < byB.AR.namai[k].pct) byB.AR.namai[k] = v; }
   }
   const D2 = rows(dm); red = D2.map((d) => ({ d, why: cmp(byB[d.id], d) })).filter((x) => x.why);
   const pr = prices(bm, dm);

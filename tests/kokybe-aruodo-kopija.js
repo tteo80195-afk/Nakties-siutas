@@ -462,7 +462,7 @@ async function build(pg, S) {
       const vis = (q) => pg.isVisible(q).catch(() => false);
       n += await toExt('roof');
       if (!(await vis('[data-rpadd="1"]'))) { await pg.keyboard.press('Escape'); await pause(300); }
-      if (!(await vis('[data-rpadd="1"]'))) { n += await click('#steps [data-step="plan"]', 600); n += await click('#steps [data-step="out"]', 1000); tool = null; const t = pg.getByText('Stogas', { exact: true }).first(); if (await t.count()) { await t.click({ timeout: 4000 }).catch(() => {}); await pause(500); n++; } }
+      if (!(await vis('[data-rpadd="1"]'))) { n += await click('#steps [data-step="plan"]', 600); n += await click('#steps [data-step="out"]', 1000); tool = null; const t = pg.getByText('Stogas', { exact: true }).locator('visible=true').first(); if (await t.count()) { await t.click({ timeout: 4000 }).catch(() => {}); await pause(500); n++; } }
       const exist = await pg.evaluate((ids) => { const R = (N.App.p.roofs || []).find((r) => ids.every((i) => (r.rooms || []).includes(i))); return R ? { id: R.id, type: R.type } : null; }, ids);
       if (exist && (await vis(`[data-rpsel="${exist.id}"]`))) {
         n += await click(`[data-rpsel="${exist.id}"]`, 600);
@@ -493,12 +493,12 @@ async function build(pg, S) {
   const toOut = async () => { let n = 0; if (!(await pg.isVisible('#dock [data-tool="roofwin"]'))) n += await click('#steps [data-step="out"]', 800); tool = null; return n; };
   const openDet = (sel) => pg.evaluate((q) => { const e = document.querySelector(q); if (!e) return false; for (let k = e.parentElement; k; k = k.parentElement) if (k.tagName === 'DETAILS') k.open = true; e.scrollIntoView({ block: 'center' }); return true; }, sel);
   if (S.stogas && S.stogas.parapetas != null) await step(`Parapetas ${S.stogas.parapetas} cm`, async () => {
-    let n = await toOut(); if (!(await pg.$('#f-rparap'))) { const t = pg.getByText('Stogas', { exact: true }).first(); if (await t.count()) { await t.click({ timeout: 4000 }); await pause(500); n++; } }
+    let n = await toOut(); if (!(await pg.$('#f-rparap'))) { const t = pg.getByText('Stogas', { exact: true }).locator('visible=true').first(); if (await t.count()) { await t.click({ timeout: 4000 }); await pause(500); n++; } }
     if (await openDet('#f-rparap')) { await pg.fill('#f-rparap', String(S.stogas.parapetas)); await pg.press('#f-rparap', 'Enter'); await pause(700); n++; }
     n += await toPlan2(); return n;
   }, () => pg.evaluate((v) => { const g = N.App.p.roof.parapet; return { ok: g != null && Math.abs(g - v) <= 10, why: `parapetas ${g} / ${v} cm` }; }, S.stogas.parapetas));
   if (S.stogas && S.stogas.danga) await step(`Stogo danga ${S.stogas.danga}`, async () => {
-    let n = await toOut(); const t = pg.getByText('Stogas', { exact: true }).first(); if (await t.count()) { await t.click({ timeout: 4000 }); await pause(500); n++; }
+    let n = await toOut(); const t = pg.getByText('Stogas', { exact: true }).locator('visible=true').first(); if (await t.count()) { await t.click({ timeout: 4000 }); await pause(500); n++; }
     const q = `[data-cover="${S.stogas.danga}"], [data-rcover="${S.stogas.danga}"], [data-mat="${S.stogas.danga}"]`;
     if (await openDet(q)) { await pg.click(q, { timeout: 4000 }); await pause(700); n++; }
     n += await toPlan2(); return n;
@@ -506,7 +506,7 @@ async function build(pg, S) {
   for (const F of (S.ypatybes || []).filter((x) => x.kind === 'facade-level')) {
     measured.add(F);
     await step(`Fasadas ${F.level + 1} a.: ${F.mat}`, async () => {
-      let n = await toOut(); const t = pg.getByText('Fasadas', { exact: true }).first(); if (await t.count()) { await t.click({ timeout: 4000 }); await pause(500); n++; }
+      let n = await toOut(); const t = pg.getByText('Fasadas', { exact: true }).locator('visible=true').first(); if (await t.count()) { await t.click({ timeout: 4000 }); await pause(500); n++; }
       await pg.evaluate(() => { const d = document.querySelector('#fac-upper'); if (d && !d.open) d.querySelector('summary').click(); }); n++; await pause(400);
       const q = `#fac-upper [data-upper="${F.mat}"]`; if (await openDet(q)) { await pg.click(q, { timeout: 4000 }); await pause(700); n++; }
       n += await toPlan2(); return n;
