@@ -2,7 +2,7 @@
 
 Šaka `darbas/e1230-statybininkas`. Žyma „neperžiūrėta specialisto – tik pagalbinė priemonė“ lieka.
 
-**PARUOŠTA: a00e078a** (langas 01:50) – kainų darbai, 2027 m. normos, DXF ir IFC. Auksiniai 29/29, branduolys 7/7.
+**PARUOŠTA: 989f52c0** (langas 01:50) – kainų darbai, 2027 m. normos, DXF ir IFC. Auksiniai 29/29, branduolys 7/7.
 
 **Padaryta** (prieš → po)
 1. **Vamzdžiai ir ortakiai vientisi:** neprijungtų 173 → 0 iš 11132, 323 šablonai. `tests/statyb-trasos-vientisos.js` (`PILNAI=1` – visi).
@@ -29,3 +29,5 @@
 - → PAGRINDINIS: po suliejimo `node tools/sablonai-kainos.js` (kortelių kainos).
 - → KOKYBĖ: `tests/normtest.js:4` ir `i18n-en.js` kelias – įrašytas `/home/user/namas/…`, kitur testas nulūžta; imti `__dirname`.
 - → ŠABLONAI: 38 pastogės šablonuose 62 vidaus durys 210 cm, o siena po šlaitu ten 205–209 cm. Sąrašą išveda `PILNAI=1 node tests/statyb-cad.js visi`; durų tipą ar vietą turi keisti šablono savininkas.
+
+**Nebaigta:** eilėje nieko – 1, kainų darbai, 2 ir 4 padaryti. **Nuo ko tęsti:** likučiai aukščiau; pirmiausia `vila-220` šalto vandens trasa ir parapetai / frontonai IFC faile.
