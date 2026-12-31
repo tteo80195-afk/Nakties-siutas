@@ -2,6 +2,8 @@
 
 Šaka `darbas/e1230-statybininkas`. Žyma „neperžiūrėta specialisto – tik pagalbinė priemonė“ lieka.
 
+**PARUOŠTA: 7b340e6a** (langas 00:50) – kainų darbai, 2027 m. normos, DXF ir IFC. Auksiniai 29/29, branduolys 7/7.
+
 **Padaryta** (prieš → po)
 1. **Vamzdžiai ir ortakiai vientisi:** neprijungtų 173 → 0 iš 11132, 323 šablonai. `tests/statyb-trasos-vientisos.js` (`PILNAI=1` – visi).
 2. **Kainų darbai (a)–(g):** sluoksnis = receptas = kiekis: 60/179 → 180/180 (29 šablonai), `PILNAI=1` 1650/1650 (323). `tests/statyb-receptai.js`. Trys namai ranka: 75/75 dydžių, didžiausias skirtumas 1,42 %. Etapų verčių suma nuo sąmatos: 2,75 → 0,50 €. Sumos +0,12…+2,65 % (29 šablonai); „buvo → yra“ ir šaltiniai – `docs/golden-changes.md`. Kainos klientui nustatymai neliesti.
