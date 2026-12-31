@@ -143,7 +143,7 @@
         const wl = add(`IFCWALL('${guid()}',$,${str(w.ext ? 'Išorinė siena' : w.kind === 'partition' ? 'Pertvara' : 'Vidinė siena')},$,$,${wp},${shape([solid])},$,.STANDARD.)`);
         els.push(wl); stats.walls++;
         material(w.ext ? 'Išorinė siena' : 'Vidinė siena').els.push(wl);
-        pset(wl, 'Pset_WallCommon', [['IsExternal', 'IFCBOOLEAN', w.ext ? '.T.' : '.F.'], ['LoadBearing', 'IFCBOOLEAN', w.ext ? '.T.' : '.F.']]);
+        pset(wl, 'Pset_WallCommon', [['IsExternal', 'IFCBOOLEAN', w.ext ? '.T.' : '.F.'], ['LoadBearing', 'IFCBOOLEAN', w.ext || (N.isBearingWall && N.isBearingWall(w)) ? '.T.' : '.F.']]);
         qto(wl, 'Qto_WallBaseQuantities', [['Length', 'IFCQUANTITYLENGTH', L], ['Width', 'IFCQUANTITYLENGTH', t], ['Height', 'IFCQUANTITYLENGTH', wH]]);
         for (const e of byWall.get(w) || []) {
           const o = e.o, sill = Math.max(0, (o.sill || 0) / 100);
@@ -153,6 +153,7 @@
           const opP = lp(wp, ax3());
           const op = add(`IFCOPENINGELEMENT('${guid()}',$,${str('Anga')},$,$,${opP},${shape([box(along, 0, ow, t + 0.1, sill, oh)])},$,.OPENING.)`);
           add(`IFCRELVOIDSELEMENT('${guid()}',$,$,$,${wl},${op})`);
+          if (o.type === 'opening') continue; // e1230: praėjimas be varčios – tik anga, ne IfcDoor
           const isWin = o.kind === 'window';
           const fill = box(along, 0, ow, isWin ? 0.08 : 0.06, sill, oh);
           const fP = lp(opP, ax3());
@@ -168,15 +169,16 @@
       // patalpos
       const spaces = [];
       p.rooms.filter((r) => r.level === li && r.pts.length >= 3 && !N.isOutdoor(r)).forEach((r) => {
-        const pts = G().ccw(r.pts).map((v) => pt2(v[0] / 100, -v[1] / 100));
+        // e1230: tūris – iki vidinių sienų paviršių (iki tol – iki sienų ašių: „Revit“ plotą iš geometrijos rodė iki 31 % per didelį)
+        const np = N.Core.areas.netPolygon(p, r), pts = G().ccw(np && np.length >= 3 ? np : r.pts).map((v) => pt2(v[0] / 100, -v[1] / 100));
         pts.push(pts[0]);
         const prof = add(`IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,${add(`IFCPOLYLINE((${pts.join(',')}))`)})`);
         const solid = add(`IFCEXTRUDEDAREASOLID(${prof},${ax3()},${Z},${f(H)})`);
         const tname = (RT[r.type] && RT[r.type].name) || r.type || '';
         const sp = add(`IFCSPACE('${guid()}',$,${str(r.name || tname)},${str(tname)},$,${lp(stP, ax3())},${shape([solid])},${str(r.name || tname)},.ELEMENT.,.INTERNAL.,$)`);
         spaces.push(sp); stats.spaces++;
-        const net = N.Core.areas.roomArea(p, r); // kaip plane ir PDF (be dalies žemiau 1,6 m)
-        qto(sp, 'Qto_SpaceBaseQuantities', [['NetFloorArea', 'IFCQUANTITYAREA', net], ['Height', 'IFCQUANTITYLENGTH', H]]);
+        const net = N.Core.areas.roomArea(p, r); // kaip plane ir PDF (be laiptų angos ir dalies žemiau 1,6 m); GrossFloorArea – visas tūrio pagrindas
+        qto(sp, 'Qto_SpaceBaseQuantities', [['GrossFloorArea', 'IFCQUANTITYAREA', G().absArea(np && np.length >= 3 ? np : r.pts) / 1e4], ['NetFloorArea', 'IFCQUANTITYAREA', net], ['Height', 'IFCQUANTITYLENGTH', H]]);
       });
       if (spaces.length) add(`IFCRELAGGREGATES('${guid()}',$,$,$,${st},(${spaces.join(',')}))`);
       if (els.length) add(`IFCRELCONTAINEDINSPATIALSTRUCTURE('${guid()}',$,$,$,(${els.join(',')}),${st})`);
