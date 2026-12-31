@@ -2,7 +2,7 @@
 
 Šaka `darbas/e1230-statybininkas`. Žyma „neperžiūrėta specialisto – tik pagalbinė priemonė“ lieka.
 
-**PARUOŠTA: 7b340e6a** (langas 00:50) – kainų darbai, 2027 m. normos, DXF ir IFC. Auksiniai 29/29, branduolys 7/7.
+**PARUOŠTA: a00e078a** (langas 01:50) – kainų darbai, 2027 m. normos, DXF ir IFC. Auksiniai 29/29, branduolys 7/7.
 
 **Padaryta** (prieš → po)
 1. **Vamzdžiai ir ortakiai vientisi:** neprijungtų 173 → 0 iš 11132, 323 šablonai. `tests/statyb-trasos-vientisos.js` (`PILNAI=1` – visi).
