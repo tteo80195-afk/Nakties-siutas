@@ -2759,6 +2759,8 @@
   const SEPS2 = [/( – | - | — )/, /(, )/, /( \+ )/];
   // Tekstai su kintama dalimi (kitų modulių pavadinimai): $1… – išverčiama atskirai.
   const RX = [
+    [/^Taikoma redakcija, galiojusi iki 2026-12-31: STR 2\.02\.09:2005 \(nurodyta data ([\d-]+)\)\.$/, 'Version in force until 2026-12-31 applies: STR 2.02.09:2005 (date given: $1).'],
+    [/^Taikoma redakcija nuo 2027-01-01: STR 2\.02\.12:2026 „Pastatai“ \(nurodyta data ([\d-]+)\)\.$/, 'Version in force from 2027-01-01 applies: STR 2.02.12:2026 “Buildings” (date given: $1).'],
     [/^(.+?) \((iš dalies – .+)\)$/, '$1 ($2)'],
     [/^(sluoksnis .+? m²) − sąraše jau yra (.+?)(;.*)?$/, '$1 − already in the list $2$3'],
     [/^(.+?): ([+−-]?[\d,. ]+ (?:m³|m3|mm)) \((.+)\)$/, '$1: $2 ($3)'],

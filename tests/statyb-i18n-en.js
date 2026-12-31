@@ -49,6 +49,8 @@ async function run() {
   /* ---------- 2) angliškai ---------- */
   const E = await open(b, 'en'); const pg = E.pg;
   const en = await pg.evaluate(() => ({ lang: N.LANG, dict: !!(N.I18N && N.I18N.statyb), n: N.I18N.statyb ? Object.keys(N.I18N.statyb.M).length : 0, dc: N.Statyb.dc, est: N.estimate(N.App.p, { extras: false }).total }));
+  const ed = await pg.evaluate(() => ['2026-12-15', '2027-02-01', ''].map((d) => N.I18N.statyb.tr(N.Norms.edition({ statyb: { normDate: d } }).text)));
+  chk(ed.every((x) => /^Version in force/.test(x) && !/nurodyta|Taikoma/.test(x)) && /2026-12-15/.test(ed[0]) && /2027-02-01/.test(ed[1]), 'angliškai: normų redakcijos sakinys su data', ed);
   chk(en.lang === 'en' && en.dict && en.n > 800 && E.reqs.filter((u) => /i18n-en-statyb\.js/.test(u)).length === 1, `angliškai: žodynas įkeltas vieną kartą (${en.n} įrašų)`, en);
   chk(en.est === lt.est, 'kalba kainos nekeičia (ta pati sąmata lietuviškai ir angliškai)', [lt.est, en.est]);
 
