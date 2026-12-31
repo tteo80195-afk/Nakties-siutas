@@ -30,4 +30,8 @@
 - → KOKYBĖ: `tests/normtest.js:4` ir `i18n-en.js` kelias – įrašytas `/home/user/namas/…`, kitur testas nulūžta; imti `__dirname`.
 - → ŠABLONAI: 38 pastogės šablonuose 62 vidaus durys 210 cm, o siena po šlaitu ten 205–209 cm. Sąrašą išveda `PILNAI=1 node tests/statyb-cad.js visi`; durų tipą ar vietą turi keisti šablono savininkas.
 
-**Nebaigta:** eilėje nieko – 1, kainų darbai, 2 ir 4 padaryti. **Nuo ko tęsti:** likučiai aukščiau; pirmiausia `vila-220` šalto vandens trasa ir parapetai / frontonai IFC faile.
+**Sustota koordinatoriaus nurodymu (12-31); tęsti rytoj, naujų darbų nepradėta.**
+- **Padaryta:** vamzdžiai. Kainų darbai, 2027 m. normos, DXF ir IFC buvo baigti ir įkelti dar prieš nurodymą sustoti.
+- **Suliejimui:** tik vamzdžiai – `3b66779c`; viskas – PARUOŠTA commit viršuje. Kainų darbai keičia sąmatų sumas (+0,12…+2,65 %), todėl ar juos lieti, sprendžia koordinatorius / savininkas.
+- **Nebaigta:** pradėtų ir nebaigtų darbų nėra; likučiai aukščiau.
+- **Nuo ko tęsti:** `vila-220` šalto vandens trasa, tada parapetai ir frontonai IFC faile.
