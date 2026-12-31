@@ -281,13 +281,31 @@
       if (BASE.k !== bk) { BASE.k = bk; BASE.v = total(clone(p)); } // ta pati bazinė sąmata visoms kortelėms
       const base = BASE.v, q = clone(p), res = change(q, o, opts);
       if (res && res.noRoom) small = noRoomText();
-      else if (res && res.shrunk) small = o.how === 'pool' ? t('Vietos mažiau – vandens paviršius bus {w} × {d} m', poolWater(res.item)) : t('Vietos mažiau – bus dedamas {w} × {d} m', { w: mText(res.item.w), d: mText(res.item.d) });
+      else if (res && res.shrunk) small = o.how === 'pool' || /^sk-baseinas/.test(res.item.cat) ? t('Kieme mažiau vietos: vandens paviršius bus {w} × {d} m, todėl pigiau', poolWater(res.item)) : t('Vietos mažiau – bus dedamas {w} × {d} m', { w: mText(res.item.w), d: mText(res.item.d) }); // R16: kodėl kaina mažesnė
       if (res && !res.noRoom && base != null) { const after = total(q); d = after != null ? after - base : null; }
     } catch (e) { d = null; }
     PC.set(key, { d, small });
     SMALL.set(o.id, small);
     return d;
   }
+
+  /** R48: kiek visa sąmata pasikeičia dėl šio daikto ar aplinkos objekto (tas pats skaičius kaip kortelės „Namo sąmatoje“). */
+  const DC = new Map();
+  N.estDelta = (p, id) => {
+    const key = [p.id, p._rev || 0, N.PRICES_REV || 0, id].join('|');
+    if (DC.has(key)) return DC.get(key);
+    let d = null;
+    try {
+      const a = clone(p), b = clone(p);
+      b.items = (b.items || []).filter((x) => x.id !== id);
+      if (b.site && b.site.objects) b.site.objects = b.site.objects.filter((x) => x.id !== id);
+      const ta = total(a), tb = total(b);
+      if (ta != null && tb != null) d = ta - tb;
+    } catch (e) { d = null; }
+    if (DC.size > 200) DC.clear();
+    DC.set(key, d);
+    return d;
+  };
 
   const K = (N.Kiemas = { TABS, cur: 'pools', mode: 'yard' });
   /* ---------- Variantų kiemo katalogas (VARIANTAI: data/katalogas/kiemas-variantai.json, N.Variantai) ----------

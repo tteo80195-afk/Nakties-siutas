@@ -220,6 +220,8 @@
     "Nuotrauka išsaugota šiame įrenginyje ({n}).": "Photo saved on this device ({n}).",
     "Nuotraukos išsaugoti nepavyko.": "Could not save the photo.",
     'Vietos mažiau – bus dedamas {w} × {d} m': 'Less space – a {w} × {d} m one will be placed',
+    'Kieme mažiau vietos: vandens paviršius bus {w} × {d} m, todėl pigiau': 'Less room in the yard: the water surface will be {w} × {d} m, so it costs less',
+    'Namo sąmatoje: {x} (su susijusiomis eilutėmis: priemonės, techninė dėžė ir pan.)': 'House estimate: {x} (with related lines: measures, equipment box etc.)',
     'Vietos mažiau – vandens paviršius bus {w} × {d} m': 'Less space – the water surface will be {w} × {d} m',
     'Namo sąmatoje: {x}': 'Added to the house estimate: {x}',
     'Sklype šiam baseinui nėra laisvos vietos – pasirinkite mažesnį.': 'There is no free space on the plot for this pool – choose a smaller one.',

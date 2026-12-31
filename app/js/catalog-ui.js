@@ -198,6 +198,10 @@
     /** Daikto skydelio priedai: dydžių šeima ir stalviršis. */
     itemExtra(app, o, c) {
       let h = c.kat && N.KAT ? N.KAT.itemBlock(o, c) : '';
+      if (N.estDelta && c.price && app.p && (app.p.items || []).some((x) => x.id === o.id)) { // R48: jei visa sąmata keičiasi kitaip nei daikto eilutės – pasakoma
+        const d = N.estDelta(app.p, o.id), sum = N.catalogQuote ? N.catalogQuote(o.cat, o) : null;
+        if (d != null && sum != null && Math.abs(d - sum) > 1) h = `<p class="mu cu-kh">${esc(N.t('Namo sąmatoje: {x} (su susijusiomis eilutėmis: priemonės, techninė dėžė ir pan.)', { x: (d >= 0 ? '+' : '−') + N.fmtT(Math.abs(d)) }))}</p>` + h;
+      }
       if (!c.kat && c.price && !c.noPrice) h += `<div class="cu-srcblk"><p class="mu">Kaina apytikslė (pagal vidutines rinkos kainas) – tikslinama pasirinkus konkrečią prekę.</p></div>`;
       if (c.sizes) {
         const cur = N.itemSize(o);
