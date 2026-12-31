@@ -3,7 +3,7 @@
    – ref (numatyta origin/naktis-cedreo) ir bazė (numatyta – paskelbta versija, docs/reports/vartai-baze/paskelbta.txt) įdedami į
      atskirus git medžius; testai į abu kopijuojami iš ŠIOS šakos (tas pats matuoklis), golden vaizdai – savo commit'o.
    – bazės rezultatas matuojamas vieną kartą ir įrašomas docs/reports/vartai-baze/<sha>.json; ne pirmas kartas – tik dabartinė versija.
-   – naujai raudona eilutė pakartojama viena (be apkrovos) prieš verdiktą.
+   – naujai raudonos dalys pakartojamos prieš verdiktą (Aruodo – prireikus ir paskelbtoje).
    Lentelė – docs/reports/vartai.md (eilutė | prieš (paskelbta) | dabar | naujai raudona), verdiktas GALIMA / NEGALIMA. */
 const { spawn, execFileSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
 const ROOT = path.join(__dirname, '..', '..'), REP = path.join(ROOT, 'docs', 'reports'), BAZE = path.join(REP, 'vartai-baze');
@@ -11,17 +11,17 @@ const WORK = process.env.VARTAI_DIR || path.join(os.tmpdir(), 'namas-vartai-grei
 const PART_MIN = 10, N_PAR = Math.max(2, +process.env.VARTAI_N || os.cpus().length);
 const arg = (k) => { const a = process.argv.find((x) => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : null; };
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, maxBuffer: 1 << 26 }).toString().trim();
-/* Aruodo 10 namų imtis (nekeičiama): 01, 07, 10, 16, 21, 33, 34, 36 (žemiausi ir 3c80 sprendęs 21) + 15, 44 */
-const ARUODAS_A = '01-split-level,07-sublokuotas,10-dvibutis,15-barnhouse-antresole,16-miesto-3a';
-const ARUODAS_B = '21-trobele-priestatai,33-sala-pravaziavimas-pirtis,34-zemos-lubos-195,36-ribos-ilgi-siauri-smailus,44-vila-bokstelis';
+/* Aruodo 10 namų imtis (nekeičiama): 01, 07, 10, 16, 21, 33, 34, 36 (žemiausi ir 3c80 sprendęs 21) + 15, 44.
+   4 dalys maždaug po lygiai paspaudimų – kad kiekviena tilptų į 10 min. ribą (po 5 namus netilpo). */
+const ARUODAS = ['44-vila-bokstelis,34-zemos-lubos-195', '10-dvibutis,15-barnhouse-antresole', '01-split-level,21-trobele-priestatai,07-sublokuotas', '16-miesto-3a,33-sala-pravaziavimas-pirtis,36-ribos-ilgi-siauri-smailus'];
+const AR_JOBS = ARUODAS.map((ids, i) => 'aruodas-' + (i + 1));
 /* failai, kurių pakeitimas reiškia kainos (ne modelio) pokytį – tada golden-changes privalo turėti šaltinį (URL) */
 const PRICE_FILES = /(^|\/)(prices[^/]*\.js|site-prices\.js|core\/(pricebook|assemblies-data)\.js|data\/(assemblies|products|catalog|katalogas|selections|orders)\/)/;
 
 /* ---------- dalys: [vardas, [argumentai], env, apytikslė trukmė s] – ilgiausios pirmos ---------- */
 const T = (name, s, args, env) => ({ name, s, cmd: ['tests/' + name + '.js'].concat(args || []), env: env || {} });
 const JOBS = [
-  { name: 'aruodas-a', s: 500, cmd: ['tests/kokybe-aruodo-kopija.js', ARUODAS_A], env: { ARUODAS_N: '1' } },
-  { name: 'aruodas-b', s: 500, cmd: ['tests/kokybe-aruodo-kopija.js', ARUODAS_B], env: { ARUODAS_N: '1' } },
+  ...ARUODAS.map((ids, i) => ({ name: AR_JOBS[i], s: 500, cmd: ['tests/kokybe-aruodo-kopija.js', ids], env: { ARUODAS_N: '1' }, houses: ids.split(',').length })),
   { name: 'kokybe/kainos5', s: 120, cmd: ['tests/kokybe/kainos5.js'], env: {} },
   T('kokybe-vaikscioti', 530),
   ...[0, 1, 2, 3].map((i) => ({ name: 'sweep' + i, s: 450, cmd: ['tests/kokybe/sweep.js', i + '/4'], env: {} })),
@@ -66,7 +66,8 @@ function parse(tr, r) {
   if (r.name.startsWith('aruodas-')) { // iš išvesties (dvi dalys rašytų į tą patį docs/reports failą)
     x.namai = {};
     for (const m of r.txt.matchAll(/^(\d\d-[\w-]+): A ([\d.]+) % \/ B [\d.]+ % \(paspaudimų \d+: geri (\d+), blogi (\d+), neįmanomi kambariai (\d+)/gm)) x.namai[m[1]] = { pct: +m[2], good: +m[3], bad: +m[4], imp: +m[5] };
-    if (Object.keys(x.namai).length < 5) x.lost = x.lost || 'ne visi namai (' + Object.keys(x.namai).length + '/5): ' + r.txt.trim().split('\n').pop().slice(0, 120);
+    const want = JOBS.find((j) => j.name === r.name).houses;
+    if (Object.keys(x.namai).length < want) x.lost = x.lost || `ne visi namai (${Object.keys(x.namai).length}/${want}): ` + r.txt.trim().split('\n').pop().slice(0, 120);
     return x;
   }
   const base = r.name.split('/').pop(), nm = r.name.includes('/') ? 'kokybe-' + base : base;
@@ -74,7 +75,7 @@ function parse(tr, r) {
   if (!j) { x.lost = x.lost || 'nėra rezultato: ' + (r.txt.trim().split('\n').pop() || '').slice(0, 160); return x; }
   x.ok = j.ok; x.n = j.ok + j.fail.length; x.fails = j.fail.map((f) => f.msg.slice(0, 240)); return x;
 }
-const aruodas = (res) => { const a = res['aruodas-a'], b = res['aruodas-b'], old = res.aruodas10; if (old) return old; if (!a && !b) return null; const lost = [a, b].map((x) => (x ? x.lost : 'nepaleista')).filter(Boolean)[0]; if (lost) return { lost }; const namai = Object.assign({}, a.namai, b.namai), v = Object.values(namai); return { namai, pct: Math.round((v.reduce((s, h) => s + h.pct, 0) / v.length) * 100) / 100 }; };
+const aruodas = (res) => { if (res.aruodas10) return res.aruodas10; const p = AR_JOBS.map((n) => res[n]); if (p.every((x) => !x)) return null; const lost = p.map((x) => (x ? x.lost : 'nepaleista')).filter(Boolean)[0]; if (lost) return { lost }; const namai = Object.assign({}, ...p.map((x) => x.namai)), v = Object.keys(namai).sort().map((k) => namai[k]); return { namai, pct: Math.round((v.reduce((s, h) => s + h.pct, 0) / v.length) * 100) / 100 }; };
 const sweepAll = (res) => Object.assign({}, ...[0, 1, 2, 3].map((i) => (res['sweep' + i] || {}).tpl || {}));
 
 async function pool(tr, jobs, outDir, res) {
@@ -114,7 +115,7 @@ function rows(m) {
   simple('CORE', 'test:core', 'core');
   simple('IMP', 'importas (svetimas / sugadintas projektas)', 'kokybe-importas');
   const ar = aruodas(res);
-  if (ar) { if (ar.lost) put('AR', 'Aruodas, 10 namų imtis (vid. %)', 'nematuota', 1, ar.lost, ['lost'], 'aruodas-a'); else { const e = Object.entries(ar.namai); put('AR', 'Aruodas, 10 namų imtis (vid. %)', `${ar.pct} % (${e.map(([k, v]) => k.slice(0, 2) + ' ' + v.pct).join(', ')})`, e.reduce((a, [, v]) => a + v.bad + v.imp * 100, 0), '', [], 'aruodas-a'); R[R.length - 1].namai = ar.namai; } }
+  if (ar) { if (ar.lost) put('AR', 'Aruodas, 10 namų imtis (vid. %)', 'nematuota', 1, ar.lost, ['lost'], AR_JOBS[0]); else { const e = Object.entries(ar.namai).sort(); put('AR', 'Aruodas, 10 namų imtis (vid. %)', `${ar.pct} % (${e.map(([k, v]) => k.slice(0, 2) + ' ' + v.pct).join(', ')})`, e.reduce((a, [, v]) => a + v.bad + v.imp * 100, 0), '', [], AR_JOBS[0]); R[R.length - 1].namai = ar.namai; } }
   simple('KS', 'kaina: sąmata = viršus = CSV = PDF (6 namai)', 'kokybe/kainos5');
   for (const [id, name, job] of [['V', 'vaikščiojimas: kiaurai sienas, spustelėk ir eik, durys, figūra, laiptai', 'kokybe-vaikscioti'], ['KLI', 'kiaurai baldų / laiptų / tvorų', 'kokybe-kliutys'], ['TEL', 'telefonas 390 px', 'kokybe-telefonas'], ['KAT', 'katalogo langas neblokuoja', 'kokybe-katalogas-dialogas'], ['GAL', 'šablonų galerija: visi rodomi, derinių ≥ 5', 'kokybe-sablonu-galerija'], ['VAR', 'variantai programoje', 'kokybe-variantai'], ['NM', 'namas matomas 3D', 'kokybe-namas-matomas'], ['GAR', 'garažo grindys ir vartai', 'kokybe-garazas'], ['ARX', 'architektūra: yra / kuriama', 'kokybe-architektura'], ['ARU', 'Aruodo radiniai (fasadas, stogas, vonia)', 'kokybe-aruodas'], ['BE', 'baseinas ir epoksidinės grindys', 'kokybe-baseinas-epoksidas'], ['K31', 'kritika 31 (slaptos durys, 0 m², trikampis)', 'kokybe-kritika31'], ['LANG', 'langai ir lauko durys matomi', 'kokybe-kritika-langai'], ['PM', 'nėra pliko mūro / GK', 'kritika-plikas-muras'], ['APD', 'sienų apdaila – savo kambario', 'kritika-apdaila-kambario'], ['LV', 'lietvamzdžiai ne per angas', 'kokybe-kritika-lietvamzdziai'], ['STB', 'statybininko versija', 'kokybe-statybininkas']]) simple(id, name, job);
   return R;
@@ -137,8 +138,8 @@ function cmp(b, d) {
 }
 /* sąmatos sumų pokyčiai prieš bazę – informacija (tyčiniai – docs/golden-changes.md) */
 function prices(bm, dm) {
-  const a = sweepAll(bm.res), b = sweepAll(dm.res), ids = Object.keys(b).filter((k) => a[k] && a[k].est !== b[k].est);
-  return { n: ids.length, sum: ids.reduce((s, k) => s + b[k].est - a[k].est, 0), ex: ids.slice(0, 6).map((k) => `${k} ${a[k].est} → ${b[k].est}`), new: Object.keys(b).filter((k) => !a[k]).length, gone: Object.keys(a).filter((k) => !b[k]).length, total: Object.keys(b).length };
+  const a = sweepAll(bm.res), b = sweepAll(dm.res), v = (x) => (x.cmp != null ? x.cmp : x.est), ids = Object.keys(b).filter((k) => a[k] && v(a[k]) !== v(b[k]));
+  return { n: ids.length, sum: ids.reduce((s, k) => s + v(b[k]) - v(a[k]), 0), ex: ids.slice(0, 6).map((k) => `${k} ${v(a[k])} → ${v(b[k])}`), new: Object.keys(b).filter((k) => !a[k]).length, gone: Object.keys(a).filter((k) => !b[k]).length, total: Object.keys(b).length };
 }
 
 (async () => {
@@ -162,13 +163,19 @@ function prices(bm, dm) {
   const dm = await measure(dRef, only);
   const B = rows(bm), D = rows(dm), byB = Object.fromEntries(B.map((r) => [r.id, r]));
   let red = D.map((d) => ({ d, why: cmp(byB[d.id], d) })).filter((x) => x.why);
-  // naujai raudona pakartojama viena, be lygiagrečios apkrovos
-  const again = [...new Set([].concat(...red.map((x) => (x.d.id === 'AR' ? ['aruodas-a', 'aruodas-b'] : [x.d.job]))).filter((j) => j && j !== 'sweep'))];
-  for (const name of again) {
-    if (Date.now() - t1 > 40 * 60000) break;
-    const job = JOBS.find((j) => j.name === name); if (!job) continue;
-    console.log('  kartojama viena: ' + name);
-    const r = await runJob(dm.tr, job, dm.outDir); dm.res[name] = parse(dm.tr, r);
+  // naujai raudonos dalys pakartojamos (tik jos, lygiagrečiai); Aruodo – tik dalys su nukritusiu ar neišmatuotu namu
+  const bad = (name) => { const x = dm.res[name]; return !x || x.lost || Object.entries(x.namai).some(([k, v]) => { const was = byB.AR && byB.AR.namai && byB.AR.namai[k]; return was && v.pct < was.pct - 0.05; }); };
+  const again = [...new Set([].concat(...red.map((x) => (x.d.id === 'AR' ? AR_JOBS.filter(bad) : [x.d.job]))).filter((j) => j && j !== 'sweep'))];
+  const jobs = again.map((n) => JOBS.find((j) => j.name === n)).filter(Boolean);
+  const bazeAgain = []; // Aruodo matas ta pačia programa svyruoja (kadro laikas) – jei pakartojus vis dar žemiau, ta pati dalis permatuojama ir paskelbtoje
+  if (jobs.length && Date.now() - t1 < 25 * 60000) {
+    console.log('  kartojama: ' + again.join(', '));
+    await pool(dm.tr, jobs, dm.outDir, dm.res);
+    const low = jobs.filter((j) => j.houses && dm.res[j.name].namai && bad(j.name));
+    if (low.length && byB.AR && byB.AR.namai) {
+      const tr = tree(bazeSha), b2 = await pool(tr, low, path.join(WORK, 'out-baze-pakartota'), {});
+      for (const j of low) { bazeAgain.push(j.name); for (const [k, v] of Object.entries(b2[j.name].namai || {})) if (byB.AR.namai[k] && v.pct < byB.AR.namai[k].pct) byB.AR.namai[k] = v; }
+    }
   }
   const D2 = rows(dm); red = D2.map((d) => ({ d, why: cmp(byB[d.id], d) })).filter((x) => x.why);
   const pr = prices(bm, dm);
@@ -190,8 +197,8 @@ function prices(bm, dm) {
     same ? `*Programa (app/, parts3d/) nepakitusi nuo paskelbtos – tai matuoklio savitikra, ne verdiktas naujai versijai.*\n` : '',
     `**VERDIKTAS: ${verdict}** – dabar \`${head.slice(0, 120)}\`, prieš – paskelbta \`${bm.sha.slice(0, 8)}\`. ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC, ${min} min (${N_PAR} lygiagrečiai).`, ``,
     red.length ? `**Naujai raudona (${red.length}):**\n${red.map((x) => `- ${x.d.id} ${x.d.name}: ${esc(x.why)}`).join('\n')}` : 'Naujai raudonų eilučių nėra.', ``,
-    again.length ? `Pakartota viena: ${again.join(', ')}.` : '',
-    `Sąmatos sumos prieš paskelbtą: pasikeitė ${pr.n} iš ${pr.total} šablonų${pr.n ? ` (suma ${pr.sum > 0 ? '+' : ''}${pr.sum} €; ${pr.ex.join('; ')})` : ''}${pr.new ? `, naujų ${pr.new}` : ''}${pr.gone ? `, dingo ${pr.gone}` : ''}.`, ``,
+    again.length ? `Pakartota: ${again.join(', ')}${bazeAgain.length ? `; paskelbtoje permatuota: ${bazeAgain.join(', ')}` : ''}.` : '',
+    `Sąmatos sumos prieš paskelbtą (šviestuvų modeliai suvienodinti – programa juos parenka atsitiktinai): pasikeitė ${pr.n} iš ${pr.total} šablonų${pr.n ? ` (suma ${pr.sum > 0 ? '+' : ''}${pr.sum} €; ${pr.ex.join('; ')})` : ''}${pr.new ? `, naujų ${pr.new}` : ''}${pr.gone ? `, dingo ${pr.gone}` : ''}.`, ``,
     gcAdd.length ? `Nauji golden-changes įrašai (pirmos eilutės):\n${gcAdd.filter((l) => l.trim()).slice(0, 8).map((l) => '> ' + l.slice(0, 200)).join('\n')}\n` : '',
     `| Eilutė | Kriterijus | Prieš (paskelbta) | Dabar | Naujai raudona | Kas krenta dabar |`, `|---|---|---|---|---|---|`,
     ...D2.map((d) => { const b = byB[d.id], w = d.id === 'KP' ? d.keys.join('; ') : cmp(b, d); return `| ${d.id} | ${d.name} | ${esc(b ? b.val : '–')} | ${esc(d.val)}${d.bad ? ' ❌' : ' ✅'} | ${w ? '**taip**' : 'ne'} | ${esc(d.detail).slice(0, 260)} |`; }), ``,

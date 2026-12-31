@@ -33,6 +33,9 @@ const REACH = require('./reach.js');
       x.miss = miss.map((q) => `${q.n} (${q.l})`);
       if (miss.length) { const r2 = await pg.evaluate(REACH, { noFurn: true }); x.missNoFurn = miss.filter((m) => !(r2.rooms.find((q) => q.id === m.id) || {}).ok).map((q) => `${q.n} (${q.l})`); }
       else x.missNoFurn = [];
+      // suma palyginimui su paskelbta: programa šviestuvų modelį parenka pagal atsitiktinį kambario id (autofurnish.js lightRoom),
+      // tad ta pati programa duotų vis kitą sumą – čia modeliai suvienodinami (kitos kainos lieka), kitos eilutės tikrina tikrą namą
+      x.cmp = await pg.evaluate(() => { const p = N.App.p, one = { pendant: 'ik-l-pendant-bowl', ceiling: 'ik-l-ceiling-dome', wall: 'ik-l-wall-dome' }; for (const it of p.items) { const m = /^ik-l-(pendant|ceiling|wall)-/.exec(it.cat); if (m) it.cat = one[m[1]]; } p._rev = (p._rev || 0) + 1; N.Core.derive.invalidate(p); return Math.round(N.App.est().total); });
     } catch (e) { x.crash = String(e.message).slice(0, 300); }
     x.err = A.log.err.slice(e0).map((s) => s.slice(0, 200));
     x.warn = A.log.warn.slice(w0).map((s) => s.slice(0, 200));
