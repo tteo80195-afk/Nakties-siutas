@@ -575,8 +575,11 @@
     if (m.area) void 0;
     return s;
   }
+  // IŠORĖ 12-31: generuotų (g-) pavadinimų ir aprašų lietuvių kalba („su mansarda su rūsiu“ → „su mansarda ir rūsiu“)
+  const ltName = (s) => s.replace(/^Su mansarda su atriumu( su rūsiu)?/, (m, r) => 'Atriumo namas su mansarda' + (r ? ' ir rūsiu' : '')).replace(/(su (?:mansarda|atriumu)) su (rūsiu|2 rūsiais)/, '$1 ir $2');
+  const ltDesc = (s) => s.replace('su atriumu planas', 'atriumo planas');
   function wrap(d) {
-    return { id: d.id, name: d.name, desc: d.desc || descOf(d), tags: tagsOf(d), plus: true, d, meta: d.meta || null, build: () => build(d) };
+    return { id: d.id, name: ltName(d.name), desc: ltDesc(d.desc || descOf(d)), tags: tagsOf(d), plus: true, d, meta: d.meta || null, build: () => build(d) };
   }
   // IŠORĖ 12-31: informatorių (inf-) šablonų pavadinimai ir aprašai pagal tai, kas iš tikrųjų pastatoma (plotai, forma, patalpos, lauko dalys;
   // be superlatyvų ir kūrėjų pastabų). p-sablonai-inf.js generuojamas, todėl pataisos čia. Tikrina tests/isore-sablonu-tekstai.js.
@@ -588,13 +591,13 @@
     'inf-1a-0r-2m-08': { name: 'Namas su miegamojo sparnu', desc: 'T formos planas: dienos zona, vaikų kambarys ir tėvų sparnas su drabužine' },
     'inf-1a-0r-2m-10': { name: 'Kompaktiškas dviejų miegamųjų namas', desc: '12,6 × 7,4 m planas su dviem miegamaisiais, skalbykla ir technine patalpa' },
     'inf-1a-0r-2m-13': { name: 'Klasikinis mažas namelis su atskiru WC', desc: 'Be garažo, atskira virtuvė ir WC – tradicinis mažas planas; pastogę galima įrengti vėliau' },
-    'inf-1a-0r-3m-01': { desc: 'Apie 21 m ilgio L formos namas plokščiu stogu su dvivečiu garažu' },
+    'inf-1a-0r-3m-01': { desc: 'Apie 21 m ilgio L formos namas plokščiu stogu su dviviečiu garažu' },
     'inf-1a-0r-3m-02': { desc: 'Kompaktiškas: svetainė sujungta su virtuve, trumpas koridorius' },
     'inf-1a-0r-3m-04': { name: 'Dvarelio tipo namas', desc: 'Klasikinis simetriškas namas: koridorius (21 m²) jungia kambarius; žemas 25° stogas' },
     'inf-1a-0r-3m-06': { name: 'U formos namas aplink kiemą', desc: 'Moderni U forma aplink kiemą su viena didele dienos zona' },
     'inf-1a-0r-3m-07': { name: 'T formos šeimos namas', desc: 'Du vaikų kambariai ir tėvų miegamasis su drabužine; vonia, dušas ir WC' },
     'inf-1a-0r-3m-09': { desc: 'Miegamųjų sparnas ir garažas, atskirta dienos zona' },
-    'inf-1a-0r-3m-10': { desc: 'Apie 155 m² vieno aukšto namas su trimis miegamaisiais ir dvivečiu garažu' },
+    'inf-1a-0r-3m-10': { desc: 'Apie 155 m² vieno aukšto namas su trimis miegamaisiais ir dviviečiu garažu' },
     'inf-1a-0r-3m-12': { name: 'Atriumo namas aplink kiemą', desc: 'Kambariai supa vidinį kiemą su terasa; kabinetas ir galerija' },
     'inf-1a-0r-3m-13': { name: 'Atriumo namas su kabinetu ir garažu', desc: 'Vidinį kiemą supa dienos zona, miegamieji, kabinetas ir galerija; garažas' },
     'inf-1a-0r-3m-15': { name: 'Erdvus vienaaukštis su dideliais vaikų kambariais', desc: 'Apie 227 m²: erdvi dienos zona, trys miegamieji, drabužinė ir dvivietis garažas' },
@@ -667,7 +670,7 @@
     'inf-2a-2r-4m-01': { name: 'Šlaito vila su dviem rūsio aukštais', desc: 'Dviejuose rūsio aukštuose – kino kambarys, vyno rūsys ir sporto salė' },
     'inf-3a-0r-3m-01': { name: 'Trijų aukštų namas su poilsio kambariu' },
     'inf-3a-0r-3m-02': { name: 'Miesto namas trimis aukštais', desc: '9,3 × 8,4 m planas, trys aukštai, poilsio kambarys viršuje' },
-    'inf-3a-0r-3m-04': { name: 'Erdvus trijų aukštų be garažo' },
+    'inf-3a-0r-3m-04': { name: 'Erdvus trijų aukštų namas be garažo' },
     'inf-3a-1r-3m-01': { name: 'Kubas: trys aukštai ir rūsys su sporto sale' },
   };
   let ALL = null;
@@ -1245,9 +1248,11 @@
     'mansarda-130': 'Namas su gyvenama mansarda ir laužtiniu stogu: dienos zona ir svečių kambarys apačioje, miegamieji viršuje.',
     'klasika-mansarda': 'Klasikinis dvišlaitis namas su stačiu stogu ir keturiais miegamaisiais mansardoje.',
     'keturslaitis-140': 'Tradicinis klinkerio namas su keturšlaičiu čerpių stogu, trimis miegamaisiais ir kabinetu.',
-    'su-kabinetu-garazu': 'Dviejų aukštų namas su dvivietčiu garažu, kabinetu ir penkiais miegamaisiais.',
+    'su-kabinetu-garazu': 'Dviejų aukštų namas su dviviečiu garažu, kabinetu ir penkiais miegamaisiais.',
+    'su-garazu-180': 'Didelis vieno aukšto namas su dviviečiu garažu, kabinetu ir skalbykla.',
   };
-  (N.TEMPLATES || []).forEach((t) => { if (DESC[t.id]) t.desc = DESC[t.id]; });
+  const NAME = { 'su-kabinetu-garazu': 'Dviaukštis su dviviečiu garažu' };
+  (N.TEMPLATES || []).forEach((t) => { if (DESC[t.id]) t.desc = DESC[t.id]; if (NAME[t.id]) t.name = NAME[t.id]; });
   N.TplPlus = { slopeFor, stairWallHit, doorBlock, doorZones, doorSides, _hit: convexHit, applyFix, afterFurn, fixOf, capOpenings, roofClash, fmeta, statsOf, filter, filterHTML, card, price, priceTxt, priceSpan, pricesSoon, pricesKey, computePrice, refreshPrices: refresh, interleave, sketch, hasThumb, thumbImg, build, specOf, mirror, stripFurniture, keepItem, all, find, meta, metaOfProject, wizard, FORM_NAME, ROOF, ROOF_NAME, FL_NAME, wizardPlan, wizardOk, wizard: wizardUser, wizardRaw: (o) => wizard(o) };
   Object.defineProperty(N, 'TEMPLATES_PLUS', { get: all, configurable: true });
 })();

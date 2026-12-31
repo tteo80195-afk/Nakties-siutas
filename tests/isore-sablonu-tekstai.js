@@ -89,6 +89,8 @@ function check2(name, desc, p) {
   const has = (t) => p.rooms.some((r) => r[1] === t), named = (re) => p.rooms.some((r) => re.test(r[2])), near = (v, x, tol) => Math.abs(v - x) <= Math.max(1.2, x * tol);
   const bedA = p.rooms.filter((r) => r[1] === 'bedroom' || r[1] === 'kids').map((r) => r[3]);
   const b = BANNED.exec(raw) || /\bDVIEM\b/.exec(raw);
+  const k = /dvivietč|dvivečiu|dvivet|su atriumu planas|su (mansarda|atriumu) su /i.exec(raw);
+  if (k) out.push(`kalbos klaida „${k[0]}“`);
   if (b) out.push(`nepatikrinamas / kūrėjų tekstas „${b[0]}“`);
   // plotai
   for (const m of s.matchAll(/(\d+(?:,\d+|\.\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*m(?:²|2)/g)) {
