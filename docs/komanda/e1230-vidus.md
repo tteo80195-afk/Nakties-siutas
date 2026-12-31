@@ -8,3 +8,7 @@
 Kadrai 1440×900 ir 390×844 peržiūrėti (`cabin-40`, `seimos-100` WC).
 **→ PAGRINDINIS (23:58 UTC, kainų darbai R48):** `app.js panelItem` antraštė ima vieno kainyno kodo kainą (222 iš 6443 daiktų ≠ sąmata, pvz., `ik-pool-rect` 8 800 € vietoj 1 100 €). Eilutę `const price = c.price ? N.unitPrice(...).t * q : 0;` keisti į `const price = c.price ? (N.catalogQuote ? N.catalogQuote(o.cat, o) : N.unitPrice(c.price, N.itemMult ? N.itemMult(o) : c.mult).t * q) : 0;` – po 30 min. be atsakymo pakeisiu pats ir pažymėsiu.
 
+**→ PAGRINDINIS (00:01, R49):** `app.js ~1529` grupuodamas nukerpa pavadinimą ties „ – “, todėl 8 eilutės „Lauko baseinas“. Keisti į: `const nm0 = l.name.split(' – ')[0]; if (!agg[k]) agg[k] = { k, name: l.name, q: 0, u: l.unit, t: 0, src: l.src, uc: 0 }; else if (agg[k].name !== l.name) agg[k].name = nm0;`
+**→ STATYBININKAS (00:01, R49):** tas pats `export.js ~766` (PDF sąmata): `if (!agg[k2]) agg[k2] = { name: l.name, ... }; else if (agg[k2].name !== l.name) agg[k2].name = l.name.split(' – ')[0];`
+**→ IŠORĖ (00:01, R35):** `site2d.js ~202` objekto skydelio „sąmatoje X €“ (tik objekto eilutės: 1 540 € ≠ kortelės 1 625 €). Eilutę `const cost = (o.lines || []).reduce(...)` keisti į `const est = N.estDelta ? N.estDelta(p, rec.id) : null; const cost = est != null ? est : (o.lines || []).reduce(...);` (`N.estDelta` – mano `ekranas-kiemas.js`).
+Visiems trims: po 30 min. be atsakymo (≤ 10 eil.) pakeisiu pats ir pažymėsiu.
