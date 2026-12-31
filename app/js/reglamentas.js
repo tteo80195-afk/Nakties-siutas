@@ -14,7 +14,7 @@
     const S = N.Norms.siteReg(p), R = p.site.reg || {}, L = S.lim;
     const set = Object.keys(R).filter((k) => R[k] !== '' && R[k] != null && k !== 'lineFix').length;
     const now = {
-      cover: `dabar ${N.fmtN(S.cover * 100, 1)} %; STR: ≤ ${N.Norms.coverSTR(S.plot)} %`,
+      cover: `dabar ${N.fmtN(S.cover * 100, 1)} %; STR: ≤ ${N.Norms.coverSTR(S.plot, p)} %`,
       intens: `dabar ${n2(S.intens)}; STR: ≤ 0,4`,
       hRidge: `dabar ${n2(S.ridge)} m`,
       hEave: `dabar ${n2(S.eave)} m`,

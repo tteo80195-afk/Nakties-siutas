@@ -43,6 +43,24 @@
     atticMinH: 160, // cm, žemesnės dalys į naudingą plotą neįskaičiuojamos
   });
 
+  /* ---------- Normų redakcija (e1230): iki 2026-12-31 – STR 2.02.09:2005, nuo 2027-01-01 – STR 2.02.12:2026 ----------
+     Lemia specialiųjų reikalavimų išdavimo data; jei jie neišduoti – leidimo (SLD) prašymo, jei leidimo nereikia – projektavimo sutarties data
+     (Statybos įstatymo 24 str. 24 d.; privati redakcija – tikslinama), NE statybos pradžia. Data – p.statyb.normDate ('YYYY-MM-DD');
+     nenurodyta – nauja redakcija (naujas projektas; rezultatas nepriklauso nuo šiandienos datos). Šaltinis – ŽINIOS docs/zinios/01-str-2027.md. */
+  const ED_CUT = '2027-01-01';
+  const edDate = (p) => { const d = p && p.statyb && p.statyb.normDate; return /^\d{4}-\d{2}-\d{2}$/.test(d || '') && !isNaN(Date.parse(d)) ? d : null; };
+  function edition(p) {
+    const date = edDate(p), old = !!date && date < ED_CUT;
+    return { id: old ? 'old' : 'new', old, date, str: old ? 'STR 2.02.09:2005' : 'STR 2.02.12:2026',
+      text: old ? `Taikoma redakcija, galiojusi iki 2026-12-31: STR 2.02.09:2005 (nurodyta data ${date}).`
+        : date ? `Taikoma redakcija nuo 2027-01-01: STR 2.02.12:2026 „Pastatai“ (nurodyta data ${date}).`
+          : 'Taikoma redakcija nuo 2027-01-01: STR 2.02.12:2026 „Pastatai“ (specialiųjų reikalavimų ar leidimo prašymo data nenurodyta).' };
+  }
+  /** Langų ir grindų santykio riba patalpai: senoji redakcija – kambariai 1:6, virtuvė 1:8, stoglangiai 1:10; naujoji santykio nenustato – 1:8 rekomendacija. */
+  const lightK = (p, type, allRoof) => (allRoof ? 10 : edition(p).old && type !== 'kitchen' ? 6 : 8);
+  /** Pagalbinės patalpos aukštis, cm: senoji (4 priedas) – sanitariniai mazgai ir koridoriai 2,5 m (pastogėje 2,3), techninės ir garažas 2,1 m; naujoji – 2,2 m. */
+  const auxH = (p, r, attic) => (!edition(p).old || r.level < 0 ? R.hAux : ['bath', 'wc', 'corridor', 'hall'].includes(r.type) ? (attic ? 230 : 250) : ['garage', 'tech'].includes(r.type) ? 210 : R.hAux);
+
   /* ---------- Pagalbinės funkcijos ---------- */
   const lvl = (p, i) => N.getLevel(p, i) || { height: 280, slab: 30 };
   const allLevels = (p) => p.levels.map((l) => l.idx).filter((i) => N.levelPolys(p, i).length).sort((a, b) => a - b);
@@ -200,33 +218,34 @@
         const isLivingH = cls === 'gyv' || r.type === 'kitchen';
         const tnm = (N.ROOM_TYPES[r.type] || {}).name || 'Patalpa';
         const LH = N.roomCeilH ? N.roomCeilH(p, r) : L.height; // E13b: patalpos lubų aukštis r.ceilH (≤ aukšto)
+        const hA = auxH(p, r, attic), ED = edition(p);
         if (isLivingH) {
           const need = attic ? R.hLivingAttic : R.hLiving;
-          T('height', roomName(r), `h = ${m2(LH)} m`, `≥ ${m2(need)} m`, LH >= need);
+          T('height', roomName(r), `h = ${m2(LH)} m`, `≥ ${m2(need)} m${attic && !ED.old ? ' (mansardai – rekomendacija)' : ''}`, LH >= need);
           if (LH < need) add('klaida', 'height', 'Per žemos lubos: ' + roomName(r),
             `Gyvenamųjų kambarių ir virtuvės aukštis turi būti ne mažesnis kaip ${f1(need / 100)} m${attic ? ' (mansardoje)' : ''}, dabar ${f1(LH / 100)} m.`,
             `Padidinkite ${N.levelName(r.level).toLowerCase()} lubų aukštį iki ${need} cm.`, r.level, r.id, { val: f1(LH / 100) + ' m', lim: '≥ ' + f1(need / 100) + ' m', fx: LH === L.height ? { k: 'height', li: r.level, cm: need } : undefined });
-        } else if (cls !== 'neg' && LH < R.hAux) {
-          add('įspėjimas', 'height', 'Žemos lubos: ' + roomName(r), `Pagalbinių patalpų aukštis turi būti ne mažesnis kaip ${f1(R.hAux / 100)} m, dabar ${f1(LH / 100)} m.`, `Padidinkite lubų aukštį iki ${R.hAux} cm.`, r.level, r.id, { val: f1(LH / 100) + ' m', lim: '≥ ' + f1(R.hAux / 100) + ' m', fx: { k: 'height', li: r.level, cm: R.hAux } });
+        } else if (cls !== 'neg' && LH < hA) {
+          add('įspėjimas', 'height', 'Žemos lubos: ' + roomName(r), `Pagalbinių patalpų aukštis turi būti ne mažesnis kaip ${f1(hA / 100)} m, dabar ${f1(LH / 100)} m.`, `Padidinkite lubų aukštį iki ${hA} cm.`, r.level, r.id, { val: f1(LH / 100) + ' m', lim: '≥ ' + f1(hA / 100) + ' m', fx: { k: 'height', li: r.level, cm: hA } });
         }
-        if (!isLivingH && cls !== 'neg') T('height', roomName(r), `h = ${m2(LH)} m`, `≥ ${m2(R.hAux)} m`, LH >= R.hAux);
+        if (!isLivingH && cls !== 'neg') T('height', roomName(r), `h = ${m2(LH)} m`, `≥ ${m2(hA)} m`, LH >= hA);
         const rh = roomHeights(p, r);
         const low = lowArea(p, r);
-        if (isLivingH && rh.sloped) T('attic', roomName(r), `A(h ≥ ${m2(R.hLivingAttic)} m) / A = ${n2(rh.okLiving * a)} / ${n2(a)} = ${n2(rh.okLiving)}`, '≥ 0,50', rh.okLiving >= 0.5);
+        if (isLivingH && rh.sloped) T('attic', roomName(r), `A(h ≥ ${m2(R.hLivingAttic)} m) / A = ${n2(rh.okLiving * a)} / ${n2(a)} = ${n2(rh.okLiving)}`, ED.old ? '≥ 0,50' : '≥ 0,50 (rekomendacija)', rh.okLiving >= 0.5);
         if (isLivingH && rh.sloped && rh.okLiving < 0.5) add('klaida', 'attic', 'Per mažai aukščio mansardoje: ' + roomName(r),
           `Mansardos gyvenamajame kambaryje ne mažesnis kaip ${f1(R.hLivingAttic / 100)} m aukštis turėtų būti bent pusėje grindų ploto, dabar – ${Math.round(rh.okLiving * 100)} %.`,
           'Padidinkite pusaukštės sienelės aukštį ar stogo nuolydį, sumažinkite kambarį iki aukštesnės dalies arba skirkite jį pagalbinei paskirčiai.', r.level, r.id, { val: Math.round(rh.okLiving * 100) + ' % ploto ≥ 2,3 m', lim: '≥ 50 %' });
         const minA = R.minArea[r.type];
-        const strRoom = R.strRooms.includes(r.type);
+        const strRoom = !ED.old && R.strRooms.includes(r.type); // senojoje redakcijoje mažiausių plotų ir pločių nerasta – rekomendacija
         const cnt = a - low;
-        if (minA && !(attic && strRoom)) T('area', roomName(r), low > 0.005 ? `A = ${n2(a)} − ${n2(low)} (h < 1,6 m) = ${n2(cnt)} m²` : `A = ${n2(cnt)} m²`, `≥ ${n2(minA)} m²${strRoom ? '' : ' (rekomendacija)'}`, cnt >= minA - 0.05);
+        if (minA && !(attic && R.strRooms.includes(r.type))) T('area', roomName(r), low > 0.005 ? `A = ${n2(a)} − ${n2(low)} (h < 1,6 m) = ${n2(cnt)} m²` : `A = ${n2(cnt)} m²`, `≥ ${n2(minA)} m²${strRoom ? '' : ' (rekomendacija)'}`, cnt >= minA - 0.05);
         // STR 2.02.12:2026 1 lentelė mansardiniam aukštui netaikoma
-        if (minA && !(attic && strRoom) && cnt < minA - 0.05) add('įspėjimas', 'area', 'Maža patalpa: ' + roomName(r),
+        if (minA && !(attic && R.strRooms.includes(r.type)) && cnt < minA - 0.05) add('įspėjimas', 'area', 'Maža patalpa: ' + roomName(r),
           `${tnm}: plotas ${strRoom ? 'turi būti' : 'rekomenduojamas'} ne mažesnis kaip ${f1(minA)} m², dabar ${f1(cnt)} m²${low > 0.005 ? ' (be dalies, žemesnės nei 1,6 m)' : ''}.`,
           'Padidinkite patalpą: patraukite sieną pele.', r.level, r.id, { val: f1(cnt) + ' m²', lim: '≥ ' + f1(minA) + ' m²' });
         const minW = R.minWidth[r.type];
-        if (minW && !(attic && strRoom)) T('width', roomName(r), `b = ${m2(w)} m`, `≥ ${m2(minW)} m${strRoom ? '' : ' (rekomendacija)'}`, w >= minW - 2);
-        if (minW && !(attic && strRoom) && w < minW - 2) add('įspėjimas', 'width', 'Siaura patalpa: ' + roomName(r),
+        if (minW && !(attic && R.strRooms.includes(r.type))) T('width', roomName(r), `b = ${m2(w)} m`, `≥ ${m2(minW)} m${strRoom ? '' : ' (rekomendacija)'}`, w >= minW - 2);
+        if (minW && !(attic && R.strRooms.includes(r.type)) && w < minW - 2) add('įspėjimas', 'width', 'Siaura patalpa: ' + roomName(r),
           `${tnm}: plotis ${strRoom ? 'turi būti' : 'rekomenduojamas'} ne mažesnis kaip ${f1(minW / 100)} m, dabar ~${f1(w / 100)} m.`,
           'Patraukite sieną, kad patalpa būtų platesnė.', r.level, r.id, { val: '~' + f1(w / 100) + ' m', lim: '≥ ' + f1(minW / 100) + ' m' });
         // natūrali šviesa
@@ -241,11 +260,9 @@
           const wa = wins.reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0) + gdoors.reduce((s, x) => s + (0.7 * x.o.w * x.o.h) / 1e4, 0);
           const ratio = wa / a;
           const allRoof = wins.length && wins.every((x) => x.roof) && !gdoors.length;
-          const req = allRoof ? 1 / 10 : R.lightWarn, lim = allRoof ? '1:10' : '1:8';
+          const kL = lightK(p, r.type, allRoof), req = 1 / kL, lim = '1:' + kL, soft = !ED.old;
           const need = a * req;
-          T('light', roomName(r), `A_l / A_g = ${n2(wa)} / ${n2(a)} = ${N.fmtN(ratio, 3)}${ratio > 0 ? ` (1:${N.fmtN(1 / ratio, 1)})` : ''}`, `≥ ${N.fmtN(req, 3)} (${lim})`, ratio >= req);
-          // STR 2.02.09:2005 18 p., 5 priedas: gyvenamiesiems kambariams 1:6 (galioja iki 2026-12-31); programos riba – 1:8, todėl skirtumas rodomas atvirai
-          if (!allRoof && r.type !== 'kitchen' && ratio >= req && ratio < 1 / 6) T('light', roomName(r), `A_l / A_g = ${N.fmtN(ratio, 3)} (1:${N.fmtN(1 / ratio, 1)})`, '≥ 0,167 (1:6) pagal STR 2.02.09:2005 – iki 2026-12-31', false);
+          T('light', roomName(r), `A_l / A_g = ${n2(wa)} / ${n2(a)} = ${N.fmtN(ratio, 3)}${ratio > 0 ? ` (1:${N.fmtN(1 / ratio, 1)})` : ''}`, `≥ ${N.fmtN(req, 3)} (${lim}${soft ? ', rekomendacija' : ''})`, ratio >= req);
           const fxL = clashFx || (wins.some((x) => !x.roof) ? { k: 'light', room: r.id, m2: Math.ceil(need * 100) / 100 } : null);
           if (!wins.length && !gdoors.length) {
             const base = r.level < 0;
@@ -253,9 +270,9 @@
               (SLEEP.includes(r.type) && base ? 'Rūsyje be langų miegamojo įrengti negalima. ' : '') + 'Gyvenamuosiuose kambariuose ir virtuvėje privalo būti natūrali šviesa – langas išorinėje sienoje ar stoglangis.',
               base ? 'Pakeiskite patalpos paskirtį (pvz., į sandėlį ar kino kambarį) arba perkelkite ją į antžeminį aukštą.' : 'Pridėkite langą išorinėje sienoje.', r.level, r.id, { val: 'langų nėra', lim: lim, fx: base ? null : { k: 'addwin', room: r.id } });
           } else if (ratio < req * 0.8) {
-            add('klaida', 'light', 'Per mažai šviesos: ' + roomName(r), `Langų plotas ${f1(wa)} m² – tik 1:${Math.round(1 / ratio)} grindų ploto. Reikia bent ${lim}.`, clashFx ? 'Paverskite į stogą įsirėžiančius langus stoglangiais.' : `Padidinkite langus arba pridėkite dar vieną: reikia ~${f1(need)} m² langų.`, r.level, r.id, { val: '1:' + N.fmtN(1 / ratio, 1), lim: '≥ ' + lim, fx: fxL });
+            add(soft ? 'įspėjimas' : 'klaida', 'light', 'Per mažai šviesos: ' + roomName(r), `Langų plotas ${f1(wa)} m² – tik 1:${Math.round(1 / ratio)} grindų ploto. ${soft ? 'Rekomenduojama' : 'Reikia'} bent ${lim}.`, clashFx ? 'Paverskite į stogą įsirėžiančius langus stoglangiais.' : `Padidinkite langus arba pridėkite dar vieną: reikia ~${f1(need)} m² langų.`, r.level, r.id, { val: '1:' + N.fmtN(1 / ratio, 1), lim: '≥ ' + lim, fx: fxL });
           } else if (ratio < req) {
-            add('įspėjimas', 'light', 'Mažoka šviesos: ' + roomName(r), `Langų plotas ${f1(wa)} m² – 1:${Math.round(1 / ratio)} grindų ploto. Rekomenduojama bent ${lim}.`, `Padidinkite langus iki ~${f1(need)} m².`, r.level, r.id, { val: '1:' + N.fmtN(1 / ratio, 1), lim: '≥ ' + lim, fx: fxL });
+            add('įspėjimas', 'light', 'Mažoka šviesos: ' + roomName(r), `Langų plotas ${f1(wa)} m² – 1:${Math.round(1 / ratio)} grindų ploto. ${soft ? 'Rekomenduojama' : 'Reikia'} bent ${lim}.`, `Padidinkite langus iki ~${f1(need)} m².`, r.level, r.id, { val: '1:' + N.fmtN(1 / ratio, 1), lim: '≥ ' + lim, fx: fxL });
           }
         }
         // vėdinimas
@@ -475,9 +492,9 @@
       const sg = N.stairGeom ? N.stairGeom(s, p) : null;
       if (sg) {
         const n1 = (v) => N.fmtN(v, 1);
-        { const w0 = N.levelName(s.level) + ', laiptai';
-          T('stairw', w0, `h = H / n = ${n1(sg.H)} / ${sg.n} = ${n1(sg.h)} cm`, `≤ ${R.stairRise} cm`, sg.h <= R.stairRise + 0.05);
-          T('stairw', w0, `b = ${n1(sg.b)} cm`, `≥ ${R.stairGoing} cm`, sg.b >= R.stairGoing - 0.05);
+        { const w0 = N.levelName(s.level) + ', laiptai', stS = edition(p).old ? '' : ' (rekomendacija)';
+          T('stairw', w0, `h = H / n = ${n1(sg.H)} / ${sg.n} = ${n1(sg.h)} cm`, `≤ ${R.stairRise} cm${stS}`, sg.h <= R.stairRise + 0.05);
+          T('stairw', w0, `b = ${n1(sg.b)} cm`, `≥ ${R.stairGoing} cm${stS}`, sg.b >= R.stairGoing - 0.05);
           T('stairw', w0, `2h + b = 2 × ${n1(sg.h)} + ${n1(sg.b)} = ${n1(sg.rule)} cm`, `${R.stairStep.join('–')} cm (patogu)`, sg.rule >= R.stairStep[0] - 0.05 && sg.rule <= R.stairStep[1] + 0.05);
           if (c.stairs === 'straight') T('stairw', w0, `plotis = ${m2(d.w)} m`, `≥ ${m2(R.stairWErr)} m (patogu ≥ ${m2(R.stairW)} m)`, d.w >= R.stairWErr);
           if (sg.rail && sg.rail.need) T('stairw', w0, `turėklų = ${sg.rail.rails.length}, h_t = ${sg.rail.rails.length ? m2(sg.rail.h) + ' m' : '—'}`, `≥ 0,90 m, atviri šonai aptverti`, sg.rail.ok); }
@@ -487,7 +504,8 @@
         if (sg.h > R.stairRise + 0.05 || sg.b < R.stairGoing - 0.05) {
           // sraigtiniai: gylis – apytikslis (kelio linija), STR 2.02.01:2004 11 lent. pastaba – 0,25 m matuojama 0,4 m nuo turėklo → įspėjimas
           const spiral = c.stairs === 'spiral';
-          add(spiral ? 'įspėjimas' : 'klaida', spiral ? 'stairspiral' : 'steep', spiral ? 'Statūs sraigtiniai laiptai' : 'Per statūs laiptai', `${geo}. Namo vidaus laiptų pakopa turi būti ne aukštesnė kaip 20 cm, o gylis – ne mažesnis kaip 25 cm${spiral ? ' (sraigtiniams – 0,4 m atstumu nuo turėklo; patikrinkite pagal gamintojo brėžinį)' : ''}.`,
+          // nauja redakcija pakopos ribų nenustato: nedidelis nuokrypis – įspėjimas; statesni nei 22 / 22 cm – klaida dėl saugos (prielaida – tikslinama)
+          add(spiral || (!edition(p).old && sg.h <= 22 && sg.b >= 22) ? 'įspėjimas' : 'klaida', spiral ? 'stairspiral' : 'steep', spiral ? 'Statūs sraigtiniai laiptai' : 'Per statūs laiptai', `${geo}. ${edition(p).old ? 'Namo vidaus laiptų pakopa turi būti' : 'Saugi vidaus laiptų pakopa –'} ne aukštesnė kaip 20 cm, o gylis – ne mažesnis kaip 25 cm${spiral ? ' (sraigtiniams – 0,4 m atstumu nuo turėklo; patikrinkite pagal gamintojo brėžinį)' : ''}.`,
             fitOk ? `Pakeiskite laiptų ilgį į ~${sg.fitD} cm (tada ~${sg.n} pakopos ir 2h + b ≈ 62 cm) arba rinkitės L ar U formos laiptus.` : 'Rinkitės didesnius arba L ar U formos laiptus.', s.level, null,
             Object.assign({ val: `h ${n1(sg.h)} cm, b ${n1(sg.b)} cm`, lim: 'h ≤ 20 cm, b ≥ 25 cm' }, fx));
         } else if (sg.rule < R.stairStep[0] - 0.05 || sg.rule > R.stairStep[1] + 0.05) {
@@ -508,7 +526,7 @@
       } else if (c.stairs === 'straight') {
         const steps = Math.ceil(H / R.stairRise);
         const going = d.d / Math.max(1, steps - 1);
-        if (going < R.stairGoing) add('klaida', 'steep', 'Per statūs laiptai', `Aukščiui ${f1(H / 100)} m įveikti reikia ~${steps} pakopų, o laiptų ilgis ${f1(d.d / 100)} m – pakopa tik ${Math.round(going)} cm gylio. Pakopa turi būti ne aukštesnė kaip 20 cm ir ne siauresnė kaip 25 cm.`, `Pailginkite laiptus iki ~${Math.ceil(((steps - 1) * R.stairGoing) / 10) * 10} cm arba rinkitės L ar U formos laiptus.`, s.level, null, { fx: { k: 'steep', id: s.id, d: Math.ceil(((steps - 1) * R.stairGoing) / 10) * 10 } });
+        if (going < R.stairGoing) add(!edition(p).old && going >= 22 ? 'įspėjimas' : 'klaida', 'steep', 'Per statūs laiptai', `Aukščiui ${f1(H / 100)} m įveikti reikia ~${steps} pakopų, o laiptų ilgis ${f1(d.d / 100)} m – pakopa tik ${Math.round(going)} cm gylio. Pakopa turi būti ne aukštesnė kaip 20 cm ir ne siauresnė kaip 25 cm.`, `Pailginkite laiptus iki ~${Math.ceil(((steps - 1) * R.stairGoing) / 10) * 10} cm arba rinkitės L ar U formos laiptus.`, s.level, null, { fx: { k: 'steep', id: s.id, d: Math.ceil(((steps - 1) * R.stairGoing) / 10) * 10 } });
       }
     });
 
@@ -723,7 +741,11 @@
   const regOf = (p) => (p.site && p.site.reg) || {};
   const regNum = (v) => (v === '' || v == null || !isFinite(+v) ? null : +v);
   // STR 2.02.12:2026 1 priedo 1 lentelė: vienbučio ar dvibučio namo sklypo užstatymo tankis, kai TPD nenustatyta
-  const coverSTR = (m2) => (m2 <= 400 ? 45 : m2 <= 600 ? 40 : m2 <= 900 ? 35 : m2 <= 1500 ? 30 : m2 <= 2500 ? 25 : 20);
+  const cover26 = (m2) => (m2 <= 400 ? 45 : m2 <= 600 ? 40 : m2 <= 900 ? 35 : m2 <= 1500 ? 30 : m2 <= 2500 ? 25 : 20);
+  // STR 2.02.09:2005 9 priedas (D1-800, 2015): 40…15 %; tarp reikšmių senoji redakcija leidžia interpoliuoti – čia imama griežtesnė pakopa (interpoliacija – tikslinama)
+  const cover09 = (m2) => (m2 <= 400 ? 40 : m2 <= 600 ? 35 : m2 <= 900 ? 30 : m2 <= 1500 ? 25 : m2 <= 2500 ? 20 : 15);
+  /** Riba, %: (sklypo m², projektas) – pagal projekto redakciją; (projektas) – jo sklypui galiojanti riba. */
+  const coverSTR = (m2, p) => (m2 && typeof m2 === 'object' ? siteReg(m2).lim.cover.v : p && edition(p).old ? cover09(m2) : cover26(m2));
   const INTENS_STR = 0.4; // ten pat, 3 p.
   const DIRN = { N: 'šiaurės', E: 'rytų', S: 'pietų', W: 'vakarų' };
   const regDir = (nx, ny) => (Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? 'E' : 'W') : ny > 0 ? 'S' : 'N');
@@ -847,7 +869,7 @@
       const hard = p.rooms.filter((r) => N.isOutdoor(r) && r.level <= 0 && HARD.includes(r.type) && r.pts.length >= 3).reduce((s, r) => s + G.absArea(clipTo(r.pts, site)) / 1e4, 0);
       const green = Math.max(0, plot - foot - hard);
       const lim = {
-        cover: num('cover') != null ? { v: num('cover'), src: 'reg' } : { v: coverSTR(plot), src: 'str' },
+        cover: num('cover') != null ? { v: num('cover'), src: 'reg' } : { v: coverSTR(plot, p), src: 'str' },
         intens: num('intens') != null ? { v: num('intens'), src: 'reg' } : { v: INTENS_STR, src: 'str' },
         hRidge: num('hRidge') != null ? { v: num('hRidge'), src: 'reg' } : null,
         hEave: num('hEave') != null ? { v: num('hEave'), src: 'reg' } : null,
@@ -863,9 +885,9 @@
   /** Reglamento patikros (kviečiama iš check). */
   function regChecks(p, add, T) {
     const S = siteReg(p), L = S.lim, pc = (v) => N.fmtN(v * 100, 1) + ' %';
-    if (T) { const n2 = (v) => N.fmtN(v, 2), sr = (l) => (l.src === 'reg' ? '' : ' (STR, kai reglamentas nenustato)');
+    if (T) { const n2 = (v) => N.fmtN(v, 2), sr = (l) => (l.src === 'reg' ? '' : ' (STR, kai reglamentas nenustato)'), si = L.intens.src === 'str' && edition(p).old ? ' (rekomendacija – senojoje redakcijoje riba nerasta, tikslinama)' : sr(L.intens);
       if (S.foot > 0) T('cover', 'Sklypas', `${n2(S.foot)} / ${n2(S.plot)} = ${n2(S.cover * 100)} %`, `≤ ${n2(L.cover.v)} %${sr(L.cover)}`, S.cover * 100 <= L.cover.v + 1e-6);
-      if (S.gfa > 0) T('reg-intens', 'Sklypas', `${n2(S.gfa)} / ${n2(S.plot)} = ${N.fmtN(S.intens, 3)}`, `≤ ${n2(L.intens.v)}${sr(L.intens)}`, S.intens <= L.intens.v + 1e-6);
+      if (S.gfa > 0) T('reg-intens', 'Sklypas', `${n2(S.gfa)} / ${n2(S.plot)} = ${N.fmtN(S.intens, 3)}`, `≤ ${n2(L.intens.v)}${si}`, S.intens <= L.intens.v + 1e-6);
       if (L.hRidge) T('reg-height', 'Kraigas', `H = ${n2(S.ridge)} m`, `≤ ${n2(L.hRidge.v)} m`, S.ridge <= L.hRidge.v + 0.005);
       if (L.hEave) T('reg-height', 'Karnizas', `H = ${n2(S.eave)} m`, `≤ ${n2(L.hEave.v)} m`, S.eave <= L.hEave.v + 0.005);
       if (L.floors) T('reg-floors', 'Namas', `aukštų = ${S.floors}`, `≤ ${L.floors.v}`, S.floors <= L.floors.v);
@@ -1526,6 +1548,47 @@
   };
 
   /* ---------- Normų ataskaita: visos taisyklės su būsena ---------- */
+  const REFS = (() => {
+    const A = 'STR 2.02.09:2005', B = 'STR 2.02.12:2026', no = (what) => `${B} – ${what} nenustato (galiojo iki 2026-12-31: `;
+    // [pirmas kodas]: [iki 2026-12-31, nuo 2027-01-01]
+    return {
+      height: [`${A} 14 p., 4 priedas (kambariai, virtuvė, sanitariniai mazgai, koridoriai 2,5 m; techninės patalpos ir garažas 2,1 m; rūsys 2,2 m)`, `${B} 43 p. 1 lentelė (kambarys ≥ 2,5 m, pagalbinės ≥ 2,2 m)`],
+      attic: [`${A} 4 priedas 3–4 eil. (pastogėje 2,3 m, po nuožulniomis lubomis 2,0 m); STR 2.02.01:2004 4.24 p. (žemiau 1,6 m – neįskaičiuojama)`, `${B} 43 p. 1 lentelė mansardai netaikoma – 2,3 m ant pusės ploto yra rekomendacija (iki 2026-12-31 – ${A} 4 priedas)`],
+      area: [`${A} – mažiausių plotų nerasta; 16 ir 9 m² – rekomendacija (norma nuo 2027-01-01, ${B} 43 p.)`, `${B} 43 p. 1 lentelė (vienas kambarys ≥ 16 m², kiti ≥ 9 m²; mansardai netaikoma); virtuvei, voniai, WC – rekomendacija`],
+      width: [`${A} – mažiausių pločių nerasta; 3,3 ir 2,6 m – rekomendacija (norma nuo 2027-01-01, ${B} 43 p.)`, `${B} 43 p. 1 lentelė (svetainė ≥ 3,3 m, kiti kambariai ≥ 2,6 m; mansardai netaikoma); kitoms patalpoms – rekomendacija`],
+      light: [`${A} 18 p., 5 priedas (kambariai 1:6, virtuvė 1:8, per stoglangius 1:10)`, `${no('langų ir grindų ploto santykio')}${A} 5 priedas, 1:6 / 1:8 / 1:10); 1:8 – rekomendacija`],
+      sun: [`${A} 19 p. (≥ 2,5 val. kovo 22 ir rugsėjo 22 d.; 4+ kambarių – 2 kambariuose)`, `${B} 36.3 p. (≥ 2 val. lygiadieniais; 4+ kambarių – 2 kambariuose; tekstas kalba apie butą, ar taikoma vienbučiui – tikslinama)`],
+      kitchen: [`${A} 12.2 p.`, `${B} 42.2 p.`], bath: [`${A} 12.3–12.4 p.; antra vonia – rekomendacija`, `${B} 42.3–42.4 p.; antra vonia – rekomendacija`],
+      access: [`${A} 47.7 p. (slenkstis ≤ 2,5 cm); pandusas – rekomendacija`, `${B} 70 p. → STR 2.03.01:2019 (pandusai); slenksčio ribos nėra – rekomendacija`],
+      doorh: [`${A} 47.12 p. (durų anga ≥ 2,0 m); garažo vartai 2,3 m – rekomendacija (norma nuo 2027-01-01)`, `${B} 35.6 p. (bekliūtis durų aukštis ≥ 2 m), 59 p. (garažo vartai ≥ 2,3 m)`],
+      winguard: [`${A} 47.2 p. (palangė < 0,9 m, iki žemės ≥ 1,5 m – aptvaras)`, `${B} 35.1 p. (palangė < 0,9 m, lauke > 1,5 m žemiau – aptvaras ≥ 0,9 m)`],
+      doorw: [`${A} 47.12 p. (varčios anga ≥ 0,85 m); kambarių durims 80 cm – rekomendacija`, `${B} 35.6 p. (bekliūtis durų plotis ≥ 0,85 m); kambarių durims 80 cm – rekomendacija`],
+      stairw: [`${A} 47.4 p. (vidaus laiptų pakopa ≤ 0,20 m, gylis ≥ 0,25 m), 47.6 p. (turėklas ≥ 0,9 m); 2h + b ≈ 0,60–0,65 m ir plotis – patogumo rekomendacija`, `${B} 35.3 p., 71.1 p. (laiptai ≥ 0,9 m aukščio – turėklas ≥ 0,90 m); pakopos aukščio ir gylio ribų nėra – 0,20 / 0,25 m yra rekomendacija (iki 2026-12-31 – ${A} 47.4 p.); 2h + b ≈ 0,60–0,65 m ir plotis – patogumo rekomendacija`],
+      boundary: [`${A} 9 priedas (3 m; aukštesniems nei 8,5 m – +0,5 m kiekvienam metrui)`, `${B} 10 p. (3 m; aukštesniems nei 8,5 m – +0,5 m kiekvienam metrui; arčiau – su kaimyno rašytiniu sutikimu)`],
+      cover: [`Detalusis planas (sklypo reglamentas); kai nenustatyta – ${A} 9 priedas (40–15 % pagal sklypo plotą; tarpinių plotų interpoliacija – tikslinama)`, `Detalusis planas (sklypo reglamentas); kai nenustatyta – ${B} 23 p., 1 priedo 1 lentelė (45–20 % pagal sklypo plotą)`],
+      'reg-intens': [`Detalusis planas; senojoje redakcijoje bendra riba nerasta – 0,4 yra rekomendacija (norma nuo 2027-01-01, ${B} 1 priedo 3 p.)`, `Detalusis planas; kai nenustatyta – ${B} 1 priedo 3 p. (0,4; blokuotam namui atskirame sklype – 0,8)`],
+      'reg-green': [`Detalusis planas; ${A} 9.4 p. (≥ 25 % neužstatyto ploto); Priklausomųjų želdynų normos (D1-694; punktas tikslinamas)`, `Detalusis planas; ${B} 24 p. (pagal kitus teisės aktus; procento STR nenustato); Priklausomųjų želdynų normos (D1-694; punktas tikslinamas)`],
+      lux: ['STR 2.02.01:2004 215 p., 15 lentelė (svetainė 150, miegamasis ir virtuvė 100, kabinetas 300 lx), 216.1 p. (iki šviestuvo ≤ 4 m); galioja iki 2026-12-31', `STR 2.02.01:2004 215 p., 15 lentelė (150 / 100 / 300 lx), 216.1 p. galiojo iki 2026-12-31; ${B} tokios lentelės neturi – rekomendacija`],
+    };
+  })();
+  /** Taisyklės šaltinis pagal projekto redakciją. Kur senosios redakcijos punktas nesurinktas – taip ir parašoma. */
+  function refOf(rule, ed) {
+    const m = REFS[rule[1][0]];
+    if (m) return m[ed.old ? 0 : 1];
+    return ed.old && /2\.02\.12:2026/.test(rule[2]) ? `${rule[2]}; senosios redakcijos (${ed.str}) punktas tikslinamas` : rule[2];
+  }
+  /** Kas skiriasi: [norma, iki 2026-12-31, nuo 2027-01-01]. */
+  const ED_DIFF = [
+    ['Langų ir grindų plotų santykis', 'kambariai 1:6, virtuvė 1:8, stoglangiai 1:10', 'nenustatytas; 1:8 – rekomendacija'],
+    ['Insoliacija', '≥ 2,5 val.', '≥ 2 val. (vienbučiui – tikslinama)'],
+    ['Kambarių plotas ir plotis', 'ribų nerasta – rekomendacija', '≥ 16 / 9 m², plotis ≥ 3,3 / 2,6 m'],
+    ['Pagalbinių patalpų aukštis', 'vonia, koridorius 2,5 m; techninė, garažas 2,1 m', '2,2 m'],
+    ['Vidaus laiptų pakopa', 'aukštis ≤ 0,20 m, gylis ≥ 0,25 m', 'nenustatyta – rekomendacija'],
+    ['Užstatymo tankis, kai planas nenustato', '40–15 % pagal sklypą', '45–20 % pagal sklypą'],
+    ['Užstatymo intensyvumas', 'riba nerasta – tikslinama', '0,4 (blokuotam namui 0,8)'],
+    ['Želdynai', '≥ 25 % neužstatyto ploto', 'pagal kitus teisės aktus'],
+    ['Sklypo vartai', '≥ 3,5 m', '≥ 2,4 m'],
+  ];
   const has3 = (p, t) => indoor(p).some((r) => r.type === t);
   // [pavadinimas, radinių kodai, šaltinis (STR ir punktas), ar taikoma, paaiškinimas paprastai]
   const S12 = 'STR 2.02.12:2026', S09 = 'STR 2.02.09:2005', GSPR = 'Gaisrinės saugos pagrindiniai reikalavimai (PAGD 2010-12-07 Nr. 1-338)';
@@ -1749,11 +1812,12 @@
     const list = C.check(p), x = ruleCtx(p);
     const ord = ['klaida', 'įspėjimas', 'patarimas'];
     return CHECKS.map((rule) => {
-      const [name, codes, ref, , plain] = rule;
+      const [name, codes, , , plain] = rule, ref = refOf(rule, edition(p));
       const items = list.filter((f) => codes.includes(f.code));
       const sev = ord.find((s) => items.some((f) => f.severity === s)) || null;
       const st = ruleState(p, rule, items, list, x);
-      const c = { name: tr(name), ref, plain: tr(plain), codes, sev, state: st.state, reason: st.reason || '', basis: st.basis || '', items };
+      const six = codes[0] === 'light' && edition(p).old; // senoji redakcija: kambariams 1:6
+      const c = { name: six ? tr(name).replace('1:8', '1:6') : tr(name), ref, plain: six ? tr('Kambaryje turi būti pakankamai dienos šviesos: langų plotas – bent šeštadalis grindų ploto (virtuvėje – aštuntadalis, per stoglangius – dešimtadalis).') : tr(plain), codes, sev, state: st.state, reason: st.reason || '', basis: st.basis || '', items };
       c.status = st.state === 'neatitinka' ? ST[sev] : STATE[st.state];
       c.label = stateLabel(c);
       return c;
@@ -1770,7 +1834,7 @@
   const stateSumTxt = (k) => `${tr('Taikoma')} ${k.taikoma} ${N.plural(k.taikoma, 'taisyklė', 'taisyklės', 'taisyklių')}: ${tr('atitinka')} ${k.atitinka}, ${tr('neatitinka')} ${k.neatitinka}, ${tr('nepatikrinta')} ${k.nepatikrinta}` + (k.netaikoma ? `; ${tr('netaikoma')} ${k.netaikoma}` : '');
   const csvCell = (v) => { const t = String(v == null ? '' : v); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
   function reportCSV(p) {
-    const rows = [['Normų ataskaita', p.name || ''], ['Data', new Date().toLocaleDateString('lt-LT')], ['Pastaba', 'Supaprastinta patikra pagal STR, ne oficiali ekspertizė'], [],
+    const rows = [['Normų ataskaita', p.name || ''], ['Data', new Date().toLocaleDateString('lt-LT')], ['Pastaba', 'Supaprastinta patikra pagal STR, ne oficiali ekspertizė'], ['Normų redakcija', edition(p).text], [],
       ['Nr.', 'Taisyklė', 'Nuoroda', 'Paaiškinimas', 'Būsena', 'Pastabos', 'Ką daryti']];
     const cl = checklist(p);
     cl.forEach((c, i) => rows.push([i + 1, c.name, c.ref, c.plain, c.label, [c.reason, ...c.items.map((f) => f.title + ': ' + f.text)].filter(Boolean).join(' | '), c.items.map((f) => f.fix).join(' | ')]));
@@ -1787,7 +1851,7 @@
       td b{white-space:nowrap}small{display:block;color:#5d6573}.k{display:flex;gap:18px;margin:10px 0 16px}.k div{border:1px solid #dfe2e6;border-radius:8px;padding:8px 12px}.k b{display:block;font-size:16px}
       @media print{body{margin:12mm}button{display:none}}</style></head><body>
       <button onclick="print()" style="float:right;padding:8px 14px">Spausdinti</button><h1>Normų ataskaita</h1>
-      <p class="m">${esc(p.name || 'Projektas')} · ${new Date().toLocaleDateString('lt-LT')} · Supaprastinta patikra pagal Lietuvos statybos techninius reglamentus. Tai ne oficiali ekspertizė – projektą tikrina architektas.</p>
+      <p class="m">${esc(p.name || 'Projektas')} · ${new Date().toLocaleDateString('lt-LT')} · Supaprastinta patikra pagal Lietuvos statybos techninius reglamentus. Tai ne oficiali ekspertizė – projektą tikrina architektas.<br><b>${esc(edition(p).text)}</b></p>
       <div class="k"><div><b>${f1(A.naud)} m²</b>naudingasis plotas</div><div><b>${f1(A.bend)} m²</b>bendrasis plotas</div><div><b>${f1(A.gross)} m²</b>statybinis plotas</div>${e ? `<div><b>${e.cls}</b>energinė klasė</div>` : ''}<div><b>${k.atitinka} / ${k.taikoma}</b>taisyklių atitinka</div><div><b>${k.neatitinka}</b>neatitinka</div><div><b>${k.nepatikrinta}</b>nepatikrinta</div></div><p class="m" data-nstate="${k.taikoma}">${esc(stateSumTxt(k))}. „Nepatikrinta“ – trūksta duomenų, todėl taisyklė nelaikoma atitinkančia.</p>
       <table><tr><th>Nr.</th><th>Taisyklė</th><th>Būsena</th><th>Pastabos ir ką daryti</th></tr>`;
     cl.forEach((c, i) => {
@@ -2162,7 +2226,7 @@
     const a = N.roomNetArea(p, r);
     if (a <= 2) return 0;
     const have = roomOpenings(p, r).filter((x) => x.o.kind === 'window' && x.ext).reduce((s, x) => s + x.o.w * x.o.h, 0);
-    return Math.max(0, a * R.lightWarn * 1e4 - have);
+    return Math.max(0, (a / lightK(p, r.type, false)) * 1e4 - have);
   }
   /** Langas patalpai be langų: ilgiausioje laisvoje išorinės sienos atkarpoje, dydis – pagal šviesos poreikį. */
   function winPlan(p, roomId) {
@@ -2339,7 +2403,7 @@
       const list = list0.filter((f) => !softOf(f)); // kritikas 2 (12): patalpa dar be lango – pasiūlymas skydelyje, ne raudonas kontūras plane
       if (!list.length) return;
       const pts = r.pts.map((v) => v[0].toFixed(1) + ',' + v[1].toFixed(1)).join(' ');
-      const tip = JSON.stringify(list.map((f) => { const ru = ruleOf(f.code); return [f.severity, f.title, ru ? tr(ru[0]) : '', f.val || '', f.lim || '', ru ? ru[2] : '']; }));
+      const tip = JSON.stringify(list.map((f) => { const ru = ruleOf(f.code); return [f.severity, f.title, ru ? tr(ru[0]) : '', f.val || '', f.lim || '', ru ? refOf(ru, edition(p)) : '']; }));
       const c = G.centroid(r.pts), b = G.bbox(r.pts);
       // ženklas – kairiajame viršutiniame patalpos kampe, kad neuždengtų pavadinimo
       const bx = Math.min(c[0], b.x0 + 26 / s + 6), by = Math.min(c[1], b.y0 + 26 / s + 6);
@@ -2483,7 +2547,7 @@
     if (f.fx2) { const l2 = fixLabel(p, Object.assign({}, f, { fx: f.fx2 })); if (l2) h += `<button class="btn sm nfix" ${attr.replace(/data-nfix(r?)=/, 'data-nfix$1-2=')}>${esc(tr(l2))}</button>`; }
     if (f.bay && N.Span && N.Span.buttonsHTML) { const m = /data-nfix(r?)="(\d+)"/.exec(attr); if (m) h += N.Span.buttonsHTML(p, f, m[1] ? 'nfr' : 'nf', +m[2]); } // T34: tarpatramio pasiūlymai
     const full = f.text && shortText(f.text) !== f.text ? `<p class="nfull">${esc(f.text)}</p>` : ''; // S4: skaičiavimai – po „Kodėl?“
-    if (ru || full) h += `<details class="nwhy"><summary>${esc(tr('Kodėl?'))}</summary>${ru ? `<p>${esc(tr(ru[4]))}</p>` : ''}${full}${ru ? `<small class="builder-only">${esc(tr('Šaltinis:'))} ${esc(ru[2])}</small>` : ''}</details>`;
+    if (ru || full) h += `<details class="nwhy"><summary>${esc(tr('Kodėl?'))}</summary>${ru ? `<p>${esc(tr(ru[4]))}</p>` : ''}${full}${ru ? `<small class="builder-only">${esc(tr('Šaltinis:'))} ${esc(refOf(ru, edition(p)))}</small>` : ''}</details>`;
     return h + '</div>';
   }
   const opt = (v, cur, label) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${label}</option>`;
@@ -2561,11 +2625,11 @@
       const wa = wins.reduce((s, x) => s + (x.o.w * x.o.h) / 1e4, 0) + roomOpenings(p, r).filter((x) => x.o.kind === 'door' && x.ext && ((N.DOOR_TYPES || {})[x.o.type] || {}).style === 'glass').reduce((s, x) => s + (0.7 * x.o.w * x.o.h) / 1e4, 0); // FABLE-B (S40): stiklinės lauko durys – šviesa
       const need = LIGHT.includes(r.type);
       const ratio = a > 0 ? wa / a : 0;
-      const cls = !need ? '' : ratio >= R.lightWarn ? 'ok' : ratio >= R.lightErr ? 'mid' : 'bad';
+      const cls = !need ? '' : ratio >= 1 / lightK(p, r.type, false) ? 'ok' : ratio >= R.lightErr ? 'mid' : 'bad';
       const dirs = [...new Set(wins.map((x) => dirOf(windowAz(p, x))))];
       const sun = wins.some((x) => sunny(windowAz(p, x)));
       let h = `<div class="nroom"><h2>Normos</h2>`;
-      h += `<div class="nri"><span>Langų ir grindų santykis</span><b class="${cls}">${wa > 0 ? '1:' + N.fmtN(1 / ratio, 1) : 'langų nėra'}</b><small>${f1(wa)} m² langų / ${f1(a)} m² grindų${need ? ' · reikia ≥ 1:8' : ''}</small></div>`;
+      h += `<div class="nri"><span>Langų ir grindų santykis</span><b class="${cls}">${wa > 0 ? '1:' + N.fmtN(1 / ratio, 1) : 'langų nėra'}</b><small>${f1(wa)} m² langų / ${f1(a)} m² grindų${need ? ` · ${edition(p).old ? 'reikia' : 'rekomenduojama'} ≥ 1:${lightK(p, r.type, false)}` : ''}</small></div>`;
       if (wins.length) h += `<div class="nri"><span>Langų kryptys</span><b class="${sun ? 'ok' : ''}">${dirs.join(', ')}</b><small>${sun ? 'tiesioginė saulė (PR–PV)' : 'be tiesioginės saulės'}</small></div>`;
       if (rh.sloped) h += `<div class="nri"><span>Laisvas aukštis</span><b>${f1(rh.min / 100)}–${f1(rh.max / 100)} m</b><small>iš jų žemesnė nei 1,6 m – ${f1(a * rh.low)} m² (į plotą neįskaičiuojama)${classOf(r) === 'gyv' ? ` · ≥ 2,3 m – ${Math.round(rh.okLiving * 100)} % ploto` : ''}</small></div>`;
       const mine = C.check(p).filter((f) => f.roomId === r.id);
@@ -2870,7 +2934,7 @@
   }
 
   N.areaTable = areaRows;
-  N.Norms = { siteFit: { plan: (p, need) => siteFitPlan(p, need), shift: shiftSite }, siteReg: (p) => siteReg(p), REG_FIELDS, coverSTR, siteInfoHTML: (p) => siteInfoHTML(p), siteInfoRows: (p, sm) => siteInfoRows(p, sm || ((t) => t)), areaTable: areaRows, planOverlay, liveIssues, roomChecks, applyFix, fixLabel, applyAll, fixable: (p) => fixable(p, C.check(p)), doorPlan, winPlan, fitWindow, netArea, lowPart, RULE_LIST: CHECKS, areas,
+  N.Norms = { siteFit: { plan: (p, need) => siteFitPlan(p, need), shift: shiftSite }, siteReg: (p) => siteReg(p), REG_FIELDS, coverSTR, edition, lightK, EDITION_CUT: ED_CUT, EDITION_DIFF: ED_DIFF, refOf: (code, p) => { const u = ruleOf(code); return u ? refOf(u, edition(p)) : ''; }, siteInfoHTML: (p) => siteInfoHTML(p), siteInfoRows: (p, sm) => siteInfoRows(p, sm || ((t) => t)), areaTable: areaRows, planOverlay, liveIssues, roomChecks, applyFix, fixLabel, applyAll, fixable: (p) => fixable(p, C.check(p)), doorPlan, winPlan, fitWindow, netArea, lowPart, RULE_LIST: CHECKS, areas,
     /** Rodomas patalpos plotas (be žemesnių nei 1,6 m dalių) – sumos sutampa su naudinguoju / bendruoju plotu. */
     roomArea: CA.roomArea,
     /** Aukšto plotai iš N.Norms.areas: {naud, bend, gyv, pag, neg, gross}. */

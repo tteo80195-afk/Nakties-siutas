@@ -75,7 +75,7 @@
     attic: { f: 'A(h ≥ h_min) / A ≥ 0,5; grindų dalis, kur h < h_0, į plotą neįskaičiuojama', inp: (p, C, R) => [['h_min mansardos gyvenamajame kambaryje', mm(R.hLivingAttic)], ['h_0', mm(R.atticMinH)]] },
     area: { f: 'A ≥ A_min(paskirtis), kur A – patalpos grindų plotas', inp: (p, C, R) => Object.entries(R.minArea || {}).map(([k, v]) => ['A_min: ' + TN(k), fn(v, 1) + ' m²']) },
     width: { f: 'b ≥ b_min(paskirtis), kur b – mažiausias patalpos plotis tarp sienų', inp: (p, C, R) => Object.entries(R.minWidth || {}).map(([k, v]) => ['b_min: ' + TN(k), mm(v)]) },
-    light: { f: 'A_langų / A_grindų ≥ k', inp: (p, C, R) => [['k (rekomenduojama riba)', '1:' + fn(1 / R.lightWarn, 0)], ['k (žemiau – per mažai šviesos)', '1:' + fn(1 / R.lightErr, 0)]] },
+    light: { f: 'A_langų / A_grindų ≥ k', inp: (p, C, R) => (C.edition(p).old ? [['k kambariams', '1:6'], ['k virtuvei', '1:8'], ['k per stoglangius', '1:10']] : [['k (rekomenduojama riba)', '1:' + fn(1 / R.lightWarn, 0)], ['k (žemiau – per mažai šviesos)', '1:' + fn(1 / R.lightErr, 0)]]) },
     sun: { f: 'N(gyvenamųjų kambarių su langu į pietryčius–pietvakarius) ≥ N_min', inp: (p) => [['N_min', '1; name su 4 ir daugiau kambarių – 2'], ['šiaurės kryptis plane', fn((p.site && +p.site.north) || 0, 0) + '°']] },
     vent: { f: 'drėgna patalpa be atidaromo lango → reikalingas mechaninis oro šalinimas', inp: (p) => [['rekuperacija projekte', (p.utilities || {}).recup === false ? 'nėra' : 'yra']] },
     escape: { f: 'b_angos ≥ b_min ir h_angos ≥ h_min ir h_palangės ≤ h_max', inp: (p, C, R) => [['b_min', mm(R.escapeW)], ['h_min', mm(R.escapeH)], ['h_palangės max', mm(R.escapeSill)], ['matmenų šaltinis', vis(R.escapeSrc)]] },
@@ -138,6 +138,7 @@
     const cnt = safe(() => N.Norms.stateCounts(N.Norms.checklist(p)), null);
     let h = `<p class="mu">Kiekvienai patikrai rodoma formulė, įvesti dydžiai ir šaltinis (teisės akto punktas). Paprastoje versijoje rodomas tik vienas paaiškinantis sakinys.${cnt ? ` Taikoma patikrų: ${cnt.taikoma} – pagal modelį tenkina ${cnt.atitinka}, netenkina ${cnt.neatitinka}, programa netikrina ${cnt.nepatikrinta}; netaikoma ${cnt.netaikoma}.` : ''}</p>
       <div class="st-pre"><b>Patikra pagal projekto modelį – ne ekspertizė ir ne teisinė išvada.</b> Programa palygina modelio dydžius su ribomis iš nurodytų šaltinių; ar projektas tenkina teisės aktų reikalavimus, sprendžia projektuotojas, projekto vadovas ir ekspertizė. Kiekvieną eilutę patikrinkite su projektuotoju.</div>`;
+    h += editionHtml(p);
     L.forEach((c) => {
       const open = c.state === 'neatitinka' ? ' open' : '';
       h += `<details data-norm="${c.i}" data-state="${c.state}"${open}><summary><b>${c.i + 1}. ${esc(c.name)}</b> <span class="st-flag ${CLS[c.state] || ''}">${esc(c.stateTxt)}</span>${c.partial ? ` <span class="mu" data-partial>${esc(c.partial)}</span>` : ''}</summary>
@@ -161,5 +162,22 @@
     });
     return h;
   }
-  S.tab({ id: 'norms', name: 'Normos', html });
+  /** Normų redakcijos blokas: data, kuri redakcija taikoma ir kas skiriasi (N.Norms.edition, EDITION_DIFF). */
+  function editionHtml(p) {
+    const e = N.Norms.edition(p), D = N.Norms.EDITION_DIFF;
+    return `<div class="st-pre" data-edition="${e.id}"><b>${esc(e.text)}</b>
+      <p><label>Specialiųjų reikalavimų išdavimo data (jei jų nėra – statybos leidimo prašymo, o jei leidimo nereikia – projektavimo sutarties data)<br><input type="date" data-sx="normDate" style="min-height:44px;min-width:180px;margin-top:6px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card,#fff);font:inherit;color:inherit" value="${esc(e.date || '')}" min="2005-01-01" max="2099-12-31"></label>${e.date ? ' <button type="button" class="btn sm" data-sx="normDateX">Išvalyti datą</button>' : ''}</p>
+      <p class="mu">Redakciją lemia ši data, o ne statybos pradžia (Statybos įstatymo 24 str. 24 d.; patikrinta privačioje įstatymo redakcijoje – tikslinama).</p>
+      <details data-edition-diff><summary>Kas keičiasi nuo 2027-01-01</summary><table><thead><tr><th>Norma</th><th>Iki 2026-12-31${e.old ? ' (taikoma)' : ''}</th><th>Nuo 2027-01-01${e.old ? '' : ' (taikoma)'}</th></tr></thead><tbody>${D.map((r) => `<tr>${r.map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></details></div>`;
+  }
+  /** Data 'YYYY-MM-DD' arba tuščia (tada – nauja redakcija). Grąžina true, jei pasikeitė. */
+  S.normDateSet = (p, v) => {
+    const ok = /^\d{4}-\d{2}-\d{2}$/.test(v || '') && !isNaN(Date.parse(v)), was = (p.statyb || {}).normDate || '';
+    if ((ok ? v : '') === was) return false;
+    if (ok) { if (!p.statyb || typeof p.statyb !== 'object') p.statyb = {}; p.statyb.normDate = v; } else { delete p.statyb.normDate; if (!Object.keys(p.statyb).length) delete p.statyb; }
+    return true;
+  };
+  const act = (el, A, ev) => (el.dataset.sx === 'normDateX' ? S.normDateSet(A.p, '') : el.dataset.sx === 'normDate' && ev === 'change' ? S.normDateSet(A.p, el.value) : null);
+
+  S.tab({ id: 'norms', name: 'Normos', html, act });
 })();
