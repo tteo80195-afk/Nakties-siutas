@@ -3,7 +3,7 @@
    – ref (numatyta origin/naktis-cedreo) ir bazė (numatyta – paskelbta versija, docs/reports/vartai-baze/paskelbta.txt) įdedami į
      atskirus git medžius; testai į abu kopijuojami iš ŠIOS šakos (tas pats matuoklis), golden vaizdai – savo commit'o.
    – bazės rezultatas matuojamas vieną kartą ir įrašomas docs/reports/vartai-baze/<sha>.json; ne pirmas kartas – tik dabartinė versija.
-   – naujai raudonos dalys pakartojamos prieš verdiktą (Aruodo – prireikus ir paskelbtoje).
+   – naujai raudonos dalys pakartojamos prieš verdiktą (ir paskelbtoje – svyruojantys matai).
    Lentelė – docs/reports/vartai.md (eilutė | prieš (paskelbta) | dabar | naujai raudona), verdiktas GALIMA / NEGALIMA. */
 const { spawn, execFileSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
 const ROOT = path.join(__dirname, '..', '..'), REP = path.join(ROOT, 'docs', 'reports'), BAZE = path.join(REP, 'vartai-baze');
@@ -167,13 +167,20 @@ function prices(bm, dm) {
   const bad = (name) => { const x = dm.res[name]; return !x || x.lost || Object.entries(x.namai).some(([k, v]) => { const was = byB.AR && byB.AR.namai && byB.AR.namai[k]; return was && v.pct < was.pct - 0.05; }); };
   const again = [...new Set([].concat(...red.map((x) => (x.d.id === 'AR' ? AR_JOBS.filter(bad) : [x.d.job]))).filter((j) => j && j !== 'sweep'))];
   const jobs = again.map((n) => JOBS.find((j) => j.name === n)).filter(Boolean);
-  const bazeAgain = []; // Aruodo matas ta pačia programa svyruoja (kadro laikas) – jei pakartojus vis dar žemiau, ta pati dalis permatuojama ir paskelbtoje
+  const bazeAgain = []; // dalis matų ta pačia programa svyruoja – tos pačios dalys permatuojamos ir paskelbtoje, lyginama su jos blogiausiu matu
   if (jobs.length && Date.now() - t1 < 25 * 60000) {
     console.log('  kartojama: ' + again.join(', '));
-    // Aruodo dalys tuo pat metu permatuojamos ir paskelbtoje (ne po to – kitaip vartai netelpa į 30 min.)
-    const low = byB.AR && byB.AR.namai ? jobs.filter((j) => j.houses) : [], b2 = {};
-    await Promise.all([pool(dm.tr, jobs, dm.outDir, dm.res), low.length ? pool(tree(bazeSha), low, path.join(WORK, 'out-baze-pakartota'), b2) : null]);
-    for (const j of low) { bazeAgain.push(j.name); for (const [k, v] of Object.entries(b2[j.name].namai || {})) if (byB.AR.namai[k] && v.pct < byB.AR.namai[k].pct) byB.AR.namai[k] = v; }
+    // paskelbtoje – tuo pat metu (ne po to – kitaip vartai netelpa į 30 min.)
+    const tr = tree(bazeSha), b2 = {};
+    await Promise.all([pool(dm.tr, jobs, dm.outDir, dm.res), pool(tr, jobs, path.join(WORK, 'out-baze-pakartota'), b2)]);
+    const key = (f) => f.replace(/[0-9.,%]+/g, '#').slice(0, 90);
+    for (const j of jobs) {
+      const n = b2[j.name], o = bm.res[j.name]; if (!n || n.lost) continue;
+      bazeAgain.push(j.name);
+      if (j.houses) { for (const [k, v] of Object.entries(n.namai)) if (byB.AR && byB.AR.namai && byB.AR.namai[k] && v.pct < byB.AR.namai[k].pct) byB.AR.namai[k] = v; }
+      else if (o && !o.lost) { const have = new Set((o.fails || []).map(key)), fails = (o.fails || []).concat((n.fails || []).filter((f) => !have.has(key(f)))); bm.res[j.name] = Object.assign({}, o, { ok: Math.max(0, o.n - fails.length), fails }); }
+    }
+    for (const r of rows(bm)) if (r.id !== 'AR') byB[r.id] = r;
   }
   const D2 = rows(dm); red = D2.map((d) => ({ d, why: cmp(byB[d.id], d) })).filter((x) => x.why);
   const pr = prices(bm, dm);
