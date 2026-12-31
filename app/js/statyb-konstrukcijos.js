@@ -42,6 +42,7 @@
     'islyg': { name: 'Išlyginamasis sluoksnis (cementinis)', lam: 1.4, kind: 'con', col: '#c3c0b8' },
     'eps-graf': { name: 'Grafitinis EPS', lam: 0.031, kind: 'ins', col: '#6f7479', insKey: 'eps' },
     'eps100': { name: 'EPS 100 (grindims)', lam: 0.035, kind: 'ins', col: '#f1f1ee' },
+    'eps-stog': { name: 'EPS 100 (plokščiam stogui)', lam: 0.035, kind: 'ins', col: '#f1f1ee' },
     'eps70': { name: 'EPS 70 (baltas)', lam: 0.039, kind: 'ins', col: '#f7f7f4' },
     'xps': { name: 'XPS (ekstruzinis polistirenas)', lam: 0.035, kind: 'ins', col: '#f2b36a' },
     'vata': { name: 'Akmens vata', lam: 0.035, kind: 'ins', col: '#d9c36a', insKey: 'wool' },
@@ -151,36 +152,38 @@
   const outer = (I) => (I.vent ? [L('ved-tarpas', 30), L('fasado-apdaila', 12)] : [L('tinkas-fas', 8)]);
   /** Rūsio sienos XPS storis, mm: mažiausias (kas 20 mm), su kuriuo U su grunto įtaka (LST EN ISO 13370) ≤ 0,12 W/(m²·K) – U(A++), kurį energijos skaičiavimas ir anksčiau laikė rūsiui. */
   const BASE_XPS = 240;
+  /** Po grindų šiltinimu: betono pagrindas 100 mm; rūsyje jo vietoje – g/b plokštė 200 mm (PAM-07). */
+  const base = (I) => (I.bas ? L('gb-plokste', 200) : L('betonas', 100));
   const PRESETS = {
     wall: [
       { id: 'keram', name: 'Keraminiai blokeliai 25 cm + šiltinimas', set: { structure: 'SIE-01' }, layers: (I) => [L('tinkas-vid', 15), L('keram-blok', 250), insWall(I)].concat(outer(I)) },
       { id: 'akyt', name: 'Akytojo betono blokeliai 30 cm + šiltinimas', set: { structure: 'SIE-02' }, layers: (I) => [L('tinkas-vid', 15), L('akyt-bet', 300), insWall(I)].concat(outer(I)) },
-      { id: 'silik', name: 'Silikatiniai blokeliai 24 cm + šiltinimas', set: { structure: 'SIE-03' }, layers: (I) => [L('tinkas-vid', 15), L('silikat', 240), insWall(I)].concat(outer(I)) },
+      { id: 'silik', name: 'Silikatiniai blokeliai 17,5 cm + šiltinimas', set: { structure: 'SIE-03' }, layers: (I) => [L('tinkas-vid', 15), L('silikat', 175), insWall(I)].concat(outer(I)) },
       { id: 'plytos', name: 'Plytų mūras 25 cm + šiltinimas + klinkerio apdaila', set: { structure: 'SIE-03' }, near: true, layers: (I) => [L('tinkas-vid', 15), L('plyta', 250), L(I.ins === 'eps-graf' ? 'vata' : I.ins, I.wall * 10, { main: true }), L('ved-tarpas', 30), L('klinkeris', 120)] },
-      { id: 'karkasas', name: 'Medinis karkasas 200 mm + išorinis šiltinimas', set: { structure: 'SIE-04' }, layers: (I) => [L('gk', 12.5), L('garo-izol', 0), L('vata-kark', 200, { frac: 0.12, m2: 'mediena' }), L('osb', 12), insWall(I)].concat(outer(I)) },
+      { id: 'karkasas', name: 'Medinis karkasas 250 mm + išorinis šiltinimas', set: { structure: 'SIE-04' }, layers: (I) => [L('gk', 12.5), L('garo-izol', 0), L('vata-kark', 250, { frac: 0.12, m2: 'mediena' }), L('osb', 12), insWall(I)].concat(outer(I)) },
       { id: 'clt', name: 'CLT 120 mm + šiltinimas', set: { structure: 'SIE-04' }, near: true, layers: (I) => [L('gk', 12.5), L('clt', 120), insWall(I)].concat(outer(I)) },
       { id: 'monolitas', name: 'Monolitinis gelžbetonis 20 cm + šiltinimas', set: { structure: 'SIE-03' }, near: true, layers: (I) => [L('tinkas-vid', 10), L('gb', 200), insWall(I)].concat(outer(I)) },
     ],
     roof: [
       { id: 'slaitinis', name: 'Šlaitinis: šiltinimas tarp gegnių ir po jomis', pitched: true, layers: (I) => [L('gk', 12.5), L('garo-izol', 0), L('vata-stog', I.roof * 10, { main: true }), L('difuzine', 0), L('ved-tarpas', 50), L('stogo-danga', 20)] },
       { id: 'slaitinis-pir', name: 'Šlaitinis: PIR virš gegnių', pitched: true, layers: (I) => [L('gk', 12.5), L('garo-izol', 0), L('pir', Math.max(120, Math.round(I.roof * 10 * 0.6 / 10) * 10), { main: true }), L('difuzine', 0), L('ved-tarpas', 50), L('stogo-danga', 20)] },
-      { id: 'plokscias', name: 'Plokščias: g/b perdanga + šiltinimas + hidroizoliacija', flat: true, layers: (I) => [L('tinkas-vid', 10), L('gb-plokste', 200), L('garo-izol', 0), L('vata-stog', I.roof * 10, { main: true }), L('hidro-danga', 8)] },
+      { id: 'plokscias', name: 'Plokščias: g/b perdanga + šiltinimas + hidroizoliacija', flat: true, layers: (I) => [L('tinkas-vid', 10), L('gb-plokste', 200), L('garo-izol', 0), L('eps-stog', I.roof * 10, { main: true }), L('hidro-danga', 8)] },
       { id: 'salta-pastoge', name: 'Šalta pastogė: šiltinimas ant perdangos', pitched: true, layers: (I) => [L('gk', 12.5), L('garo-izol', 0), L('vata-stog', I.roof * 10, { main: true }), L('ved-tarpas', 300), L('stogo-danga', 20)] },
     ],
     floor: [
-      { id: 'eps', name: 'EPS po išlyginamuoju sluoksniu', layers: (I) => [L('grindu-danga', 14), L('islyg', 70), L('hidroizol', 0), L('eps100', I.floor * 10, { main: true }), L('betonas', 100), L('smelis', 200)] },
-      { id: 'spp', name: 'Šiltinta pamatų plokštė (šiltinimas po plokšte)', set: { foundation: 'PAM-02' }, layers: (I) => [L('grindu-danga', 14), L('islyg', 60), L('gb-plokste', 250), L('hidroizol', 0), L('eps100', I.floor * 10, { main: true }), L('smelis', 300)] },
-      { id: 'xps', name: 'XPS po išlyginamuoju sluoksniu', layers: (I) => [L('grindu-danga', 14), L('islyg', 70), L('hidroizol', 0), L('xps', I.floor * 10, { main: true }), L('betonas', 100), L('smelis', 200)] },
+      { id: 'eps', name: 'EPS po išlyginamuoju sluoksniu', layers: (I) => [L('grindu-danga', 14), L('islyg', 70), L('hidroizol', 0), L('eps100', I.floor * 10, { main: true }), base(I), L('smelis', 200)] },
+      { id: 'spp', name: 'Šiltinta pamatų plokštė (šiltinimas po plokšte)', set: { foundation: 'PAM-02' }, layers: (I) => [L('grindu-danga', 14), L('islyg', 60), L('gb-plokste', 100), L('hidroizol', 0), L('eps100', I.floor * 10, { main: true }), L('smelis', 300)] },
+      { id: 'xps', name: 'XPS po išlyginamuoju sluoksniu', layers: (I) => [L('grindu-danga', 14), L('islyg', 70), L('hidroizol', 0), L('xps', I.floor * 10, { main: true }), base(I), L('smelis', 200)] },
     ],
     slab: [
       // PER-01 branduolyje (core/structure.js, struct-data.js) – kanalinės (kiaurymėtosios) g/b plokštės, 220 mm; monolitas – be atskiro įkainio
       { id: 'kiaurym', name: 'Kanalinės (kiaurymėtosios) g/b plokštės 22 cm', set: { slabType: 'PER-01' }, layers: () => [L('grindu-danga', 14), L('islyg', 50), L('garso-izol', 16), L('kiaurym', 220), L('tinkas-vid', 10)] },
       { id: 'gb', name: 'Monolitinė g/b perdanga 20 cm', set: { slabType: 'PER-01' }, near: true, layers: () => [L('grindu-danga', 14), L('islyg', 60), L('garso-izol', 30), L('gb-plokste', 200), L('tinkas-vid', 10)] },
-      { id: 'medine', name: 'Medinė sijinė perdanga', set: { slabType: 'PER-02' }, layers: () => [L('grindu-danga', 14), L('osb', 22), L('vata-kark', 200, { frac: 0.1, m2: 'mediena' }), L('gk', 12.5)] },
+      { id: 'medine', name: 'Medinė sijinė perdanga', set: { slabType: 'PER-02' }, layers: () => [L('grindu-danga', 14), L('islyg', 50), L('garso-izol', 16), L('osb', 22), L('vata-kark', 200, { frac: 0.1, m2: 'mediena' }), L('gk', 12.5)] },
       { id: 'clt', name: 'CLT perdanga 16 cm', set: { slabType: 'PER-02' }, near: true, layers: () => [L('grindu-danga', 14), L('islyg', 50), L('garso-izol', 30), L('clt', 160)] },
     ],
     found: [
-      { id: 'juostiniai', name: 'Juostiniai pamatai', set: { foundation: 'PAM-01' }, layers: () => [L('gb', 300), L('hidroizol', 0), L('xps', 100, { main: true }), L('tinkas-fas', 8)] },
+      { id: 'juostiniai', name: 'Juostiniai pamatai', set: { foundation: 'PAM-01' }, layers: (I) => [L('gb', I.ext || 400), L('hidroizol', 0), L('xps', 100, { main: true }), L('tinkas-fas', 8)] },
       { id: 'plokste', name: 'Pamatų plokštė', set: { foundation: 'PAM-02' }, layers: () => [L('gb-plokste', 250), L('hidroizol', 0), L('xps', 150, { main: true }), L('tinkas-fas', 8)] },
       { id: 'poliniai', name: 'Poliniai pamatai su rostverku', set: { foundation: 'PAM-03' }, need: (p) => (hasBasement(p) ? 'su rūsiu poliniai pamatai netinka' : null), layers: () => [L('gb', 400), L('hidroizol', 0), L('xps', 100, { main: true }), L('tinkas-fas', 8)] },
     ],
@@ -203,7 +206,7 @@
     let I = null;
     try { I = N.insulOf ? N.insulOf(p, fac) : null; } catch (e) { I = null; }
     if (!I) I = { wall: +ex.insWall || 20, roof: +ex.insRoof || 30, floor: +ex.insFloor || (ex.foundation === 'PAM-02' ? 30 : 15), type: ex.insType || 'eps', plaster: true };
-    return { wall: I.wall, roof: I.roof, floor: I.floor, type: I.type, ins: INS_MAT[I.type] || 'eps-graf', vent: !I.plaster };
+    return { wall: I.wall, roof: I.roof, floor: I.floor, type: I.type, ins: INS_MAT[I.type] || 'eps-graf', vent: !I.plaster, bas: hasBasement(p), ext: (+((p.settings || {}).extWall) || 40) * 10 };
   }
   const roofFlat = (p) => { const t = (p.roof || {}).type, R = N.ROOF_TYPES && N.ROOF_TYPES[t]; return !!(R ? R.flat : /flat|green|terrace/.test(t || '')); };
   /** Parašas: nuo kurių projekto sprendimų priklauso numatytieji sluoksniai. Pasikeitus (pvz. parinkus kitą lygį) – rankiniai sluoksniai nebegalioja. */
@@ -378,7 +381,7 @@
   function autoT(p, kind, I, list, t0, lim) {
     const P = presetOf(kind, defPreset(p, kind));
     if (!P || !P.layers || !N.Statyb) return t0;
-    const base = { wall: I.wall, roof: I.roof, floor: I.floor, type: I.type, ins: INS_MAT[I.type] || 'eps-graf', vent: !I.plaster };
+    const base = { wall: I.wall, roof: I.roof, floor: I.floor, type: I.type, ins: INS_MAT[I.type] || 'eps-graf', vent: !I.plaster, bas: hasBasement(p), ext: (+((p.settings || {}).extWall) || 40) * 10 };
     const uOf = (t) => { const c = calcP(p, P.layers(Object.assign({}, base, { [kind]: t })), kind); return c.ok ? c.U : 0; };
     return list.filter((t) => t >= t0).find((t) => uOf(t) <= lim + 1e-9) || t0;
   }

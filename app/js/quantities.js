@@ -13,12 +13,16 @@
     'PAM-04': [['Grunto kasimas ir išvežimas', 'm³', 1]],
     'APL-ZEM-01': [['Grunto kasimas ir išvežimas', 'm³', 1]], // B8: reljefo žemės darbai, tranšėjos, aplinkos iškasa
     'PAM-05': [['Betonas C30/37', 'm³', 0.25], ['Armatūra A500', 'kg', 28], ['Klojiniai', 'm²', 2]],
-    'PAM-06': [['Bituminė hidroizoliacija', 'm²', 1.15], ['XPS šiltinimas 15 cm', 'm²', 1.05], ['Drenažinė membrana', 'm²', 1.1]],
+    'PAM-06': [['Bituminė hidroizoliacija', 'm²', 1.15], ['XPS šiltinimas 24 cm (2 × 12 cm)', 'm²', 1.05], ['Drenažinė membrana', 'm²', 1.1]],
     'PAM-07': [['Betonas C30/37', 'm³', 0.2], ['Armatūra A500', 'kg', 16], ['Hidroizoliacija po plokšte', 'm²', 1.15]],
+    // e1230: rūsio sienų padas (1 m³; armatūra ir klojiniai – prielaida, tikslina konstruktorius), smėlis 200 mm (× 1,15 tankinimui), betono pagrindas 100 mm
+    'PAM-10': [['Betonas C25/30 (rūsio sienų padas)', 'm³', 1.02], ['Armatūra A500', 'kg', 60], ['Klojiniai', 'm²', 2.9]],
+    'PAM-11': [['Smėlis pagrindui (sutankinamas)', 'm³', 0.23]],
+    'PAM-12': [['Betonas C20/25 (pagrindas)', 'm³', 0.103]],
     'SIE-01': [['Keraminiai blokeliai 25 cm', 'vnt', 10.7], ['Mūro skiedinys', 'kg', 32]],
     'SIE-02': [['Akytojo betono blokeliai 30×20×60', 'vnt', 8.6], ['Plonasluoksniai klijai', 'kg', 5.5]],
     'SIE-03': [['Silikatiniai blokeliai 17,5 cm', 'vnt', 15.5], ['Plonasluoksniai klijai', 'kg', 3.5]],
-    'SIE-04': [['Karkaso mediena C24', 'm³', 0.055], ['Mineralinė vata 25 cm', 'm³', 0.25], ['OSB-3 plokštė', 'm²', 1.08], ['Garo izoliacinė plėvelė', 'm²', 1.12], ['Vėjo izoliacija', 'm²', 1.12]],
+    'SIE-04': [['Karkaso mediena C24', 'm³', 0.055], ['Mineralinė vata 25 cm', 'm³', 0.23], ['OSB-3 plokštė', 'm²', 1.08], ['Garo izoliacinė plėvelė', 'm²', 1.12], ['Vėjo izoliacija', 'm²', 1.12]],
     'SIE-05': [['Gipso kartono plokštė 12,5 mm', 'm²', 2.1], ['Metaliniai profiliai CW/UW', 'm', 3.4], ['Garso izoliacinė vata 5 cm', 'm²', 1.05], ['Glaistas siūlėms', 'kg', 0.6]],
     'SIE-06': [['Silikatiniai blokeliai 11,5 cm', 'vnt', 15.5], ['Plonasluoksniai klijai', 'kg', 2.4]],
     'SIE-07': [['Gelžbetoninės sąramos', 'm', 1.1]],
@@ -77,7 +81,7 @@
     'LAN-06': [['Langų montavimo juostos ir putos', 'm²', 1]],
     'LAN-07': [['Vidinės palangės', 'm', 1]],
     'LAN-08': [['Išorinės palangės', 'm', 1]],
-    'GRI-01': [['EPS 100 šiltinimas', 'm³', 0.15], ['Išlyginamasis betonas', 'm³', 0.065], ['Polietileno plėvelė', 'm²', 1.1], ['Kraštinė juosta', 'm', 0.45]],
+    'GRI-01': [['EPS 100 šiltinimas', 'm³', 0.15], ['Išlyginamasis betonas', 'm³', 0.07], ['Polietileno plėvelė', 'm²', 1.1], ['Kraštinė juosta', 'm', 0.45]],
     'GRI-02': [['Grindinio šildymo vamzdis 16 mm', 'm', 6.7], ['Grindinio šildymo laikikliai', 'vnt', 8]],
     'GRI-03': [['Laminatas', 'm²', 1.08], ['Paklotas', 'm²', 1.05]],
     'GRI-04': [['Vinilinės grindys', 'm²', 1.07]],
@@ -130,7 +134,7 @@
   // S5: medžiagos, kurias stogo modelis duoda atskiromis STK eilutėmis – iš STO normų 1 m² neįtraukiamos (kitaip mediena ir plėvelė dubliuotųsi)
   const STK_COVERED = new Set(['Gegnės ir mūrlotas C24', 'Difuzinė plėvelė', 'Grebėstai 50×32', 'Kontragrebėstai 50×25']);
   const recOf = (l) => {
-    let rec = (l.tag === 'mono' && R[l.id + '-MONO']) || R[l.id] || ((l.unit === 'vnt' || l.unit === 'kompl.') ? null : FALLBACK(l.id, l));
+    let rec = l.mats || (l.tag === 'mono' && R[l.id + '-MONO']) || R[l.id] || ((l.unit === 'vnt' || l.unit === 'kompl.') ? null : FALLBACK(l.id, l));
     if (rec && l.tag === 'stk') rec = rec.filter((x) => !STK_COVERED.has(x[0]));
     return rec;
   };
@@ -205,6 +209,7 @@
   };
 
   /** Eilutės sąnaudų įrašas [[medžiaga, vnt., kiekis 1 vienetui]] ir daugiklis (šiltinimo sluoksniams, sijų profiliams) – testams (tests/v2-bom.js). */
+  N.RECIPES = R; // tests/statyb-receptai.js
   N.BOM_REC = (l) => ({ rec: recOf(l), scale: scaleOf(l) });
 
   /** S5 (E4, „vienas kiekis visur“): bazinės kiekių eilutės medžiagų žiniaraščiui, užsakymams ir rangovų paketams.

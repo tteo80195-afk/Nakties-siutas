@@ -51,7 +51,7 @@
 .statyb .st-ib{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;width:26px;height:26px;cursor:pointer;padding:0}
 .statyb .st-ib:disabled{opacity:.35;cursor:default}
 .statyb .st-u{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
-.statyb .st-u b.big{font-size:22px}
+.statyb .st-u b.big{font-size:22px;display:inline!important;margin:0}
 .statyb .ok{color:#1b8a3a;font-weight:600}.statyb .no{color:#c62828;font-weight:600}
 .statyb .st-cls{display:inline-block;min-width:64px;text-align:center;font:700 26px var(--font-head,inherit);color:#fff;border-radius:10px;padding:6px 12px}
 .statyb .st-pre{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:12.5px}

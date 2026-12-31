@@ -5,39 +5,39 @@
 
 Generuoja TIK `node tests/golden.js --write` (per `node tools/golden-summary.js`); ranka neredaguoti. Turinys priklauso tik nuo tests/golden/*.json (be laiko žymos), todėl abi šakos gauna tą patį tekstą ir suliejant konfliktų nėra (B17). Ar blokas atnaujintas, tikrina `tests/bc-perziura.js`.
 
-Visų 29 šablonų sumų suma: 6 924 411 → 8 838 040 € (**+27,64 %**; šablonų pokytis +20,99 % … +43,12 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 20,3 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
+Visų 29 šablonų sumų suma: 6 924 411 → 8 964 912 € (**+29,47 %**; šablonų pokytis +21,94 % … +44,44 %). Preliminarių kainų (src ≠ lentelė) dalis vidutiniškai 21,6 %. **Įspėjimas: bendra suma nuo E0 pakilo daugiau nei 3 % – savininkui ir kainų pokalbiui.**
 
 | Šablonas | E0, € | Dabar, € | Pokytis | Preliminarių kainų dalis |
 |---|---:|---:|---:|---:|
-| atriumas-170 | 257 501 | 331 309 | +28,66 % | 19,8 % |
-| barn-15 | 248 894 | 302 688 | +21,61 % | 17,4 % |
-| barn-90 | 195 642 | 237 867 | +21,58 % | 14,6 % |
-| cabin-40 | 122 224 | 154 531 | +26,43 % | 17,5 % |
-| drugelis-110 | 206 824 | 255 195 | +23,39 % | 16,8 % |
-| dviaukstis-180 | 292 600 | 385 320 | +31,69 % | 25,3 % |
-| dviaukstis-terasa | 249 009 | 312 858 | +25,64 % | 18,5 % |
-| dvibutis | 327 747 | 410 473 | +25,24 % | 18,7 % |
-| erdvus-120 | 218 822 | 274 490 | +25,44 % | 20,9 % |
-| jaukus-80 | 158 862 | 203 262 | +27,95 % | 22,1 % |
-| keturslaitis-140 | 241 578 | 311 026 | +28,75 % | 19,7 % |
-| klasika-mansarda | 248 898 | 301 143 | +20,99 % | 23,1 % |
-| kompaktiskas-110 | 187 515 | 238 100 | +26,98 % | 21,0 % |
-| kubas-160 | 279 994 | 340 965 | +21,78 % | 20,3 % |
-| l-150 | 245 908 | 315 011 | +28,10 % | 20,2 % |
-| mansarda-130 | 243 807 | 299 916 | +23,01 % | 24,6 % |
-| miesto-3 | 252 416 | 316 543 | +25,41 % | 23,4 % |
-| mini-barn-60 | 151 209 | 198 407 | +31,21 % | 15,7 % |
-| pusantro-160 | 276 411 | 341 136 | +23,42 % | 25,4 % |
-| seimos-100 | 180 689 | 233 574 | +29,27 % | 21,1 % |
-| skandinaviskas-120 | 225 792 | 289 160 | +28,06 % | 15,0 % |
-| sodyba-pirtis | 214 193 | 273 094 | +27,50 % | 14,8 % |
-| su-garazu-120 | 193 824 | 256 918 | +32,55 % | 22,2 % |
-| su-garazu-180 | 306 709 | 415 653 | +35,52 % | 26,1 % |
-| su-kabinetu-garazu | 328 477 | 470 117 | +43,12 % | 24,8 % |
-| su-rusiu | 305 044 | 375 019 | +22,94 % | 20,1 % |
-| vienslaitis-100 | 185 833 | 232 449 | +25,09 % | 21,5 % |
-| vila-220 | 388 237 | 517 123 | +33,20 % | 22,6 % |
-| zalias-130 | 189 753 | 244 693 | +28,95 % | 14,7 % |
+| atriumas-170 | 257 501 | 339 095 | +31,69 % | 21,4 % |
+| barn-15 | 248 894 | 305 095 | +22,58 % | 18,4 % |
+| barn-90 | 195 642 | 241 597 | +23,49 % | 15,9 % |
+| cabin-40 | 122 224 | 156 246 | +27,84 % | 18,4 % |
+| drugelis-110 | 206 824 | 260 153 | +25,78 % | 18,2 % |
+| dviaukstis-180 | 292 600 | 389 169 | +33,00 % | 26,5 % |
+| dviaukstis-terasa | 249 009 | 316 469 | +27,09 % | 19,6 % |
+| dvibutis | 327 747 | 413 914 | +26,29 % | 19,7 % |
+| erdvus-120 | 218 822 | 280 124 | +28,01 % | 22,4 % |
+| jaukus-80 | 158 862 | 206 817 | +30,19 % | 23,3 % |
+| keturslaitis-140 | 241 578 | 317 217 | +31,31 % | 21,1 % |
+| klasika-mansarda | 248 898 | 303 495 | +21,94 % | 24,1 % |
+| kompaktiskas-110 | 187 515 | 239 575 | +27,76 % | 21,9 % |
+| kubas-160 | 279 994 | 343 113 | +22,54 % | 21,1 % |
+| l-150 | 245 908 | 321 669 | +30,81 % | 21,7 % |
+| mansarda-130 | 243 807 | 302 301 | +23,99 % | 25,6 % |
+| miesto-3 | 252 416 | 316 929 | +25,56 % | 24,2 % |
+| mini-barn-60 | 151 209 | 201 125 | +33,01 % | 16,8 % |
+| pusantro-160 | 276 411 | 344 665 | +24,69 % | 26,6 % |
+| seimos-100 | 180 689 | 238 295 | +31,88 % | 22,5 % |
+| skandinaviskas-120 | 225 792 | 295 035 | +30,67 % | 16,5 % |
+| sodyba-pirtis | 214 193 | 278 473 | +30,01 % | 16,3 % |
+| su-garazu-120 | 193 824 | 262 149 | +35,25 % | 23,5 % |
+| su-garazu-180 | 306 709 | 423 926 | +38,22 % | 27,5 % |
+| su-kabinetu-garazu | 328 477 | 474 464 | +44,44 % | 25,9 % |
+| su-rusiu | 305 044 | 384 971 | +26,20 % | 23,7 % |
+| vienslaitis-100 | 185 833 | 237 085 | +27,58 % | 22,8 % |
+| vila-220 | 388 237 | 521 368 | +34,29 % | 23,7 % |
+| zalias-130 | 189 753 | 250 377 | +31,95 % | 16,5 % |
 
 Atskirų pokyčių priežastys – lentelėje žemiau.
 <!-- SUMA-NUO-E0:pabaiga -->
@@ -935,3 +935,20 @@ Poveikis: 8 šablonai, tik ELE-40 / ELE-41 (kabelio metrai), nuo +2,54 € iki +
 ### 2026-12-30 STATYB (e1230): vamzdžiai ir ortakiai vientisi – kiekvienas prietaisas prijungtas
 Priežastis: `engineering.js lane()` atkarpą, einančią atgal, trumpino iš abiejų galų (~35 cm), o jungtys per sieną ir iki paties stovo, šachtos ar kolektoriaus iš viso nebuvo braižomos. Dabar trasos sujungiamos (≤ 1 cm), už kampo prasikišę akli galai nukerpami, storesnio ir plonesnio vamzdžio persidengimas nebeskaičiuojamas du kartus; po grindimis atšaka gali jungtis ir į išvadą. Sujungus tinklą galioja Ø50 atšakos ≤ 3,5 m riba, todėl dalis Ø50 (INZ-62) tapo Ø110 (INZ-63). `pusantro-160` ortakių šachta stovėjo prieš duris – perkelta. Visi 323 šablonai: tarpų > 1 cm nuotekose 2201 → 0, vandenyje 3803 → 0, ortakiuose 1898 → 0; nuotekų vamzdžių iš viso 7053 → 6870 m (`tests/statyb-trasos-vientisos.js`).
 Poveikis: 29 šablonai, tik lines.mep (INZ-60…63, INZ-71 / 72; tranšėjos – 2 šablonai): nuo −168,92 € (dvibutis, −0,04 %) iki +101,65 € (miesto-3, +0,03 %); pusantro-160 +535,45 € (+0,16 %, ilgesni ortakiai iki naujos šachtos vietos).
+
+### 2026-12-30 STATYB (e1230): kainų darbai (a)–(g) – sluoksniai modelyje = receptas = kiekis
+Priežastis: pamatų ir grindų receptuose trūko sluoksnių, kuriuos brėžinys rodo, o keli storiai nesutapo. Patikra – `tests/statyb-receptai.js` (prieš 60/179, dabar 180/180; `PILNAI=1` – visi 323 šablonai) ir `tests/statyb-ranka.js` (3 namai ranka, didžiausias skirtumas 1,42 %). Visi pakeitimai (kainos su PVM, prieš rinkos +10 %; šaltiniai skaityti 2026-12-30):
+
+| Kas | Buvo → yra | Šaltinis |
+|---|---|---|
+| (a) PAM-11 smėlis 200 mm po grindimis ant grunto | nebuvo → 5,3 € medžiagos + 5 € darbas už m² | smėlis 130–140 € už 10–13 t be PVM su pristatymu Vilniuje (savivartisvilniuje.lt/produktai) → ~14,4 €/t su PVM; darbas „nuo 5 €/m²“ (paslaugos.lt/betonavimo-darbai-bb1379, PVM ir data nenurodyti) |
+| (a) PAM-12 betono pagrindas 100 mm (ne rūsiui ir ne šiltintai plokštei) | nebuvo → 11,6 € + 6 € už m² | C20/25 112,53 €/m³ su PVM (betonasplius.lt/betono-kaina); darbas „nuo 6 €/m²“ (tas pats paslaugos.lt puslapis) |
+| (b) PAM-10 rūsio sienų padas | nebuvo → 150 € + 150 € už m³ | 250–350 €/m³ su medžiagomis (ekspertai.lt, PVM nenurodytas); armatūra 60 kg/m³ – prielaida, tikslina konstruktorius |
+| (c) PAM-02 | kaina ta pati; modelio plokštė 250 → 100 mm (receptas 0,13 m³/m² = 100 mm + sustorintas kraštas); plotas virš rūsio nebeskaičiuojamas | mazgas ir brėžiniai |
+| (d) SIE-06 laikanti siena | blokeliai 11,5 → 17,5 cm: + 8,57 €/m² | SILROC 120 / 180 mm 1,09 / 1,60 €/vnt. su PVM (lemora.lt) × 16,8 vnt./m² |
+| (e) PAM-06 rūsio sienų XPS | 15 → 24 cm, medžiagos 33 → 46,7 €/m² | Finnfoam FI-300 150 / 200 mm 22,76 / 30,36 €/m² su PVM (lemora.lt) |
+| (f) pamatų ilgis po vidinėmis sienomis su rūsiu | 21,9 → 22,6 m | geometrija (laisvas sienos ilgis) |
+| (g) etapų verčių suma | skyrėsi iki 2,75 € → iki 0,50 € | apvalinimas didžiausių liekanų būdu |
+| GRI-01 | ant grunto EPS 15 + SIL-05, išlyginamasis 6,5 → 7 cm (kaina ta pati); ant perdangos EPS 15 cm → garso izoliacija 16 mm ir išlyginamasis 5 cm (pigiau) | skirtumas – SIL-05 kaina ir betonas 112,53 €/m³ |
+
+Poveikis: 29 šablonai, found +1 706…+8 302 €, shell iki +818 €, interior −2 580…+1 142 € (grindys ant perdangos pigiau, laikino šildymo priedas GRF-SIL auga dėl ilgesnių pamatų darbų). Sumos: cabin-40 154531 → 156246 (+1715 €, +1.11 %); jaukus-80 203262 → 206817 (+3555 €, +1.75 %); seimos-100 233574 → 238295 (+4721 €, +2.02 %); su-garazu-120 256918 → 262149 (+5231 €, +2.04 %); erdvus-120 274490 → 280124 (+5634 €, +2.05 %); l-150 315011 → 321669 (+6658 €, +2.11 %); su-garazu-180 415653 → 423926 (+8273 €, +1.99 %); atriumas-170 331309 → 339095 (+7786 €, +2.35 %); barn-90 237867 → 241597 (+3730 €, +1.57 %); barn-15 302688 → 305095 (+2407 €, +0.80 %); mansarda-130 299916 → 302301 (+2385 €, +0.80 %); klasika-mansarda 301143 → 303495 (+2353 €, +0.78 %); kubas-160 340965 → 343113 (+2148 €, +0.63 %); dviaukstis-terasa 312858 → 316469 (+3611 €, +1.15 %); su-rusiu 375019 → 384971 (+9952 €, +2.65 %); miesto-3 316543 → 316929 (+386 €, +0.12 %); dvibutis 410473 → 413914 (+3441 €, +0.84 %); vila-220 517123 → 521368 (+4244 €, +0.82 %); keturslaitis-140 311026 → 317217 (+6192 €, +1.99 %); drugelis-110 255195 → 260153 (+4957 €, +1.94 %); vienslaitis-100 232449 → 237085 (+4636 €, +1.99 %); zalias-130 244693 → 250377 (+5684 €, +2.32 %); skandinaviskas-120 289160 → 295035 (+5876 €, +2.03 %); dviaukstis-180 385320 → 389168 (+3848 €, +1.00 %); kompaktiskas-110 238100 → 239575 (+1475 €, +0.62 %); sodyba-pirtis 273094 → 278473 (+5379 €, +1.97 %); su-kabinetu-garazu 470117 → 474464 (+4347 €, +0.92 %); mini-barn-60 198407 → 201125 (+2718 €, +1.37 %); pusantro-160 341136 → 344665 (+3529 €, +1.03 %).

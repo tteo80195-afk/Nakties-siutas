@@ -22,6 +22,12 @@
     // Šlaitiniam sklypui: atraminės sienutės ties namo aikštele (plotas = ilgis × aukštis)
     'PAM-08': E(75, 55, 1.6, 'm²', 'Atraminė gelžbetonio sienutė'),
     'PAM-09': E(14, 10, 0.3, 'm', 'Pamato atrama klinkerio apdailai'), // Modulis C (MC), įvertinimas
+    // e1230 (šaltiniai skaityti 2026-12-30). PAM-10: 300 €/m³ su medžiagomis (ekspertai.lt 250–350 €/m³), darbas ~pusė (ten pat 49 su medžiagomis / 25 €/m darbas)
+    'PAM-10': E(150, 150, 3.75, 'm³', 'Rūsio sienų padas (g/b juosta po sienomis)'),
+    // PAM-11: smėlis 0,23 m³ × 1,6 t/m³ × 14,4 €/t su PVM ir pristatymu (savivartisvilniuje.lt); darbas – pagrindo paruošimas „nuo 5 €/m²“ (paslaugos.lt/betonavimo-darbai-bb1379)
+    'PAM-11': E(5.3, 5, 0.12, 'm²', 'Sutankinto smėlio pagrindas po grindimis, 200 mm'),
+    // PAM-12: 0,103 m³ × 112,53 €/m³ su PVM (C20/25, betonasplius.lt); darbas – betonavimas „nuo 6 €/m²“ be medžiagų (tas pats paslaugos.lt puslapis)
+    'PAM-12': E(11.6, 6, 0.15, 'm²', 'Betono pagrindas po grindimis, 100 mm'),
     'SIE-01': E(48, 30, 1.1, 'm²', 'Išorinės sienos – keraminiai blokeliai'),
     'SIE-02': E(42, 26, 0.9, 'm²', 'Išorinės sienos – akytasis betonas'),
     'SIE-03': E(30, 28, 1.0, 'm²', 'Išorinės sienos – silikatas'),
@@ -357,6 +363,7 @@
     { id: 'PF-VENTO-W80', m: 62, d: 0, h: 0, u: 'vnt', name: 'VENTO pakabinama spintelė 80', est: true, source: '≈ 75 % apatinės linijos (~80 cm ≈ 83 €); prielaida – tikslinama' },
     { id: 'PF-VENTO-W', m: 50, d: 0, h: 0, u: 'kompl.', name: 'VENTO pakabinamos spintelės (komplektas)', est: true, source: 'kaip PF-VENTO-W60; prielaida – tikslinama' },
     { id: 'PER-03', m: 24, d: 18, h: 0.6, source: 'sijos C24 ~8 €/m² medžiagų + ~8 € darbo; šiltinimas bire vata 10–12 €/m² (paslaugos.lt perdangos šiltinimas, 2026-12-19); garo plėvelė nuo 7 €/m²; kainų pokalbis 2026-12-14: 40–45 €/m² → 42', est: true },
+    { id: 'PAM-06', m: 46.7, d: 22, h: 0.5, est: true, date: '2026-12-30', source: 'lapas 33 € medžiagų su XPS 15 cm; sluoksnis – 24 cm: + 9 cm × 152 €/m³ = + 13,7 €/m² (Finnfoam FI-300 150 / 200 mm 22,76 / 30,36 €/m² su PVM, lemora.lt, 2026-12-30)' },
     { id: 'APL-ZEM-01', m: 0, d: 16.5, h: 0.1, source: 'paslaugos.lt (2026-12-19): mini ekskavatorius su operatoriumi nuo 35–55 €/h, savivartis nuo 30 € pristatymas; mažiems kiekiams (< 30 m³) skelbiama ~25 €/m³; namo mastelio kiekiams ~12–18 €/m³ → 16,5', est: true },
     // --- 0) savininko sprendimai 2026-12-20 ---
     { id: 'PAM-08', m: 108, d: 92, h: 1.6, source: 'savininko sprendimas 2026-12-20: atraminė sienutė 200 €/m² (dabartinė ekonomika; lapas 130, informatoriai ~230 €/m²)' },

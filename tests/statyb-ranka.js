@@ -5,7 +5,7 @@
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', 'app'), IDS = ['seimos-100', 'kompaktiskas-110', 'su-rusiu'], LIM = 2;
 /** Žinomi nukrypimai > 2 % (priežastis ištirta, failas svetimas – prašymas būsenoje). */
-const KNOWN = { 'su-rusiu|found': 'Programos klaida (core/takeoff.js, `found`): laikančių vidinių sienų ilgis imamas laisvas (tarp sienų paviršių, 19,9 m), o virš rūsio esančių sienų atimamas ašimis (51,2 m), todėl juostinių pamatų trūksta 0,7 m. Pati sąmata gilinimo eilutėje rodo teisingus 22,6 m. → P' };
+const KNOWN = {};
 const f2 = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d).replace('.', ',');
 const isOut = (t) => ['terrace', 'driveway', 'carport', 'balcony', 'path', 'pool', 'porch'].includes(t);
 
@@ -36,7 +36,7 @@ function hand(d) {
   const Lf = add('found', 'Juostinių pamatų ilgis', fc, LE + LI, 1, 'm');
   const sE = 0.4 * 1.2 + 0.7 * 0.3, sI = 0.205 * 1.0 + 0.505 * 0.3; let conc = LE * sE + LI * sI, cc = `${f2(LE)} × (0,40 × 1,20 + 0,70 × 0,30)${LI ? ` + ${f2(LI)} × (0,205 × 1,00 + 0,505 × 0,30)` : ''}`;
   if (bas) { const h = (lv[-1].height + lv[-1].slab) / 100, [a, b] = dim(-1); conc += per(-1) * h * 0.25 + a * b * 0.2; cc += ` + rūsio sienos ${f2(per(-1))} × ${f2(h)} × 0,25 + plokštė ${f2(a * b)} × 0,20`; }
-  add('concrete', 'Pamatų' + (bas ? ' ir rūsio' : '') + ' betonas', cc, conc, 1, 'm³');
+  let padV = 0;
   // sienos
   const hs = ups.map((i) => (lv[i].height + (i < top ? lv[i].slab : 25)) / 100), Bt = Math.min(...dim(top)) + T, gab = 2 * 0.5 * Bt * (Bt / 2) * slope, oE = (li) => sum(op(li, (w) => w && w.ext), (q) => q.a);
   const q = {}; q.ext = ups.reduce((s, i, k) => s + per(i) * hs[k] - oE(i), 0) + gab;
@@ -56,7 +56,14 @@ function hand(d) {
   // medžiagos iš sluoksnių storių
   const Lr = (k, re) => d.sum[k].rows.find((r) => re.test(r.name)).t / 1000;
   add('roofWool', 'Stogo mineralinė vata', `${f2(RA)} × ${f2(Lr('roof', /vata/))}`, RA * Lr('roof', /vata/), 1, 'm³'); add('blocks', 'Keraminiai blokeliai 25 cm', `${f2(q.ext)} × 10,7 vnt/m²`, q.ext * 10.7, 0, 'vnt');
-  if (!bas) { const g = sA((z) => z.r.level === 0), e = Lr('floor', /EPS/); add('epsFloor', 'Grindų EPS (1 aukštas ant grunto + 2 aukšto pagrindas 15 cm)', `${f2(g)} × ${f2(e)}${all - g > 1 ? ` + ${f2(all - g)} × 0,15` : ''}`, g * e + (all - g) * 0.15, 1, 'm³'); }
+  // e1230: grindys ant grunto – EPS, betono pagrindas (100 mm, +3 %), smėlis (200 mm, × 1,15 tankinimui); virš perdangos – 16 mm garso izoliacija ir 50 mm išlyginamasis
+  const gA = bas ? sA((z) => z.r.level < 0) : 0, g0 = R.filter((z) => z.r.level === 0).reduce((s, z) => { const n = z.n; let k = 1; if (bas) { const ox = Math.max(0, Math.min(n.x1, bF[2]) - Math.max(n.x0, bF[0])) * Math.max(0, Math.min(n.y1, bF[3]) - Math.max(n.y0, bF[1])) / 1e4; k = 1 - ox / n.ax; } return s + n.w * n.h * k; }, 0), g = g0 + gA, e = Lr('floor', /EPS/), gt = `${f2(g0)}${bas ? ` + rūsys ${f2(gA)}` : ''}`;
+  add('epsFloor', 'EPS grindims ant grunto', `(${gt}) × ${f2(e)}`, g * e, 1, 'm³');
+  add('sand', 'Smėlis po grindimis (birus)', `(${gt}) × ${f2(Lr('floor', /mėlis/))} × 1,15`, g * Lr('floor', /mėlis/) * 1.15, 1, 'm³');
+  add('baseConc', 'Betono pagrindas po grindimis', `${f2(g0)} × 0,10 × 1,03`, g0 * 0.103, 1, 'm³');
+  add('screed', 'Išlyginamasis betonas', `${f2(g)} × ${f2(Lr('floor', /lyginam/))} + ${f2(all - g)} × 0,05`, g * Lr('floor', /lyginam/) + (all - g) * 0.05, 1, 'm³');
+  if (bas) { const Lb = bearing(-1), pi = sum(Lb, (w) => free(-1, w) * (w.t / 100 + 0.3) * 0.3), pv = per(-1) * 0.7 * 0.3 + pi; padV = pv; add('pad', 'Rūsio sienų padas', `${f2(per(-1))} × (0,40 + 0,30) × 0,30 + laikančios vidinės ${f2(pi)}`, pv, 1, 'm³'); add('xps', 'Rūsio sienų XPS (24 cm)', `${f2(per(-1, T))} × ${f2((lv[-1].height + lv[-1].slab) / 100)} × ${f2(Lr('base', /XPS/))} × 1,05`, per(-1, T) * ((lv[-1].height + lv[-1].slab) / 100) * Lr('base', /XPS/) * 1.05, 1, 'm³'); }
+  add('concrete', 'Visas pamatų' + (bas ? ', rūsio' : '') + ' ir grindų pagrindo betonas', `${cc} + pagrindas ${f2(g0 * 0.103)}${bas ? ` + padas ${f2(padV)} × 1,02` : ''}`, conc + g0 * 0.103 + padV * 1.02, 1, 'm³');
   // U vertės (LST EN ISO 6946; grindys – LST EN ISO 13370, λgr = 2)
   const Rsum = (k, stop) => { let s = 0; for (const r of d.sum[k].rows) { if (stop && r.kind === 'vent') break; if (r.lam > 0) s += r.t / 1000 / r.lam; } return s; };
   const lay = (k, v) => { const L = []; for (const r of d.sum[k].rows) { if (v && r.kind === 'vent') break; if (r.lam > 0 && r.t > 0) L.push(`${f2(r.t / 1000, 4).replace(/0+$/, '')}/${String(r.lam).replace('.', ',')}`); } return L.join(' + '); };
@@ -97,7 +104,7 @@ srv.listen(0, async () => {
       const d = { levels: p.levels.map((l) => ({ idx: l.idx, height: l.height, slab: l.slab })), rooms: p.rooms.map((r) => ({ id: r.id, type: r.type, name: r.name, level: r.level, pts: r.pts })), openings: p.openings.map((o) => ({ level: o.level, kind: o.kind, x: o.x, y: o.y, w: o.w, h: o.h, uw: o.kind === 'window' ? N.Core.winU(o) : 0 })), walls: p.levels.map((l) => [l.idx, N.levelGeom(p, l.idx).walls.map((w) => [w.a, w.b, w.t, !!w.ext])]),
         roof: { pitch: p.roof.pitch, overhang: p.roof.overhang }, sum: Object.fromEntries(S.summary(p).map((c) => [c.kind, { rows: c.rows.map((r) => ({ name: r.name, t: r.t, lam: r.lam, kind: r.kind })) }])), stairs: [], plinth: 45, uInt: N.Eng.HEAT_DESIGN.uInt, air: HL.rooms.map((r) => ({ id: r.id, qs: r.qs, qe: r.qe })), h, rest: est.lines.filter((l) => !main(l)).reduce((s, l) => s + l.qty * (l.qty ? l.h / l.qty : 0), 0) };
       const st = p.items.filter((i) => /stair|laipt/i.test(i.type || i.kind || i.cat || '')); d.stairs = st.map((i) => { const c = N.CATALOG && (N.CATALOG[i.type] || N.CATALOG[i.kind]) || {}, w = i.w || c.w || 100, x = i.d || c.d || c.h; return { a: (w * x) / 1e4, w, d: x }; });
-      const prog = Object.assign({}, F, { win: wins.reduce((s, l) => s + l.qty, 0), fac: Q('SIL-01') + Q('SIL-02'), roofWool: O(/^Stogo mineralinė vata/), blocks: O(/^Keraminiai blokeliai 25/), epsFloor: O(/^EPS 100 šiltinimas/), heat: (HL.PhiT + HL.PhiV) / 1000, hoursS: est.lines.filter(main).reduce((s, l) => s + l.h, 0) }); ['SIE-01', 'SIE-05', 'SIE-06', 'SIE-07', 'PER-01', 'STO-01'].forEach((c) => { prog[c] = Q(c); });
+      const prog = Object.assign({}, F, { win: wins.reduce((s, l) => s + l.qty, 0), fac: Q('SIL-01') + Q('SIL-02'), roofWool: O(/^Stogo mineralinė vata/), blocks: O(/^Keraminiai blokeliai 25/), epsFloor: O(/^EPS 100 šiltinimas/), sand: O(/^Smėlis pagrindui/), baseConc: O(/^Betonas C20.25 \(pagrindas/), screed: O(/^Išlyginamasis betonas/), pad: Q('PAM-10'), xps: O(/^XPS šiltinimas 24/) * 0.24, heat: (HL.PhiT + HL.PhiV) / 1000, hoursS: est.lines.filter(main).reduce((s, l) => s + l.h, 0) }); ['SIE-01', 'SIE-05', 'SIE-06', 'SIE-07', 'PER-01', 'STO-01'].forEach((c) => { prog[c] = Q(c); });
       return { d, prog, name: (N.TEMPLATES.find((t) => t.id === id) || {}).name || p.name };
     }, id);
     const H = hand(d); if (process.argv.includes('--debug')) console.log(id, JSON.stringify(d.stairs), JSON.stringify(d.h));

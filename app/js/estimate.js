@@ -102,6 +102,7 @@
         stage, sub: opts.sub || null, id, name: N.tLine ? N.tLine(opts.name || pr.name) : (opts.name || pr.name), qty, unit: opts.unit || pr.u,
         m: m + extra, d, t: m + d + extra, h: pr.h * qty * (opts.hmult == null ? Math.min(1, mult) : opts.hmult),  src: pr.src, level: opts.level, mult,
         origin: opts.origin || null, // S5 (E4): 'takeoff' – kiekis iš N.Core.takeoff (D.takeoff); medžiagų žiniaraštis ir užsakymai ima kiekį iš ten
+        mats: opts.mats || null, // e1230: eilutės receptas (kai sluoksniai priklauso nuo vietos – N.GRI01, N.SIE06)
         tag: opts.tag || null, // S5: 'stk' – stogo konstrukcijos eilutė, kurios gegnės, lotos ir plėvelė – atskiromis STK eilutėmis (quantities.js N.BOM)
         b: opts.b || null, // GRK-13 kiekių pagrindimas: {f: formulė, el: [{k: 'room'|'opening'|'item'|'walls'|'level'|'roof'|'site', …}]}
       });

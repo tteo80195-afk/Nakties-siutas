@@ -351,11 +351,12 @@
     const add = (key, name, qty, unit, why) => { if (qty == null || qty > 0.5) out.push({ key, name, qty, unit, why }); };
     if (fl && A > 0) {
       const t = (re) => fl.rows.filter((r) => re.test(r.name)).reduce((s, r) => s + r.t, 0) / 1000, cT = t(/^(Betonas|Gelžbeton)/), gT = t(/smėlis|skalda|žvyr/i);
-      if (base && A0 > 0.5) add('floor-concrete', 'Betono pagrindas po grindimis (dalis be rūsio)', cT * A0, 'm³', `sluoksnis ${fn(cT * 1000, 0)} mm × ${fn(A0, 1)} m²; armavimo tinklas – pagal konstruktorių`);
-      if (!base) add('floor-concrete', slabF ? 'Pamatų plokštės betonas' : 'Betono pagrindas po grindimis', cT * A - (slabF ? have(/^Betonas C/) : 0), 'm³', `sluoksnis ${fn(cT * 1000, 0)} mm × ${fn(A, 1)} m²${slabF ? ` − sąraše jau yra ${fn(have(/^Betonas C/), 1)} m³` : '; armavimo tinklas – pagal konstruktorių'}`);
-      add('floor-gravel', 'Sutankintas smėlis / skalda po grindimis', gT * (A + A0) - (slabF ? have(/^Skalda \/ smėlio pagrindas/) : 0), 'm³', `sluoksnis ${fn(gT * 1000, 0)} mm × ${fn(A + A0, 1)} m²${slabF ? ` − sąraše jau yra ${fn(have(/^Skalda \/ smėlio pagrindas/), 1)} m³` : ''}; sutankinto tūrio, biraus užsakoma daugiau`);
+      // e1230: betono pagrindas, smėlis ir rūsio sienų padas jau sąmatoje (PAM-10…12) – rodoma tik tai, ko dar trūksta (pvz. ranka pastorinus sluoksnius)
+      const less = (v) => ` − sąraše jau yra ${fn(v, 1)} m³`, hc = slabF ? have(/^Betonas C25/) : have(/^Betonas C20\/25 \(pagrindas\)/), hg = slabF ? have(/^Skalda \/ smėlio pagrindas/) / 1.15 : have(/^Smėlis pagrindui/) / 1.15;
+      const Ac = base ? A0 : A, tc = base ? Math.min(cT, 0.1) : cT;
+      add('floor-concrete', slabF ? 'Pamatų plokštės betonas' : 'Betono pagrindas po grindimis', tc * Ac - hc, 'm³', `sluoksnis ${fn(tc * 1000, 0)} mm × ${fn(Ac, 1)} m²${less(hc)}`);
+      add('floor-gravel', 'Sutankintas smėlis / skalda po grindimis', gT * (A + A0) - hg, 'm³', `sluoksnis ${fn(gT * 1000, 0)} mm × ${fn(A + A0, 1)} m²${less(hg)}; sutankinto tūrio, biraus užsakoma daugiau`);
     }
-    if (base) add('base-foot', 'Rūsio sienų padas (betonas ir armatūra)', null, '', 'matmenis skaičiuoja konstruktorius; sąraše tik rūsio sienos ir grindų plokštė');
     if (wl) { const T = wl.rows.reduce((s, r) => s + r.t, 0), d = T - ((p.settings || {}).extWall || 40) * 10; if (Math.abs(d) >= 20) out.push({ key: 'wall-t', name: 'Išorinės sienos storis plane ir sluoksniuose skiriasi', qty: d, unit: 'mm', why: `plane nubraižyta ${fn(((p.settings || {}).extWall || 40) * 10, 0)} mm, sluoksniai kartu ${fn(T, 0)} mm. Jei patalpų matmenys lieka kaip plane, namo išorė kiekvienoje pusėje ${d > 0 ? 'platesnė' : 'siauresnė'} ${fn(Math.abs(d), 0)} mm – patikrinkite prieš žymėdami pamatus` }); }
     return out;
   }

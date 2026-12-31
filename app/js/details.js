@@ -53,8 +53,8 @@
       const I = N.insulOf(p);
       const hs = N.HEATING[(p.utilities || {}).heat || 'INZ-02'];
       const uf = !(hs && hs.noFloor);
-      if (fnd === 'PAM-02') return [Lr('Grindų danga (parketas / plytelės)', 1.5, 'floor'), Lr('G/b plokštė C25/30' + (uf ? ' su grindinio šildymo vamzdžiais' : ''), 10, 'rc', 'str'), MEM('Hidroizoliacinė plėvelė'), Lr('EPS 150 po plokšte', I.floor, 'eps', 'ins'), MEM('Geotekstilė'), Lr('Sutankinta skalda 16/32', 20, 'gravel', 'base')];
-      return [Lr('Grindų danga (parketas / plytelės)', 1.5, 'floor'), Lr('Cementinis išlyginamasis sluoksnis' + (uf ? ' su grindiniu šildymu' : ''), 6.5, 'screed'), MEM('Polietileno plėvelė'), Lr('EPS 100 šiltinimas', I.floor, 'eps', 'ins'), MEM('Hidroizoliacija – bituminė membrana'), Lr('Betono pagrindas C16/20', 10, 'conc', 'str'), Lr('Sutankinta skalda 16/32', 15, 'gravel', 'base')];
+      if (fnd === 'PAM-02') return [Lr('Grindų danga (parketas / plytelės)', 1.5, 'floor'), Lr('G/b plokštė C25/30' + (uf ? ' su grindinio šildymo vamzdžiais' : ''), 10, 'rc', 'str'), MEM('Hidroizoliacinė plėvelė'), Lr('EPS 150 po plokšte', I.floor, 'eps', 'ins'), MEM('Geotekstilė'), Lr('Sutankinta skalda 16/32', 30, 'gravel', 'base')];
+      return [Lr('Grindų danga (parketas / plytelės)', 1.5, 'floor'), Lr('Cementinis išlyginamasis sluoksnis' + (uf ? ' su grindiniu šildymu' : ''), 7, 'screed'), MEM('Polietileno plėvelė'), Lr('EPS 100 šiltinimas', I.floor, 'eps', 'ins'), MEM('Hidroizoliacija – bituminė membrana'), Lr('Betono pagrindas C16/20', 10, 'conc', 'str'), Lr('Sutankintas smėlis', 20, 'gravel', 'base')];
     },
     /** Tarpaukštinė perdanga iš viršaus į apačią; bendras storis = aukšto perdangos storis modelyje. */
     slab(p, li = 0) {

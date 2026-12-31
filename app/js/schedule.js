@@ -25,11 +25,19 @@
   }
   const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 
+  /** Sveiki eurai, kurių suma = suapvalinta tikroji suma (didžiausių liekanų būdu). Apvalinant atskirai, etapų suma nuo sąmatos skirdavosi iki 2,7 €. */
+  function roundSum(v) {
+    const w = v.map(Math.floor);
+    let left = Math.round(v.reduce((a, x) => a + x, 0)) - w.reduce((a, x) => a + x, 0);
+    v.map((x, i) => [x - w[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach((q) => { if (left > 0) { w[q[1]]++; left--; } });
+    return w;
+  }
   /** Grafikas iš sąmatos etapų. opts: {events: bool, seed: string} */
   function plan(stages, startDate, opts = {}) {
     let wd = 0;
-    const out = stages.map((s) => {
-      const st = { key: s.key, name: s.name, days: s.days, cost: Math.round(s.cost), base: s.days, winter: false, extra: 0 };
+    const rc = roundSum(stages.map((s) => s.cost || 0));
+    const out = stages.map((s, i) => {
+      const st = { key: s.key, name: s.name, days: s.days, cost: rc[i], base: s.days, winter: false, extra: 0 };
       if (OUTDOOR.has(s.key) && st.days > 0 && winter(wdDate(startDate, wd))) {
         st.winter = true;
         st.days = Math.round(st.days * 1.4);
@@ -668,10 +676,11 @@
     const ev = opts.events !== false;
     const x = run(ctx, startMs, { r: rng(seed), risks: ev, noise: ev, sample: false, detail: true });
     const wd = (c) => x.cal.wd[Math.min(H, Math.max(0, c))];
+    const rc = roundSum(x.stages.map((s) => s.cost || 0));
     const stages = x.stages.map((s, i) => ({
       key: s.id, name: s.name, est: s.est, view: s.view, ord: i,
       ready: wd(s.ready), start: wd(s.start), end: Math.max(wd(s.finish), wd(s.start) + 0.5), release: wd(s.release),
-      work: +s.work.toFixed(1), cost: Math.round(s.cost), extra: Math.round(s.extra), cold: s.cold, heat: s.heat, idle: s.idle, rule: s.rule, waitKind: (ctx.stages[i].wait || {}).kind || null, hrs: Math.round(s.hrs || 0), byQty: !!s.byQty, crew: s.crew || null, siteRows: s.siteRows || null,
+      work: +s.work.toFixed(1), cost: rc[i], extra: Math.round(s.extra), cold: s.cold, heat: s.heat, idle: s.idle, rule: s.rule, waitKind: (ctx.stages[i].wait || {}).kind || null, hrs: Math.round(s.hrs || 0), byQty: !!s.byQty, crew: s.crew || null, siteRows: s.siteRows || null,
       winter: s.cold > 0 || s.heat > 0, notInEst: s.notInEst, assumption: s.assumption,
     }));
     stages.forEach((s) => { s.days = +(s.end - s.start).toFixed(1); s.base = s.days; });

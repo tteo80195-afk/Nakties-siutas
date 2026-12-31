@@ -1,16 +1,16 @@
 {
- "total": 470117.2,
+ "total": 474464.13,
  "stages": {
   "facade": 46722.27,
-  "found": 20290.1,
+  "found": 26566.2,
   "furniture": 26740.23,
-  "interior": 118795.48,
+  "interior": 116215.69,
   "landscape": 31971.75,
-  "mep": 59417.16,
+  "mep": 59438.79,
   "openings": 17056.66,
   "prep": 13883.6,
   "roof": 54827.85,
-  "shell": 80412.11
+  "shell": 81041.09
  },
  "lines": {
   "facade:FAS-01": 183.8,
@@ -23,6 +23,8 @@
   "facade:SIL-02": 165.9,
   "found:KOL-02": 2,
   "found:PAM-01": 165.6,
+  "found:PAM-11": 204.5,
+  "found:PAM-12": 204.5,
   "furniture:BAL-02": 2,
   "furniture:BAL-03": 9,
   "furniture:BAL-04": 1,

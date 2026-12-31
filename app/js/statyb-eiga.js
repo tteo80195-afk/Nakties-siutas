@@ -62,7 +62,7 @@
     if (!sim || !sim.stages || !sim.stages.length) return null;
     // etapų kainos – sveikais eurais, bet suapvalintos kartu (didžiausių liekanų būdu), kad jų suma būtų sąmatos suma: atskirai apvalinant 13 etapų suma nukrypdavo 1–3 €
     const exact = {}; ((sim.detail || {}).stages || []).forEach((x) => { exact[x.id] = x.cost; });
-    const ex = sim.stages.map((x) => (exact[x.key] != null && Math.abs(exact[x.key] - (x.cost || 0)) <= 0.51 ? exact[x.key] : x.cost || 0)), whole = ex.map(Math.floor);
+    const ex = sim.stages.map((x) => (exact[x.key] != null && Math.abs(exact[x.key] - (x.cost || 0)) <= 1.01 ? exact[x.key] : x.cost || 0)), whole = ex.map(Math.floor);
     let left = Math.round(ex.reduce((a, v) => a + v, 0)) - whole.reduce((a, v) => a + v, 0);
     ex.map((v, i) => [v - whole[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach((q) => { if (left > 0) { whole[q[1]]++; left--; } });
     const single = sim.stages.map((x) => x.cost || 0);
