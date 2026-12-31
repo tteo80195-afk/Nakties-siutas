@@ -5,6 +5,24 @@
   const N = window.N;
   const G = () => N.G;
   const CH = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$';
+  /** Daugiakampio (prieš laikrodžio rodyklę) trikampiai – ir įgaubtiems šlaitams. Grąžina taškų indeksus. */
+  function earClip(P) {
+    const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const I = P.map((_, i) => i), T = [];
+    while (I.length > 3) {
+      const n = I.length; let k = -1;
+      for (let i = 0; i < n && k < 0; i++) {
+        const A = I[(i + n - 1) % n], B = I[i], C = I[(i + 1) % n], a = P[A], b = P[B], c = P[C];
+        if (cr(a, b, c) <= 1e-9) continue;
+        if (!I.some((j) => j !== A && j !== B && j !== C && cr(a, b, P[j]) > 1e-9 && cr(b, c, P[j]) > 1e-9 && cr(c, a, P[j]) > 1e-9)) k = i;
+      }
+      if (k < 0) k = I.findIndex((_, i) => Math.abs(cr(P[I[(i + n - 1) % n]], P[I[i]], P[I[(i + 1) % n]])) <= 1e-9); // taškas ant tiesės
+      if (k < 0) break;
+      T.push([I[(k + n - 1) % n], I[k], I[(k + 1) % n]]); I.splice(k, 1);
+    }
+    T.push([I[0], I[1], I[2]]);
+    return T;
+  }
   function guid() {
     const r = new Uint8Array(22);
     (window.crypto || {}).getRandomValues ? crypto.getRandomValues(r) : r.forEach((_, i) => (r[i] = Math.random() * 256));
@@ -89,7 +107,7 @@
     levels.forEach((Lv, k) => {
       const li = Lv.idx;
       const z = N.levelZ(p, li) / 100;
-      const nm = li < 0 ? 'Rūsys' : li === 0 ? '1 aukštas' : (li + 1) + ' aukštas';
+      const nm = N.levelName(li); // „Rūsys“ ir „Rūsys −2“ – kaip plane
       const stP = lp(bldP, ax3(pt3(0, 0, z)));
       const st = add(`IFCBUILDINGSTOREY('${guid()}',$,${str(nm)},$,$,${stP},$,$,.ELEMENT.,${f(z)})`);
       storeys.push(st);
@@ -183,27 +201,38 @@
       if (spaces.length) add(`IFCRELAGGREGATES('${guid()}',$,$,$,${st},(${spaces.join(',')}))`);
       if (els.length) add(`IFCRELCONTAINEDINSPATIALSTRUCTURE('${guid()}',$,$,$,(${els.join(',')}),${st})`);
     });
-    // stogas iš 3D modelio šlaitų registro (jei 3D vaizdas jį sukūrė)
-    const rp = N.getRoofPlanes && N.getRoofPlanes(p);
-    if (rp && rp.planes && rp.planes.length && storeys.length) {
-      const th = 0.3, slabs = [];
-      rp.planes.forEach((pl) => {
-        if (!pl.poly || pl.poly.length < 3 || !pl.z || pl.z.length !== pl.poly.length) return;
-        const n = pl.poly.length;
-        const top = pl.poly.map((v, i) => [v[0] / 100, -v[1] / 100, pl.z[i] / 100]);
-        const P = top.concat(top.map((q) => [q[0], q[1], q[2] - th]));
-        const ccw = G().area(pl.poly.map((v) => [v[0], -v[1]])) > 0;
-        const T = [];
-        for (let i = 1; i < n - 1; i++) {
-          if (ccw) { T.push([1, i + 1, i + 2], [n + 1, n + i + 2, n + i + 1]); } else { T.push([1, i + 2, i + 1], [n + 1, n + i + 1, n + i + 2]); }
-        }
-        for (let i = 0; i < n; i++) {
-          const a = i + 1, b = ((i + 1) % n) + 1;
-          if (ccw) T.push([a, n + a, n + b], [a, n + b, b]); else T.push([a, b, n + b], [a, n + b, n + a]);
-        }
+    // stogas: šlaitai ir plokštės iš N.RoofGeo (e1230 – iki tol stogas į failą patekdavo tik atidarius 3D)
+    const parts = []; // {top: [[x, y, z] m], th: storis vertikaliai, m, kind}
+    const RM = N.RoofGeo && N.RoofGeo.model ? N.RoofGeo.model(p) : null;
+    const M3 = (q) => [q[0] / 100, -q[1] / 100, q[2] / 100];
+    ((RM && RM.roofs) || []).forEach((r) => {
+      (r.faces || []).forEach((q) => parts.push({ top: q.pts.map(M3), th: (q.thick || 18) / 100 / Math.cos((q.pitch || 0) * Math.PI / 180) }));
+      (r.slabs || []).forEach((q) => parts.push({ top: q.pts.map((v) => M3([v[0], v[1], q.z])), th: (q.thick || 25) / 100, flat: true }));
+    });
+    const LF = N.RoofGeo && N.RoofGeo.legacyFaces ? N.RoofGeo.legacyFaces(p) : null;
+    if (LF) { // mansardinis ir „drugelis“: kontūrai planu, aukščiai – iš kampinių kraigų, kraigo ir slėnio linijų galų
+      const key = (x, y) => Math.round(x * 10) + ',' + Math.round(y * 10), Zm = {};
+      LF.lines.hip.concat(LF.ridges, LF.lines.valley).forEach((l) => [l.a, l.b].forEach((q) => { Zm[key(q[0], q[1])] = q[2]; }));
+      const V = LF.lines.valley;
+      LF.faces.forEach((q) => {
+        const tg = Math.tan(q.pitch * Math.PI / 180), inner = q.P2.find((v) => Zm[key(v[0], v[1])] != null);
+        if (!inner) return;
+        const zOf = (v) => { const z = Zm[key(v[0], v[1])]; return z != null ? z : Zm[key(inner[0], inner[1])] + (V.length ? 1 : -1) * ((v[0] - inner[0]) * q.dir[0] + (v[1] - inner[1]) * q.dir[1]) * tg; };
+        parts.push({ top: q.P2.map((v) => M3([v[0], v[1], zOf(v)])), th: 0.18 / Math.cos(q.pitch * Math.PI / 180) });
+      });
+    }
+    if (parts.length && storeys.length) {
+      const slabs = [];
+      parts.forEach((pl) => {
+        let top = pl.top.filter((q, i, A) => { const w = A[(i + 1) % A.length]; return Math.hypot(q[0] - w[0], q[1] - w[1]) > 1e-4; });
+        if (top.length < 3) return;
+        if (G().area(top) < 0) top = top.slice().reverse();
+        const n = top.length, P = top.concat(top.map((q) => [q[0], q[1], q[2] - pl.th])), T = [];
+        earClip(top).forEach((t) => T.push([t[0] + 1, t[1] + 1, t[2] + 1], [n + t[0] + 1, n + t[2] + 1, n + t[1] + 1]));
+        for (let i = 0; i < n; i++) { const a = i + 1, b = ((i + 1) % n) + 1; T.push([a, n + a, n + b], [a, n + b, b]); }
         const pl3 = add(`IFCCARTESIANPOINTLIST3D((${P.map((q) => '(' + q.map(f).join(',') + ')').join(',')}),$)`);
         const fs = add(`IFCTRIANGULATEDFACESET(${pl3},$,.T.,(${T.map((t) => '(' + t.join(',') + ')').join(',')}),$)`);
-        const sl = add(`IFCSLAB('${guid()}',$,${str('Stogo šlaitas')},$,$,${lp(bldP, ax3())},${shape([fs], 'Tessellation')},$,.ROOF.)`);
+        const sl = add(`IFCSLAB('${guid()}',$,${str(pl.flat ? 'Plokščio stogo plokštė' : 'Stogo šlaitas')},$,$,${lp(bldP, ax3())},${shape([fs], 'Tessellation')},$,.ROOF.)`);
         slabs.push(sl);
       });
       if (slabs.length) {

@@ -46,5 +46,13 @@ for id in sys.argv[2:]:
         if abs(v1 - v2 - o) > .01: bad.append(f'siena {ln:.2f}: angų tūris {v1 - v2:.3f} ≠ {o:.3f}')
     A = collections.Counter((e.is_a(), round(e.OverallWidth * 100), round(e.OverallHeight * 100)) for k in ('IfcWindow', 'IfcDoor') for e in f.by_type(k)); B = collections.Counter(('IfcWindow' if o['k'] == 'window' else 'IfcDoor', round(o['w']), round(o['h'])) for o in m['ops'] if o.get('t') != 'opening')
     if A != B: bad.append(f'angų dydžiai: IFC {dict(A - B)}, plane {dict(B - A)}')
-    if len(f.by_type('IfcOpeningElement')) != len(m['ops']): bad.append('angų skaičius')
+    if len(f.by_type('IfcOpeningElement')) != m['nops']: bad.append('angų skaičius')
+    ra, rz = 0, -99
+    for k in f.by_type('IfcSlab'):
+        if k.PredefinedType != 'ROOF': continue
+        _, v = vol(geom.create_shape(on, k)); t = np.array(geom.create_shape(on, k).geometry.faces).reshape(-1, 3); c = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]); ra += np.linalg.norm(c[c[:, 2] > 1e-6], axis=1).sum() / 2; rz = max(rz, v[:, 2].max())
+    wa = sum(q['a'] for q in m['roof'])
+    if (not wa or abs(ra / wa - 1) > .01 or abs(rz * 100 - max(q['z'] for q in m['roof'])) > .2): bad.append(f"stogas: IFC {ra:.2f} m², viršus {rz:.3f} m; modelyje {wa:.2f} m², {max(q['z'] for q in m['roof']) / 100:.3f} m")
+    r['low'] = [f"{o['k']} {o['w']}×{o['plan']} → {o['h']:.0f} cm" for o in m['ops'] if o['plan'] - o['h'] > .5]
+    if sorted(s.Name for s in f.by_type('IfcBuildingStorey')) != sorted(m['names']): bad.append('aukštų pavadinimai')
     r['n']['ifc'] = [len(st), len(ws), len(m['ops']), len(sp)]; r['max'] = round(mx * 100, 4); print(json.dumps(r, ensure_ascii=False))

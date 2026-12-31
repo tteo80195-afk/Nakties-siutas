@@ -9,7 +9,7 @@
     ['0', 7], ['SIENOS', 7], ['ANGOS', 4], ['MATMENYS', 3], ['TEKSTAS', 2], ['BALDAI', 8], ['FASADAI', 5], ['PJUVIAI', 1], ['APLINKA', 94], ['UZPILDAS', 9], ['RASTAI', 8], ['ANGU_ZYMES', 5], ['REVIZIJOS', 1], ['Defpoints', 7],
   ];
   // Tekstas rašomas Baltic (Windows-1257) koduote – $DWGCODEPAGE ANSI_1257
-  const CP = { 'Ą': 0xc0, 'ą': 0xe0, 'Č': 0xc8, 'č': 0xe8, 'Ę': 0xc6, 'ę': 0xe6, 'Ė': 0xcb, 'ė': 0xeb, 'Į': 0xc1, 'į': 0xe1, 'Š': 0xd0, 'š': 0xf0, 'Ų': 0xd8, 'ų': 0xf8, 'Ū': 0xdb, 'ū': 0xfb, 'Ž': 0xde, 'ž': 0xfe, '–': 0x96, '—': 0x97, '„': 0x84, '“': 0x93, '”': 0x94, '±': 0xb1, '²': 0xb2, '°': 0xb0, '×': 0xd7, '·': 0xb7, '…': 0x85, '’': 0x92, 'Ä': 0xc4, 'ä': 0xe4, 'Ö': 0xd6, 'ö': 0xf6, 'Ü': 0xdc, 'ü': 0xfc };
+  const CP = { '−': 0x2d, 'Ą': 0xc0, 'ą': 0xe0, 'Č': 0xc8, 'č': 0xe8, 'Ę': 0xc6, 'ę': 0xe6, 'Ė': 0xcb, 'ė': 0xeb, 'Į': 0xc1, 'į': 0xe1, 'Š': 0xd0, 'š': 0xf0, 'Ų': 0xd8, 'ų': 0xf8, 'Ū': 0xdb, 'ū': 0xfb, 'Ž': 0xde, 'ž': 0xfe, '–': 0x96, '—': 0x97, '„': 0x84, '“': 0x93, '”': 0x94, '±': 0xb1, '²': 0xb2, '°': 0xb0, '×': 0xd7, '·': 0xb7, '…': 0x85, '’': 0x92, 'Ä': 0xc4, 'ä': 0xe4, 'Ö': 0xd6, 'ö': 0xf6, 'Ü': 0xdc, 'ü': 0xfc };
   const enc = (s) => String(s).replace(/−/g, '-').replace(/[\r\n]+/g, ' ').replace(/Ψ/g, 'psi').replace(/≈/g, '~').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/λ/g, 'lambda').replace(/⚠/g, '!').replace(/[⌀Øø]/g, '%%c');
   DXF.toBytes = (str) => {
     const out = new Uint8Array(str.length);
